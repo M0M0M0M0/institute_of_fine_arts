@@ -23,9 +23,6 @@ namespace InstituteOfFineArts.Web.Controllers.Api;
 [Authorize(Roles = RoleNames.Student)]
 public class StudentSubmissionsApiController : ApiControllerBase
 {
-    /// <summary>5 pictures of 10 MB plus 1 MB for the other fields (BR-17).</summary>
-    private const long MaxRequestBytes = 51 * 1024 * 1024; // 5 pictures × 10 MB + 1 MB of fields
-
     private readonly ISubmissionService _submissions;
     private readonly AppDbContext _db;
 
@@ -56,7 +53,6 @@ public class StudentSubmissionsApiController : ApiControllerBase
 
     /// <summary>Submit an entry (multipart). 409 + submissionId when the student already has one.</summary>
     [HttpPost("competitions/{competitionId:long}/submissions")]
-    [RequestSizeLimit(MaxRequestBytes)]
     public async Task<IActionResult> Create(long competitionId, [FromForm] SubmissionApiForm form)
     {
         var me = User.GetProfileId();
@@ -107,7 +103,6 @@ public class StudentSubmissionsApiController : ApiControllerBase
 
     /// <summary>Edit texts and pictures (multipart: images to add, removeImageIds, coverImageId; or one image that replaces all), while the competition is ongoing.</summary>
     [HttpPut("submissions/{id:long}")]
-    [RequestSizeLimit(MaxRequestBytes)]
     public async Task<ActionResult<SubmissionDetailDto>> Update(long id, [FromForm] SubmissionApiForm form)
     {
         var me = User.GetProfileId();

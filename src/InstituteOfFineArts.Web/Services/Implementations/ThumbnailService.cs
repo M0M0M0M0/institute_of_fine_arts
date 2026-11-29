@@ -1,3 +1,4 @@
+using InstituteOfFineArts.Web.Helpers;
 using InstituteOfFineArts.Web.Services.Interfaces;
 using SkiaSharp;
 
@@ -14,12 +15,31 @@ public class ThumbnailService : IThumbnailService
     /// <inheritdoc />
     public async Task CreateAsync(string sourcePath, string targetPath, int width)
     {
-        // 1. Decode the original and turn it upright according to its EXIF orientation (photos from phones)
+        // 1. Decode the original at a reduced size (JPEG and WebP decode directly at 1/2, 1/4, 1/8: a large photo
+        //    never takes its full size in memory), then turn it upright according to its EXIF orientation
         using var codec = SKCodec.Create(sourcePath)
             ?? throw new InvalidOperationException("The image could not be decoded.");
-        using var decoded = SKBitmap.Decode(codec)
-            ?? throw new InvalidOperationException("The image could not be decoded.");
-        using var upright = ApplyOrientation(decoded, codec.EncodedOrigin);
+        var uprightWidth = ImageOrientation.SwapsSides(codec.EncodedOrigin) ? codec.Info.Height : codec.Info.Width;
+        var scale = Math.Min(1f, 2f * width / uprightWidth); // twice the target, then a smooth resize
+        var size = codec.GetScaledDimensions(scale);
+        var info = new SKImageInfo(size.Width, size.Height, SKColorType.Rgba8888, SKAlphaType.Premul);
+        using var decoded = new SKBitmap(info);
+        var result = codec.GetPixels(info, decoded.GetPixels());
+        if (result is not (SKCodecResult.Success or SKCodecResult.IncompleteInput))
+        {
+            // The codec cannot decode at that size: decode at full size (still within ImageValidator.MaxPixels)
+            using var full = SKBitmap.Decode(codec) ?? throw new InvalidOperationException("The image could not be decoded.");
+            await WriteAsync(full, codec.EncodedOrigin, targetPath, width);
+            return;
+        }
+        await WriteAsync(decoded, codec.EncodedOrigin, targetPath, width);
+    }
+
+    /// <summary>Turns the decoded picture upright, scales it to <paramref name="width"/>, flattens on white, writes a JPEG.</summary>
+    private static async Task WriteAsync(SKBitmap decoded, SKEncodedOrigin origin, string targetPath, int width)
+    {
+        using var rotated = ImageOrientation.Rotated(decoded, origin);
+        var upright = rotated ?? decoded;
 
         // 2. Scale down to the target width, keeping the aspect ratio (never enlarge)
         var targetWidth = Math.Min(width, upright.Width);
@@ -40,35 +60,5 @@ public class ThumbnailService : IThumbnailService
         Directory.CreateDirectory(Path.GetDirectoryName(targetPath)!);
         await using var output = new FileStream(targetPath, FileMode.Create, FileAccess.Write);
         data.SaveTo(output);
-    }
-
-    /// <summary>
-    /// Returns a copy rotated according to the EXIF origin (0°, 90°, 180°, 270°).
-    /// Mirrored origins are rare for photos and are kept as they are.
-    /// </summary>
-    private static SKBitmap ApplyOrientation(SKBitmap source, SKEncodedOrigin origin)
-    {
-        var degrees = origin switch
-        {
-            SKEncodedOrigin.RightTop => 90,
-            SKEncodedOrigin.BottomRight => 180,
-            SKEncodedOrigin.LeftBottom => 270,
-            _ => 0,
-        };
-        if (degrees == 0)
-        {
-            return source.Copy();
-        }
-
-        // Width and height swap for a quarter turn
-        var swap = degrees != 180;
-        var rotated = new SKBitmap(swap ? source.Height : source.Width, swap ? source.Width : source.Height);
-        using var canvas = new SKCanvas(rotated);
-        canvas.Translate(rotated.Width / 2f, rotated.Height / 2f);
-        canvas.RotateDegrees(degrees);
-        canvas.Translate(-source.Width / 2f, -source.Height / 2f);
-        using var image = SKImage.FromBitmap(source);
-        canvas.DrawImage(image, 0, 0, SKSamplingOptions.Default);
-        return rotated;
     }
 }

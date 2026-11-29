@@ -11,4 +11,13 @@ public interface IWatermarkService
     /// </summary>
     /// <param name="source">Stored JPEG (read to the end; not disposed)</param>
     Task<byte[]?> ApplyAsync(Stream source);
+
+    /// <summary>
+    /// The watermarked copy of the stored file <paramref name="key"/>, made once and then kept in memory (stored files
+    /// never change); <paramref name="open"/> opens the original only when no copy is kept. Null when the file is
+    /// missing or cannot be decoded.
+    /// </summary>
+    /// <param name="key">Stored relative path of the original</param>
+    /// <param name="open">Opens the original (null when it is not on disk)</param>
+    Task<byte[]?> GetOrApplyAsync(string key, Func<Stream?> open);
 }

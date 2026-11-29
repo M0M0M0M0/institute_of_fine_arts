@@ -16,9 +16,6 @@ namespace InstituteOfFineArts.Web.Areas.Student.Controllers;
 [Route("student/submissions")]
 public class SubmissionsController : StudentBaseController
 {
-    /// <summary>Largest accepted request: 5 pictures of 10 MB plus 1 MB for the other fields (BR-17).</summary>
-    private const long MaxRequestBytes = 51 * 1024 * 1024; // 5 pictures × 10 MB + 1 MB of fields
-
     /// <summary>Submission service.</summary>
     private readonly ISubmissionService _submissions;
 
@@ -67,7 +64,6 @@ public class SubmissionsController : StudentBaseController
     /// <summary>Submits the entry, then opens its details.</summary>
     /// <param name="form">Form data (competitionId also comes from the query string)</param>
     [HttpPost("new")]
-    [RequestSizeLimit(MaxRequestBytes)]
     public async Task<IActionResult> Create(SubmissionFormVm form)
     {
         var me = User.GetProfileId();
@@ -163,7 +159,6 @@ public class SubmissionsController : StudentBaseController
     /// <param name="id">Submission id</param>
     /// <param name="form">Form data</param>
     [HttpPost("{id:long}/edit")]
-    [RequestSizeLimit(MaxRequestBytes)]
     public async Task<IActionResult> Edit(long id, SubmissionEditVm form)
     {
         var me = User.GetProfileId();

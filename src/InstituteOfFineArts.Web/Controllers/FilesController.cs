@@ -1,3 +1,4 @@
+using InstituteOfFineArts.Web.Infrastructure.FileStorage;
 using InstituteOfFineArts.Web.Infrastructure.Audit;
 using InstituteOfFineArts.Web.Infrastructure.Api;
 using InstituteOfFineArts.Web.Services.Interfaces;
@@ -27,7 +28,6 @@ namespace InstituteOfFineArts.Web.Controllers;
 public class FilesController : Controller
 {
     /// <summary>Content type of thumbnails, watermarked copies and older entries.</summary>
-    private const string JpegContentType = "image/jpeg";
 
     /// <summary>Finds images and checks permissions.</summary>
     private readonly IImageAccessService _access;
@@ -81,12 +81,11 @@ public class FilesController : Controller
         => await ServeAsync(await _access.GetCompetitionCoverAsync(id));
 
     /// <summary>
-    /// Streams the file with a FileStream (or a watermarked copy from memory), or 404 when not allowed / not on disk.
+    /// Streams the file (or its watermarked copy, ImageResponse), or 404 when not allowed / not on disk.
     /// </summary>
     private async Task<IActionResult> ServeAsync(ImageFile? image)
     {
-        var stream = image == null ? null : _storage.OpenRead(image.RelativePath);
-        if (image == null || stream == null)
+        if (image == null)
         {
             return NotFound();
         }
@@ -96,28 +95,6 @@ public class FilesController : Controller
         Response.Headers.CacheControl = image.IsPublic ? "private, max-age=3600" : "private, max-age=300";
         Response.Headers.Vary = "Cookie";
         Response.Headers.XContentTypeOptions = "nosniff";
-
-        // Watermarked copy (F-M13-02): built in memory; an undecodable file is never sent without the watermark
-        if (image.Watermark)
-        {
-            byte[]? watermarked;
-            await using (stream)
-            {
-                watermarked = await _watermark.ApplyAsync(stream);
-            }
-            if (watermarked == null)
-            {
-                return NotFound();
-            }
-            return image.DownloadName == null
-                ? File(watermarked, JpegContentType)
-                : File(watermarked, JpegContentType, image.DownloadName);
-        }
-
-        // File(...) disposes the stream after sending. With a download name the browser shows "Save as".
-        var type = image.ContentType ?? JpegContentType;
-        return image.DownloadName == null
-            ? File(stream, type)
-            : File(stream, type, image.DownloadName);
+        return await ImageResponse.CreateAsync(this, image, _storage, _watermark) ?? NotFound();
     }
 }

@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Caching.Memory;
+using InstituteOfFineArts.Web.Helpers;
 using InstituteOfFineArts.Web.Services.Interfaces;
 using SkiaSharp;
 
@@ -18,6 +20,13 @@ public class WatermarkService : IWatermarkService
     /// <summary>Share of the image diagonal covered by the text.</summary>
     private const float DiagonalShare = 0.7f;
 
+    /// <summary>
+    /// Finished watermarked copies by stored file (A6): a public picture is decoded once instead of on every request.
+    /// Stored files never change (a replaced picture gets a new file name), so an entry never goes stale.
+    /// At most about 200 MB in memory; the least used copies leave first.
+    /// </summary>
+    private static readonly MemoryCache Cache = new(new MemoryCacheOptions { SizeLimit = 200L * 1024 * 1024 });
+
     /// <summary>Logs images that cannot be decoded.</summary>
     private readonly ILogger<WatermarkService> _logger;
 
@@ -28,9 +37,29 @@ public class WatermarkService : IWatermarkService
     }
 
     /// <inheritdoc />
+    public async Task<byte[]?> GetOrApplyAsync(string key, Func<Stream?> open)
+    {
+        if (Cache.TryGetValue(key, out byte[]? cached))
+        {
+            return cached;
+        }
+        await using var stream = open();
+        if (stream == null)
+        {
+            return null;
+        }
+        var watermarked = await ApplyAsync(stream);
+        if (watermarked != null)
+        {
+            Cache.Set(key, watermarked, new MemoryCacheEntryOptions { Size = watermarked.Length, SlidingExpiration = TimeSpan.FromHours(6) });
+        }
+        return watermarked;
+    }
+
+    /// <inheritdoc />
     public async Task<byte[]?> ApplyAsync(Stream source)
     {
-        // SKCodec needs a seekable stream: copy the file into memory (images are at most 5 MB, BR-17)
+        // SKCodec needs a seekable stream: copy the file into memory (images are at most 10 MB and 40 MP, BR-17)
         using var buffer = new MemoryStream();
         await source.CopyToAsync(buffer);
         buffer.Position = 0;
@@ -43,7 +72,8 @@ public class WatermarkService : IWatermarkService
             _logger.LogWarning("Watermark skipped: the image could not be decoded");
             return null;
         }
-        using var bitmap = ApplyOrientation(decoded, codec.EncodedOrigin);
+        using var rotated = ImageOrientation.Rotated(decoded, codec.EncodedOrigin);
+        var bitmap = rotated ?? decoded;
 
         // 2. Draw the text on the bitmap
         DrawText(bitmap);
@@ -82,35 +112,5 @@ public class WatermarkService : IWatermarkService
         using var fill = new SKPaint { Color = new SKColor(255, 255, 255, 110), IsAntialias = true, Style = SKPaintStyle.Fill };
         canvas.DrawText(WatermarkText, 0, baseline, SKTextAlign.Center, font, outline);
         canvas.DrawText(WatermarkText, 0, baseline, SKTextAlign.Center, font, fill);
-    }
-
-    /// <summary>
-    /// Returns a copy rotated according to the EXIF origin (0°, 90°, 180°, 270°), as ThumbnailService does.
-    /// Mirrored origins are rare for photos and are kept as they are.
-    /// </summary>
-    private static SKBitmap ApplyOrientation(SKBitmap source, SKEncodedOrigin origin)
-    {
-        var degrees = origin switch
-        {
-            SKEncodedOrigin.RightTop => 90,
-            SKEncodedOrigin.BottomRight => 180,
-            SKEncodedOrigin.LeftBottom => 270,
-            _ => 0,
-        };
-        if (degrees == 0)
-        {
-            return source.Copy();
-        }
-
-        // Width and height swap for a quarter turn
-        var swap = degrees != 180;
-        var rotated = new SKBitmap(swap ? source.Height : source.Width, swap ? source.Width : source.Height);
-        using var canvas = new SKCanvas(rotated);
-        canvas.Translate(rotated.Width / 2f, rotated.Height / 2f);
-        canvas.RotateDegrees(degrees);
-        canvas.Translate(-source.Width / 2f, -source.Height / 2f);
-        using var image = SKImage.FromBitmap(source);
-        canvas.DrawImage(image, 0, 0, SKSamplingOptions.Default);
-        return rotated;
     }
 }

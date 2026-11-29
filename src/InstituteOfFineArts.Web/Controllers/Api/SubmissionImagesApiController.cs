@@ -1,3 +1,4 @@
+using InstituteOfFineArts.Web.Infrastructure.FileStorage;
 using InstituteOfFineArts.Web.Infrastructure.Audit;
 using InstituteOfFineArts.Web.Helpers;
 using InstituteOfFineArts.Web.Infrastructure.Api;
@@ -19,7 +20,6 @@ namespace InstituteOfFineArts.Web.Controllers.Api;
 public class SubmissionImagesApiController : ApiControllerBase
 {
     /// <summary>Content type of thumbnails, watermarked copies and older entries.</summary>
-    private const string JpegContentType = "image/jpeg";
 
     private readonly IImageAccessService _access;
     private readonly IFileStorageService _storage;
@@ -48,36 +48,16 @@ public class SubmissionImagesApiController : ApiControllerBase
     public async Task<IActionResult> Picture(long imageId, bool download = false, bool thumb = false)
         => await ServeAsync(await _access.GetPictureAsync(imageId, User, thumb && !download, download));
 
-    /// <summary>Streams the file (or a watermarked copy), or 404.</summary>
+    /// <summary>Streams the file (or its watermarked copy, ImageResponse), or 404.</summary>
     private async Task<IActionResult> ServeAsync(ImageFile? image)
     {
-        var stream = image == null ? null : _storage.OpenRead(image.RelativePath);
-        if (image == null || stream == null)
+        if (image == null)
         {
             return Problem(StatusCodes.Status404NotFound, "Image not found.");
         }
-
         Response.Headers.CacheControl = "private, max-age=300";
         Response.Headers.XContentTypeOptions = "nosniff";
-
-        if (image.Watermark)
-        {
-            byte[]? watermarked;
-            await using (stream)
-            {
-                watermarked = await _watermark.ApplyAsync(stream);
-            }
-            if (watermarked == null)
-            {
-                return Problem(StatusCodes.Status404NotFound, "Image not found.");
-            }
-            return image.DownloadName == null
-                ? File(watermarked, JpegContentType)
-                : File(watermarked, JpegContentType, image.DownloadName);
-        }
-        var type = image.ContentType ?? JpegContentType;
-        return image.DownloadName == null
-            ? File(stream, type)
-            : File(stream, type, image.DownloadName);
+        return await ImageResponse.CreateAsync(this, image, _storage, _watermark)
+               ?? Problem(StatusCodes.Status404NotFound, "Image not found.");
     }
 }

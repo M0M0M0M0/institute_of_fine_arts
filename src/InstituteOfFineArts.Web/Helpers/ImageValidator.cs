@@ -24,6 +24,12 @@ public static class ImageValidator
     /// <summary>Shortest side below which the user is warned that the picture may look blurry.</summary>
     public const int RecommendedMinSide = 600;
 
+    /// <summary>
+    /// Largest picture accepted, in pixels (40 megapixels, e.g. 8000×5000). Memory to decode depends on the pixels,
+    /// not on the file size: a 5 MB PNG of 30000×30000 px would need 3.6 GB and could bring the server down (A6).
+    /// </summary>
+    public const long MaxPixels = 40_000_000;
+
     /// <summary>No file chosen.</summary>
     public const string MissingMessage = "Please choose an image file.";
 
@@ -86,12 +92,22 @@ public static class ImageValidator
         var width = codec.Info.Width;
         var height = codec.Info.Height;
 
-        // 6. Small images are accepted but the user is told they may look blurry
+        // 6. Not more pixels than the server can safely decode
+        if ((long)width * height > MaxPixels)
+        {
+            return new ImageCheckResult(false, TooManyPixelsMessage(width, height));
+        }
+
+        // 7. Small images are accepted but the user is told they may look blurry
         string? warning = Math.Min(width, height) < RecommendedMinSide
             ? $"The image is {width}×{height} px. At least {RecommendedMinSide} px on the shortest side is recommended."
             : null;
         return new ImageCheckResult(true, null, width, height, warning, format.ContentType, format.Extension);
     }
+
+    /// <summary>Error for a picture with more than <see cref="MaxPixels"/> pixels.</summary>
+    public static string TooManyPixelsMessage(int width, int height)
+        => $"The image is {width}×{height} px. Images may have at most {MaxPixels / 1_000_000} megapixels (e.g. 8000×5000 px).";
 
     /// <summary>"Images must be 10 MB or smaller."</summary>
     public static string TooLargeMessage(long maxBytes)

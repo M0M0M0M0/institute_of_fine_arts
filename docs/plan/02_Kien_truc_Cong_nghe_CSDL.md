@@ -1281,7 +1281,7 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET /xxx/new
   // Cấu hình lưu ảnh bằng File I/O
   "Upload": {
     "RootPath": "uploads",
-    "MaxFileSizeBytes": 5242880,
+    "MaxFileSizeBytes": 10485760,      // 10 MB mỗi ảnh (BR-17); tối đa 40 megapixel (ImageValidator.MaxPixels)
     "ThumbnailWidth": 400
   },
   "Logging": { "LogLevel": { "Default": "Information", "Microsoft.AspNetCore": "Warning" } },

@@ -302,6 +302,12 @@ public class SubmissionService : ISubmissionService
             _db.SubmissionImages.Add(row);
         }
         _db.SubmissionImages.RemoveRange(removed.Where(r => r.Id != 0));
+        // A picture row made just above for an older entry and replaced at once was never saved: forget it, otherwise
+        // it would be inserted pointing to a file deleted after the save (review C2)
+        foreach (var unsaved in removed.Where(r => r.Id == 0))
+        {
+            _db.Entry(unsaved).State = EntityState.Detached;
+        }
 
         // Cover: the chosen picture, else the current cover if kept, else the first picture left
         var all = kept.Concat(added).ToList();

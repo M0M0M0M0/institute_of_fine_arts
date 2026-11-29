@@ -39,7 +39,8 @@ public sealed class FcmPushSender : IPushSender
             var credential = CredentialFactory.FromFile<ServiceAccountCredential>(fullPath).ToGoogleCredential();
             var app = FirebaseApp.GetInstance(AppName) ?? FirebaseApp.Create(new AppOptions { Credential = credential }, AppName);
             _messaging = FirebaseMessaging.GetMessaging(app);
-            _logger.LogInformation("Push notifications are on (Firebase project {Project})", app.Options.ProjectId);
+            _logger.LogInformation("Push notifications are on (Firebase project {Project})",
+                app.Options.ProjectId ?? (credential.UnderlyingCredential as ServiceAccountCredential)?.ProjectId);
         }
         catch (Exception ex)
         {
