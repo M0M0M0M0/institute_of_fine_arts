@@ -94,10 +94,9 @@ public class SubmissionImagePolicyTests
         Assert.True(SubmissionImagePolicy.CanDownload(entry, User(RoleNames.Student, OwnerId)));
     }
 
-    /// <summary>Another student, a guest and the admin cannot see an image that is not public.</summary>
+    /// <summary>Another student and a guest cannot see an image that is not public.</summary>
     [Theory]
     [InlineData(RoleNames.Student, 11L)]
-    [InlineData(RoleNames.Admin, 1L)]
     [InlineData(null, null)]
     public void Others_PrivateImage_Denied(string? role, long? profileId)
     {
@@ -122,10 +121,22 @@ public class SubmissionImagePolicyTests
     {
         var entry = Entry(CompetitionStatus.GRADED, rating, awarded);
         Assert.True(SubmissionImagePolicy.IsPublic(entry));
-        foreach (var user in new[] { User(null), User(RoleNames.Student, 11), User(RoleNames.Admin, 1) })
+        foreach (var user in new[] { User(null), User(RoleNames.Student, 11) })
         {
             Assert.True(SubmissionImagePolicy.CanView(entry, user));
             Assert.False(SubmissionImagePolicy.CanDownload(entry, user));
+        }
+    }
+
+    /// <summary>Review B15 (29/11/2026): the administrator views and downloads every image, like staff (each opening is logged).</summary>
+    [Fact]
+    public void Admin_FullAccess()
+    {
+        var admin = User(RoleNames.Admin, 1);
+        foreach (var entry in new[] { Entry(CompetitionStatus.ONGOING), Entry(CompetitionStatus.CLOSED, Rating.BEST), Entry(CompetitionStatus.GRADED, Rating.GOOD) })
+        {
+            Assert.True(SubmissionImagePolicy.CanView(entry, admin));
+            Assert.True(SubmissionImagePolicy.CanDownload(entry, admin));
         }
     }
 

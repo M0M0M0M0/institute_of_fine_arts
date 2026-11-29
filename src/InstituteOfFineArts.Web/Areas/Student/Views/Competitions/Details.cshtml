@@ -73,6 +73,10 @@
             </p>
             <a href="/student/submissions/@mine.Id" class="btn btn-outline-primary"><i class="bi bi-image" aria-hidden="true"></i>Open my entry</a>
         }
+        else if (Model.Status == CompetitionStatus.ONGOING && Model.NotStudying)
+        {
+            <p class="text-muted">Only students who are currently studying can submit a new entry. Please contact the office if your enrollment status is wrong.</p>
+        }
         else if (Model.CanSubmit)
         {
             <p>You have not submitted an entry yet.</p>

@@ -85,6 +85,26 @@ public class StudentCompetitionServiceTests
         Assert.True(vm.CanSubmit);
     }
 
+    /// <summary>BR-04 (review B15): a student who is not studying sees no submit link, and why.</summary>
+    [Fact]
+    public async Task Details_NotStudying_CannotSubmit()
+    {
+        using var db = CreateDb();
+        db.StudentProfiles.Add(new StudentProfile
+        {
+            Id = Me, StudentCode = "HV0001", EnrollmentDate = new DateOnly(2025, 9, 1), CourseName = "Painting",
+            EnrollmentStatus = EnrollmentStatus.SUSPENDED,
+            Account = new Account { Username = "student01", FullName = "Nguyen Van An", Email = "st@ifa.local", Role = Role.STUDENT, PasswordHash = "x" },
+        });
+        db.SaveChanges();
+        var c = Add(db, "Colors of Autumn", -10, 10, CompetitionStatus.UPCOMING, Other);
+
+        var vm = await new StudentCompetitionService(db).GetDetailsAsync(c.Id, Me);
+
+        Assert.False(vm.CanSubmit);
+        Assert.True(vm.NotStudying);
+    }
+
     /// <summary>Details after submitting: own entry shown, no submit link.</summary>
     [Fact]
     public async Task Details_AlreadySubmitted_CannotSubmit()

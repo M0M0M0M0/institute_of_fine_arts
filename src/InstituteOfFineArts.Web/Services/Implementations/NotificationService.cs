@@ -440,9 +440,12 @@ public class NotificationService : INotificationService
             EntryLink(entryId), sendEmail: true);
     });
 
-    /// <summary>account.id of every active student.</summary>
+    /// <summary>account.id of every active student who is studying (the ones who may submit, BR-04).</summary>
     private IQueryable<long> ActiveStudentAccountIds()
-        => _db.Accounts.AsNoTracking().Where(a => a.Role == Role.STUDENT && a.Active).Select(a => a.Id);
+        => _db.Accounts.AsNoTracking()
+            .Where(a => a.Role == Role.STUDENT && a.Active && a.StudentProfile != null
+                        && a.StudentProfile.EnrollmentStatus == EnrollmentStatus.STUDYING)
+            .Select(a => a.Id);
 
     /// <summary>Data of an exhibition entry needed by the messages, or null when it does not exist.</summary>
     private Task<EntryInfo?> EntryAsync(long entryId)

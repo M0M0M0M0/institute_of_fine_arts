@@ -1,0 +1,167 @@
+@model InstituteOfFineArts.Web.ViewModels.Staff.Submissions.SubmissionDetailsVm
+@using InstituteOfFineArts.Web.Helpers
+@*
+    Admin – submission details, read only (/admin/submissions/{id}, review B15, decided 29/11/2026): painting +
+    download, texts, student, competition, result, the jury's score sheet, award and exhibitions, and the entry's
+    history. For complaints and corrections; corrections themselves are made on "Published results". Every opening is
+    written to the activity log (BR-48). Same markup as the staff page, without its links and forms.
+*@
+@{
+    ViewData["Title"] = Model.Title;
+    var awarded = Model.Award != null || Model.Evaluation?.Rating == Rating.BEST;
+}
+
+<div class="page-head">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Results" asp-action="Index">Published results</a></li>
+                <li class="breadcrumb-item">@Model.CompetitionCode</li>
+                <li class="breadcrumb-item active" aria-current="page">Entry</li>
+            </ol>
+        </nav>
+        <h1>@Model.Title</h1>
+        <p class="page-sub d-flex flex-wrap align-items-center gap-2">
+            <span>@Model.CompetitionCode – @Model.CompetitionTitle</span>
+            <partial name="~/Areas/Staff/Views/Competitions/_Status.cshtml" model="Model.CompetitionStatus" />
+        </p>
+    </div>
+    <div class="page-actions">
+    </div>
+</div>
+<partial name="_Alerts" />
+
+<div class="artwork-stage">
+    <figure class="artwork @(awarded ? "is-awarded" : "") m-0">
+        @* 1 to 5 pictures of the artwork (BR-18); the download button follows the picture shown *@
+        @{ var entryImages = new InstituteOfFineArts.Web.ViewModels.Common.EntryImagesVm(Model.Id, Model.ImageIds, $"{Model.Title} – {Model.StudentName}", true); }
+        <partial name="_EntryImages" model="entryImages" />
+        <figcaption class="mt-2 text-muted small">
+            @(Model.ImageIds.Count > 1 ? $"{Model.ImageIds.Count} pictures · cover: " : "")@Model.OriginalFileName, @((Model.FileSize / 1024.0).ToString("#,##0")) KB
+        </figcaption>
+    </figure>
+
+    <div>
+        <div class="wall-label wall-label-long">
+            <span class="wl-title">@Model.Title</span>
+            <span class="wl-artist">@Model.StudentName (@Model.StudentCode)</span>
+            <span class="wl-meta">@Model.CompetitionTitle</span>
+            <span class="wl-state">
+                @if (Model.Evaluation is { } ev)
+                {
+                    <span class="tag tag-@ev.Rating">@ev.Rating</span>
+                }
+                @if (Model.Award is { } aw)
+                {
+                    <span class="tag tag-award"><i class="bi bi-award-fill" aria-hidden="true"></i>@aw.AwardName</span>
+                }
+                @if (Model.IsLate)
+                {
+                    <span class="tag tag-DISQUALIFIED tag-plain" id="late-badge"><i class="bi bi-clock-history" aria-hidden="true"></i>Late entry</span>
+                }
+            </span>
+        </div>
+
+        <dl class="details mt-3">
+            <dt>Student</dt>
+            <dd>@Model.StudentName (@Model.StudentCode)</dd>
+            <dt>Submitted</dt>
+            <dd class="num">@Model.SubmittedAt.ToString("dd MMM yyyy HH:mm")</dd>
+            <dt>Deadline</dt>
+            <dd class="num">@Model.CompetitionEndDate.ToString("dd MMM yyyy"), 23:59:59</dd>
+            @if (Model.UpdatedAt is { } updated)
+            {
+                <dt>Last modified</dt>
+                <dd class="num">@updated.ToString("dd MMM yyyy HH:mm")</dd>
+            }
+        </dl>
+
+        @* .artwork-text keeps the student's line breaks (pre-line); Razor still encodes the text (no HTML/XSS, TC-M07-06) *@
+        <h2 class="h3">@Model.TextType</h2>
+        @RichText.Show(Model.TextContent, cssClass: "artwork-text")
+
+        <h2 class="h3">Description</h2>
+        @RichText.Show(Model.Description)
+    </div>
+</div>
+
+<section class="section" aria-labelledby="evaluation-title">
+    <div class="section-head">
+        <h2 id="evaluation-title">Evaluation</h2>
+    </div>
+    @if (Model.Evaluation is { } e)
+    {
+        <div id="evaluation">
+            <p class="d-flex flex-wrap align-items-center gap-2"><span class="tag tag-@e.Rating">@e.Rating</span> <span class="text-muted small">by @e.EvaluatorName, @e.EvaluatedAt.ToString("dd MMM yyyy HH:mm")</span></p>
+            <dl class="details">
+                <dt>Positive points</dt>
+                <dd>@RichText.Show(e.PositivePoints)</dd>
+                <dt>Negative points</dt>
+                <dd>@RichText.Show(e.NegativePoints)</dd>
+                <dt>Improvement areas</dt>
+                <dd>@RichText.Show(e.ImprovementAreas)</dd>
+            </dl>
+        </div>
+    }
+    else
+    {
+        <p class="text-muted">Not evaluated yet. @(Model.CanEvaluate ? "The teachers are grading this competition." : "")</p>
+    }
+</section>
+
+@if (ViewBag.ScoreSheet is InstituteOfFineArts.Web.ViewModels.Staff.Evaluations.ScoreSheetVm sheet && !sheet.Legacy)
+{
+    <section class="section" aria-labelledby="sheet-title">
+        <div class="section-head"><h2 id="sheet-title">Score sheet of the jury</h2></div>
+        <partial name="_ScoreSheet" model="sheet" />
+    </section>
+}
+
+@if (Model.DisqualifiedReason != null)
+{
+    <div class="alert alert-warning" id="disqualified-later">
+        <i class="bi bi-slash-circle me-1" aria-hidden="true"></i>Disqualified after the results were published: @Model.DisqualifiedReason
+    </div>
+}
+
+<section class="section" aria-labelledby="award-title">
+    <div class="section-head"><h2 id="award-title">Award</h2></div>
+    @if (Model.Award is { } a)
+    {
+        <p id="award" class="award-line">
+            <span class="tag tag-award"><i class="bi bi-award-fill" aria-hidden="true"></i>@a.AwardName</span>
+            <span>(rank @a.Rank, <span class="num">@a.PrizeValue.ToString("$#,##0.00")</span>), given @a.IssuedDate.ToString("dd MMM yyyy")</span>
+            @if (a.Remarks != null)
+            {
+                <br /><span class="text-muted">@RichText.Excerpt(a.Remarks, 500)</span>
+            }
+        </p>
+    }
+    else
+    {
+        <p class="text-muted">No award.</p>
+    }
+</section>
+
+<section class="section" aria-labelledby="exhibitions-title">
+    <div class="section-head"><h2 id="exhibitions-title">Exhibitions</h2></div>
+    @if (Model.ExhibitionEntries.Count == 0)
+    {
+        <p class="text-muted">Not sent to any exhibition.</p>
+    }
+    else
+    {
+        <partial name="~/Areas/Staff/Views/StudentHistory/_ExhibitionEntries.cshtml" model="Model.ExhibitionEntries" />
+    }
+</section>
+
+@* History of this object (audit log): who did what and when *@
+@if (ViewBag.History is InstituteOfFineArts.Web.ViewModels.Admin.AuditLog.HistoryVm history)
+{
+    <partial name="_History" model="history" />
+}
+
+@if (Model.CompetitionStatus == CompetitionStatus.GRADED)
+{
+    <p class="mt-4"><a asp-controller="Results" asp-action="Details" asp-route-id="@Model.CompetitionId" class="btn btn-link px-0"><i class="bi bi-arrow-left" aria-hidden="true"></i>Published results of this competition</a></p>
+}

@@ -33,7 +33,7 @@
                 @foreach (var e in Model.Entries)
                 {
                     <tr>
-                        <td class="row-title">@e.Title</td>
+                        <td class="row-title"><a asp-controller="Submissions" asp-action="Details" asp-route-id="@e.SubmissionId">@e.Title</a></td>
                         <td>@e.StudentName <span class="text-muted small">(@e.StudentCode)</span></td>
                         <td>
                             @if (e.Rating is { } rating)

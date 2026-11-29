@@ -220,6 +220,33 @@ public sealed class SubmissionServiceTests : IDisposable
         Assert.Equal(2, await db.Submissions.CountAsync());
     }
 
+    /// <summary>
+    /// BR-04 (review B15, decided 29/11/2026): a student who is not STUDYING (suspended, dropped out, graduated) cannot
+    /// start a new entry.
+    /// </summary>
+    [Theory]
+    [InlineData(EnrollmentStatus.SUSPENDED)]
+    [InlineData(EnrollmentStatus.DROPPED)]
+    [InlineData(EnrollmentStatus.GRADUATED)]
+    public async Task Create_NotStudying_Refused(EnrollmentStatus status)
+    {
+        using var db = CreateDb();
+        db.StudentProfiles.Add(new StudentProfile
+        {
+            Id = Me, StudentCode = "HV0001", EnrollmentDate = new DateOnly(2025, 9, 1), CourseName = "Painting", EnrollmentStatus = status,
+            Account = new Account { Username = "student01", FullName = "Nguyen Van An", Email = "st@ifa.local", Role = Role.STUDENT, PasswordHash = "x" },
+        });
+        db.SaveChanges();
+        var c = AddCompetition(db, "Colors of Autumn", -10, 10);
+
+        var ex = await Assert.ThrowsAsync<BusinessException>(() => Service(db).CreateAsync(Form(c.Id), Me));
+        var form = await Assert.ThrowsAsync<BusinessException>(() => Service(db).GetNewFormAsync(c.Id, Me));
+
+        Assert.Equal(SubmissionService.NotStudyingMessage, ex.Message);
+        Assert.Equal(SubmissionService.NotStudyingMessage, form.Message);
+        Assert.Empty(db.Submissions);
+    }
+
     /// <summary>TC-M06-03/04/06: PNG, fake JPEG and empty file → BusinessException on Image; no row, no file.</summary>
     [Theory]
     [InlineData("png")]

@@ -1043,7 +1043,7 @@ Các báo cáo khác: số bài nộp theo cuộc thi; phân bố xếp loại; 
 | Chính sách mật khẩu | ≥ 8 ký tự, có chữ và số (BR-02; `[RegularExpression]` trong `StaffFormVm/StudentFormVm`) |
 | Sau đăng nhập | Chuyển trang theo vai trò: ADMIN→`/admin`, STAFF→`/staff`, TEACHER→`/teacher`, STUDENT→`/student`; cập nhật `last_login_at`; ghi nhật ký đăng nhập (cả đăng nhập sai, cả từ app) |
 | Phân quyền | `[Authorize(Roles = "STAFF")]` đặt ở **base controller của từng Area** (ví dụ `StaffBaseController`); trang công khai dùng `[AllowAnonymous]` |
-| Phân quyền theo dữ liệu (ownership) | Học viên chỉ xem/sửa **bài của chính mình**: Service so sánh `submission.Student.AccountId == User.GetAccountId()`, sai → trả 403 (`Forbid()`). Không tin Id trên URL |
+| Phân quyền theo dữ liệu (ownership) | Học viên chỉ xem/sửa **bài của chính mình**: Service so sánh chủ bài với hồ sơ của người đăng nhập, sai → trả **404** như bài không tồn tại (BR-20, không lộ là bài có tồn tại). Giáo viên ngoài ban giám khảo cũng nhận 404. Không tin Id trên URL |
 | Anti-forgery (CSRF) | Bật toàn cục: `options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute())`; form dùng Tag Helper `asp-action` tự chèn token |
 | Cookie | `HttpOnly`, `SameSite=Lax`, hết hạn sau **30 phút** không hoạt động (`SlidingExpiration = true`) |
 | Ghi nhớ đăng nhập | Tùy chọn (checkbox, cookie 7 ngày) |
@@ -1057,7 +1057,7 @@ Các báo cáo khác: số bài nộp theo cuộc thi; phân bố xếp loại; 
 |---|:-:|:-:|:-:|:-:|:-:|
 | `/`, `/competitions/**`, `/winners/**`, `/exhibitions/**` (trang công khai) | ✔ | ✔ | ✔ | ✔ | ✔ |
 | `/login`, `/css/**`, `/js/**`, `/img/**`, `/lib/**`, `/error/**` | ✔ | ✔ | ✔ | ✔ | ✔ |
-| `/files/**` (ảnh – kiểm tra quyền chi tiết trong Service) | ✔* | ✔* | ✔ | ✔ | ✔ |
+| `/files/**` (ảnh – kiểm tra quyền chi tiết trong `SubmissionImagePolicy`) | ✔* | ✔* | ✔ | ✔* | ✔ |
 | `/profile/**` (hồ sơ cá nhân, đổi mật khẩu) | | ✔ | ✔ | ✔ | ✔ |
 | `/student/**` | | ✔ | | | |
 | `/staff/**` | | | ✔ | | |

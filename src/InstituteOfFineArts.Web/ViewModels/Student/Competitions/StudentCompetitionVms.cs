@@ -76,8 +76,11 @@ public class StudentCompetitionDetailsVm
     /// <summary>The signed-in student's entry, or null when not submitted.</summary>
     public StudentOwnSubmissionVm? MySubmission { get; set; }
 
-    /// <summary>"Submit an entry" is shown: the competition is ONGOING and the student has not submitted yet (BR-13, BR-15).</summary>
+    /// <summary>"Submit an entry" is shown: the competition is ONGOING, the student has not submitted yet and is studying (BR-13, BR-15, BR-04).</summary>
     public bool CanSubmit { get; set; }
+
+    /// <summary>The student is not STUDYING (suspended, dropped out or graduated): no new entries (BR-04, review B15).</summary>
+    public bool NotStudying { get; set; }
 }
 
 /// <summary>One defined award as shown to students.</summary>

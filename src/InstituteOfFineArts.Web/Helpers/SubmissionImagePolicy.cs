@@ -7,11 +7,13 @@ namespace InstituteOfFineArts.Web.Helpers;
 
 /// <summary>
 /// Who may see or download the image of a submission (BR-20, role matrix in docs/plan/01 section 3):
-/// STAFF: every image, view + download (they run the competitions and help the students, also while it is open).
+/// STAFF and ADMIN: every image, view + download (staff run the competitions and help the students, also while it is
+/// open; the administrator handles complaints and corrections – review B15, decided 29/11/2026). Every opening or
+/// download by staff, a teacher or the administrator is written to the activity log (BR-48).
 /// TEACHER: every image of a competition they judge whose submission period is over (CLOSED or GRADED), view +
 /// download; otherwise only what is public, so no painting leaks to the jury before the deadline.
 /// STUDENT: own images, view + download.
-/// Everyone else (GUEST, other students, ADMIN): only public images – BEST or awarded entries of a GRADED
+/// Everyone else (GUEST, other students): only public images – BEST or awarded entries of a GRADED
 /// competition – view only.
 /// The submission must be loaded with Competition, Evaluation and AwardIssued.
 /// </summary>
@@ -35,14 +37,14 @@ public static class SubmissionImagePolicy
     public static bool CanDownload(Submission submission, ClaimsPrincipal user)
         => HasFullAccess(submission, user);
 
-    /// <summary>Staff see everything, teachers everything once the competition is closed, a student their own submissions.</summary>
+    /// <summary>Staff and the administrator see everything, teachers everything once the competition is closed, a student their own submissions.</summary>
     private static bool HasFullAccess(Submission submission, ClaimsPrincipal user)
     {
         if (user.Identity?.IsAuthenticated != true)
         {
             return false;
         }
-        if (user.IsInRole(RoleNames.Staff))
+        if (user.IsInRole(RoleNames.Staff) || user.IsInRole(RoleNames.Admin))
         {
             return true;
         }

@@ -27,6 +27,12 @@ public class SubmissionService : ISubmissionService
     /// <summary>Message for a second entry in the same competition (BR-15, docs/plan/04 TC-M06 note).</summary>
     public const string AlreadySubmittedMessage = "You have already submitted to this competition. Use Edit instead.";
 
+    /// <summary>
+    /// Message when a student who is not studying (SUSPENDED, DROPPED, GRADUATED) tries a new entry (BR-04, review B15,
+    /// decided 29/11/2026). Entries submitted before keep being graded, awarded and sold.
+    /// </summary>
+    public const string NotStudyingMessage = "Only students who are currently studying can submit a new entry. Please contact the office.";
+
     /// <summary>Database access.</summary>
     private readonly AppDbContext _db;
 
@@ -370,6 +376,12 @@ public class SubmissionService : ISubmissionService
         var competition = await _db.Competitions.AsNoTracking().FirstOrDefaultAsync(c => c.Id == competitionId)
                           ?? throw new NotFoundException($"Competition {competitionId} was not found.");
         EnsureOpen(competition);
+
+        // BR-04 (review B15): only a student who is studying sends a new entry
+        if (await _db.StudentProfiles.AnyAsync(p => p.Id == studentProfileId && p.EnrollmentStatus != EnrollmentStatus.STUDYING))
+        {
+            throw new BusinessException(NotStudyingMessage);
+        }
         if (await HasSubmittedAsync(competitionId, studentProfileId))
         {
             throw new BusinessException(AlreadySubmittedMessage);

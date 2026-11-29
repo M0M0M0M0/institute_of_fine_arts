@@ -348,6 +348,24 @@ public class CompetitionReportServiceTests
         Assert.Equal(new[] { "CT-C" }, later.Rows.Select(r => r.Code));
     }
 
+    /// <summary>
+    /// Review B15 (29/11/2026): an "active student" is also STUDYING – a graduated student leaves the denominator and the
+    /// BR-12 list.
+    /// </summary>
+    [Fact]
+    public async Task Rpt02_OnlyStudyingStudentsCount()
+    {
+        var data = CreateData();
+        var dung = data.Db.StudentProfiles.Single(p => p.StudentCode == "HV0004");
+        dung.EnrollmentStatus = EnrollmentStatus.GRADUATED;
+        data.Db.SaveChanges();
+
+        var result = await Service(data).GetParticipationAsync(new Rpt02FilterVm { NotSubmittedCompetitionId = data.C.Id }, Today);
+
+        Assert.Equal(3, result.ActiveStudents);
+        Assert.Equal(new[] { "HV0001", "HV0002", "HV0003" }, result.NotSubmitted!.Students.Select(s => s.StudentCode));
+    }
+
     /// <summary>BR-12: active students without an entry, by student code; locked students are left out.</summary>
     [Fact]
     public async Task Rpt02_NotSubmittedList()

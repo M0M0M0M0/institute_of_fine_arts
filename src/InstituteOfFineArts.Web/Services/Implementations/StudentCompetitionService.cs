@@ -76,6 +76,7 @@ public class StudentCompetitionService : IStudentCompetitionService
             .Where(s => s.CompetitionId == competitionId && s.StudentId == studentProfileId)
             .Select(s => new StudentOwnSubmissionVm(s.Id, s.Title, s.SubmittedAt))
             .FirstOrDefaultAsync();
+        var studying = !await _db.StudentProfiles.AnyAsync(p => p.Id == studentProfileId && p.EnrollmentStatus != EnrollmentStatus.STUDYING);
 
         return new StudentCompetitionDetailsVm
         {
@@ -92,8 +93,9 @@ public class StudentCompetitionService : IStudentCompetitionService
                 .Select(a => new StudentAwardVm(a.AwardName, a.Rank, a.PrizeValue, a.Quantity, a.PrizeDescription))
                 .ToList(),
             MySubmission = mine,
-            // Entries only while ONGOING (BR-13) and only one per student (BR-15)
-            CanSubmit = status == CompetitionStatus.ONGOING && mine == null,
+            // Entries only while ONGOING (BR-13), only one per student (BR-15), only while studying (BR-04)
+            CanSubmit = status == CompetitionStatus.ONGOING && mine == null && studying,
+            NotStudying = !studying,
         };
     }
 }

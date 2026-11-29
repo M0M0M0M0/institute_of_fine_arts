@@ -14,9 +14,10 @@ namespace InstituteOfFineArts.Web.Services.Implementations;
 /// Every query is AsNoTracking with a projection. Submitted date ranges include both days: from 00:00 of From to
 /// 23:59:59 of To (TC-M10-02); From after To is refused (TC-M10-03). Totals are calculated on the whole result,
 /// the rows are capped at <see cref="MaxRows"/> so a printed report stays reasonable.
-/// Decision: an "active student" is a student whose account is not locked (account.active = 1); RPT-02 counts
-/// participation as the distinct active students with an entry divided by the active students, so it never
-/// exceeds 100% and matches the BR-12 list of active students who have not submitted.
+/// Decision (review B15, 29/11/2026): an "active student" is a student whose account is not locked
+/// (account.active = 1) and who is STUDYING – the students who may submit (BR-04). RPT-02 counts participation as the
+/// distinct active students with an entry divided by the active students, so it never exceeds 100% and matches the
+/// BR-12 list of active students who have not submitted.
 /// </summary>
 public class CompetitionReportService : ICompetitionReportService
 {
@@ -130,7 +131,7 @@ public class CompetitionReportService : ICompetitionReportService
             .ToListAsync();
 
         // Active students today (same number in every row)
-        var activeStudents = await _db.StudentProfiles.CountAsync(p => p.Account.Active);
+        var activeStudents = await _db.StudentProfiles.CountAsync(p => p.Account.Active && p.EnrollmentStatus == EnrollmentStatus.STUDYING);
 
         // One small row per entry of these competitions; grouped in memory (a few hundred rows at most)
         var ids = competitions.Select(c => c.Id).ToList();
@@ -140,7 +141,7 @@ public class CompetitionReportService : ICompetitionReportService
             {
                 s.CompetitionId,
                 s.StudentId,
-                s.Student.Account.Active,
+                Active = s.Student.Account.Active && s.Student.EnrollmentStatus == EnrollmentStatus.STUDYING,
                 Rating = s.Evaluation != null ? (Rating?)s.Evaluation.Rating : null,
             })
             .ToListAsync();
@@ -351,7 +352,8 @@ public class CompetitionReportService : ICompetitionReportService
             ?? throw new BusinessException(ChooseCompetitionMessage, nameof(Rpt02FilterVm.NotSubmittedCompetitionId));
 
         var students = await _db.StudentProfiles.AsNoTracking()
-            .Where(p => p.Account.Active && !p.Submissions.Any(s => s.CompetitionId == competitionId))
+            .Where(p => p.Account.Active && p.EnrollmentStatus == EnrollmentStatus.STUDYING
+                        && !p.Submissions.Any(s => s.CompetitionId == competitionId))
             .OrderBy(p => p.StudentCode)
             .Select(p => new Rpt02StudentRowVm
             {

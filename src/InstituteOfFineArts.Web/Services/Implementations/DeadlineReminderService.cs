@@ -55,9 +55,11 @@ public class DeadlineReminderService : IDeadlineReminderService
         {
             var link = NotificationService.CompetitionLink(c.Id);
 
-            // Active students without an entry in this competition and not reminded about it yet
+            // Active, studying students (the ones who may submit, BR-04) without an entry in this competition and not
+            // reminded about it yet
             var students = await _db.Accounts.AsNoTracking()
                 .Where(a => a.Role == Role.STUDENT && a.Active && a.StudentProfile != null
+                    && a.StudentProfile.EnrollmentStatus == EnrollmentStatus.STUDYING
                     && !a.StudentProfile.Submissions.Any(s => s.CompetitionId == c.Id)
                     && !_db.Notifications.Any(n => n.AccountId == a.Id
                         && n.Title == NotificationService.DeadlineReminderTitle && n.Link == link))

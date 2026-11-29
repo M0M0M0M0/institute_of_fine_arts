@@ -308,7 +308,7 @@ public class EvaluationService : IEvaluationService
         {
             RoleNames.Student => graded && viewer.ProfileId == data.StudentId,
             RoleNames.Teacher => graded && await _db.CompetitionJudges.AnyAsync(j => j.CompetitionId == data.Competition.Id && j.JudgeId == viewer.ProfileId),
-            RoleNames.Staff => graded || data.Complete,
+            RoleNames.Staff or RoleNames.Admin => graded || data.Complete,
             _ => false,
         };
         return allowed ? await BuildScoreSheetAsync(submissionId, data.Competition.Id, await CriteriaAsync(data.Competition.Id)) : null;
