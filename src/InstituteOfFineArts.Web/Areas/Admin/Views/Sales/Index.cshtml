@@ -1,0 +1,58 @@
+@model IReadOnlyList<InstituteOfFineArts.Web.ViewModels.Staff.ExhibitionEntries.VoidableSaleVm>
+@*
+    Admin – void a sale (/admin/sales, review B14): the sales not yet paid to the student. Voiding one needs a reason and a
+    confirmation; the painting goes back to Accepted (exhibition still running) or Unsold (ended), the sale price, date
+    and buyer are cleared, and the student is told. A sale already paid to the student is not listed and cannot be voided.
+*@
+@{
+    ViewData["Title"] = "Void a sale";
+}
+<div class="page-head">
+    <div>
+        <h1>Void a sale</h1>
+        <p class="page-sub">For a sale entered by mistake or a painting the buyer gave back, before the money is paid to the student.</p>
+    </div>
+</div>
+<partial name="_Alerts" />
+
+@if (Model.Count == 0)
+{
+    <div class="empty">
+        <i class="bi bi-receipt" aria-hidden="true"></i>
+        <p>No sale is waiting for its payment to the student.</p>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Painting</th><th>Student</th><th>Exhibition</th><th>Buyer</th><th class="text-end">Price</th><th>Sold</th><th><span class="visually-hidden">Actions</span></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model)
+                {
+                    <tr>
+                        <td class="row-title">@s.Title</td>
+                        <td>@s.StudentName <span class="text-muted small">(@s.StudentCode)</span></td>
+                        <td>@s.ExhibitionName</td>
+                        <td>@(s.CustomerName ?? "–")</td>
+                        <td class="text-end money">@s.SoldPrice.ToString("$#,##0.00")</td>
+                        <td class="num">@(s.SoldDate?.ToString("dd MMM yyyy") ?? "–")</td>
+                        <td>
+                            <details>
+                                <summary class="btn btn-sm btn-outline-danger text-nowrap">Void sale</summary>
+                                <form asp-action="Void" asp-route-entryId="@s.EntryId" method="post" class="mt-2"
+                                      data-confirm="Void the sale of &quot;@s.Title&quot;? The student is told." data-confirm-ok="Void sale">
+                                    <label class="form-label small" for="reason-@s.EntryId">Reason</label>
+                                    <textarea class="form-control form-control-sm" id="reason-@s.EntryId" name="reason" rows="2" maxlength="300" required></textarea>
+                                    <button type="submit" class="btn btn-sm btn-danger mt-2">Void sale</button>
+                                </form>
+                            </details>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

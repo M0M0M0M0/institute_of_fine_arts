@@ -17,7 +17,7 @@ public class ExhibitionEntryConfiguration : IEntityTypeConfiguration<ExhibitionE
         // Money, status and sale rules (BR-41, BR-44, BR-45)
         b.ToTable("exhibition_entry", t =>
         {
-            t.HasCheckConstraint("CK_entry_status", "[status] IN ('PENDING','ACCEPTED','REJECTED','SOLD','UNSOLD')");
+            t.HasCheckConstraint("CK_entry_status", "[status] IN ('PENDING','ACCEPTED','REJECTED','SOLD','UNSOLD','WITHDRAWN')");
             t.HasCheckConstraint("CK_entry_asking_price", "[asking_price] > 0");
             t.HasCheckConstraint("CK_entry_sold_price", "[sold_price] IS NULL OR [sold_price] > 0");
             t.HasCheckConstraint("CK_entry_paid_amount", "[paid_amount] IS NULL OR [paid_amount] >= 0");
@@ -26,8 +26,8 @@ public class ExhibitionEntryConfiguration : IEntityTypeConfiguration<ExhibitionE
             t.HasCheckConstraint("CK_entry_sold", "[status] <> 'SOLD' OR ([sold_price] IS NOT NULL AND [sold_date] IS NOT NULL AND [customer_id] IS NOT NULL)");
             // Payment to the student can only be recorded for a sold painting, with amount and date
             t.HasCheckConstraint("CK_entry_paid", "[paid_to_student] = 0 OR ([status] = 'SOLD' AND [paid_amount] IS NOT NULL AND [paid_date] IS NOT NULL)");
-            // A rejected entry must have a reason
-            t.HasCheckConstraint("CK_entry_reject", "[status] <> 'REJECTED' OR [reject_reason] IS NOT NULL");
+            // A rejected or withdrawn entry must have a reason
+            t.HasCheckConstraint("CK_entry_reject", "[status] NOT IN ('REJECTED','WITHDRAWN') OR [reject_reason] IS NOT NULL");
         });
 
         // Column types
@@ -37,11 +37,13 @@ public class ExhibitionEntryConfiguration : IEntityTypeConfiguration<ExhibitionE
         b.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
         b.Property(x => x.RejectReason).HasMaxLength(500);
         b.Property(x => x.Notes).HasMaxLength(500);
+        b.Property(x => x.RowVersion).IsRowVersion();
 
-        // BR-43: only one active entry (PENDING/ACCEPTED) per submission – filtered unique index
-        b.HasIndex(x => x.SubmissionId).IsUnique()
-            .HasFilter("[status] IN ('PENDING','ACCEPTED')")
-            .HasDatabaseName("UX_entry_active_submission");
+        // TC-M09-04: a painting is sent at most once to the same exhibition. BR-43 (decided 29/11/2026): it may be
+        // proposed to several exhibitions at once; only acceptances at exhibitions held at the same time exclude each
+        // other, which an index cannot express (checked by ExhibitionEntryRules under a lock on the submission row).
+        b.HasIndex(x => new { x.SubmissionId, x.ExhibitionId }).IsUnique()
+            .HasDatabaseName("UX_entry_submission_exhibition");
         b.HasIndex(x => new { x.ExhibitionId, x.Status }).HasDatabaseName("IX_entry_exhibition_status");
 
         // Relationships to exhibition, submission, buyer, proposer and reviewer

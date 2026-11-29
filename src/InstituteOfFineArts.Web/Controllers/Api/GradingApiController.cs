@@ -68,7 +68,7 @@ public class GradingApiController : ApiControllerBase
         await _evaluations.GetPageAsync(id, judgeId);
 
         var stamp = await GradingQueries.EvaluationStampAsync(_db, id, judgeId);
-        if (stamp is { } s && (string.IsNullOrWhiteSpace(request.RowVersion) || !RowVersion.Matches(request.RowVersion, s.CreatedAt, s.UpdatedAt)))
+        if (stamp is { } s && !RowVersion.Matches(request.RowVersion, s.Version, s.CreatedAt, s.UpdatedAt))
         {
             return StaleVersion();
         }
@@ -94,7 +94,7 @@ public class GradingApiController : ApiControllerBase
         await _evaluations.GetPageAsync(id, judgeId);
 
         var stamp = await GradingQueries.EvaluationStampAsync(_db, id, judgeId);
-        if (stamp is { } s && !RowVersion.Matches(rowVersion, s.CreatedAt, s.UpdatedAt))
+        if (stamp is { } s && !RowVersion.Matches(rowVersion, s.Version, s.CreatedAt, s.UpdatedAt))
         {
             return StaleVersion();
         }

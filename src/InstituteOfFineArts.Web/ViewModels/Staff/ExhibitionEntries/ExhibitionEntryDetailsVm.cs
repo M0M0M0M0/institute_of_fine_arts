@@ -48,6 +48,9 @@ public class EntryDetailsVm
     /// <summary>Exhibition status calculated for today.</summary>
     public ExhibitionStatus ExhibitionStatus { get; set; }
 
+    /// <summary>When the exhibition was cancelled (null = not cancelled).</summary>
+    public DateTime? ExhibitionCancelledAt { get; set; }
+
     /// <summary>Asking price (BR-41).</summary>
     public decimal AskingPrice { get; set; }
 

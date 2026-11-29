@@ -59,16 +59,31 @@ public static class CompetitionStatusResolver
     /// <param name="exhibition">Exhibition to evaluate</param>
     /// <param name="today">Current date (default: today in the institute time zone)</param>
     public static ExhibitionStatus Resolve(Exhibition exhibition, DateOnly? today = null)
+        => ResolveExhibition(exhibition.StartDate, exhibition.EndDate, exhibition.CancelledAt, today);
+
+    /// <summary>
+    /// Exhibition status from its dates, or CANCELLED once staff cancelled it (review B14). Same rule as
+    /// <see cref="Resolve(Exhibition, DateOnly?)"/> for callers that only read these columns.
+    /// </summary>
+    /// <param name="start">First day</param>
+    /// <param name="end">Last day</param>
+    /// <param name="cancelledAt">When it was cancelled, or null</param>
+    /// <param name="today">Current date (default: today in the institute time zone)</param>
+    public static ExhibitionStatus ResolveExhibition(DateOnly start, DateOnly end, DateTime? cancelledAt, DateOnly? today = null)
     {
+        if (cancelledAt != null)
+        {
+            return ExhibitionStatus.CANCELLED;
+        }
         var day = today ?? DateTimeHelper.Today;
 
         // Compare today with the exhibition date range
-        if (day < exhibition.StartDate)
+        if (day < start)
         {
             return ExhibitionStatus.UPCOMING;
         }
 
-        return day <= exhibition.EndDate ? ExhibitionStatus.ONGOING : ExhibitionStatus.FINISHED;
+        return day <= end ? ExhibitionStatus.ONGOING : ExhibitionStatus.FINISHED;
     }
 
     /// <summary>
@@ -100,10 +115,11 @@ public static class CompetitionStatusResolver
     public static IQueryable<Exhibition> WhereStatus(this IQueryable<Exhibition> query, ExhibitionStatus? status, DateOnly today)
         => status switch
         {
-            // Exhibition status follows the dates only (BR-42)
-            ExhibitionStatus.UPCOMING => query.Where(e => e.StartDate > today),
-            ExhibitionStatus.ONGOING => query.Where(e => e.StartDate <= today && e.EndDate >= today),
-            ExhibitionStatus.FINISHED => query.Where(e => e.EndDate < today),
+            // Exhibition status follows the dates (BR-42), unless the exhibition was cancelled (review B14)
+            ExhibitionStatus.UPCOMING => query.Where(e => e.CancelledAt == null && e.StartDate > today),
+            ExhibitionStatus.ONGOING => query.Where(e => e.CancelledAt == null && e.StartDate <= today && e.EndDate >= today),
+            ExhibitionStatus.FINISHED => query.Where(e => e.CancelledAt == null && e.EndDate < today),
+            ExhibitionStatus.CANCELLED => query.Where(e => e.CancelledAt != null),
             _ => query,
         };
 }

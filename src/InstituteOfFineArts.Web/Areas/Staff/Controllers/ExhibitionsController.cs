@@ -165,6 +165,31 @@ public class ExhibitionsController : StaffBaseController
         }
     }
 
+    /// <summary>
+    /// Cancels an exhibition that has not started (review B14): reason required; its pending and accepted paintings are
+    /// withdrawn and their students told. Recorded in the activity log with the reason.
+    /// </summary>
+    /// <param name="id">Exhibition id</param>
+    /// <param name="reason">Why it is cancelled</param>
+    [HttpPost("{id:long}/cancel")]
+    public async Task<IActionResult> Cancel(long id, [FromForm] string? reason)
+    {
+        try
+        {
+            HttpContext.Items[AuditItems.Changes] = (await _exhibitions.CancelAsync(id, reason, User.GetProfileId())).ToList();
+            TempData["Success"] = "The exhibition is cancelled. Its pending and accepted paintings were withdrawn and the students told.";
+        }
+        catch (NotFoundException)
+        {
+            return NotFound();
+        }
+        catch (BusinessException ex)
+        {
+            TempData["Error"] = ex.Message;
+        }
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
     /// <summary>Deletes an exhibition without entries (BR-42). POST only, with anti-forgery token.</summary>
     /// <param name="id">Exhibition id</param>
     [HttpPost("{id:long}/delete")]

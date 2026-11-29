@@ -138,9 +138,9 @@ Ký hiệu: **C** = Create, **R** = Read/xem, **U** = Update, **D** = Delete, **
 | Chấm bài của giám khảo (M07) | – | – | – (không chấm) | C, R, U, D (own, khi CLOSED) | – |
 | Bảng điểm đầy đủ & kết quả (M07) | – | R (own, sau khi công bố) | R (khi bài đã chấm đủ) | R (cuộc thi mình chấm, sau khi công bố) | – |
 | AwardIssued – giải đã trao (M08) | R (pub: tên HV, giải, cuộc thi) | R, S (pub) | R, S, U (ngày/ghi chú), D (thu hồi); hệ thống tự tạo khi công bố | R (pub) | R |
-| Exhibition – triển lãm (M09) | R (sắp tới – Should) | R, S | C, R, U, D, S | R, S | R |
-| ExhibitionEntry – tranh gửi triển lãm (M09) | – | C (đề xuất), R, S, D (khi PENDING) (own) | C, R, U, D, S | – | – |
-| Customer – khách mua (M09) | – | – | C, R, U, D, S | – | – |
+| Exhibition – triển lãm (M09) | R (sắp tới – Should) | R, S | C, R, U, D, S, hủy (khi chưa bắt đầu) | R, S | R |
+| ExhibitionEntry – tranh gửi triển lãm (M09) | – | C (đề xuất), R, S, D (khi PENDING) (own) | C, R, U, D (có lý do), S | – | U (hủy giao dịch bán chưa trả HV) |
+| Customer – khách mua (M09) | – | – | C, R, U, D (khi chưa mua tranh), S | – | – |
 | Báo cáo & thống kê (M10) | – | – | R (RPT-01..07) | – | R (RPT-07) |
 | Dashboard tổng quan (M11) | – | – | R | R (dashboard giám khảo) | R (dashboard admin) |
 | Nhật ký hoạt động (M17) | – | – | R (lịch sử cuộc thi, triển lãm, bài) | – | R (tất cả, lịch sử tài khoản) |
@@ -278,6 +278,8 @@ Ký hiệu: **C** = Create, **R** = Read/xem, **U** = Update, **D** = Delete, **
 | F-M09-10 | Student xem tranh đã gửi triển lãm của mình | Giá đề xuất, trạng thái, đã bán?, giá khách trả, đã nhận tiền? | STUDENT | Must |
 | F-M09-11 | Xem danh sách tranh đã đưa đi triển lãm | Kèm chi tiết (trước đây là chức năng của Manager) | STAFF | Must |
 | F-M09-12 | Student rút đề xuất | Xóa entry khi còn PENDING | STUDENT | Should |
+| F-M09-13 | Hủy triển lãm | Chỉ khi triển lãm chưa bắt đầu, bắt buộc lý do; triển lãm thành CANCELLED (chỉ xem); tranh PENDING/ACCEPTED thành WITHDRAWN, học viên được báo (BR-42) | STAFF | Should |
+| F-M09-14 | Hủy giao dịch bán | Bán nhầm hoặc khách trả lại tranh, khi **chưa trả tiền** cho học viên; bắt buộc lý do, ghi nhật ký; tranh về ACCEPTED (triển lãm còn diễn ra) hoặc UNSOLD (đã kết thúc), học viên được báo (BR-43) | ADMIN | Should |
 
 ### M10 – Báo cáo & thống kê
 
@@ -397,11 +399,11 @@ Ký hiệu: **C** = Create, **R** = Read/xem, **U** = Update, **D** = Delete, **
 |---|---|
 | BR-40 | Chỉ Submission **đã chấm với rating BEST hoặc BETTER** (cuộc thi đã GRADED) mới được gửi triển lãm. |
 | BR-41 | Giá bán đề xuất (`askingPrice`) **do học viên quyết định** (> 0 USD). Staff có thể tạo entry trực tiếp nhưng giá phải là giá học viên đã báo (nhập kèm ghi chú nguồn). |
-| BR-42 | Chỉ gửi tranh tới triển lãm **UPCOMING** (chưa bắt đầu). Exhibition: `startDate` ≤ `endDate`; trạng thái tính tự động UPCOMING / ONGOING / FINISHED. Chỉ xóa triển lãm khi chưa có ExhibitionEntry. |
-| BR-43 | Một Submission chỉ có **1 entry đang hiệu lực** (PENDING/ACCEPTED) tại một thời điểm; tranh đã **SOLD** không được gửi triển lãm nào nữa. Tranh UNSOLD/REJECTED được gửi lại triển lãm khác. **Vòng đời:** khi triển lãm kết thúc, job trạng thái chuyển ACCEPTED chưa bán → UNSOLD; entry PENDING giữ nguyên (chưa được duyệt nên không coi là đã trưng bày, Staff vẫn từ chối được). Được ghi nhận bán muộn cho entry UNSOLD nếu tranh chưa gửi/bán ở triển lãm khác. Bán và trả tiền **không hủy được** trong ứng dụng (sửa sai qua quản trị CSDL, có nhật ký). Hệ thống không có trạng thái hủy triển lãm; chỉ xóa được triển lãm chưa có entry. |
-| BR-44 | Đánh dấu SOLD bắt buộc: `soldPrice` > 0, `soldDate` (trong khoảng ngày triển lãm), Customer. `soldPrice` mặc định = `askingPrice`, có thể khác (ghi lại giá thực tế khách trả). |
+| BR-42 | Chỉ gửi tranh tới triển lãm **UPCOMING** (chưa bắt đầu); chỉ duyệt đề xuất trước ngày bắt đầu. Exhibition: `startDate` ≤ `endDate`; trạng thái tính tự động UPCOMING / ONGOING / FINISHED, hoặc **CANCELLED** khi Staff hủy. Chỉ xóa triển lãm khi chưa có ExhibitionEntry. **Hủy triển lãm** (chốt 29/11/2026): chỉ khi chưa bắt đầu, bắt buộc lý do; triển lãm đã hủy chỉ xem, không sửa; tranh PENDING/ACCEPTED của nó thành WITHDRAWN (lý do = lý do hủy), tranh REJECTED giữ nguyên; học viên được báo. |
+| BR-43 | (Chốt 29/11/2026 – triển lãm là sự kiện thực tế, một bức tranh chỉ treo ở một nơi tại một thời điểm.) Một Submission **được đề xuất tới nhiều triển lãm cùng lúc**. **Không** gửi được tới triển lãm có thời gian **trùng** (chung ít nhất một ngày) với một triển lãm mà tranh **đã được duyệt** (ACCEPTED); không gửi lại tới cùng một triển lãm (TC-M09-04); tranh đã **SOLD** không gửi triển lãm nào nữa. Khi một đề xuất được **duyệt**, các đề xuất PENDING khác của tranh ở triển lãm **trùng thời gian** thành **WITHDRAWN** (các đề xuất không trùng giữ nguyên). Khi tranh **bán được**, mọi entry PENDING/ACCEPTED khác của tranh thành WITHDRAWN. Học viên được báo mỗi lần, kèm lý do. **Vòng đời:** khi triển lãm kết thúc, job trạng thái chuyển ACCEPTED chưa bán → UNSOLD; đề xuất còn PENDING khi triển lãm đã bắt đầu thành WITHDRAWN ("The exhibition started before this proposal was reviewed"). **Hủy giao dịch bán** (Admin, chốt 29/11/2026): chỉ khi **chưa trả tiền** cho học viên, bắt buộc lý do, ghi nhật ký; tranh về ACCEPTED (triển lãm còn diễn ra) hoặc UNSOLD (đã kết thúc), xóa giá bán / ngày bán / khách mua; các entry đã WITHDRAWN vì lần bán đó giữ nguyên. Đã trả tiền thì **không hủy được**. |
+| BR-44 | Đánh dấu SOLD bắt buộc: `soldPrice` > 0, `soldDate` (trong khoảng ngày triển lãm, không ở tương lai), Customer. `soldPrice` mặc định = `askingPrice`, có thể khác (ghi lại giá thực tế khách trả). **Bán muộn:** entry UNSOLD (job đã chuyển khi triển lãm kết thúc) vẫn ghi nhận bán được, với `soldDate` trong khoảng ngày triển lãm, trừ khi tranh đã bán ở nơi khác hoặc đang được duyệt ở một triển lãm đã bắt đầu. Đổi ngày triển lãm không được làm `soldDate` rơi ra ngoài khoảng, cũng không được làm tranh đã duyệt ở đây trùng thời gian với một triển lãm khác mà tranh cũng đã được duyệt. |
 | BR-45 | **Toàn bộ tiền bán tranh trả cho học viên** (không trích hoa hồng – giả định A-10). **Trả đủ một lần:** khi trả, `paidAmount` **phải bằng** `soldPrice` (không cho trả thiếu), `paidToStudent = true`, `paidDate` ≥ `soldDate`. Chỉ ghi nhận trả tiền khi entry SOLD; đã trả thì không ghi nhận lại (chống bấm lặp). |
-| BR-46 | Học viên sửa giá/rút đề xuất chỉ khi entry còn PENDING. Sau ACCEPTED, mọi thay đổi do STAFF. |
+| BR-46 | Học viên sửa giá/rút đề xuất chỉ khi entry còn PENDING. Sau ACCEPTED, mọi thay đổi do STAFF. Staff xóa entry (chỉ trước khi triển lãm bắt đầu) phải ghi lý do, học viên được báo. Mọi lần sửa đều dựa trên bản đang xem: ai lưu sau trên một bản cũ (ví dụ học viên sửa giá đúng lúc Staff duyệt) bị từ chối và phải tải lại (cột `row_version`). |
 | BR-47 | Tiền tệ **USD**, kiểu `DECIMAL(18,2)` (2 chữ số thập phân), không âm; hiển thị dạng `$1,250.00`. |
 
 ### 4.6b Nhật ký hoạt động (cập nhật 11/2026)
@@ -438,10 +440,16 @@ UPCOMING ─────────────────► ONGOING ──�
 ```
  Student đề xuất                Staff duyệt
  ──────────► PENDING ──────────────────────► ACCEPTED ──(bán tại triển lãm)──► SOLD ──(trả tiền)──► paidToStudent = true
-               │   └──(HV rút)──► [xóa]        │                                   
-               └──(Staff từ chối)──► REJECTED  └──(triển lãm kết thúc, không bán)──► UNSOLD
+               │   └──(HV rút)──► [xóa]        │                                ▲  │
+               └──(Staff từ chối)──► REJECTED  └──(triển lãm kết thúc)──► UNSOLD ┘  └──(Admin hủy bán, chưa trả)──► ACCEPTED / UNSOLD
+                                                                  (bán muộn, soldDate trong khoảng ngày triển lãm)
  Staff tạo trực tiếp ───────────────────────► ACCEPTED
+
+ PENDING / ACCEPTED ──► WITHDRAWN: triển lãm bị hủy; tranh được duyệt ở triển lãm trùng thời gian (chỉ PENDING);
+                        tranh bán ở nơi khác; triển lãm bắt đầu mà đề xuất chưa được duyệt (chỉ PENDING)
 ```
+
+**Exhibition:** UPCOMING → ONGOING → FINISHED theo ngày; UPCOMING → CANCELLED khi Staff hủy (BR-42).
 
 Trạng thái thanh toán (`paymentStatus`, suy ra): `N/A` (chưa bán) → `UNPAID` (SOLD, chưa trả) → `PAID`.
 
@@ -518,7 +526,7 @@ Trạng thái thanh toán (`paymentStatus`, suy ra): `N/A` (chưa bán) → `UNP
 | Actor | STUDENT, STAFF |
 | Tiền điều kiện | Có Exhibition UPCOMING; bài của HV đạt BEST/BETTER, cuộc thi GRADED (BR-40) |
 | Luồng chính | 1. HV xem triển lãm sắp tới → "Submit to exhibition". 2. Chọn bài đủ điều kiện, nhập giá đề xuất → entry PENDING. 3. Staff vào "Exhibition Entries" → duyệt → ACCEPTED. 4. Tại triển lãm, tranh bán được: Staff chọn entry → "Sold": nhập/chọn Customer, giá bán, ngày bán → SOLD. 5. Khi trả tiền cho HV: Staff "Paid to student": số tiền, ngày trả → `paidToStudent = true`. 6. HV xem trạng thái ở "My Exhibition Entries". |
-| Luồng phụ / ngoại lệ | 2a. Bài đã có entry hiệu lực/đã bán → từ chối (BR-43). 3a. Staff từ chối → REJECTED + lý do. 3b. Staff tự tìm bài BEST (F-M07-06) và tạo entry ACCEPTED với giá HV đã báo. 4a. Triển lãm kết thúc không bán → UNSOLD. 5a. Chưa SOLD → không cho ghi nhận trả tiền. |
+| Luồng phụ / ngoại lệ | 2a. Bài đã bán, đã gửi tới triển lãm này, hoặc đã được duyệt ở triển lãm trùng thời gian → từ chối (BR-43). 3a. Staff từ chối → REJECTED + lý do. 3b. Staff tự tìm bài BEST (F-M07-06) và tạo entry ACCEPTED với giá HV đã báo. 3c. Duyệt xong → đề xuất trùng thời gian của tranh thành WITHDRAWN. 3d. Triển lãm bắt đầu mà chưa duyệt → WITHDRAWN. 3e. Staff hủy triển lãm trước khi bắt đầu → các entry PENDING/ACCEPTED thành WITHDRAWN. 4a. Triển lãm kết thúc không bán → UNSOLD (vẫn ghi nhận bán muộn được, BR-44). 4b. Bán nhầm / khách trả tranh, chưa trả HV → Admin hủy giao dịch bán (BR-43). 5a. Chưa SOLD → không cho ghi nhận trả tiền. |
 | Hậu điều kiện | Entry có đầy đủ giá đề xuất, giá bán, khách mua, trạng thái trả tiền → dùng cho RPT-04, RPT-05. |
 
 ### UC-08: Admin quản lý học viên / nhân viên / giáo viên (F-M03, F-M04)
@@ -862,7 +870,8 @@ Trạng thái thanh toán (`paymentStatus`, suy ra): `N/A` (chưa bán) → `UNP
 | Paid to student | Đã trả tiền cho học viên | |
 | Customer | Khách mua tranh | |
 | UPCOMING / ONGOING / CLOSED / GRADED | Sắp diễn ra / Đang diễn ra / Đã đóng / Đã công bố kết quả | Trạng thái cuộc thi |
-| PENDING / ACCEPTED / REJECTED / SOLD / UNSOLD | Chờ duyệt / Đã chấp nhận / Bị từ chối / Đã bán / Không bán được | Trạng thái ExhibitionEntry |
+| PENDING / ACCEPTED / REJECTED / SOLD / UNSOLD / WITHDRAWN | Chờ duyệt / Đã chấp nhận / Bị từ chối / Đã bán / Không bán được / Đã rút ra (không do Staff đánh giá) | Trạng thái ExhibitionEntry |
+| UPCOMING / ONGOING / FINISHED / CANCELLED | Sắp diễn ra / Đang diễn ra / Đã kết thúc / Đã hủy | Trạng thái Exhibition |
 | Upload / Download | Tải lên / Tải xuống | Bằng File I/O |
 | File I/O (System.IO) | Đọc/ghi file | Bắt buộc theo đề |
 | JPEG / PNG / WebP | Định dạng ảnh được chấp nhận | 10 MB/ảnh, 1–5 ảnh/bài |

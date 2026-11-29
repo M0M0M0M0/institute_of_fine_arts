@@ -763,7 +763,7 @@ class _DirectEntryScreenState extends ConsumerState<DirectEntryScreen> {
           const SizedBox(height: AppSpacing.sm),
           FutureBuilder<List<EligibleSubmission>>(
             key: ValueKey(_q),
-            future: repo.staffEligible(_q),
+            future: repo.staffEligible(_q, widget.exhibitionId),
             builder: (context, snap) {
               if (snap.hasError) return Text(ApiException.from(snap.error!).message);
               if (!snap.hasData) {

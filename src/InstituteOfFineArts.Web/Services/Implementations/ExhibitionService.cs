@@ -18,7 +18,10 @@ namespace InstituteOfFineArts.Web.Services.Implementations;
 /// Edit rules (decision of BE2-09, based on BR-42 / BR-44): name, venue, city, organizer and description can always
 /// be changed. Dates: start ≤ end; a changed end date cannot be in the past; once artworks have been sent the period
 /// must still contain every sale date (BR-44: sold date within the exhibition dates); a FINISHED exhibition with
-/// entries keeps its dates (they are history used by the reports).
+/// entries keeps its dates (they are history used by the reports); new dates may not make an accepted painting hang at
+/// two exhibitions at the same time (BR-43).
+/// Cancelling (review B14, decided 29/11/2026): only before the exhibition starts, with a reason; the exhibition becomes
+/// CANCELLED and read only, its pending and accepted paintings become WITHDRAWN and their students are told.
 /// </remarks>
 public class ExhibitionService : IExhibitionService
 {
@@ -40,17 +43,33 @@ public class ExhibitionService : IExhibitionService
     /// <summary>Message when a date is missing.</summary>
     public const string DatesRequiredMessage = "Please choose the start and end dates.";
 
+    /// <summary>Message when a cancelled exhibition is edited or cancelled again.</summary>
+    public const string CancelledMessage = "This exhibition was cancelled and can no longer be changed.";
+
+    /// <summary>Message when an exhibition that has started is cancelled (review B14).</summary>
+    public const string CancelStartedMessage = "Only an exhibition that has not started yet can be cancelled.";
+
+    /// <summary>Message when the cancel reason is missing.</summary>
+    public const string CancelReasonMessage = "Please give the reason for cancelling.";
+
+    /// <summary>Message when new dates make an accepted painting hang at two exhibitions at once (BR-43).</summary>
+    public const string DatesOverlapMessage = "Some accepted paintings are also accepted at another exhibition held during the new dates. A painting can only be at one exhibition at a time.";
+
     /// <summary>Database access.</summary>
     private readonly AppDbContext _db;
 
     /// <summary>Logs created / changed / deleted exhibitions.</summary>
     private readonly ILogger<ExhibitionService> _logger;
 
+    /// <summary>Tells the students whose paintings are withdrawn by a cancellation (optional in unit tests).</summary>
+    private readonly INotificationService? _notifications;
+
     /// <summary>Receives the required services through Dependency Injection.</summary>
-    public ExhibitionService(AppDbContext db, ILogger<ExhibitionService> logger)
+    public ExhibitionService(AppDbContext db, ILogger<ExhibitionService> logger, INotificationService? notifications = null)
     {
         _db = db;
         _logger = logger;
+        _notifications = notifications;
     }
 
     /// <inheritdoc />
@@ -69,6 +88,7 @@ public class ExhibitionService : IExhibitionService
                 City = e.City,
                 StartDate = e.StartDate,
                 EndDate = e.EndDate,
+                CancelledAt = e.CancelledAt,
                 EntryCount = e.Entries.Count,
             });
 
@@ -77,8 +97,7 @@ public class ExhibitionService : IExhibitionService
         // Show the status for today, not the possibly stale stored value
         foreach (var item in page.Items)
         {
-            item.Status = CompetitionStatusResolver.Resolve(
-                new Exhibition { StartDate = item.StartDate, EndDate = item.EndDate }, today);
+            item.Status = CompetitionStatusResolver.ResolveExhibition(item.StartDate, item.EndDate, item.CancelledAt, today);
         }
         return page;
     }
@@ -151,6 +170,8 @@ public class ExhibitionService : IExhibitionService
             StartDate = e.StartDate,
             EndDate = e.EndDate,
             Status = CompetitionStatusResolver.Resolve(e),
+            CancelledAt = e.CancelledAt,
+            CancelReason = e.CancelReason,
             CreatedByName = e.CreatedByStaff?.Account?.FullName ?? string.Empty,
             CreatedAt = e.CreatedAt,
             EntryCounts = Enum.GetValues<EntryStatus>()
@@ -215,6 +236,10 @@ public class ExhibitionService : IExhibitionService
     public async Task<IReadOnlyList<string>> UpdateAsync(long id, ExhibitionFormVm form)
     {
         var e = await FindAsync(id);
+        if (e.CancelledAt != null)
+        {
+            throw new BusinessException(CancelledMessage);
+        }
         CheckText(form);
         var (start, end) = Dates(form);
         var datesChanged = start != e.StartDate || end != e.EndDate;
@@ -270,6 +295,44 @@ public class ExhibitionService : IExhibitionService
         _logger.LogInformation("Exhibition {ExhibitionId} ({Name}) deleted", e.Id, e.Name);
     }
 
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<string>> CancelAsync(long id, string? reason, long staffProfileId)
+    {
+        var text = string.IsNullOrWhiteSpace(reason) ? throw new BusinessException(CancelReasonMessage, "Reason") : reason.Trim();
+        if (text.Length > 300)
+        {
+            throw new BusinessException("The reason must be at most 300 characters", "Reason");
+        }
+
+        var e = await FindAsync(id);
+        var status = CompetitionStatusResolver.Resolve(e);
+        if (status == ExhibitionStatus.CANCELLED)
+        {
+            throw new BusinessException(CancelledMessage);
+        }
+        if (status != ExhibitionStatus.UPCOMING)
+        {
+            throw new BusinessException(CancelStartedMessage);
+        }
+
+        // Its pending and accepted paintings leave it; rejected ones keep their rejection
+        var active = await _db.ExhibitionEntries
+            .Where(x => x.ExhibitionId == id && (x.Status == EntryStatus.PENDING || x.Status == EntryStatus.ACCEPTED))
+            .ToListAsync();
+        var withdrawn = ExhibitionEntryRules.Withdraw(active, ExhibitionEntryRules.CancelledReason(text));
+        e.CancelledAt = DateTimeHelper.Now;
+        e.CancelReason = text;
+        e.Status = ExhibitionStatus.CANCELLED;
+        await _db.SaveChangesAsync();
+        _logger.LogWarning("Exhibition {ExhibitionId} cancelled by staff {StaffId}: {Count} painting(s) withdrawn", id, staffProfileId, withdrawn.Count);
+
+        if (_notifications != null)
+        {
+            await _notifications.EntriesWithdrawnAsync(withdrawn);
+        }
+        return [$"Cancelled: {text}", $"{withdrawn.Count} pending or accepted painting(s) withdrawn"];
+    }
+
     /// <summary>Checks changed dates against the end-in-past rule and the existing entries (see the class remarks).</summary>
     private async Task CheckNewDatesAsync(Exhibition e, DateOnly start, DateOnly end)
     {
@@ -292,6 +355,15 @@ public class ExhibitionService : IExhibitionService
                 && (x.SoldDate < start || x.SoldDate > end)))
         {
             throw new BusinessException(SoldOutsidePeriodMessage, nameof(ExhibitionFormVm.StartDate));
+        }
+
+        // BR-43: a painting accepted here must not then be accepted elsewhere during the new period
+        var exhibitionId = e.Id;
+        if (hasEntries && await _db.ExhibitionEntries.AnyAsync(x => x.ExhibitionId == exhibitionId && x.Status == EntryStatus.ACCEPTED
+                && x.Submission.ExhibitionEntries.Any(o => o.ExhibitionId != exhibitionId && o.Status == EntryStatus.ACCEPTED
+                    && o.Exhibition.StartDate <= end && o.Exhibition.EndDate >= start)))
+        {
+            throw new BusinessException(DatesOverlapMessage, nameof(ExhibitionFormVm.StartDate));
         }
     }
 

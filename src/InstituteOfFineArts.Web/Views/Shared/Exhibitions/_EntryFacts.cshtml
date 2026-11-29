@@ -1,7 +1,7 @@
 @model InstituteOfFineArts.Web.ViewModels.Staff.ExhibitionEntries.EntryDetailsVm
 @*
     Right side of the exhibition entry page (staff SCR-30/31, manager SCR-55): where the entry stands on the ladder
-    PENDING -> ACCEPTED -> SOLD -> PAID (REJECTED / UNSOLD shown as side exits), then the recorded facts.
+    PENDING -> ACCEPTED -> SOLD -> PAID (REJECTED / WITHDRAWN / UNSOLD shown as side exits), then the recorded facts.
     The forms that move the entry live in the Staff view only. Created by FE1-08 / FE1-09 / FE2-10 from the markup of BE1-12 and BE2-13.
 *@
 @using InstituteOfFineArts.Web.Models.Enums
@@ -11,15 +11,15 @@
     var position = Model.Status switch
     {
         EntryStatus.PENDING => 0,
-        EntryStatus.ACCEPTED or EntryStatus.REJECTED => 1,
+        EntryStatus.ACCEPTED or EntryStatus.REJECTED or EntryStatus.WITHDRAWN => 1,
         EntryStatus.SOLD when Model.PaidToStudent => 3,
         _ => 2,
     };
-    var exited = Model.Status is EntryStatus.REJECTED or EntryStatus.UNSOLD;
+    var exited = Model.Status is EntryStatus.REJECTED or EntryStatus.WITHDRAWN or EntryStatus.UNSOLD;
     var steps = new[]
     {
         "Pending",
-        Model.Status == EntryStatus.REJECTED ? "Rejected" : "Accepted",
+        Model.Status switch { EntryStatus.REJECTED => "Rejected", EntryStatus.WITHDRAWN => "Withdrawn", _ => "Accepted" },
         Model.Status == EntryStatus.UNSOLD ? "Unsold" : "Sold",
         "Paid to student",
     };
@@ -81,7 +81,7 @@
     }
     @if (Model.RejectReason != null)
     {
-        <dt>Reason for rejecting</dt>
+        <dt>@(Model.Status == EntryStatus.WITHDRAWN ? "Reason for withdrawing" : "Reason for rejecting")</dt>
         <dd class="pre-line">@Model.RejectReason</dd>
     }
     @* Sale and payment only exist once the painting is SOLD *@

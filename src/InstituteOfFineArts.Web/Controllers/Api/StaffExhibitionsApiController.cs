@@ -152,30 +152,25 @@ public class StaffExhibitionsApiController : ApiControllerBase
         return NoContent();
     }
 
-    /// <summary>POST /api/staff/exhibitions/{id}/cancel: this system has no cancelled exhibitions.</summary>
+    /// <summary>
+    /// POST /api/staff/exhibitions/{id}/cancel (review B14): only before it starts, reason required; its pending and
+    /// accepted paintings become WITHDRAWN and their students are told.
+    /// </summary>
     [HttpPost("exhibitions/{id:long}/cancel")]
-    public IActionResult CancelExhibition(long id, CancelRequest request) => NotSupported("Cancelling an exhibition");
+    public async Task<IActionResult> CancelExhibition(long id, CancelRequest request)
+    {
+        HttpContext.Items[AuditItems.Changes] = (await _exhibitions.CancelAsync(id, request.Reason, User.GetProfileId())).ToList();
+        return Ok(await ExhibitionApiQueries.ExhibitionAsync(_db, id, null));
+    }
 
     /// <summary>
-    /// POST /api/staff/exhibitions/{id}/finish: once the exhibition has ended, every ACCEPTED (unsold) painting becomes UNSOLD
-    /// through IExhibitionEntryService.MarkUnsoldAsync, the rule the status job applies automatically.
+    /// POST /api/staff/exhibitions/{id}/finish: once the exhibition has ended, every ACCEPTED (unsold) painting becomes
+    /// UNSOLD in one save (review C3), the rule the status job applies automatically.
     /// </summary>
     [HttpPost("exhibitions/{id:long}/finish")]
     public async Task<IActionResult> FinishExhibition(long id)
     {
-        var exhibition = await ExhibitionApiQueries.ExhibitionAsync(_db, id, null);
-        if (exhibition.Status != ExhibitionStatus.FINISHED)
-        {
-            throw new BusinessException("The exhibition has not finished yet: its end date has not passed.");
-        }
-        var accepted = await _db.ExhibitionEntries.AsNoTracking()
-            .Where(e => e.ExhibitionId == id && e.Status == EntryStatus.ACCEPTED)
-            .Select(e => e.Id)
-            .ToListAsync();
-        foreach (var entryId in accepted)
-        {
-            await _entries.MarkUnsoldAsync(entryId, User.GetProfileId());
-        }
+        await _entries.FinishAsync(id, User.GetProfileId());
         return Ok(await ExhibitionApiQueries.ExhibitionAsync(_db, id, null));
     }
 
@@ -195,10 +190,13 @@ public class StaffExhibitionsApiController : ApiControllerBase
     public async Task<IActionResult> Entry(long id)
         => Ok(await ExhibitionApiQueries.StaffEntryAsync(_db, _entries, id));
 
-    /// <summary>GET /api/staff/eligible-submissions?q= (any student's painting that may be sent).</summary>
+    /// <summary>
+    /// GET /api/staff/eligible-submissions?q=&amp;exhibitionId= (any student's painting that may be sent; with an exhibition,
+    /// only those that may be sent to it – BR-43).
+    /// </summary>
     [HttpGet("eligible-submissions")]
-    public async Task<IActionResult> Eligible([FromQuery] string? q)
-        => Ok(await ExhibitionApiQueries.EligibleAsync(_db, null, q));
+    public async Task<IActionResult> Eligible([FromQuery] string? q, [FromQuery] long? exhibitionId)
+        => Ok(await ExhibitionApiQueries.EligibleAsync(_db, null, q, exhibitionId));
 
     /// <summary>POST /api/staff/exhibitions/{exhibitionId}/entries: staff create an ACCEPTED entry with the student's price.</summary>
     [HttpPost("exhibitions/{exhibitionId:long}/entries")]

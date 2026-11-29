@@ -280,7 +280,7 @@ textarea.form-control { line-height: 1.55; }
 /* Exhibition entries */
 .tag-ACCEPTED { background: var(--ifa-upcoming-soft); color: var(--ifa-upcoming); }
 .tag-SOLD { background: var(--ifa-ongoing-soft); color: var(--ifa-ongoing); }
-.tag-UNSOLD { background: var(--ifa-closed-soft); color: var(--ifa-closed); }
+.tag-UNSOLD, .tag-WITHDRAWN, .tag-CANCELLED { background: var(--ifa-closed-soft); color: var(--ifa-closed); }
 .tag-PAID { background: var(--ifa-ongoing-soft); color: var(--ifa-ongoing); }
 .tag-UNPAID { background: var(--ifa-warning-soft); color: var(--ifa-warning); }
 /* Award */

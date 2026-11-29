@@ -76,7 +76,7 @@
             </dd>
             @if (Model.RejectReason != null)
             {
-                <dt>Reason for rejection</dt>
+                <dt>@(Model.Status == InstituteOfFineArts.Web.Models.Enums.EntryStatus.WITHDRAWN ? "Why it was withdrawn" : "Reason for rejection")</dt>
                 <dd style="white-space: pre-line">@Model.RejectReason</dd>
             }
         </dl>

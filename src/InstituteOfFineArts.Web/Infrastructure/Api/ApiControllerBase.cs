@@ -53,6 +53,8 @@ public sealed class ApiExceptionFilterAttribute : ExceptionFilterAttribute
         (int Status, string Title)? mapped = context.Exception switch
         {
             NotFoundException e => (StatusCodes.Status404NotFound, e.Message),
+            // Saved from an outdated copy (rowversion, review B2): same answer as a stale rowVersion sent by the client
+            ConcurrencyException e => (StatusCodes.Status409Conflict, e.Message),
             BusinessException e => (StatusCodes.Status400BadRequest, e.Message),
             UnauthorizedAccessException e => (StatusCodes.Status403Forbidden, string.IsNullOrWhiteSpace(e.Message) ? "You do not have permission to do this." : e.Message),
             _ => null,
@@ -70,22 +72,34 @@ public sealed class ApiExceptionFilterAttribute : ExceptionFilterAttribute
 }
 
 /// <summary>
-/// Optimistic concurrency token for the app's "rowVersion" fields. The database has no rowversion column, so the
-/// token is the record's last change time (UpdatedAt, else CreatedAt) in ticks: a client that sends back an older
-/// value gets 409 instead of silently overwriting someone else's change.
+/// Optimistic concurrency token for the app's "rowVersion" fields (review B2). The records that the app edits from the
+/// API (exhibition, exhibition entry, judge evaluation, issued award) have a SQL Server rowversion column: the token is
+/// its value in hex, so two changes in the same second still give different tokens. A client that sends an older token,
+/// or none, gets 409 instead of silently overwriting someone else's change; and because EF Core also checks the column
+/// when saving, a change made between this check and the save fails too (ConcurrencyException → 409).
 /// </summary>
+/// <remarks>
+/// Without a rowversion value (the InMemory database of the unit tests) the token falls back to the last change time
+/// (UpdatedAt, else CreatedAt) in whole seconds.
+/// </remarks>
 public static class RowVersion
 {
-    /// <summary>Token of a record that was last changed at <paramref name="updatedAt"/> (or created at <paramref name="createdAt"/>).</summary>
-    public static string Of(DateTime createdAt, DateTime? updatedAt)
+    /// <summary>Token of a record with the rowversion <paramref name="version"/>, last changed at <paramref name="updatedAt"/> (or created at <paramref name="createdAt"/>).</summary>
+    public static string Of(byte[]? version, DateTime createdAt, DateTime? updatedAt)
     {
+        if (version is { Length: > 0 })
+        {
+            return Convert.ToHexString(version);
+        }
+
         // Whole seconds: the columns keep no fractions (HasPrecision(0)), so a value just saved and the same value
         // read back later give the same token
         var t = (updatedAt ?? createdAt).Ticks;
         return (t - t % TimeSpan.TicksPerSecond).ToString();
     }
 
-    /// <summary>True when the client sent no token or the current one.</summary>
-    public static bool Matches(string? clientValue, DateTime createdAt, DateTime? updatedAt)
-        => string.IsNullOrWhiteSpace(clientValue) || clientValue == Of(createdAt, updatedAt);
+    /// <summary>True only when the client sent the current token (a missing token is refused: edits must say what they are based on).</summary>
+    public static bool Matches(string? clientValue, byte[]? version, DateTime createdAt, DateTime? updatedAt)
+        => !string.IsNullOrWhiteSpace(clientValue)
+           && string.Equals(clientValue.Trim(), Of(version, createdAt, updatedAt), StringComparison.OrdinalIgnoreCase);
 }

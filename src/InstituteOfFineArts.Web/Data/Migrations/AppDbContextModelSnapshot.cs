@@ -288,6 +288,12 @@ namespace InstituteOfFineArts.Web.Data.Migrations
                         .HasColumnType("nvarchar(max)")
                         .HasColumnName("remarks");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion")
+                        .HasColumnName("row_version");
+
                     b.Property<long>("SubmissionId")
                         .HasColumnType("bigint")
                         .HasColumnName("submission_id");
@@ -848,6 +854,16 @@ namespace InstituteOfFineArts.Web.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
+                    b.Property<string>("CancelReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("cancel_reason");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetime2(0)")
+                        .HasColumnName("cancelled_at");
+
                     b.Property<string>("City")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -884,6 +900,12 @@ namespace InstituteOfFineArts.Web.Data.Migrations
                         .HasColumnType("nvarchar(200)")
                         .HasColumnName("organizer");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion")
+                        .HasColumnName("row_version");
+
                     b.Property<DateOnly>("StartDate")
                         .HasColumnType("date")
                         .HasColumnName("start_date");
@@ -914,9 +936,11 @@ namespace InstituteOfFineArts.Web.Data.Migrations
 
                     b.ToTable("exhibition", null, t =>
                         {
+                            t.HasCheckConstraint("CK_exhibition_cancel", "([status] = 'CANCELLED' AND [cancelled_at] IS NOT NULL AND [cancel_reason] IS NOT NULL) OR ([status] <> 'CANCELLED' AND [cancelled_at] IS NULL)");
+
                             t.HasCheckConstraint("CK_exhibition_dates", "[end_date] >= [start_date]");
 
-                            t.HasCheckConstraint("CK_exhibition_status", "[status] IN ('UPCOMING','ONGOING','FINISHED')");
+                            t.HasCheckConstraint("CK_exhibition_status", "[status] IN ('UPCOMING','ONGOING','FINISHED','CANCELLED')");
                         });
                 });
 
@@ -980,6 +1004,12 @@ namespace InstituteOfFineArts.Web.Data.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("reviewed_by");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion")
+                        .HasColumnName("row_version");
+
                     b.Property<DateOnly?>("SoldDate")
                         .HasColumnType("date")
                         .HasColumnName("sold_date");
@@ -1017,13 +1047,12 @@ namespace InstituteOfFineArts.Web.Data.Migrations
                     b.HasIndex("ReviewedBy")
                         .HasDatabaseName("ix_exhibition_entry_reviewed_by");
 
-                    b.HasIndex("SubmissionId")
-                        .IsUnique()
-                        .HasDatabaseName("UX_entry_active_submission")
-                        .HasFilter("[status] IN ('PENDING','ACCEPTED')");
-
                     b.HasIndex("ExhibitionId", "Status")
                         .HasDatabaseName("IX_entry_exhibition_status");
+
+                    b.HasIndex("SubmissionId", "ExhibitionId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_entry_submission_exhibition");
 
                     b.ToTable("exhibition_entry", null, t =>
                         {
@@ -1035,13 +1064,13 @@ namespace InstituteOfFineArts.Web.Data.Migrations
 
                             t.HasCheckConstraint("CK_entry_paid_date", "[paid_date] IS NULL OR [sold_date] IS NULL OR [paid_date] >= [sold_date]");
 
-                            t.HasCheckConstraint("CK_entry_reject", "[status] <> 'REJECTED' OR [reject_reason] IS NOT NULL");
+                            t.HasCheckConstraint("CK_entry_reject", "[status] NOT IN ('REJECTED','WITHDRAWN') OR [reject_reason] IS NOT NULL");
 
                             t.HasCheckConstraint("CK_entry_sold", "[status] <> 'SOLD' OR ([sold_price] IS NOT NULL AND [sold_date] IS NOT NULL AND [customer_id] IS NOT NULL)");
 
                             t.HasCheckConstraint("CK_entry_sold_price", "[sold_price] IS NULL OR [sold_price] > 0");
 
-                            t.HasCheckConstraint("CK_entry_status", "[status] IN ('PENDING','ACCEPTED','REJECTED','SOLD','UNSOLD')");
+                            t.HasCheckConstraint("CK_entry_status", "[status] IN ('PENDING','ACCEPTED','REJECTED','SOLD','UNSOLD','WITHDRAWN')");
                         });
                 });
 
@@ -1135,6 +1164,12 @@ namespace InstituteOfFineArts.Web.Data.Migrations
                     b.Property<string>("PositivePoints")
                         .HasColumnType("nvarchar(max)")
                         .HasColumnName("positive_points");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion")
+                        .HasColumnName("row_version");
 
                     b.Property<long>("SubmissionId")
                         .HasColumnType("bigint")

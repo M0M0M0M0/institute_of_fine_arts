@@ -561,9 +561,11 @@ class ExhibitionRepository {
         return ExhibitionDetail.fromJson(res.data!);
       });
 
-  /// GET /api/student/eligible-submissions
-  Future<List<EligibleSubmission>> studentEligible() => guardApi(() async =>
-      _list(await _dio.get<List<dynamic>>('/api/student/eligible-submissions'), EligibleSubmission.fromJson));
+  /// GET /api/student/eligible-submissions?exhibitionId=: the student's paintings that may be sent to that exhibition
+  /// (not sent there yet, not accepted at another exhibition held at the same time, never sold – BR-43).
+  Future<List<EligibleSubmission>> studentEligible(int exhibitionId) => guardApi(() async => _list(
+      await _dio.get<List<dynamic>>('/api/student/eligible-submissions', queryParameters: {'exhibitionId': exhibitionId}),
+      EligibleSubmission.fromJson));
 
   /// GET /api/student/exhibition-entries
   Future<List<StudentEntry>> myEntries() => guardApi(() async =>
@@ -652,10 +654,10 @@ class ExhibitionRepository {
         return EntryDetail.fromJson(res.data!);
       });
 
-  /// GET /api/staff/eligible-submissions
-  Future<List<EligibleSubmission>> staffEligible(String q) => guardApi(() async => _list(
+  /// GET /api/staff/eligible-submissions?q=&exhibitionId=: paintings that may be sent to that exhibition (BR-43).
+  Future<List<EligibleSubmission>> staffEligible(String q, int exhibitionId) => guardApi(() async => _list(
       await _dio.get<List<dynamic>>('/api/staff/eligible-submissions',
-          queryParameters: {if (q.trim().isNotEmpty) 'q': q.trim()}),
+          queryParameters: {if (q.trim().isNotEmpty) 'q': q.trim(), 'exhibitionId': exhibitionId}),
       EligibleSubmission.fromJson));
 
   /// POST /api/staff/exhibitions/{id}/entries: tạo entry ACCEPTED với giá học viên đã báo.
@@ -711,8 +713,9 @@ final studentExhibitionsProvider = FutureProvider<List<ExhibitionSummary>>(
 final studentExhibitionProvider = FutureProvider.family<ExhibitionDetail, int>(
   (ref, id) => ref.watch(exhibitionRepositoryProvider).studentExhibition(id),
 );
-final studentEligibleProvider = FutureProvider<List<EligibleSubmission>>(
-  (ref) => ref.watch(exhibitionRepositoryProvider).studentEligible(),
+/// Paintings the student may propose to one exhibition (by exhibition id).
+final studentEligibleProvider = FutureProvider.family<List<EligibleSubmission>, int>(
+  (ref, exhibitionId) => ref.watch(exhibitionRepositoryProvider).studentEligible(exhibitionId),
 );
 final myEntriesProvider = FutureProvider<List<StudentEntry>>(
   (ref) => ref.watch(exhibitionRepositoryProvider).myEntries(),

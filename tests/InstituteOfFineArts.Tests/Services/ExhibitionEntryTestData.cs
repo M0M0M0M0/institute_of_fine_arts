@@ -161,6 +161,15 @@ public sealed class ExhibitionEntryTestData : IDisposable
     /// <summary>Disposes the database.</summary>
     public void Dispose() => Db.Dispose();
 
+    /// <summary>Adds and saves an exhibition from <paramref name="startIn"/> to <paramref name="endIn"/> days from today.</summary>
+    public Exhibition AddExhibition(string name, int startIn, int endIn)
+    {
+        var exhibition = NewExhibition(name, startIn, endIn);
+        Db.Exhibitions.Add(exhibition);
+        Db.SaveChanges();
+        return exhibition;
+    }
+
     /// <summary>Exhibition from <paramref name="startIn"/> to <paramref name="endIn"/> days from today.</summary>
     private Exhibition NewExhibition(string name, int startIn, int endIn) => new()
     {

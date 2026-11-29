@@ -33,9 +33,9 @@ public class StudentExhibitionService : IStudentExhibitionService
         // Same filters as the staff list
         var query = ExhibitionService.Filter(_db.Exhibitions.AsNoTracking(), search, today);
 
-        // UPCOMING (soonest first) → ONGOING → FINISHED; the rank repeats the status rule in SQL
+        // UPCOMING (soonest first) → ONGOING → FINISHED → CANCELLED; the rank repeats the status rule in SQL
         var rows = query
-            .OrderBy(e => e.StartDate > today ? 0 : e.EndDate >= today ? 1 : 2)
+            .OrderBy(e => e.CancelledAt != null ? 3 : e.StartDate > today ? 0 : e.EndDate >= today ? 1 : 2)
             .ThenBy(e => e.StartDate).ThenBy(e => e.Id)
             .Select(e => new StudentExhibitionListItemVm
             {
@@ -45,6 +45,7 @@ public class StudentExhibitionService : IStudentExhibitionService
                 City = e.City,
                 StartDate = e.StartDate,
                 EndDate = e.EndDate,
+                CancelledAt = e.CancelledAt,
                 MyEntryCount = e.Entries.Count(x => x.Submission.StudentId == studentProfileId),
             });
 
@@ -53,7 +54,7 @@ public class StudentExhibitionService : IStudentExhibitionService
         // Status for today, not the stored value
         foreach (var item in page.Items)
         {
-            item.Status = CompetitionStatusResolver.Resolve(new Exhibition { StartDate = item.StartDate, EndDate = item.EndDate }, today);
+            item.Status = CompetitionStatusResolver.ResolveExhibition(item.StartDate, item.EndDate, item.CancelledAt, today);
         }
         return page;
     }
@@ -82,6 +83,7 @@ public class StudentExhibitionService : IStudentExhibitionService
             StartDate = e.StartDate,
             EndDate = e.EndDate,
             Status = CompetitionStatusResolver.Resolve(e),
+            CancelReason = e.CancelReason,
             MyEntries = mine,
         };
     }

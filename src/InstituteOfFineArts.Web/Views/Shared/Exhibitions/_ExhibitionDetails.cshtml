@@ -29,7 +29,7 @@
         {
             <a href="@artworksUrl" class="btn btn-primary"><i class="bi bi-easel2" aria-hidden="true"></i>Artworks</a>
         }
-        @if (!readOnly)
+        @if (!readOnly && Model.CanEdit)
         {
             <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary"><i class="bi bi-pencil" aria-hidden="true"></i>Edit</a>
         }
@@ -44,6 +44,13 @@
 </div>
 
 <partial name="_Alerts" />
+
+@if (Model.CancelledAt is { } cancelledAt)
+{
+    <div class="alert alert-warning" role="status">
+        <strong>Cancelled</strong> on @cancelledAt.ToString("dd MMM yyyy HH:mm"): @Model.CancelReason
+    </div>
+}
 
 @* Entry summary by status (read from exhibition_entry), one ledger strip *@
 <section class="section mt-0" aria-labelledby="artworks-heading">
@@ -98,5 +105,25 @@
     <h3>Description</h3>
     @RichText.Show(Model.Description)
 </section>
+
+@* Review B14: an exhibition that has not started can be cancelled; its pending and accepted paintings are withdrawn *@
+@if (Model.CanCancel && !readOnly)
+{
+    <section class="section form-sheet" aria-labelledby="cancel-heading">
+        <div class="section-head"><h2 id="cancel-heading" class="text-danger">Cancel the exhibition</h2></div>
+        <p class="text-muted small">
+            Only before it starts. Pending and accepted paintings are withdrawn (the students are told, with your reason,
+            and may send them to another exhibition). The exhibition stays in the list as Cancelled and can no longer be changed.
+        </p>
+        <form asp-action="Cancel" asp-route-id="@Model.Id" method="post"
+              data-confirm="Cancel this exhibition? Its pending and accepted paintings are withdrawn." data-confirm-ok="Cancel exhibition">
+            <div class="mb-3">
+                <label for="cancel-reason" class="form-label">Reason</label>
+                <textarea name="reason" id="cancel-reason" class="form-control" rows="2" maxlength="300" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-outline-danger"><i class="bi bi-x-circle" aria-hidden="true"></i>Cancel exhibition</button>
+        </form>
+    </section>
+}
 
 <p class="mt-4"><a asp-action="Index" class="btn btn-link px-0"><i class="bi bi-arrow-left" aria-hidden="true"></i>Back to exhibitions</a></p>

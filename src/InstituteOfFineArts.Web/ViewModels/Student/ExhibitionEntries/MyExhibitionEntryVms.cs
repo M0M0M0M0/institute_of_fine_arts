@@ -116,6 +116,9 @@ public class MyEntryDetailsVm
     /// <summary>Exhibition status calculated for today.</summary>
     public ExhibitionStatus ExhibitionStatus { get; set; }
 
+    /// <summary>When the exhibition was cancelled (null = not cancelled).</summary>
+    public DateTime? ExhibitionCancelledAt { get; set; }
+
     /// <summary>Asking price set by the student.</summary>
     public decimal AskingPrice { get; set; }
 

@@ -334,7 +334,7 @@ public static class GradingQueries
                 HasThumbnail = s.ThumbnailPath != null,
                 Result = s.Evaluation == null ? null : new { s.Evaluation.Rating, s.Evaluation.TotalScore },
                 Mine = judgeId == null ? null : s.JudgeEvaluations.Where(e => e.JudgeId == judgeId)
-                    .Select(e => new { e.CreatedAt, e.UpdatedAt }).FirstOrDefault(),
+                    .Select(e => new { e.RowVersion, e.CreatedAt, e.UpdatedAt }).FirstOrDefault(),
             })
             .FirstAsync();
 
@@ -375,7 +375,7 @@ public static class GradingQueries
                 PositivePoints = page.Form.PositivePoints, NegativePoints = page.Form.NegativePoints, ImprovementAreas = page.Form.ImprovementAreas,
                 EvaluatedByName = page.EvaluatedByName ?? string.Empty,
                 EvaluatedAt = page.EvaluatedAt ?? default,
-                RowVersion = RowVersion.Of(meta.Mine.CreatedAt, meta.Mine.UpdatedAt),
+                RowVersion = RowVersion.Of(meta.Mine.RowVersion, meta.Mine.CreatedAt, meta.Mine.UpdatedAt),
             },
             // The jury's result: for a judge only once published (BR-22), staff only see GRADED competitions anyway
             ResultRating = resultVisible ? meta.Result?.Rating : null,
@@ -392,12 +392,12 @@ public static class GradingQueries
     }
 
     /// <summary>Change times of the judge's grade of an entry, null when none (for the rowVersion check).</summary>
-    public static async Task<(DateTime CreatedAt, DateTime? UpdatedAt)?> EvaluationStampAsync(AppDbContext db, long submissionId, long judgeId)
+    public static async Task<(byte[]? Version, DateTime CreatedAt, DateTime? UpdatedAt)?> EvaluationStampAsync(AppDbContext db, long submissionId, long judgeId)
     {
         var stamp = await db.JudgeEvaluations.AsNoTracking()
             .Where(e => e.SubmissionId == submissionId && e.JudgeId == judgeId)
-            .Select(e => new { e.CreatedAt, e.UpdatedAt })
+            .Select(e => new { e.RowVersion, e.CreatedAt, e.UpdatedAt })
             .FirstOrDefaultAsync();
-        return stamp == null ? null : (stamp.CreatedAt, stamp.UpdatedAt);
+        return stamp == null ? null : (stamp.RowVersion, stamp.CreatedAt, stamp.UpdatedAt);
     }
 }

@@ -63,6 +63,9 @@ public class ExhibitionListItemVm
     /// <summary>Status calculated for today (BR-42).</summary>
     public ExhibitionStatus Status { get; set; }
 
+    /// <summary>When it was cancelled (null = not cancelled).</summary>
+    public DateTime? CancelledAt { get; set; }
+
     /// <summary>Number of artworks sent to the exhibition (all statuses).</summary>
     public int EntryCount { get; set; }
 }

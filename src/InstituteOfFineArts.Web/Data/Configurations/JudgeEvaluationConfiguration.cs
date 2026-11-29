@@ -18,6 +18,7 @@ public class JudgeEvaluationConfiguration : IEntityTypeConfiguration<JudgeEvalua
         });
         b.Property(x => x.TotalScore).HasPrecision(5, 2);
         b.Property(x => x.EvaluatedAt).HasPrecision(0).HasDefaultValueSql("SYSDATETIME()");
+        b.Property(x => x.RowVersion).IsRowVersion(); // review B2
         // One grade per judge per entry
         b.HasIndex(x => new { x.SubmissionId, x.JudgeId }).IsUnique().HasDatabaseName("UX_judge_evaluation");
         b.HasIndex(x => x.JudgeId).HasDatabaseName("IX_judge_evaluation_judge");

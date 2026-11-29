@@ -54,8 +54,8 @@ public class StudentExhibitionsApiController : ApiControllerBase
 
     /// <summary>GET /api/student/eligible-submissions: the student's paintings that may be proposed.</summary>
     [HttpGet("eligible-submissions")]
-    public async Task<IActionResult> Eligible()
-        => Ok(await ExhibitionApiQueries.EligibleAsync(_db, User.GetProfileId(), null));
+    public async Task<IActionResult> Eligible([FromQuery] long? exhibitionId)
+        => Ok(await ExhibitionApiQueries.EligibleAsync(_db, User.GetProfileId(), null, exhibitionId));
 
     /// <summary>GET /api/student/exhibition-entries</summary>
     [HttpGet("exhibition-entries")]
@@ -88,7 +88,9 @@ public class StudentExhibitionsApiController : ApiControllerBase
     {
         var profileId = User.GetProfileId();
         var current = await ExhibitionApiQueries.StudentEntryAsync(_db, profileId, id); // 404 unless own
-        if (request.RowVersion != null && request.RowVersion != current.RowVersion) return StaleVersion();
+        // BR-46 + review B2: the price is changed only from the current copy (a missing token is refused too)
+        if (string.IsNullOrWhiteSpace(request.RowVersion)
+            || !string.Equals(request.RowVersion.Trim(), current.RowVersion, StringComparison.OrdinalIgnoreCase)) return StaleVersion();
 
         await _entries.UpdatePriceAsync(id, new EditPriceFormVm { Id = id, AskingPrice = request.AskingPrice }, profileId);
         return Ok(await ExhibitionApiQueries.StudentEntryAsync(_db, profileId, id));

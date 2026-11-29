@@ -69,7 +69,7 @@ public class AdminDashboardService : IAdminDashboardService
 
         // Exhibitions: status calculated from the dates in the same way
         var exhibitions = await _db.Exhibitions.AsNoTracking()
-            .Select(x => new Exhibition { StartDate = x.StartDate, EndDate = x.EndDate })
+            .Select(x => new Exhibition { StartDate = x.StartDate, EndDate = x.EndDate, CancelledAt = x.CancelledAt })
             .ToListAsync();
         var exhibitionStatus = exhibitions.Select(x => CompetitionStatusResolver.Resolve(x, day)).ToList();
         vm.ExhibitionsByStatus = Enum.GetValues<ExhibitionStatus>()

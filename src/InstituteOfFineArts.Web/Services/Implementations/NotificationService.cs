@@ -48,6 +48,12 @@ public class NotificationService : INotificationService
     /// <summary>Title of event 5 when the proposal is rejected.</summary>
     public const string ProposalRejectedTitle = "Exhibition proposal rejected";
 
+    /// <summary>Title of event 5b (an entry was withdrawn, review B14).</summary>
+    public const string EntryWithdrawnTitle = "Painting withdrawn from an exhibition";
+
+    /// <summary>Title of event 4c (a sale was voided, review B14).</summary>
+    public const string SaleVoidedTitle = "Sale cancelled";
+
     /// <summary>Title of event 6 (deadline reminder); also the key that prevents a second reminder.</summary>
     public const string DeadlineReminderTitle = "Deadline reminder";
 
@@ -399,6 +405,39 @@ public class NotificationService : INotificationService
             ? (ProposalAcceptedTitle, $"Your painting \"{e.SubmissionTitle}\" was accepted for the exhibition \"{e.ExhibitionName}\".")
             : (ProposalRejectedTitle, $"Your painting \"{e.SubmissionTitle}\" was not accepted for the exhibition \"{e.ExhibitionName}\". Reason: {e.RejectReason}");
         await NotifyAsync([e.AccountId], title, message, EntryLink(entryId), sendEmail: false);
+    });
+
+    /// <inheritdoc />
+    public async Task EntriesWithdrawnAsync(IReadOnlyCollection<long> entryIds)
+    {
+        foreach (var entryId in entryIds)
+        {
+            await SafeAsync(nameof(EntriesWithdrawnAsync), entryId, async () =>
+            {
+                var e = await EntryAsync(entryId);
+                if (e is not { Status: EntryStatus.WITHDRAWN })
+                {
+                    return;
+                }
+                await NotifyAsync([e.AccountId], EntryWithdrawnTitle,
+                    $"Your painting \"{e.SubmissionTitle}\" was withdrawn from the exhibition \"{e.ExhibitionName}\". Reason: {e.RejectReason}",
+                    EntryLink(entryId), sendEmail: false);
+            });
+        }
+    }
+
+    /// <inheritdoc />
+    public Task SaleVoidedAsync(long entryId, string reason) => SafeAsync(nameof(SaleVoidedAsync), entryId, async () =>
+    {
+        var e = await EntryAsync(entryId);
+        if (e == null)
+        {
+            return;
+        }
+
+        await NotifyAsync([e.AccountId], SaleVoidedTitle,
+            $"The sale of your painting \"{e.SubmissionTitle}\" at the exhibition \"{e.ExhibitionName}\" was cancelled. Reason: {reason}",
+            EntryLink(entryId), sendEmail: true);
     });
 
     /// <summary>account.id of every active student.</summary>

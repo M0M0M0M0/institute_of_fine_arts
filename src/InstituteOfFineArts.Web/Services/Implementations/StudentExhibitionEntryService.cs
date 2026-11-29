@@ -94,7 +94,7 @@ public class StudentExhibitionEntryService : IStudentExhibitionEntryService
             City = exhibition.City,
             StartDate = exhibition.StartDate,
             EndDate = exhibition.EndDate,
-            Candidates = await GetCandidatesAsync(exhibition.Id, studentProfileId),
+            Candidates = await GetCandidatesAsync(exhibition, studentProfileId),
         };
     }
 
@@ -109,12 +109,14 @@ public class StudentExhibitionEntryService : IStudentExhibitionEntryService
         {
             throw new BusinessException("Please choose a painting", nameof(ProposeEntryFormVm.SubmissionId));
         }
+        // BR-43: checked and inserted with the painting locked (an acceptance elsewhere at the same moment waits)
+        await using var transaction = await SubmissionWriteLock.BeginAsync(_db, submissionId);
         var submission = await _db.Submissions.AsNoTracking()
             .Include(s => s.Competition)
             .Include(s => s.Evaluation)
             .FirstOrDefaultAsync(s => s.Id == submissionId && s.StudentId == studentProfileId)
             ?? throw new BusinessException(NotOwnMessage, nameof(ProposeEntryFormVm.SubmissionId));
-        await ExhibitionEntryRules.EnsureCanSendAsync(_db, submission, exhibition.Id, nameof(ProposeEntryFormVm.SubmissionId));
+        await ExhibitionEntryRules.EnsureCanSendAsync(_db, submission, exhibition, nameof(ProposeEntryFormVm.SubmissionId));
 
         // 3. Asking price decided by the student, > 0 USD (BR-41)
         var price = ExhibitionEntryRules.CheckAmount(form.AskingPrice, nameof(ProposeEntryFormVm.AskingPrice),
@@ -130,21 +132,8 @@ public class StudentExhibitionEntryService : IStudentExhibitionEntryService
             ProposedBy = accountId,
         };
         _db.ExhibitionEntries.Add(entry);
-        try
-        {
-            await _db.SaveChangesAsync();
-        }
-        catch (DbUpdateException)
-        {
-            _db.Entry(entry).State = EntityState.Detached;
-
-            // Two requests at the same time: the unique index UX_entry_active_submission (BR-43) stopped the second one
-            if (await ExhibitionEntryRules.HasActiveEntryAsync(_db, submission.Id))
-            {
-                throw new BusinessException(ExhibitionEntryRules.DuplicateMessage, nameof(ProposeEntryFormVm.SubmissionId));
-            }
-            throw;
-        }
+        await _db.SaveChangesAsync();
+        await CompetitionWriteLock.CommitAsync(transaction);
 
         _logger.LogInformation("Exhibition entry {EntryId} proposed by student {StudentId}: submission {SubmissionId} to exhibition {ExhibitionId} at {Price}",
             entry.Id, studentProfileId, submission.Id, exhibition.Id, price);
@@ -170,6 +159,7 @@ public class StudentExhibitionEntryService : IStudentExhibitionEntryService
                 City = e.Exhibition.City,
                 StartDate = e.Exhibition.StartDate,
                 EndDate = e.Exhibition.EndDate,
+                ExhibitionCancelledAt = e.Exhibition.CancelledAt,
                 AskingPrice = e.AskingPrice,
                 Status = e.Status,
                 RejectReason = e.RejectReason,
@@ -185,7 +175,7 @@ public class StudentExhibitionEntryService : IStudentExhibitionEntryService
             ?? throw new NotFoundException($"Exhibition entry {id} was not found.");
 
         // Exhibition status for today (the stored value may be stale)
-        vm.ExhibitionStatus = CompetitionStatusResolver.Resolve(new Exhibition { StartDate = vm.StartDate, EndDate = vm.EndDate });
+        vm.ExhibitionStatus = CompetitionStatusResolver.ResolveExhibition(vm.StartDate, vm.EndDate, vm.ExhibitionCancelledAt);
         return vm;
     }
 
@@ -231,10 +221,10 @@ public class StudentExhibitionEntryService : IStudentExhibitionEntryService
     /// Paintings of this student that may be proposed to the exhibition (BR-40, BR-43): BEST first, then BETTER,
     /// newest competition first. A GOOD painting never appears (US-13 AC2).
     /// </summary>
-    private async Task<List<MyCandidateOptionVm>> GetCandidatesAsync(long exhibitionId, long studentProfileId)
+    private async Task<List<MyCandidateOptionVm>> GetCandidatesAsync(Exhibition exhibition, long studentProfileId)
         => await _db.Submissions.AsNoTracking()
             .Where(s => s.StudentId == studentProfileId)
-            .WhereEligible(exhibitionId)
+            .WhereEligible(exhibition)
             .OrderBy(s => s.Evaluation!.Rating).ThenByDescending(s => s.Competition.EndDate).ThenBy(s => s.Title)
             .Select(s => new MyCandidateOptionVm(s.Id, s.Title, s.Competition.Title, s.Evaluation!.Rating))
             .ToListAsync();

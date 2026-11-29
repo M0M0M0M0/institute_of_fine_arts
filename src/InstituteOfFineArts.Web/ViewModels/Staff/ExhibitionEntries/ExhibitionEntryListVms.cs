@@ -79,3 +79,15 @@ public class EntryListItemVm
     /// <summary>Payment date.</summary>
     public DateOnly? PaidDate { get; set; }
 }
+
+/// <summary>A sale the administrator can still void (SOLD, not paid to the student – review B14).</summary>
+/// <param name="EntryId">exhibition_entry.id</param>
+/// <param name="Title">Painting</param>
+/// <param name="StudentName">Student</param>
+/// <param name="StudentCode">Student code</param>
+/// <param name="ExhibitionName">Exhibition</param>
+/// <param name="SoldPrice">Sale price (USD)</param>
+/// <param name="SoldDate">Sale date</param>
+/// <param name="CustomerName">Buyer</param>
+public record VoidableSaleVm(long EntryId, string Title, string StudentName, string StudentCode, string ExhibitionName,
+    decimal SoldPrice, DateOnly? SoldDate, string? CustomerName);

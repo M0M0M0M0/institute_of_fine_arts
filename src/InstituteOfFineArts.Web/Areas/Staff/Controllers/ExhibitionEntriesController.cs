@@ -175,14 +175,15 @@ public class ExhibitionEntriesController : StaffBaseController
             nameof(EntryDetailsVm.PaidForm), vm => vm.PaidForm = form);
     }
 
-    /// <summary>Deletes an entry before its exhibition starts, then goes back to the exhibition's entries.</summary>
+    /// <summary>Deletes an entry before its exhibition starts (reason sent to the student), then goes back to the exhibition's entries.</summary>
     /// <param name="id">Entry id</param>
+    /// <param name="reason">Why (required)</param>
     [HttpPost("{id:long}/delete")]
-    public async Task<IActionResult> Delete(long id)
+    public async Task<IActionResult> Delete(long id, [FromForm] string? reason)
     {
         try
         {
-            var exhibitionId = await _entries.DeleteAsync(id);
+            var exhibitionId = await _entries.DeleteAsync(id, reason);
             TempData["Success"] = "The entry has been deleted.";
             return RedirectToAction(nameof(Index), new { exhibitionId });
         }

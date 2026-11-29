@@ -1,3 +1,4 @@
+using InstituteOfFineArts.Web.Exceptions;
 using InstituteOfFineArts.Web.Helpers;
 using InstituteOfFineArts.Web.Models.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -110,11 +111,22 @@ public class AppDbContext : DbContext
     /// <summary>
     /// Saves changes; sets CreatedAt (new records) and UpdatedAt (modified records) before saving.
     /// </summary>
-    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    /// <remarks>
+    /// A save based on an outdated copy (rowversion columns, or a row deleted meanwhile) throws
+    /// <see cref="ConcurrencyException"/>: every page shows it like a business error and the API answers 409 (review B2).
+    /// </remarks>
+    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         RenewSecurityStamps();
         ApplyAuditTimes();
-        return base.SaveChangesAsync(cancellationToken);
+        try
+        {
+            return await base.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            throw new ConcurrencyException(ex);
+        }
     }
 
     /// <summary>Synchronous SaveChanges, also sets the audit times.</summary>
@@ -122,7 +134,14 @@ public class AppDbContext : DbContext
     {
         RenewSecurityStamps();
         ApplyAuditTimes();
-        return base.SaveChanges();
+        try
+        {
+            return base.SaveChanges();
+        }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            throw new ConcurrencyException(ex);
+        }
     }
 
     /// <summary>

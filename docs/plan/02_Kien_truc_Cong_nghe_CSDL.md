@@ -361,11 +361,11 @@ Mã luật lấy **đúng theo tài liệu BA** (`01_Phan_tich_nghiep_vu_BA.md`,
 | BR-48, BR-49 | Nhật ký mọi thay đổi + lượt mở/tải bài của Staff/Teacher/Admin, gắn cuộc thi / triển lãm / bài / tài khoản | `AuditActionFilter`, `AuditTargetService`, `AuditLogService` |
 | BR-40 | Chỉ bài **BEST/BETTER** của cuộc thi **GRADED** được gửi triển lãm | `ExhibitionEntryService` |
 | BR-41 | `asking_price` > 0 do học viên quyết định; Staff tạo trực tiếp phải nhập đúng giá học viên báo | `ExhibitionEntryService` + CHECK |
-| BR-42 | Chỉ gửi tới triển lãm **UPCOMING**; trạng thái triển lãm tính tự động UPCOMING/ONGOING/FINISHED; chỉ xóa triển lãm khi chưa có entry | `ExhibitionService` |
-| BR-43 | 1 Submission chỉ có **1 entry hiệu lực (PENDING/ACCEPTED)**; đã SOLD thì không gửi nữa; UNSOLD/REJECTED được gửi lại | Filtered UNIQUE index + `ExhibitionEntryService` |
-| BR-44 | SOLD bắt buộc `sold_price` > 0, `sold_date` (trong khoảng ngày triển lãm), `customer_id` | CHECK + `ExhibitionEntryService` |
-| BR-45 | Trả toàn bộ tiền cho học viên: `paid_to_student = 1`, `paid_amount` (mặc định = `sold_price`), `paid_date ≥ sold_date`; chỉ khi SOLD | CHECK + `ExhibitionEntryService` |
-| BR-46 | Học viên sửa giá/rút đề xuất chỉ khi entry **PENDING** | `ExhibitionEntryService` |
+| BR-42 | Chỉ gửi tới triển lãm **UPCOMING**; trạng thái triển lãm tính tự động UPCOMING/ONGOING/FINISHED, hoặc CANCELLED (hủy trước khi bắt đầu, có lý do, entry PENDING/ACCEPTED → WITHDRAWN); chỉ xóa triển lãm khi chưa có entry | `ExhibitionService` + CHECK `CK_exhibition_cancel` |
+| BR-43 | Đề xuất tới nhiều triển lãm cùng lúc; không gửi tới triển lãm trùng thời gian với nơi tranh đã ACCEPTED; không gửi 2 lần tới cùng triển lãm; đã SOLD thì không gửi nữa; duyệt → rút đề xuất trùng thời gian, bán → rút mọi entry khác (WITHDRAWN); Admin hủy bán chưa trả | `ExhibitionEntryRules` dưới `SubmissionWriteLock` + UNIQUE (`submission_id`, `exhibition_id`) |
+| BR-44 | SOLD bắt buộc `sold_price` > 0, `sold_date` (trong khoảng ngày triển lãm), `customer_id`; bán muộn từ UNSOLD | CHECK + `ExhibitionEntryService` |
+| BR-45 | Trả toàn bộ tiền cho học viên: `paid_to_student = 1`, `paid_amount` **bằng đúng** `sold_price`, `paid_date ≥ sold_date`; chỉ khi SOLD | CHECK + `ExhibitionEntryService` |
+| BR-46 | Học viên sửa giá/rút đề xuất chỉ khi entry **PENDING**; mọi lần sửa dựa trên bản đang xem (`row_version`, API trả 409) | `ExhibitionEntryService`, `RowVersion` |
 | BR-47 | Tiền USD `DECIMAL(18,2)`, không âm | CHECK |
 
 **Trạng thái hiển thị của Submission** (SUBMITTED / LOCKED / EVALUATED / AWARDED / DISQUALIFIED – BA mục 4.7b) **được suy ra** từ dữ liệu (cuộc thi, Evaluation, AwardIssued) → **không lưu cột `status`** trong bảng `submission`.
@@ -794,6 +794,7 @@ CONSTRAINT CK_evaluation_dq_reason CHECK (rating <> 'DISQUALIFIED' OR negative_p
 | issued_by | BIGINT | ✘ | **FK → staff_profile(id)** | |
 | issued_date | DATE | ✘ | DEFAULT CAST(SYSDATETIME() AS DATE) | |
 | remarks | NVARCHAR(MAX) | ✔ | | Nhận xét khi trao giải / nhận xét về cuộc thi |
+| row_version | ROWVERSION | | | Chống ghi đè đồng thời (review B2) |
 | created_at / updated_at | DATETIME2(0) | | | |
 
 > Từ 11/2026 `award_issued` do `CompetitionResultService.PublishAsync` tạo khi công bố, theo xếp hạng (`GradingMath.Awards`, BR-30, BR-31 – đồng hạng có thể vượt `quantity`). `AwardIssuedService` chỉ sửa ngày/ghi chú và thu hồi (bắt buộc lý do, ghi `audit_log` – BR-33).
@@ -809,8 +810,11 @@ CONSTRAINT CK_evaluation_dq_reason CHECK (rating <> 'DISQUALIFIED' OR negative_p
 | organizer | NVARCHAR(200) | ✔ | | Đơn vị tổ chức |
 | start_date | DATE | ✘ | | |
 | end_date | DATE | ✘ | CHECK (`end_date >= start_date`) | |
-| status | VARCHAR(20) | ✘ | DEFAULT `UPCOMING`, CHECK (`UPCOMING`,`ONGOING`,`FINISHED`) | Tính tự động theo ngày (BR-42), `StatusSyncBackgroundService` đồng bộ |
+| status | VARCHAR(20) | ✘ | DEFAULT `UPCOMING`, CHECK (`UPCOMING`,`ONGOING`,`FINISHED`,`CANCELLED`) | Tính tự động theo ngày (BR-42), `StatusSyncBackgroundService` đồng bộ; `CANCELLED` khi Staff hủy |
+| cancelled_at | DATETIME2(0) | ✔ | CHECK `CK_exhibition_cancel` | Lúc hủy (chỉ khi chưa bắt đầu) |
+| cancel_reason | NVARCHAR(500) | ✔ | Bắt buộc khi `CANCELLED` | Lý do hủy, gửi cho học viên |
 | created_by | BIGINT | ✘ | **FK → staff_profile(id)** | Staff |
+| row_version | ROWVERSION | | | Chống ghi đè đồng thời (review B2) |
 | created_at / updated_at | DATETIME2(0) | | | |
 
 #### 6.2.10. `exhibition_entry` – Tranh gửi triển lãm & bán tranh (Entity `ExhibitionEntry`)
@@ -820,17 +824,18 @@ CONSTRAINT CK_evaluation_dq_reason CHECK (rating <> 'DISQUALIFIED' OR negative_p
 | exhibition_id | BIGINT | ✘ | **FK → exhibition(id)** | |
 | submission_id | BIGINT | ✘ | **FK → submission(id)** | Chỉ bài BEST/BETTER của cuộc thi GRADED (BR-40) |
 | asking_price | DECIMAL(18,2) | ✘ | CHECK (> 0) | **Giá do học viên quyết định** (BR-41) |
-| status | VARCHAR(20) | ✘ | DEFAULT `PENDING`, CHECK (`PENDING`,`ACCEPTED`,`REJECTED`,`SOLD`,`UNSOLD`) | HV đề xuất → `PENDING`; Staff tạo trực tiếp → `ACCEPTED`; triển lãm kết thúc không bán → `UNSOLD` |
-| reject_reason | NVARCHAR(500) | ✔ | | Bắt buộc khi `REJECTED` |
+| status | VARCHAR(20) | ✘ | DEFAULT `PENDING`, CHECK (`PENDING`,`ACCEPTED`,`REJECTED`,`SOLD`,`UNSOLD`,`WITHDRAWN`) | HV đề xuất → `PENDING`; Staff tạo trực tiếp → `ACCEPTED`; triển lãm kết thúc không bán → `UNSOLD`; triển lãm hủy / duyệt ở nơi trùng thời gian / bán ở nơi khác / chưa duyệt khi bắt đầu → `WITHDRAWN` |
+| reject_reason | NVARCHAR(500) | ✔ | | Bắt buộc khi `REJECTED` hoặc `WITHDRAWN` |
 | sold_price | DECIMAL(18,2) | ✔ | CHECK (> 0) | **Giá bán thực tế** (mặc định = `asking_price`) |
 | sold_date | DATE | ✔ | | Trong khoảng ngày triển lãm (BR-44) |
 | customer_id | BIGINT | ✔ | **FK → customer(id)** | Người mua |
 | paid_to_student | BIT | ✘ | DEFAULT 0 | Đã trả tiền cho học viên chưa (BR-45) |
-| paid_amount | DECIMAL(18,2) | ✔ | CHECK (≥ 0) | Số tiền đã trả (mặc định = `sold_price`) |
+| paid_amount | DECIMAL(18,2) | ✔ | CHECK (≥ 0) | Số tiền đã trả, **bằng đúng** `sold_price` (BR-45) |
 | paid_date | DATE | ✔ | CHECK (`paid_date >= sold_date`) | |
 | proposed_by | BIGINT | ✘ | **FK → account(id)** | Người tạo entry (học viên hoặc staff) |
 | reviewed_by | BIGINT | ✔ | **FK → staff_profile(id)** | Staff duyệt/từ chối/ghi nhận bán |
-| notes | NVARCHAR(500) | ✔ | | |
+| notes | NVARCHAR(500) | ✔ | | Ghi chú; hủy giao dịch bán ghi thêm "Sale voided on …: lý do" |
+| row_version | ROWVERSION | | | Chống ghi đè đồng thời (review B2, BR-46) |
 | created_at / updated_at | DATETIME2(0) | | | |
 
 CHECK nghiệp vụ (BR-44, BR-45) – trạng thái thanh toán `paymentStatus` (N/A → UNPAID → PAID) **suy ra**, không lưu:
@@ -839,14 +844,14 @@ CHECK nghiệp vụ (BR-44, BR-45) – trạng thái thanh toán `paymentStatus`
 CONSTRAINT CK_entry_sold CHECK (status <> 'SOLD' OR (sold_price IS NOT NULL AND sold_date IS NOT NULL AND customer_id IS NOT NULL)),
 -- Chỉ được đánh dấu đã trả tiền cho học viên khi tranh đã bán, phải có số tiền và ngày trả
 CONSTRAINT CK_entry_paid CHECK (paid_to_student = 0 OR (status = 'SOLD' AND paid_amount IS NOT NULL AND paid_date IS NOT NULL)),
--- Từ chối thì phải có lý do
-CONSTRAINT CK_entry_reject CHECK (status <> 'REJECTED' OR reject_reason IS NOT NULL)
+-- Từ chối hoặc rút ra thì phải có lý do
+CONSTRAINT CK_entry_reject CHECK (status NOT IN ('REJECTED','WITHDRAWN') OR reject_reason IS NOT NULL)
 ```
 ```sql
--- BR-43: mỗi bài chỉ có 1 entry đang hiệu lực (PENDING/ACCEPTED) – filtered unique index của SQL Server
-CREATE UNIQUE INDEX UX_entry_active_submission ON exhibition_entry (submission_id)
-    WHERE status IN ('PENDING','ACCEPTED');
--- BR-43: tranh đã SOLD không được gửi lần nữa → kiểm tra ở ExhibitionEntryService
+-- TC-M09-04: một bài chỉ gửi một lần tới cùng một triển lãm
+CREATE UNIQUE INDEX UX_entry_submission_exhibition ON exhibition_entry (submission_id, exhibition_id);
+-- BR-43 (29/11/2026): "không được duyệt ở hai triển lãm trùng thời gian" và "đã SOLD thì không gửi nữa" không viết
+-- được bằng index → ExhibitionEntryRules kiểm tra trong transaction khóa dòng submission (SubmissionWriteLock)
 ```
 Index: `IX_entry_exhibition_status (exhibition_id, status)`. (Không đặt UNIQUE `exhibition_id, submission_id` vì tranh REJECTED có thể đề xuất lại.)
 
@@ -904,6 +909,7 @@ Index: **UNIQUE (`competition_id`, `criterion_id`)**.
 | total_score | DECIMAL(5,2) | ✔ | CHECK 0–100 | Σ điểm × trọng số / 100 (null khi loại) |
 | positive_points / negative_points / improvement_areas | NVARCHAR(MAX) | ✔ | CHECK: loại → có `negative_points`, không có `total_score` | Nhận xét chung của giám khảo |
 | evaluated_at | DATETIME2(0) | ✘ | | |
+| row_version | ROWVERSION | | | Chống ghi đè đồng thời (review B2) |
 
 Index: **UNIQUE (`submission_id`, `judge_id`)** (BR-22), `IX_judge_evaluation_judge`.
 
@@ -1218,6 +1224,7 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET /xxx/new
 |---|---|---|---|
 | GET | `/staff/exhibitions` | STAFF | CRUD + tìm kiếm triển lãm |
 | GET/POST | `/staff/exhibitions/new`, `/staff/exhibitions`, `/{id}/edit`, `/{id}`, `/{id}/delete` | STAFF | Thêm/sửa/xóa triển lãm |
+| POST | `/staff/exhibitions/{id}/cancel` | STAFF | Hủy triển lãm chưa bắt đầu (lý do bắt buộc) → CANCELLED, entry PENDING/ACCEPTED → WITHDRAWN (BR-42) |
 | GET | `/staff/exhibitions/{id}/entries` | STAFF | Tranh của triển lãm + giá + trạng thái |
 | GET | `/staff/exhibitions/{id}/candidates?rating=BEST` | STAFF | Tìm bài BEST/BETTER (cuộc thi GRADED) để gửi đi (BR-40) |
 | POST | `/staff/exhibitions/{id}/entries` | STAFF | Thêm tranh trực tiếp → `ACCEPTED` (nhập `asking_price` học viên đã báo – BR-41) |
@@ -1225,7 +1232,8 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET /xxx/new
 | POST | `/staff/entries/{id}/reject` | STAFF | Từ chối → `REJECTED` + `reject_reason` |
 | GET/POST | `/staff/entries/{id}/sell` | STAFF | ACCEPTED → `SOLD`: khách hàng (chọn/tạo mới), `sold_price`, `sold_date` (BR-44) |
 | POST | `/staff/entries/{id}/pay` | STAFF | Ghi nhận trả tiền: `paid_amount`, `paid_date` (BR-45) |
-| POST | `/staff/entries/{id}/unsold` , `/delete` | STAFF | Đánh dấu `UNSOLD` (`StatusSyncBackgroundService` cũng tự làm khi triển lãm FINISHED) / xóa entry chưa bán |
+| POST | `/staff/entries/{id}/unsold` , `/delete` | STAFF | Đánh dấu `UNSOLD` (`StatusSyncBackgroundService` cũng tự làm khi triển lãm FINISHED) / xóa entry chưa bán, trước khi triển lãm bắt đầu (lý do bắt buộc, báo học viên) |
+| GET/POST | `/admin/sales`, `/admin/sales/{entryId}/void` | ADMIN | Hủy giao dịch bán chưa trả học viên (lý do bắt buộc) → ACCEPTED / UNSOLD (BR-43) |
 | GET/POST | `/staff/customers`, `/staff/customers/new`, `/{id}/edit`… | STAFF | Quản lý khách hàng |
 | GET | `/teacher/exhibitions`, `/teacher/exhibitions/{id}` | TEACHER | Xem triển lãm (dùng chung view, không có nút sửa) |
 
@@ -1529,6 +1537,6 @@ endlocal
 | `Submission` | `submission` | `TextType`: POEM, QUOTATION, STORY, OTHER · trạng thái hiển thị suy ra: SUBMITTED, LOCKED, EVALUATED, AWARDED, DISQUALIFIED |
 | `Evaluation` | `evaluation` | `Rating`: BEST, BETTER, GOOD, MODERATE, NORMAL, DISQUALIFIED |
 | `AwardIssued` | `award_issued` | – |
-| `Exhibition` | `exhibition` | `ExhibitionStatus`: UPCOMING, ONGOING, FINISHED |
-| `ExhibitionEntry` | `exhibition_entry` | `EntryStatus`: PENDING, ACCEPTED, REJECTED, SOLD, UNSOLD · `paymentStatus` suy ra: N/A, UNPAID, PAID |
+| `Exhibition` | `exhibition` | `ExhibitionStatus`: UPCOMING, ONGOING, FINISHED, CANCELLED |
+| `ExhibitionEntry` | `exhibition_entry` | `EntryStatus`: PENDING, ACCEPTED, REJECTED, SOLD, UNSOLD, WITHDRAWN · `paymentStatus` suy ra: N/A, UNPAID, PAID |
 | `Customer` | `customer` | – |

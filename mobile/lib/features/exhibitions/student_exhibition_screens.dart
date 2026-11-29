@@ -337,20 +337,20 @@ class _ProposeEntryScreenState extends ConsumerState<ProposeEntryScreen> {
       final err = ApiException.from(e);
       _toast(err.message);
       // 409 "already proposed": reload the eligible entries
-      if (err.statusCode == 409) ref.invalidate(studentEligibleProvider);
+      if (err.statusCode == 409) ref.invalidate(studentEligibleProvider(widget.exhibitionId));
       setState(() => _busy = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final eligible = ref.watch(studentEligibleProvider);
+    final eligible = ref.watch(studentEligibleProvider(widget.exhibitionId));
     final text = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(leading: const AppBackButton(), leadingWidth: 48, titleSpacing: 0, title: const Text('Propose a work')),
       body: AsyncValueView(
         value: eligible,
-        onRetry: () => ref.invalidate(studentEligibleProvider),
+        onRetry: () => ref.invalidate(studentEligibleProvider(widget.exhibitionId)),
         data: (items) => ListView(
           padding: readingPadding(context, top: AppSpacing.gutter, bottom: AppSpacing.gutter),
           children: [
@@ -358,7 +358,9 @@ class _ProposeEntryScreenState extends ConsumerState<ProposeEntryScreen> {
             Text('Only entries rated Best in a published competition can be proposed.', style: text.bodySmall),
             const SizedBox(height: AppSpacing.sm),
             if (items.isEmpty)
-              const NoticeCard(text: 'You have no eligible entries (or they were already proposed or sold).')
+              const NoticeCard(
+                  text: 'You have no eligible entries for this exhibition (already sent here, accepted at an exhibition '
+                      'held at the same time, or sold).')
             else
               RadioGroup<int>(
                 groupValue: _submissionId,

@@ -80,7 +80,7 @@ public class AwardingApiController : ApiControllerBase
     public async Task<ActionResult<AwardingDetailDto>> Update(long id, [FromBody] UpdateAwardRequest body)
     {
         var current = await FindAsync(id);
-        if (!RowVersion.Matches(body.RowVersion, current.CreatedAt, current.UpdatedAt)) return StaleVersion();
+        if (!current.Matches(body.RowVersion)) return StaleVersion();
 
         var form = new AwardIssuedFormVm
         {
@@ -100,7 +100,7 @@ public class AwardingApiController : ApiControllerBase
     public async Task<ActionResult<AwardingDetailDto>> Delete(long id, [FromQuery] string? rowVersion)
     {
         var current = await FindAsync(id);
-        if (!RowVersion.Matches(rowVersion, current.CreatedAt, current.UpdatedAt)) return StaleVersion();
+        if (!current.Matches(rowVersion)) return StaleVersion();
         if (current.Status == CompetitionStatus.GRADED)
         {
             throw new BusinessException("Results are already published. Revoke the award with a reason instead.");
@@ -122,7 +122,7 @@ public class AwardingApiController : ApiControllerBase
     public async Task<ActionResult<AwardingDetailDto>> Revoke(long id, [FromBody] RevokeRequest body)
     {
         var current = await FindAsync(id);
-        if (!RowVersion.Matches(body.RowVersion, current.CreatedAt, current.UpdatedAt)) return StaleVersion();
+        if (!current.Matches(body.RowVersion)) return StaleVersion();
         var competitionId = await _awards.RevokeAsync(id, body.Reason, User.GetProfileId());
         return await DetailAsync(competitionId);
     }
@@ -147,15 +147,19 @@ public class AwardingApiController : ApiControllerBase
     public IActionResult AdjustEvaluation(long id) => NotSupported("Adjusting an evaluation after publishing");
 
     /// <summary>Fields needed to check an issued award before changing it.</summary>
-    private sealed record AwardRef(long CompetitionId, CompetitionStatus Status, DateOnly IssuedDate, DateTime CreatedAt, DateTime? UpdatedAt);
+    private sealed record AwardRef(long CompetitionId, CompetitionStatus Status, DateOnly IssuedDate, byte[]? Version, DateTime CreatedAt, DateTime? UpdatedAt)
+    {
+        /// <summary>True when the client sent the award's current rowVersion.</summary>
+        public bool Matches(string? clientValue) => RowVersion.Matches(clientValue, Version, CreatedAt, UpdatedAt);
+    }
 
     private async Task<AwardRef> FindAsync(long id)
     {
         var row = await _db.AwardsIssued.AsNoTracking()
             .Where(a => a.Id == id)
-            .Select(a => new { a.CompetitionAward.Competition, a.IssuedDate, a.CreatedAt, a.UpdatedAt })
+            .Select(a => new { a.CompetitionAward.Competition, a.IssuedDate, a.RowVersion, a.CreatedAt, a.UpdatedAt })
             .FirstOrDefaultAsync()
             ?? throw new NotFoundException($"Issued award {id} was not found.");
-        return new AwardRef(row.Competition.Id, CompetitionStatusResolver.Resolve(row.Competition), row.IssuedDate, row.CreatedAt, row.UpdatedAt);
+        return new AwardRef(row.Competition.Id, CompetitionStatusResolver.Resolve(row.Competition), row.IssuedDate, row.RowVersion, row.CreatedAt, row.UpdatedAt);
     }
 }

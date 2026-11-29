@@ -25,9 +25,16 @@
     @if (Model.CanDelete)
     {
         <div class="page-actions">
-            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" data-confirm="Delete this entry?" data-confirm-ok="Delete">
-                <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash" aria-hidden="true"></i>Delete</button>
-            </form>
+            @* Review B14: the student is told why the painting is taken out *@
+            <details class="text-end">
+                <summary class="btn btn-outline-danger"><i class="bi bi-trash" aria-hidden="true"></i>Delete</summary>
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="mt-2 text-start"
+                      data-confirm="Delete this entry? The student is told with your reason." data-confirm-ok="Delete">
+                    <label for="delete-reason" class="form-label small">Reason (sent to the student)</label>
+                    <textarea name="reason" id="delete-reason" class="form-control form-control-sm" rows="2" maxlength="300" required></textarea>
+                    <button type="submit" class="btn btn-sm btn-danger mt-2">Delete entry</button>
+                </form>
+            </details>
         </div>
     }
 </div>

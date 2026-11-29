@@ -30,4 +30,14 @@ public interface IExhibitionService
 
     /// <summary>Deletes an exhibition without entries (BR-42, US-12 AC2).</summary>
     Task DeleteAsync(long id);
+
+    /// <summary>
+    /// Cancels an exhibition that has not started (review B14, decided 29/11/2026): reason required (at most 300
+    /// characters); it becomes CANCELLED and read only; its pending and accepted paintings become WITHDRAWN and their
+    /// students are told. Returns the changes for the activity log.
+    /// </summary>
+    /// <param name="id">exhibition.id</param>
+    /// <param name="reason">Why it is cancelled</param>
+    /// <param name="staffProfileId">Who cancels it</param>
+    Task<IReadOnlyList<string>> CancelAsync(long id, string? reason, long staffProfileId);
 }

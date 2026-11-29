@@ -132,7 +132,7 @@ public static class AwardingQueries
             var issued = a.IssuedAwards.OrderBy(i => i.IssuedDate).ThenBy(i => i.Id).Select(i => new IssuedAwardDto(
                 i.Id, i.SubmissionId, i.Submission.Title, i.Submission.Student.Account.FullName, i.Submission.Student.StudentCode,
                 i.Submission.Evaluation?.Rating, i.IssuedDate, i.Remarks, a.PrizeValue, "Active", null, false, null,
-                RowVersion.Of(i.CreatedAt, i.UpdatedAt), i.Submission.ThumbnailPath != null)).ToList();
+                RowVersion.Of(i.RowVersion, i.CreatedAt, i.UpdatedAt), i.Submission.ThumbnailPath != null)).ToList();
             return new AwardSlotDto(a.Id, a.AwardName, a.Rank, a.PrizeValue, a.Quantity, a.PrizeDescription,
                 issued.Count, Math.Max(0, a.Quantity - issued.Count), issued);
         }).ToList();

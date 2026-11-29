@@ -79,7 +79,8 @@ public class StudentExhibitionEntryServiceTests : IDisposable
         var form = await Service.GetNewFormAsync(_data.Upcoming.Id, _data.Student1);
 
         Assert.Equal(_data.Upcoming.Name, form.ExhibitionName);
-        Assert.Equal(new[] { best.Id, better.Id, unsold.Id }.Order(), form.Candidates.Select(c => c.Id).Order());
+        // BR-43 (29/11/2026): a proposal pending elsewhere no longer hides the painting
+        Assert.Equal(new[] { best.Id, better.Id, pending.Id, unsold.Id }.Order(), form.Candidates.Select(c => c.Id).Order());
     }
 
     /// <summary>US-13 AC2: a GOOD painting sent with a direct request is refused.</summary>
@@ -118,18 +119,34 @@ public class StudentExhibitionEntryServiceTests : IDisposable
         Assert.Equal(ExhibitionEntryRules.SoldMessage, ex.Message);
     }
 
-    /// <summary>BR-43, TC-M09-04: a painting with a PENDING/ACCEPTED entry cannot be proposed again.</summary>
+    /// <summary>
+    /// BR-43 (decided 29/11/2026): a painting may be proposed to several exhibitions at once, and may be accepted at
+    /// exhibitions held at different times.
+    /// </summary>
     [Theory]
     [InlineData(EntryStatus.PENDING)]
     [InlineData(EntryStatus.ACCEPTED)]
-    public async Task Create_ActiveEntry_Refused(EntryStatus status)
+    public async Task Create_EntryAtAnotherTime_Allowed(EntryStatus status)
     {
         var s = _data.AddPainting(_data.Student1, Rating.BEST);
-        _data.AddEntry(s, _data.Upcoming2, status);
+        _data.AddEntry(s, _data.Upcoming2, status); // 30–35 days from now, Upcoming is 20–27
+
+        await Service.CreateAsync(Form(s.Id), _data.Student1, _data.Student1Account);
+
+        Assert.Equal(2, await _data.Db.ExhibitionEntries.CountAsync());
+    }
+
+    /// <summary>BR-43: not to an exhibition held at the same time as one where the painting is already accepted (a pending proposal there does not block).</summary>
+    [Fact]
+    public async Task Create_AcceptedAtTheSameTime_Refused()
+    {
+        var s = _data.AddPainting(_data.Student1, Rating.BEST);
+        var sameTime = _data.AddExhibition("Can Tho Exhibition", 25, 40); // shares days 25–27 with Upcoming
+        _data.AddEntry(s, sameTime, EntryStatus.ACCEPTED);
 
         var ex = await Assert.ThrowsAsync<BusinessException>(() => Service.CreateAsync(Form(s.Id), _data.Student1, _data.Student1Account));
 
-        Assert.Equal(ExhibitionEntryRules.DuplicateMessage, ex.Message);
+        Assert.Equal(ExhibitionEntryRules.OverlapMessage(sameTime.Name, sameTime.StartDate, sameTime.EndDate), ex.Message);
         Assert.Single(_data.Db.ExhibitionEntries);
     }
 

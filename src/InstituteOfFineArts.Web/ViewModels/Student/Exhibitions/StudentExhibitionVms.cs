@@ -28,6 +28,9 @@ public class StudentExhibitionListItemVm
     /// <summary>Status calculated for today (BR-42).</summary>
     public ExhibitionStatus Status { get; set; }
 
+    /// <summary>When it was cancelled (null = not cancelled).</summary>
+    public DateTime? CancelledAt { get; set; }
+
     /// <summary>Number of the signed-in student's own artworks sent to this exhibition.</summary>
     public int MyEntryCount { get; set; }
 }
@@ -63,6 +66,9 @@ public class StudentExhibitionDetailsVm
 
     /// <summary>Status calculated for today (BR-42).</summary>
     public ExhibitionStatus Status { get; set; }
+
+    /// <summary>Why it was cancelled (when Status is CANCELLED).</summary>
+    public string? CancelReason { get; set; }
 
     /// <summary>Artworks may only be proposed to an UPCOMING exhibition (BR-42).</summary>
     public bool CanPropose => Status == ExhibitionStatus.UPCOMING;

@@ -83,4 +83,16 @@ public interface INotificationService
     /// <summary>Event 5: an exhibition proposal was accepted or rejected → the student (in-app).</summary>
     /// <param name="entryId">exhibition_entry.id</param>
     Task EntryReviewedAsync(long entryId);
+
+    /// <summary>
+    /// Event 5b (review B14): entries became WITHDRAWN (exhibition cancelled, accepted elsewhere at the same time, sold
+    /// elsewhere, not reviewed before the start) → each student (in-app), with the reason. Nothing for an empty list.
+    /// </summary>
+    /// <param name="entryIds">exhibition_entry.id of the withdrawn entries</param>
+    Task EntriesWithdrawnAsync(IReadOnlyCollection<long> entryIds);
+
+    /// <summary>Event 4c (review B14): the administrator voided a sale → the student (in-app + e-mail), with the reason.</summary>
+    /// <param name="entryId">exhibition_entry.id</param>
+    /// <param name="reason">Why the sale was voided</param>
+    Task SaleVoidedAsync(long entryId, string reason);
 }

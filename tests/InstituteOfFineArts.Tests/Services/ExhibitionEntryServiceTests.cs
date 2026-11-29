@@ -253,17 +253,28 @@ public class ExhibitionEntryServiceTests : IDisposable
         Assert.Equal(_data.Customer.Id, e.CustomerId);
     }
 
-    /// <summary>BR-43: an UNSOLD painting that has since been sent to another exhibition cannot become a sale of the old one.</summary>
+    /// <summary>
+    /// BR-43 (29/11/2026): a late sale of an UNSOLD painting withdraws its proposals for exhibitions to come, but is
+    /// refused once the painting hangs at another exhibition that has started.
+    /// </summary>
     [Fact]
-    public async Task Sold_FromUnsold_SentElsewhere_Refused()
+    public async Task Sold_FromUnsold_SentElsewhere()
     {
         var s = _data.AddPainting(_data.Student1, Rating.BEST);
         var old = _data.AddEntry(s, _data.Finished, EntryStatus.UNSOLD);
-        _data.AddEntry(s, _data.Upcoming, EntryStatus.PENDING);
+        var next = _data.AddEntry(s, _data.Upcoming, EntryStatus.PENDING);
 
-        var ex = await Assert.ThrowsAsync<BusinessException>(() => Service.MarkSoldAsync(old.Id, SoldForm(date: _data.Finished.EndDate), _data.StaffId));
+        await Service.MarkSoldAsync(old.Id, SoldForm(date: _data.Finished.EndDate), _data.StaffId);
+
+        Assert.Equal(EntryStatus.SOLD, _data.Reload(old.Id)!.Status);
+        Assert.Equal(EntryStatus.WITHDRAWN, _data.Reload(next.Id)!.Status);
+
+        var s2 = _data.AddPainting(_data.Student1, Rating.BEST);
+        var old2 = _data.AddEntry(s2, _data.Finished, EntryStatus.UNSOLD);
+        _data.AddEntry(s2, _data.Ongoing, EntryStatus.ACCEPTED);
+        var ex = await Assert.ThrowsAsync<BusinessException>(() => Service.MarkSoldAsync(old2.Id, SoldForm(date: _data.Finished.EndDate), _data.StaffId));
         Assert.Equal(ExhibitionEntryService.SellMovedOnMessage, ex.Message);
-        Assert.Equal(EntryStatus.UNSOLD, _data.Reload(old.Id)!.Status);
+        Assert.Equal(EntryStatus.UNSOLD, _data.Reload(old2.Id)!.Status);
     }
 
     /// <summary>Sale only from ACCEPTED or UNSOLD (PENDING, REJECTED, SOLD refused) and only once the exhibition has started.</summary>
@@ -382,10 +393,27 @@ public class ExhibitionEntryServiceTests : IDisposable
     {
         var id = Entry(status, "upcoming");
 
-        var exhibitionId = await Service.DeleteAsync(id);
+        var exhibitionId = await Service.DeleteAsync(id, "Painting damaged in transport");
 
         Assert.Equal(_data.Upcoming.Id, exhibitionId);
         Assert.Null(_data.Reload(id));
+
+        // Review B14: the student is told why, unless the entry was already rejected
+        _notifications.Verify(n => n.NotifyAsync(It.Is<IEnumerable<long>>(ids => ids.Single() == _data.Student1Account),
+            ExhibitionEntryService.EntryRemovedTitle, It.Is<string>(m => m.Contains("Painting damaged in transport")),
+            It.IsAny<string?>(), false, It.IsAny<CancellationToken>()), status == EntryStatus.REJECTED ? Times.Never() : Times.Once());
+    }
+
+    /// <summary>Review B14: deleting an entry needs a reason (sent to the student).</summary>
+    [Fact]
+    public async Task Delete_NoReason_Refused()
+    {
+        var id = Entry(EntryStatus.ACCEPTED, "upcoming");
+
+        var ex = await Assert.ThrowsAsync<BusinessException>(() => Service.DeleteAsync(id, "  "));
+
+        Assert.Equal(ExhibitionEntryService.ReasonRequiredMessage, ex.Message);
+        Assert.NotNull(_data.Reload(id));
     }
 
     /// <summary>TC-M09-09: SOLD (paid) / UNSOLD entries and entries of a started exhibition are never deleted.</summary>
@@ -396,7 +424,7 @@ public class ExhibitionEntryServiceTests : IDisposable
 
         foreach (var id in ids)
         {
-            var ex = await Assert.ThrowsAsync<BusinessException>(() => Service.DeleteAsync(id));
+            var ex = await Assert.ThrowsAsync<BusinessException>(() => Service.DeleteAsync(id, "Mistake"));
             Assert.Equal(ExhibitionEntryService.DeleteBlockedMessage, ex.Message);
         }
         Assert.Equal(3, await _data.Db.ExhibitionEntries.CountAsync());
@@ -457,6 +485,6 @@ public class ExhibitionEntryServiceTests : IDisposable
         await Assert.ThrowsAsync<NotFoundException>(() => Service.GetDetailsAsync(9999));
         await Assert.ThrowsAsync<NotFoundException>(() => Service.AcceptAsync(9999, _data.StaffId));
         await Assert.ThrowsAsync<NotFoundException>(() => Service.MarkPaidAsync(9999, new PaidFormVm(), _data.StaffId));
-        await Assert.ThrowsAsync<NotFoundException>(() => Service.DeleteAsync(9999));
+        await Assert.ThrowsAsync<NotFoundException>(() => Service.DeleteAsync(9999, "x"));
     }
 }

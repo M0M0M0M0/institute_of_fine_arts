@@ -17,8 +17,9 @@ public interface IStatusSyncService
 /// <param name="Competitions">Competitions whose stored status changed</param>
 /// <param name="Exhibitions">Exhibitions whose stored status changed</param>
 /// <param name="EntriesUnsold">ACCEPTED entries of finished exhibitions moved to UNSOLD</param>
-public record StatusSyncResult(int Competitions, int Exhibitions, int EntriesUnsold)
+/// <param name="EntriesWithdrawn">PENDING entries of started exhibitions moved to WITHDRAWN (review B14)</param>
+public record StatusSyncResult(int Competitions, int Exhibitions, int EntriesUnsold, int EntriesWithdrawn = 0)
 {
     /// <summary>Total number of changed rows.</summary>
-    public int Total => Competitions + Exhibitions + EntriesUnsold;
+    public int Total => Competitions + Exhibitions + EntriesUnsold + EntriesWithdrawn;
 }

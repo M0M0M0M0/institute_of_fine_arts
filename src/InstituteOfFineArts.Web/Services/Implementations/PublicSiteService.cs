@@ -55,7 +55,7 @@ public class PublicSiteService : IPublicSiteService
 
         // Upcoming exhibitions: start date after today (BR-42), checked again with the resolver
         var exhibitions = await _db.Exhibitions.AsNoTracking()
-            .Where(e => e.StartDate > today)
+            .Where(e => e.StartDate > today && e.CancelledAt == null)
             .OrderBy(e => e.StartDate).ThenBy(e => e.Id)
             .Select(e => new HomeExhibitionVm(e.Name, e.City, e.Venue, e.StartDate, e.EndDate))
             .ToListAsync();

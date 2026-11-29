@@ -11,8 +11,9 @@ using Microsoft.EntityFrameworkCore;
 namespace InstituteOfFineArts.Web.Controllers.Api.Dto;
 
 // JSON shapes of the exhibition endpoints (the keys are the ones read by mobile/lib/features/exhibitions/exhibitions.dart).
-// The mobile app knows more than this system keeps (CANCELLED exhibitions, WITHDRAWN entries, consent and payment
-// details, due dates): those fields are null / false and the matching endpoints answer NotSupported.
+// The mobile app knows more than this system keeps (consent and payment details, due dates, adjusting a sale): those
+// fields are null / false and the matching endpoints answer NotSupported. CANCELLED exhibitions and WITHDRAWN entries
+// exist since review B14 (29/11/2026).
 
 /// <summary>ExhibitionSummary.fromJson.</summary>
 public sealed record ExhibitionSummaryDto(long Id, string Name, string Venue, string City, DateOnly StartDate, DateOnly EndDate,
@@ -54,11 +55,11 @@ public sealed record CustomerDto(long Id, string FullName, string? Phone, string
 /// <summary>Read side of the exhibition endpoints (AsNoTracking queries + mapping); every write goes through the services.</summary>
 public static class ExhibitionApiQueries
 {
-    /// <summary>Exhibition status for today, calculated from the dates (the stored value may be stale).</summary>
-    public static ExhibitionStatus StatusOf(DateOnly start, DateOnly end)
-        => CompetitionStatusResolver.Resolve(new Exhibition { StartDate = start, EndDate = end });
+    /// <summary>Exhibition status for today, calculated from the dates (the stored value may be stale), or CANCELLED.</summary>
+    public static ExhibitionStatus StatusOf(DateOnly start, DateOnly end, DateTime? cancelledAt)
+        => CompetitionStatusResolver.ResolveExhibition(start, end, cancelledAt);
 
-    /// <summary>Parses a query value such as "Upcoming" (case-insensitive). False when it is not a value of this system (e.g. "Cancelled").</summary>
+    /// <summary>Parses a query value such as "Upcoming" (case-insensitive). False when it is not a value of this system.</summary>
     public static bool TryParse<T>(string? text, out T? value) where T : struct, Enum
     {
         value = null;
@@ -86,7 +87,7 @@ public static class ExhibitionApiQueries
         var rows = await query
             .Select(e => new
             {
-                e.Id, e.Name, e.Venue, e.City, e.StartDate, e.EndDate,
+                e.Id, e.Name, e.Venue, e.City, e.StartDate, e.EndDate, e.CancelledAt,
                 Count = e.Entries.Count(x => studentProfileId == null || x.Submission.StudentId == studentProfileId),
                 Pending = e.Entries.Count(x => x.Status == EntryStatus.PENDING
                                                && (studentProfileId == null || x.Submission.StudentId == studentProfileId)),
@@ -95,11 +96,11 @@ public static class ExhibitionApiQueries
 
         var items = rows.Select(r =>
         {
-            var s = StatusOf(r.StartDate, r.EndDate);
+            var s = StatusOf(r.StartDate, r.EndDate, r.CancelledAt);
             return (Status: s, Row: r, Dto: new ExhibitionSummaryDto(r.Id, r.Name, r.Venue, r.City, r.StartDate, r.EndDate, s,
                 Math.Max(0, r.StartDate.DayNumber - today.DayNumber), r.Count, r.Pending));
         });
-        // Students: upcoming first, then ongoing, then finished; staff: newest start first
+        // Students: upcoming first, then ongoing, finished and cancelled; staff: newest start first
         var ordered = studentProfileId == null
             ? items.OrderByDescending(i => i.Row.StartDate).ThenByDescending(i => i.Row.Id)
             : items.OrderBy(i => i.Status).ThenBy(i => i.Status == ExhibitionStatus.FINISHED ? -i.Row.StartDate.DayNumber : i.Row.StartDate.DayNumber);
@@ -118,23 +119,31 @@ public static class ExhibitionApiQueries
             .ToListAsync();
         int Of(EntryStatus s) => counts.FirstOrDefault(c => c.Status == s)?.Count ?? 0;
         var total = counts.Sum(c => c.Count);
-        var status = StatusOf(e.StartDate, e.EndDate);
+        var status = CompetitionStatusResolver.Resolve(e);
         var staff = studentProfileId == null;
         return new ExhibitionDetailDto(e.Id, e.Name, e.Venue, e.City, e.Organizer, e.Description, e.StartDate, e.EndDate, status,
-            null, total, Of(EntryStatus.PENDING), Of(EntryStatus.ACCEPTED), Of(EntryStatus.SOLD),
-            CanEdit: staff, CanDelete: staff && total == 0, CanCancel: false,
+            e.CancelReason, total, Of(EntryStatus.PENDING), Of(EntryStatus.ACCEPTED), Of(EntryStatus.SOLD),
+            CanEdit: staff && status != ExhibitionStatus.CANCELLED, CanDelete: staff && total == 0,
+            // Review B14: only before it starts; its pending and accepted paintings become WITHDRAWN
+            CanCancel: staff && status == ExhibitionStatus.UPCOMING,
             // "Finish" = turn the accepted, unsold paintings of a finished exhibition into UNSOLD (the status job does the same)
             CanFinish: staff && status == ExhibitionStatus.FINISHED && Of(EntryStatus.ACCEPTED) > 0,
             CanSubmitEntries: !staff && status == ExhibitionStatus.UPCOMING,
-            RowVersion: RowVersion.Of(e.CreatedAt, e.UpdatedAt));
+            RowVersion: RowVersion.Of(e.RowVersion, e.CreatedAt, e.UpdatedAt));
     }
 
-    /// <summary>Paintings that can be sent to an exhibition (BEST/BETTER of a graded competition, no active or sold entry).</summary>
-    public static async Task<List<EligibleSubmissionDto>> EligibleAsync(AppDbContext db, long? studentProfileId, string? q)
+    /// <summary>
+    /// Paintings that can be sent (BEST/BETTER of a graded competition, never sold); with <paramref name="exhibitionId"/>
+    /// only those that may go to that exhibition (not sent there yet, not accepted elsewhere at the same time – BR-43).
+    /// </summary>
+    public static async Task<List<EligibleSubmissionDto>> EligibleAsync(AppDbContext db, long? studentProfileId, string? q, long? exhibitionId = null)
     {
         var query = db.Submissions.AsNoTracking().AsQueryable();
         if (studentProfileId is { } sid) query = query.Where(s => s.StudentId == sid);
-        query = query.WhereEligible(0);
+        var exhibition = exhibitionId is { } xid
+            ? await db.Exhibitions.AsNoTracking().FirstOrDefaultAsync(x => x.Id == xid) ?? throw new NotFoundException($"Exhibition {xid} was not found.")
+            : null;
+        query = query.WhereEligible(exhibition);
         if (!string.IsNullOrWhiteSpace(q))
         {
             var k = q.Trim();
@@ -158,15 +167,15 @@ public static class ExhibitionApiQueries
             .Select(e => new
             {
                 e.Id, e.ExhibitionId, ExhibitionName = e.Exhibition.Name, e.Exhibition.Venue, e.Exhibition.City,
-                e.Exhibition.StartDate, e.Exhibition.EndDate, Title = e.Submission.Title,
+                e.Exhibition.StartDate, e.Exhibition.EndDate, e.Exhibition.CancelledAt, Title = e.Submission.Title,
                 Competition = e.Submission.Competition.Title, e.AskingPrice, e.Status, e.RejectReason, e.SoldPrice, e.SoldDate,
-                e.PaidToStudent, e.PaidAmount, e.PaidDate, e.CreatedAt, e.UpdatedAt,
+                e.PaidToStudent, e.PaidAmount, e.PaidDate, e.RowVersion, e.CreatedAt, e.UpdatedAt,
                 e.SubmissionId, HasThumbnail = e.Submission.ThumbnailPath != null,
             })
             .ToListAsync();
         return rows.Select(r => new StudentEntryDto(r.Id, r.ExhibitionId, r.ExhibitionName, r.Venue, r.City, r.StartDate, r.EndDate,
-            StatusOf(r.StartDate, r.EndDate), r.Title, r.Competition, r.AskingPrice, r.Status, r.RejectReason, r.SoldPrice, r.SoldDate,
-            r.PaidToStudent, r.PaidAmount, r.PaidDate, r.Status == EntryStatus.PENDING, RowVersion.Of(r.CreatedAt, r.UpdatedAt), r.SubmissionId, r.HasThumbnail)).ToList();
+            StatusOf(r.StartDate, r.EndDate, r.CancelledAt), r.Title, r.Competition, r.AskingPrice, r.Status, r.RejectReason, r.SoldPrice, r.SoldDate,
+            r.PaidToStudent, r.PaidAmount, r.PaidDate, r.Status == EntryStatus.PENDING, RowVersion.Of(r.RowVersion, r.CreatedAt, r.UpdatedAt), r.SubmissionId, r.HasThumbnail)).ToList();
     }
 
     /// <summary>One entry of the student; 404 when unknown or someone else's.</summary>
@@ -205,28 +214,28 @@ public static class ExhibitionApiQueries
         var vm = await entries.GetDetailsAsync(id);
         var row = await db.ExhibitionEntries.AsNoTracking()
             .Where(e => e.Id == id)
-            .Select(e => new { e.CustomerId, e.CreatedAt, e.UpdatedAt, e.SubmissionId, HasThumbnail = e.Submission.ThumbnailPath != null })
+            .Select(e => new { e.CustomerId, e.RowVersion, e.CreatedAt, e.UpdatedAt, e.SubmissionId, HasThumbnail = e.Submission.ThumbnailPath != null })
             .FirstAsync();
         return new EntryDetailDto(vm.Id, vm.ExhibitionId, vm.ExhibitionName, vm.ExhibitionStatus, vm.StartDate, vm.EndDate, vm.Title,
             vm.StudentName, vm.StudentCode, vm.CompetitionTitle, vm.AskingPrice, vm.Notes, vm.Status, vm.RejectReason, vm.SoldPrice,
             vm.SoldDate, row.CustomerId, vm.CustomerName, null, null, null, vm.PaidToStudent, vm.PaidAmount, vm.PaidDate, null, null,
             null, 0, vm.CanAccept || vm.CanReject, vm.CanSell, vm.Status == EntryStatus.UNSOLD && vm.CanSell, false, false, vm.CanPay,
-            RowVersion.Of(row.CreatedAt, row.UpdatedAt), row.SubmissionId, row.HasThumbnail);
+            RowVersion.Of(row.RowVersion, row.CreatedAt, row.UpdatedAt), row.SubmissionId, row.HasThumbnail);
     }
 
-    /// <summary>True when the client's rowVersion is the current one of the exhibition (or none was sent).</summary>
+    /// <summary>True when the client sent the current rowVersion of the exhibition (a missing one is refused, review B2).</summary>
     public static async Task<bool> ExhibitionVersionOkAsync(AppDbContext db, long id, string? clientVersion)
     {
-        var row = await db.Exhibitions.AsNoTracking().Where(e => e.Id == id).Select(e => new { e.CreatedAt, e.UpdatedAt }).FirstOrDefaultAsync()
+        var row = await db.Exhibitions.AsNoTracking().Where(e => e.Id == id).Select(e => new { e.RowVersion, e.CreatedAt, e.UpdatedAt }).FirstOrDefaultAsync()
                   ?? throw new NotFoundException($"Exhibition {id} was not found.");
-        return RowVersion.Matches(clientVersion, row.CreatedAt, row.UpdatedAt);
+        return RowVersion.Matches(clientVersion, row.RowVersion, row.CreatedAt, row.UpdatedAt);
     }
 
-    /// <summary>True when the client's rowVersion is the current one of the entry (or none was sent).</summary>
+    /// <summary>True when the client sent the current rowVersion of the entry (a missing one is refused, review B2).</summary>
     public static async Task<bool> EntryVersionOkAsync(AppDbContext db, long id, string? clientVersion)
     {
-        var row = await db.ExhibitionEntries.AsNoTracking().Where(e => e.Id == id).Select(e => new { e.CreatedAt, e.UpdatedAt }).FirstOrDefaultAsync()
+        var row = await db.ExhibitionEntries.AsNoTracking().Where(e => e.Id == id).Select(e => new { e.RowVersion, e.CreatedAt, e.UpdatedAt }).FirstOrDefaultAsync()
                   ?? throw new NotFoundException($"Exhibition entry {id} was not found.");
-        return RowVersion.Matches(clientVersion, row.CreatedAt, row.UpdatedAt);
+        return RowVersion.Matches(clientVersion, row.RowVersion, row.CreatedAt, row.UpdatedAt);
     }
 }

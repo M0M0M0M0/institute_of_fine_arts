@@ -17,7 +17,10 @@ public class ExhibitionConfiguration : IEntityTypeConfiguration<Exhibition>
         b.ToTable("exhibition", t =>
         {
             t.HasCheckConstraint("CK_exhibition_dates", "[end_date] >= [start_date]");
-            t.HasCheckConstraint("CK_exhibition_status", "[status] IN ('UPCOMING','ONGOING','FINISHED')");
+            t.HasCheckConstraint("CK_exhibition_status", "[status] IN ('UPCOMING','ONGOING','FINISHED','CANCELLED')");
+            // A cancelled exhibition has its time and reason, and only then (review B14)
+            t.HasCheckConstraint("CK_exhibition_cancel",
+                "([status] = 'CANCELLED' AND [cancelled_at] IS NOT NULL AND [cancel_reason] IS NOT NULL) OR ([status] <> 'CANCELLED' AND [cancelled_at] IS NULL)");
         });
 
         // Column types
@@ -26,6 +29,9 @@ public class ExhibitionConfiguration : IEntityTypeConfiguration<Exhibition>
         b.Property(x => x.City).HasMaxLength(100);
         b.Property(x => x.Organizer).HasMaxLength(200);
         b.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
+        b.Property(x => x.CancelledAt).HasPrecision(0);
+        b.Property(x => x.CancelReason).HasMaxLength(500);
+        b.Property(x => x.RowVersion).IsRowVersion();
 
         // Creator (staff or manager)
         b.HasOne(x => x.CreatedByStaff).WithMany()

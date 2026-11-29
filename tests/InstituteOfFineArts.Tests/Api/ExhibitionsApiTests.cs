@@ -123,6 +123,9 @@ public class ExhibitionsApiTests : IDisposable
         await Assert.ThrowsAsync<NotFoundException>(() => Student().Exhibition(999999));
     }
 
+    /// <summary>The entry's current rowVersion (review B2: edits without one are refused with 409).</summary>
+    private async Task<string?> Ver(long entryId) => Body(await Staff().Entry(entryId)).GetProperty("rowVersion").GetString();
+
     [Fact]
     public async Task Student_eligible_submissions_are_only_own()
     {
@@ -130,7 +133,7 @@ public class ExhibitionsApiTests : IDisposable
         _data.AddPainting(_data.Student2, Rating.BEST, title: "Theirs");
         _data.AddPainting(_data.Student1, Rating.GOOD, title: "Too weak");
 
-        var list = Body(await Student().Eligible());
+        var list = Body(await Student().Eligible(null));
         Assert.Equal(1, list.GetArrayLength());
         AssertKeys(list[0], "id", "title", "studentName", "studentCode", "competitionTitle");
         Assert.Equal(mine.Id, list[0].GetProperty("id").GetInt64());
@@ -209,11 +212,16 @@ public class ExhibitionsApiTests : IDisposable
         AssertKeys(detail, DetailKeys);
         Assert.True(detail.GetProperty("canEdit").GetBoolean());
         Assert.True(detail.GetProperty("canDelete").GetBoolean());
-        Assert.False(detail.GetProperty("canCancel").GetBoolean());
+        Assert.True(detail.GetProperty("canCancel").GetBoolean()); // review B14: before it starts
         Assert.False(detail.GetProperty("canSubmitEntries").GetBoolean());
+        Assert.False(Body(await Staff().Exhibition(_data.Ongoing.Id)).GetProperty("canCancel").GetBoolean());
 
-        var cancel = Staff().CancelExhibition(_data.Upcoming.Id, new StaffExhibitionsApiController.CancelRequest { Reason = "x" });
-        Assert.Equal(409, Assert.IsAssignableFrom<ObjectResult>(cancel).StatusCode);
+        var cancelled = Body(await Staff().CancelExhibition(_data.Upcoming.Id, new StaffExhibitionsApiController.CancelRequest { Reason = "Venue closed" }));
+        Assert.Equal("CANCELLED", cancelled.GetProperty("status").GetString());
+        Assert.Equal("Venue closed", cancelled.GetProperty("cancelReason").GetString());
+        Assert.False(cancelled.GetProperty("canEdit").GetBoolean());
+        Assert.False(cancelled.GetProperty("canCancel").GetBoolean());
+        Assert.Equal(1, Body(await Staff().Exhibitions(null, "Cancelled")).GetArrayLength());
     }
 
     [Fact]
@@ -308,15 +316,21 @@ public class ExhibitionsApiTests : IDisposable
         Assert.Equal(409, Assert.IsAssignableFrom<ObjectResult>(stale).StatusCode);
         Assert.Equal(EntryStatus.PENDING, _data.Reload(e1.Id)!.Status);
 
-        var accepted = Body(await api.Review(e1.Id, new StaffExhibitionsApiController.ReviewRequest { Decision = "Accepted" }));
+        // Review B2: a missing rowVersion is refused too
+        var missing = await api.Review(e1.Id, new StaffExhibitionsApiController.ReviewRequest { Decision = "Accepted" });
+        Assert.Equal(409, Assert.IsAssignableFrom<ObjectResult>(missing).StatusCode);
+
+        var accepted = Body(await api.Review(e1.Id, new StaffExhibitionsApiController.ReviewRequest { Decision = "Accepted", RowVersion = await Ver(e1.Id) }));
         Assert.Equal("ACCEPTED", accepted.GetProperty("status").GetString());
 
-        await Assert.ThrowsAsync<BusinessException>(() => api.Review(e2.Id, new StaffExhibitionsApiController.ReviewRequest { Decision = "Rejected" }));
-        var rejected = Body(await api.Review(e2.Id, new StaffExhibitionsApiController.ReviewRequest { Decision = "rejected", Reason = "Poor quality" }));
+        var v2 = await Ver(e2.Id);
+        await Assert.ThrowsAsync<BusinessException>(() => api.Review(e2.Id, new StaffExhibitionsApiController.ReviewRequest { Decision = "Rejected", RowVersion = v2 }));
+        var rejected = Body(await api.Review(e2.Id, new StaffExhibitionsApiController.ReviewRequest { Decision = "rejected", Reason = "Poor quality", RowVersion = v2 }));
         Assert.Equal("REJECTED", rejected.GetProperty("status").GetString());
         Assert.Equal("Poor quality", rejected.GetProperty("statusReason").GetString());
 
-        await Assert.ThrowsAsync<BusinessException>(() => api.Review(e2.Id, new StaffExhibitionsApiController.ReviewRequest { Decision = "Maybe" }));
+        var v2b = await Ver(e2.Id);
+        await Assert.ThrowsAsync<BusinessException>(() => api.Review(e2.Id, new StaffExhibitionsApiController.ReviewRequest { Decision = "Maybe", RowVersion = v2b }));
     }
 
     [Fact]
@@ -325,7 +339,7 @@ public class ExhibitionsApiTests : IDisposable
         var s = _data.AddPainting(_data.Student1, Rating.BEST);
         var api = Staff();
 
-        var eligible = Body(await api.Eligible("Rice"));
+        var eligible = Body(await api.Eligible("Rice", null));
         Assert.Equal(1, eligible.GetArrayLength());
 
         var created = await api.CreateEntry(_data.Upcoming.Id, new StaffExhibitionsApiController.DirectEntryRequest
@@ -336,7 +350,9 @@ public class ExhibitionsApiTests : IDisposable
         var json = Body(created);
         Assert.Equal("ACCEPTED", json.GetProperty("status").GetString());
         Assert.Equal("Email of the student", json.GetProperty("priceSourceNote").GetString());
-        Assert.Equal(0, Body(await api.Eligible(null)).GetArrayLength());
+        // BR-43 (29/11/2026): no longer offered for this exhibition, still offered for the others
+        Assert.Equal(0, Body(await api.Eligible(null, _data.Upcoming.Id)).GetArrayLength());
+        Assert.Equal(1, Body(await api.Eligible(null, _data.Upcoming2.Id)).GetArrayLength());
 
         await Assert.ThrowsAsync<BusinessException>(() => api.CreateEntry(_data.Upcoming.Id,
             new StaffExhibitionsApiController.DirectEntryRequest { SubmissionId = s.Id, AskingPrice = 300m, PriceSourceNote = "x" }));
@@ -372,7 +388,7 @@ public class ExhibitionsApiTests : IDisposable
         // New customer typed in the dialog
         var sold2 = Body(await api.Sell(e2.Id, new StaffExhibitionsApiController.SellRequest
         {
-            SoldPrice = 200m, SoldDate = Today,
+            SoldPrice = 200m, SoldDate = Today, RowVersion = await Ver(e2.Id),
             NewCustomer = new StaffExhibitionsApiController.NewCustomerRequest { FullName = "Pham Thi Mai", Phone = "0912345678" },
         }));
         Assert.Equal("Pham Thi Mai", sold2.GetProperty("customerName").GetString());
@@ -381,8 +397,9 @@ public class ExhibitionsApiTests : IDisposable
         Assert.Equal(409, Assert.IsAssignableFrom<ObjectResult>(api.AdjustSale(e1.Id, new StaffExhibitionsApiController.SellRequest())).StatusCode);
 
         // Pay: the whole sale price
-        await Assert.ThrowsAsync<BusinessException>(() => api.Pay(e1.Id, new StaffExhibitionsApiController.PayRequest { PaidAmount = 100m, PaidDate = Today }));
-        var paid = Body(await api.Pay(e1.Id, new StaffExhibitionsApiController.PayRequest { PaidAmount = 180m, PaidDate = Today, PaymentMethod = "Bank" }));
+        var v1 = await Ver(e1.Id);
+        await Assert.ThrowsAsync<BusinessException>(() => api.Pay(e1.Id, new StaffExhibitionsApiController.PayRequest { PaidAmount = 100m, PaidDate = Today, RowVersion = v1 }));
+        var paid = Body(await api.Pay(e1.Id, new StaffExhibitionsApiController.PayRequest { PaidAmount = 180m, PaidDate = Today, PaymentMethod = "Bank", RowVersion = v1 }));
         Assert.True(paid.GetProperty("paidToStudent").GetBoolean());
         Assert.Equal(180m, paid.GetProperty("paidAmount").GetDecimal());
         Assert.False(paid.GetProperty("canPay").GetBoolean());
@@ -394,10 +411,11 @@ public class ExhibitionsApiTests : IDisposable
         var a = _data.AddPainting(_data.Student1, Rating.BEST);
         var e = _data.AddEntry(a, _data.Upcoming, EntryStatus.ACCEPTED); // exhibition not started: sale refused
         var before = _data.Db.Customers.Count();
+        var version = await Ver(e.Id);
 
         await Assert.ThrowsAsync<BusinessException>(() => Staff().Sell(e.Id, new StaffExhibitionsApiController.SellRequest
         {
-            SoldPrice = 200m, SoldDate = Today, NewCustomer = new StaffExhibitionsApiController.NewCustomerRequest { FullName = "Nobody" },
+            SoldPrice = 200m, SoldDate = Today, RowVersion = version, NewCustomer = new StaffExhibitionsApiController.NewCustomerRequest { FullName = "Nobody" },
         }));
 
         Assert.Equal(before, _data.Db.Customers.Count());

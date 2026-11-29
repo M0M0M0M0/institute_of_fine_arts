@@ -28,8 +28,17 @@ public class Exhibition : BaseEntity
     /// <summary>End date.</summary>
     public DateOnly EndDate { get; set; }
 
-    /// <summary>Status (derived from the dates – BR-42).</summary>
+    /// <summary>Status (derived from the dates – BR-42; CANCELLED once cancelled).</summary>
     public ExhibitionStatus Status { get; set; } = ExhibitionStatus.UPCOMING;
+
+    /// <summary>When staff cancelled the exhibition (only before it starts, review B14); null = not cancelled.</summary>
+    public DateTime? CancelledAt { get; set; }
+
+    /// <summary>Why it was cancelled (required when cancelled, shown to the students whose paintings were withdrawn).</summary>
+    public string? CancelReason { get; set; }
+
+    /// <summary>SQL Server rowversion: a save based on an outdated copy fails instead of overwriting (review B2).</summary>
+    public byte[]? RowVersion { get; set; }
 
     /// <summary>Id of the staff profile that created the exhibition (staff or manager).</summary>
     public long CreatedBy { get; set; }

@@ -34,6 +34,18 @@ public class ExhibitionDetailsVm
     /// <summary>Status calculated for today (BR-42).</summary>
     public ExhibitionStatus Status { get; set; }
 
+    /// <summary>When it was cancelled (null = not cancelled).</summary>
+    public DateTime? CancelledAt { get; set; }
+
+    /// <summary>Why it was cancelled.</summary>
+    public string? CancelReason { get; set; }
+
+    /// <summary>Only an exhibition that has not started can be cancelled (review B14, decided 29/11/2026).</summary>
+    public bool CanCancel => Status == ExhibitionStatus.UPCOMING;
+
+    /// <summary>A cancelled exhibition is kept as it was (history of the withdrawn proposals).</summary>
+    public bool CanEdit => Status != ExhibitionStatus.CANCELLED;
+
     /// <summary>Name of the staff member / manager who created it.</summary>
     public string CreatedByName { get; set; } = string.Empty;
 

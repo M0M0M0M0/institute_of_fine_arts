@@ -61,8 +61,34 @@ public interface IExhibitionEntryService
     /// <param name="staffProfileId">staff_profile.id of the staff member recording the payment</param>
     Task MarkPaidAsync(long id, PaidFormVm form, long staffProfileId);
 
-    /// <summary>Deletes an entry that is not SOLD/UNSOLD while its exhibition has not started.</summary>
+    /// <summary>
+    /// Deletes an entry that is not SOLD/UNSOLD while its exhibition has not started. A reason is required and sent to
+    /// the student unless the entry was already rejected (review B14).
+    /// </summary>
     /// <param name="id">Entry id</param>
+    /// <param name="reason">Why (required, at most 300 characters)</param>
     /// <returns>Id of the exhibition the entry belonged to</returns>
-    Task<long> DeleteAsync(long id);
+    Task<long> DeleteAsync(long id, string? reason);
+
+    /// <summary>
+    /// Administrator only (review B14, decided 29/11/2026): voids a sale that has not been paid to the student yet
+    /// (entered by mistake, or the buyer gave the painting back). Reason required; SOLD → ACCEPTED (exhibition still
+    /// running) or UNSOLD (ended); sale price, date and buyer are cleared; the student is told. Returns the changes for
+    /// the activity log.
+    /// </summary>
+    /// <param name="id">exhibition_entry.id</param>
+    /// <param name="reason">Why (required, at most 300 characters)</param>
+    /// <param name="adminProfileId">staff_profile.id of the administrator</param>
+    Task<IReadOnlyList<string>> VoidSaleAsync(long id, string? reason, long adminProfileId);
+
+    /// <summary>Sales that can still be voided (SOLD, not paid to the student), newest first.</summary>
+    Task<List<VoidableSaleVm>> GetVoidableSalesAsync();
+
+    /// <summary>
+    /// "Finish" a finished exhibition: its accepted, unsold paintings become UNSOLD in one save (the rule the status job
+    /// applies every night). Returns how many changed.
+    /// </summary>
+    /// <param name="exhibitionId">exhibition.id</param>
+    /// <param name="staffProfileId">Who does it</param>
+    Task<int> FinishAsync(long exhibitionId, long staffProfileId);
 }
