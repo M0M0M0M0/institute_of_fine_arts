@@ -25,6 +25,9 @@ public class CompetitionAwardRowVm
     /// <summary>Optional text, e.g. "Certificate and art supplies".</summary>
     public string? PrizeDescription { get; set; }
 
+    /// <summary>Lowest jury average that can win the award; empty = no minimum (review B13).</summary>
+    public decimal? MinScore { get; set; }
+
     /// <summary>True when the user removed an existing award from the form.</summary>
     public bool Remove { get; set; }
 
@@ -32,5 +35,5 @@ public class CompetitionAwardRowVm
     public int IssuedCount { get; set; }
 
     /// <summary>True for a new row with nothing typed in (rank and quantity have defaults, so they do not count).</summary>
-    public bool IsBlank => Id == 0 && string.IsNullOrWhiteSpace(AwardName) && PrizeValue == null && string.IsNullOrWhiteSpace(PrizeDescription);
+    public bool IsBlank => Id == 0 && string.IsNullOrWhiteSpace(AwardName) && PrizeValue == null && string.IsNullOrWhiteSpace(PrizeDescription) && MinScore == null;
 }

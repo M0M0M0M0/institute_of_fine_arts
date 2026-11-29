@@ -26,6 +26,9 @@ public class AwardIssuedService : IAwardIssuedService
     /// <summary>Message when the competition is UPCOMING / ONGOING (TC-M08-02).</summary>
     public const string NotClosedMessage = "Awards can only be issued after the competition has closed.";
 
+    /// <summary>BR-33: revoking is for published results only.</summary>
+    public const string RevokeOnlyPublishedMessage = "Awards can only be revoked once the results are published. Before that, remove the award: publishing gives the awards from the ranking.";
+
     /// <summary>Message when someone tries to pick a winner by hand: awards come from the scores.</summary>
     public const string AutomaticAwardsMessage = "Awards are given automatically from the jury's scores when the results are published. Only the date and the remarks of a given award can be changed.";
 
@@ -269,10 +272,12 @@ public class AwardIssuedService : IAwardIssuedService
     /// <inheritdoc />
     public async Task<long> RevokeAsync(long id, string? reason, long staffProfileId)
     {
-        var issued = await _db.AwardsIssued
-            .Include(a => a.CompetitionAward).ThenInclude(a => a.Competition)
-            .FirstOrDefaultAsync(a => a.Id == id)
-            ?? throw new NotFoundException($"Issued award {id} was not found.");
+        var issued = await FindIssuedAsync(id);
+        // BR-33: only once the results are published (review B14); before that it is a removal (RemoveAsync)
+        if (CompetitionStatusResolver.Resolve(issued.CompetitionAward.Competition) != CompetitionStatus.GRADED)
+        {
+            throw new BusinessException(RevokeOnlyPublishedMessage);
+        }
 
         // BR-33: the reason is required (there is no column for it, so it goes to the log)
         var cleanReason = Clean(reason);
@@ -298,6 +303,40 @@ public class AwardIssuedService : IAwardIssuedService
         }
         return issued.CompetitionAward.CompetitionId;
     }
+
+    /// <inheritdoc />
+    public async Task<long> RemoveAsync(long id, string? reason, long staffProfileId)
+    {
+        var issued = await FindIssuedAsync(id);
+        if (CompetitionStatusResolver.Resolve(issued.CompetitionAward.Competition) == CompetitionStatus.GRADED)
+        {
+            return await RevokeAsync(id, reason, staffProfileId);
+        }
+
+        var cleanReason = Clean(reason);
+        if (cleanReason is { Length: > RevokeAwardVm.MaxReasonLength })
+        {
+            throw new BusinessException(RevokeAwardVm.ReasonTooLongMessage, nameof(RevokeAwardVm.Reason));
+        }
+        _db.AwardsIssued.Remove(issued);
+        await _db.SaveChangesAsync();
+        _logger.LogInformation("Award {AwardName} of competition {Code} (issued award {IssuedId}, submission {SubmissionId}) removed before publishing by staff {StaffId}",
+            issued.CompetitionAward.AwardName, issued.CompetitionAward.Competition.Code, id, issued.SubmissionId, staffProfileId);
+        if (_audit != null)
+        {
+            await _audit.LogAsync("AwardRemoved", "AwardIssued", id,
+                $"{issued.CompetitionAward.AwardName}, competition {issued.CompetitionAward.Competition.Code}, submission {issued.SubmissionId}, before the results were published"
+                + (cleanReason == null ? "." : $". Reason: {cleanReason}"));
+        }
+        return issued.CompetitionAward.CompetitionId;
+    }
+
+    /// <summary>An issued award with its award and competition, or 404.</summary>
+    private async Task<AwardIssued> FindIssuedAsync(long id)
+        => await _db.AwardsIssued
+               .Include(a => a.CompetitionAward).ThenInclude(a => a.Competition)
+               .FirstOrDefaultAsync(a => a.Id == id)
+           ?? throw new NotFoundException($"Issued award {id} was not found.");
 
     /// <summary>
     /// Checks every rule of an issue / edit (BR-30..32) against the database and returns the chosen award and entry,

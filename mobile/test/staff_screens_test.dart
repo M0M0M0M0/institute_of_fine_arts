@@ -309,8 +309,30 @@ void main() {
       expect(find.text('Still Sea'), findsOneWidget);
       // The filter words and the state chips are written in capitals
       expect(find.text('TO GRADE'), findsNWidgets(2)); // filter word + the entry chip
-      expect(find.text('BEST'), findsNWidgets(2)); // rating filter word + the entry chip
+      // BR-22: no rating filter before the results are published, only the entry chip
+      expect(find.text('BEST'), findsOneWidget);
+      expect(find.text('ANY RATING'), findsNothing);
       expect(find.text('Student name, code or title'), findsOneWidget);
+    });
+
+    testWidgets('the rating filter appears once the results are published', (tester) async {
+      final list = GradingList(
+        competitionId: 1,
+        competitionTitle: 'Autumn Colours',
+        status: statusFromJson('Graded'),
+        total: 1,
+        evaluated: 1,
+        items: [
+          GradingItem(
+              id: 8, title: 'Red Roofs', studentName: 'Pham Thu', studentCode: 'HV002',
+              submittedAt: DateTime(2026, 11, 2), rating: ratingFromJson('Best')),
+        ],
+      );
+      await _pump(tester, const GradingListScreen(competitionId: 1), [
+        gradingListProvider.overrideWith((ref, key) async => list),
+      ]);
+      expect(find.text('ANY RATING'), findsOneWidget);
+      expect(find.text('BEST'), findsNWidgets(2)); // rating filter word + the entry chip
     });
 
     testWidgets('another filter reloads only the list: the name and the progress stay', (tester) async {

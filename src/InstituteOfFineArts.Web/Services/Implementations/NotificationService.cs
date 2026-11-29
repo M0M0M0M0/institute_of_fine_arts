@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using InstituteOfFineArts.Web.Data;
 using InstituteOfFineArts.Web.Exceptions;
+using InstituteOfFineArts.Web.Infrastructure.BackgroundJobs;
 using InstituteOfFineArts.Web.Models.Entities;
 using InstituteOfFineArts.Web.Models.Enums;
 using InstituteOfFineArts.Web.Services.Interfaces;
@@ -21,6 +22,8 @@ namespace InstituteOfFineArts.Web.Services.Implementations;
 /// <see cref="IEmailService"/> is registered (e-mails are then skipped and logged).
 /// Every notification is also pushed to the phones of the receiving accounts (<see cref="IPushService"/>, mobile app),
 /// which does nothing until push is configured.
+/// The e-mails and push messages are sent in the background (<see cref="INotificationDeliveryQueue"/>, review B4): the
+/// caller only waits for the bell rows. Without a queue (unit tests) they are sent at once, as before.
 /// </summary>
 public class NotificationService : INotificationService
 {
@@ -78,19 +81,24 @@ public class NotificationService : INotificationService
     /// <summary>Pushes notifications to the mobile app; null when no push service is registered.</summary>
     private readonly IPushService? _push;
 
+    /// <summary>Background queue for e-mails and push; null = send at once.</summary>
+    private readonly INotificationDeliveryQueue? _queue;
+
     /// <summary>Receives the required services through Dependency Injection.</summary>
     /// <param name="db">Database</param>
     /// <param name="logger">Logger</param>
     /// <param name="email">E-mail sender (optional: e-mails are skipped when it is not registered)</param>
     /// <param name="configuration">Configuration holding the optional site address</param>
     /// <param name="push">Push to the mobile app (optional: no push when it is not registered)</param>
+    /// <param name="queue">Background delivery (optional: e-mails and push are sent at once without it)</param>
     public NotificationService(AppDbContext db, ILogger<NotificationService> logger, IEmailService? email = null,
-        IConfiguration? configuration = null, IPushService? push = null)
+        IConfiguration? configuration = null, IPushService? push = null, INotificationDeliveryQueue? queue = null)
     {
         _db = db;
         _logger = logger;
         _email = email;
         _push = push;
+        _queue = queue;
         _baseUrl = configuration?[BaseUrlKey]?.TrimEnd('/');
     }
 
@@ -146,16 +154,28 @@ public class NotificationService : INotificationService
         }
         _logger.LogInformation("Notification \"{Title}\" created for {Count} account(s)", title, ids.Count);
 
-        if (sendEmail)
+        // E-mails and push: in the background when possible, so the user's request does not wait for SMTP / Firebase
+        var delivery = new NotificationDelivery(ids, title, message, link, sendEmail);
+        if (_queue == null || !_queue.TryEnqueue(delivery))
         {
-            await SendEmailsAsync(ids, title, message, link, cancellationToken);
+            await DeliverAsync(delivery, cancellationToken);
+        }
+        return rows.Count;
+    }
+
+    /// <inheritdoc />
+    public async Task DeliverAsync(NotificationDelivery delivery, CancellationToken cancellationToken = default)
+    {
+        var ids = delivery.AccountIds.ToList();
+        if (delivery.SendEmail)
+        {
+            await SendEmailsAsync(ids, delivery.Title, delivery.Message, delivery.Link, cancellationToken);
         }
         if (_push != null)
         {
             // Same text on the phones (never throws; nothing happens while push is not configured)
-            await _push.SendAsync(ids, title, message, link, cancellationToken);
+            await _push.SendAsync(ids, delivery.Title, delivery.Message, delivery.Link, cancellationToken);
         }
-        return rows.Count;
     }
 
     /// <summary>E-mails every account that has an address; a failure is logged and the next account is tried.</summary>

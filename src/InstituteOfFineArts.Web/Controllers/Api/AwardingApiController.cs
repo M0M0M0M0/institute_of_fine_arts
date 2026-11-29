@@ -95,7 +95,7 @@ public class AwardingApiController : ApiControllerBase
         return await DetailAsync(competitionId);
     }
 
-    /// <summary>DELETE awards/{id}?rowVersion=: remove an award before publishing (the service's revoke, logged as such).</summary>
+    /// <summary>DELETE awards/{id}?rowVersion=: remove an award before publishing (logged as a removal, BR-33 is for published results).</summary>
     [HttpDelete("awards/{id:long}")]
     public async Task<ActionResult<AwardingDetailDto>> Delete(long id, [FromQuery] string? rowVersion)
     {
@@ -105,7 +105,7 @@ public class AwardingApiController : ApiControllerBase
         {
             throw new BusinessException("Results are already published. Revoke the award with a reason instead.");
         }
-        var competitionId = await _awards.RevokeAsync(id, "Removed before the results were published.", User.GetProfileId());
+        var competitionId = await _awards.RemoveAsync(id, null, User.GetProfileId());
         return await DetailAsync(competitionId);
     }
 

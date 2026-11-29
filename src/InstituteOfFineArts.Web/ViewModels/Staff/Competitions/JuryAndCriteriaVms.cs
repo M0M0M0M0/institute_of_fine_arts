@@ -14,7 +14,7 @@ public class CompetitionCriterionRowVm
 /// <param name="StaffId">staff_profile.id</param>
 /// <param name="Name">Full name</param>
 /// <param name="Subjects">Subjects taught (helps choosing)</param>
-/// <param name="HasGraded">Already graded entries of this competition: cannot be removed from the jury</param>
+/// <param name="HasGraded">Has grades for entries of this competition (kept when removed, counted again when put back)</param>
 public record JudgeOptionVm(long StaffId, string Name, string? Subjects, bool HasGraded);
 
 /// <summary>A criterion of the library that can be chosen.</summary>

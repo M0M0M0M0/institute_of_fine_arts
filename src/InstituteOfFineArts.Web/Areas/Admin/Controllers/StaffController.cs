@@ -147,7 +147,7 @@ public class StaffController : AdminBaseController
         => RunAsync(id, async () =>
         {
             await _staff.SetActiveAsync(id, false, User.GetAccountId());
-            return "Account locked.";
+            return "Account locked." + await JuryWarningAsync(id);
         });
 
     /// <summary>Unlocks the account.</summary>
@@ -173,7 +173,8 @@ public class StaffController : AdminBaseController
                 TempData["Success"] = "Staff member deleted.";
                 return RedirectToAction(nameof(Index));
             }
-            TempData["Success"] = "This staff member has related data (competitions, evaluations…), so the account was locked instead of deleted.";
+            TempData["Success"] = "This staff member has related data (competitions, evaluations…), so the account was locked instead of deleted."
+                                  + await JuryWarningAsync(id);
         }
         catch (NotFoundException)
         {
@@ -184,6 +185,17 @@ public class StaffController : AdminBaseController
             TempData["Error"] = ex.Message;
         }
         return RedirectToAction(nameof(Details), new { id });
+    }
+
+    /// <summary>
+    /// After locking: the juries still waiting for this person, who can no longer grade (review A2). Empty when none.
+    /// </summary>
+    private async Task<string> JuryWarningAsync(long id)
+    {
+        var juries = await _staff.OpenJuriesAsync(id);
+        return juries.Count == 0
+            ? string.Empty
+            : $" They are still on the jury of {string.Join(", ", juries)}: remove them from the jury (their grades are kept) so the results can be published.";
     }
 
     /// <summary>Runs an action from the details page and returns to it with a success or error message.</summary>

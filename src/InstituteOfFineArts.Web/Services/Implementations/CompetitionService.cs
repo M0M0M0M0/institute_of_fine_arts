@@ -170,6 +170,7 @@ public partial class CompetitionService : ICompetitionService
                 .Select(a => new AwardRowVm(a.Id, a.AwardName, a.Rank, a.PrizeValue, a.Quantity, a.PrizeDescription, a.IssuedAwards.Count)
                 {
                     Winners = winners.Where(w => w.CompetitionAwardId == a.Id).Select(w => w.Vm).ToList(),
+                    MinScore = a.MinScore,
                 })
                 .ToList(),
             CanEdit = status != CompetitionStatus.GRADED,
@@ -248,7 +249,7 @@ public partial class CompetitionService : ICompetitionService
             .Select(a => new CompetitionAwardRowVm
             {
                 Id = a.Id, AwardName = a.AwardName, Rank = a.Rank, PrizeValue = a.PrizeValue, Quantity = a.Quantity,
-                PrizeDescription = a.PrizeDescription, IssuedCount = a.IssuedAwards.Count,
+                PrizeDescription = a.PrizeDescription, MinScore = a.MinScore, IssuedCount = a.IssuedAwards.Count,
             })
             .ToListAsync();
 
@@ -286,6 +287,7 @@ public partial class CompetitionService : ICompetitionService
             competition.Awards.Add(new CompetitionAward
             {
                 AwardName = a.Name, Rank = a.Rank, PrizeValue = a.Prize, Quantity = a.Quantity, PrizeDescription = a.Description,
+                MinScore = a.MinScore,
             });
         }
         _db.Competitions.Add(competition);
@@ -340,8 +342,12 @@ public partial class CompetitionService : ICompetitionService
                 throw new BusinessException(EndOnlyExtendMessage, nameof(CompetitionFormVm.EndDate));
             }
             // BA-01: extending reopens the competition (ONGOING) and lets students replace their pictures, so it is only
-            // allowed before the first evaluation; afterwards an evaluation could describe a picture that was replaced
-            if (end > c.EndDate && await _db.Evaluations.AnyAsync(e => e.Submission.CompetitionId == id))
+            // allowed before the first grade of any judge (judge_evaluation; the result row only exists once the whole
+            // jury has graded); afterwards a grade could describe a picture that was replaced. Results made before
+            // juries existed (evaluation without judge rows) count too.
+            if (end > c.EndDate
+                && (await _db.JudgeEvaluations.AnyAsync(e => e.Submission.CompetitionId == id)
+                    || await _db.Evaluations.AnyAsync(e => e.Submission.CompetitionId == id)))
             {
                 throw new BusinessException(ExtendAfterGradingMessage, nameof(CompetitionFormVm.EndDate));
             }
@@ -515,7 +521,7 @@ public partial class CompetitionService : ICompetitionService
     }
 
     /// <summary>A valid award row: position in the form (for the error key), id (0 = new) and the cleaned values.</summary>
-    private sealed record AwardRow(int Index, long Id, string Name, int Rank, decimal Prize, int Quantity, string? Description);
+    private sealed record AwardRow(int Index, long Id, string Name, int Rank, decimal Prize, int Quantity, string? Description, decimal? MinScore);
 
     /// <summary>Error key of one field of an award row, e.g. "Awards[2].PrizeValue" (shown next to that cell).</summary>
     private static string AwardField(int index, string? field) => $"{nameof(CompetitionFormVm.Awards)}[{index}].{field ?? nameof(CompetitionAwardRowVm.AwardName)}";
@@ -533,9 +539,11 @@ public partial class CompetitionService : ICompetitionService
             var row = rows[i];
             if (row.Remove || row.IsBlank) continue;
             (string Name, int Rank, decimal Prize, int Quantity) v;
+            decimal? minScore;
             try
             {
                 v = CompetitionAwardService.Validate(row.AwardName, row.Rank, row.PrizeValue, row.Quantity, row.PrizeDescription);
+                minScore = CompetitionAwardService.ValidateMinScore(row.MinScore);
             }
             catch (BusinessException ex)
             {
@@ -545,7 +553,7 @@ public partial class CompetitionService : ICompetitionService
             {
                 throw new BusinessException(CompetitionAwardService.DuplicateNameMessage, AwardField(i, nameof(CompetitionAwardRowVm.AwardName)));
             }
-            result.Add(new AwardRow(i, row.Id, v.Name, v.Rank, v.Prize, v.Quantity, Clean(row.PrizeDescription)));
+            result.Add(new AwardRow(i, row.Id, v.Name, v.Rank, v.Prize, v.Quantity, Clean(row.PrizeDescription), minScore));
         }
         return result;
     }
@@ -598,9 +606,9 @@ public partial class CompetitionService : ICompetitionService
                 _db.CompetitionAwards.Add(new CompetitionAward
                 {
                     CompetitionId = competitionId, AwardName = row.Name, Rank = row.Rank, PrizeValue = row.Prize,
-                    Quantity = row.Quantity, PrizeDescription = row.Description,
+                    Quantity = row.Quantity, PrizeDescription = row.Description, MinScore = row.MinScore,
                 });
-                changes.Add($"Award added: {row.Name} (rank {row.Rank}, {row.Prize:$#,##0.##} × {row.Quantity})");
+                changes.Add($"Award added: {row.Name} (rank {row.Rank}, {row.Prize:$#,##0.##} × {row.Quantity}{MinText(row.MinScore)})");
                 continue;
             }
             var award = existing.Single(a => a.Id == row.Id);
@@ -611,8 +619,8 @@ public partial class CompetitionService : ICompetitionService
                     $"This award has already been given {given} time(s), so the quantity cannot be less than {given}.",
                     AwardField(row.Index, nameof(CompetitionAwardRowVm.Quantity)));
             }
-            var before = $"{award.AwardName}, rank {award.Rank}, {award.PrizeValue:$#,##0.##} × {award.Quantity}";
-            var after = $"{row.Name}, rank {row.Rank}, {row.Prize:$#,##0.##} × {row.Quantity}";
+            var before = $"{award.AwardName}, rank {award.Rank}, {award.PrizeValue:$#,##0.##} × {award.Quantity}{MinText(award.MinScore)}";
+            var after = $"{row.Name}, rank {row.Rank}, {row.Prize:$#,##0.##} × {row.Quantity}{MinText(row.MinScore)}";
             if (before != after || award.PrizeDescription != row.Description)
             {
                 changes.Add(before == after ? $"Award changed: {row.Name} (description)" : $"Award changed: {before} → {after}");
@@ -622,7 +630,11 @@ public partial class CompetitionService : ICompetitionService
             award.PrizeValue = row.Prize;
             award.Quantity = row.Quantity;
             award.PrizeDescription = row.Description;
+            award.MinScore = row.MinScore;
         }
         return changes;
     }
+
+    /// <summary>", min. 80" for the history when an award has a minimum score.</summary>
+    private static string MinText(decimal? minScore) => minScore is { } m ? $", min. {m:0.##}" : string.Empty;
 }

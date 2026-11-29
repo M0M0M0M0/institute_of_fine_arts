@@ -354,7 +354,7 @@ Mã luật lấy **đúng theo tài liệu BA** (`01_Phan_tich_nghiep_vu_BA.md`,
 | BR-22 | **Mỗi giám khảo chấm mỗi bài 1 lần**; kết quả (`evaluation`) chỉ có khi mọi giám khảo đã chấm = trung bình điểm tổng | UNIQUE `judge_evaluation(submission_id, judge_id)`, UNIQUE `evaluation.submission_id`; `JuryResults` |
 | BR-23 | Điểm 0–100 (2 số lẻ) cho mọi tiêu chí; tổng = Σ điểm × trọng số / 100 tính lại ở server; loại bài bắt buộc lý do; 1 giám khảo loại → DISQUALIFIED | `EvaluationService`, `GradingMath`, CHECK `judge_score`, `judge_evaluation` |
 | BR-24 | Bảng điểm: chủ bài + giám khảo sau GRADED, Staff khi bài đã chấm đủ | `EvaluationService.GetScoreSheetAsync()` |
-| BR-25, BR-26 | Ban giám khảo (TEACHER active, 1 trưởng ban); tiêu chí không trùng, trọng số > 0, tổng 100%; khóa tiêu chí khi đã chấm; không bỏ giám khảo đã chấm | `CompetitionService` (Jury) + CHECK `competition_criterion.weight_percent` |
+| BR-25, BR-26 | Ban giám khảo (TEACHER active, 1 trưởng ban); tiêu chí không trùng, trọng số > 0, tổng 100%; khóa tiêu chí khi đã chấm; bỏ giám khảo đã chấm thì giữ `judge_evaluation` nhưng chỉ tính các giám khảo đang trong ban (`JuryResults`), thêm lại thì tính lại; thành viên cũ bị khóa vẫn hợp lệ khi lưu form | `CompetitionService` (Jury) + `JuryResults` + CHECK `competition_criterion.weight_percent` |
 | BR-27, BR-28 | Ngưỡng xếp loại chung (giảm dần, 0–100); so sánh bằng `decimal` đầy đủ, chỉ làm tròn khi hiển thị | `GradingMath`, `GradingCriterionService`, bảng `rating_threshold` |
 | BR-30, BR-31 | Trao giải tự động khi công bố: xếp hạng dense theo trung bình, mỗi giải lấy hạng tiếp theo đến đủ `quantity` (không tách nhóm đồng hạng), đủ giá trị mỗi người; bài DISQUALIFIED không xếp hạng; **tối đa 1 giải / học viên / cuộc thi** | `GradingMath.Awards`, `CompetitionResultService` + UNIQUE `award_issued.submission_id` |
 | BR-32, BR-33 | Xếp hạng dự kiến trước khi công bố; giải chỉ công khai khi GRADED; Staff chỉ sửa ngày/ghi chú, thu hồi phải ghi lý do (suất để trống) | `CompetitionResultService.GetRankingAsync`, `AwardIssuedService` |
@@ -531,6 +531,7 @@ erDiagram
         decimal prize_value
         nvarchar prize_description
         int quantity
+        decimal min_score
     }
     submission {
         bigint id PK
@@ -736,6 +737,7 @@ Index: `IX_competition_status_dates (status, start_date, end_date)`.
 | prize_value | DECIMAL(18,2) | ✘ | DEFAULT 0, CHECK (≥ 0) | **Giá trị giải (yêu cầu tài chính)** |
 | prize_description | NVARCHAR(500) | ✔ | | Hiện vật, giấy khen… |
 | quantity | INT | ✘ | DEFAULT 1, CHECK (> 0) | Số suất |
+| min_score | DECIMAL(5,2) | ✔ | CHECK (NULL hoặc 0–100) | Điểm trung bình tối thiểu để nhận giải; NULL = không có sàn (BR-30, migration `AwardMinScore`) |
 | created_at / updated_at | DATETIME2(0) | | | |
 
 #### 6.2.6. `submission` – Bài dự thi (Entity `Submission`)
@@ -753,6 +755,8 @@ Index: `IX_competition_status_dates (status, start_date, end_date)`.
 | text_content | NVARCHAR(MAX) | ✘ | | Thơ/trích dẫn/câu chuyện – HTML đã lọc (BR-50), ≤ 4000 ký tự chữ (migration `RichTextFields`) |
 | description | NVARCHAR(MAX) | ✘ | | Vì sao sáng tác, vì sao xứng đáng nhất… – HTML đã lọc (BR-50), ≤ 2000 ký tự chữ |
 | submitted_at | DATETIME2(0) | ✘ | DEFAULT SYSDATETIME() | Ngày đăng |
+| disqualified_reason | NVARCHAR(1000) | ✔ | | Lý do Staff/Admin loại bài **sau khi công bố** (BR-32); có giá trị thì kết quả luôn DISQUALIFIED, kể cả khi công bố lại (migration `PostPublishCorrections`) |
+| disqualified_at | DATETIME2(0) | ✔ | | Thời điểm loại bài sau công bố |
 | created_at / updated_at | DATETIME2(0) | | | `updated_at` = lần sửa gần nhất |
 
 > Không có cột `status`: trạng thái hiển thị (SUBMITTED/LOCKED/EVALUATED/AWARDED/DISQUALIFIED) được suy ra (mục 4.4).
@@ -990,6 +994,8 @@ CREATE TABLE submission (
     text_content       NVARCHAR(MAX)  NOT NULL,         -- thơ/trích dẫn/câu chuyện (HTML, ≤ 4000 ký tự chữ)
     description        NVARCHAR(MAX)  NOT NULL,         -- vì sao sáng tác tranh này (HTML, ≤ 2000 ký tự chữ)
     submitted_at       DATETIME2(0)  NOT NULL CONSTRAINT DF_submission_submitted DEFAULT SYSDATETIME(),
+    disqualified_reason NVARCHAR(1000) NULL,             -- loại bài sau công bố (BR-32)
+    disqualified_at    DATETIME2(0)  NULL,
     created_at         DATETIME2(0)  NOT NULL CONSTRAINT DF_submission_created DEFAULT SYSDATETIME(),
     updated_at         DATETIME2(0)  NULL,
     CONSTRAINT UX_submission_competition_student UNIQUE (competition_id, student_id)
@@ -1243,7 +1249,7 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET /xxx/new
 ### M12+ – Tùy chọn
 | Tính năng | URL gợi ý |
 |---|---|
-| Thông báo email (MailKit) | (nội bộ, không có URL) |
+| Thông báo email (MailKit) và push (Firebase) | (nội bộ, không có URL). Dòng `notification` lưu trong request; e-mail và push đưa vào hàng đợi trong bộ nhớ (`NotificationDeliveryQueue`, `Channel<T>`) và job nền `NotificationDeliveryBackgroundService` gửi lần lượt, mỗi lô dùng chung một kết nối SMTP (tối đa 50 thư mỗi kết nối). Thư còn trong hàng đợi khi tắt ứng dụng thì bỏ (thông báo trong ứng dụng vẫn còn). |
 | Xuất PDF/Excel | `/reports/{code}/export` |
 | Thư viện tranh công khai đạt giải | `/gallery` |
 | Quên mật khẩu qua email | `/forgot-password` |

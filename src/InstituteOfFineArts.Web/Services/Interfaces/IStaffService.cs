@@ -35,4 +35,10 @@ public interface IStaffService
 
     /// <summary>Deletes the account, or locks it when related data exists (BR-04).</summary>
     Task<StaffDeleteResult> DeleteAsync(long id, long currentAccountId);
+
+    /// <summary>
+    /// Competitions not published yet whose jury has this staff member ("CODE – Title"), soonest deadline first.
+    /// A locked judge can no longer grade, so these cannot be published until the judge is removed from their jury.
+    /// </summary>
+    Task<IReadOnlyList<string>> OpenJuriesAsync(long id);
 }

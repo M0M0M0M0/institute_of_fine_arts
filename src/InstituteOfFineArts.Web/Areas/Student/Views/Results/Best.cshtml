@@ -82,16 +82,37 @@ else
                             <span class="tag tag-award"><i class="bi bi-trophy" aria-hidden="true"></i>@b.AwardName</span>
                         }
                     </span>
+                    @* Review A8 (29/11/2026): each judge's comments, without names or scores (scores stay with the owner, BR-24) *@
                     <details>
-                        <summary>Staff comments</summary>
-                        <dl>
-                            <dt>Strengths</dt>
-                            <dd>@RichText.Show(b.PositivePoints)</dd>
-                            <dt>Weaknesses</dt>
-                            <dd>@RichText.Show(b.NegativePoints)</dd>
-                            <dt>Areas of improvement</dt>
-                            <dd>@RichText.Show(b.ImprovementAreas)</dd>
-                        </dl>
+                        <summary>Jury comments</summary>
+                        @if (b.JudgeRemarks.Count > 0)
+                        {
+                            for (var j = 0; j < b.JudgeRemarks.Count; j++)
+                            {
+                                var r = b.JudgeRemarks[j];
+                                <dl class="judge-remark">
+                                    <dt>@(b.JudgeRemarks.Count > 1 ? $"Judge {j + 1} – strengths" : "Strengths")</dt>
+                                    <dd>@RichText.Show(r.Strengths)</dd>
+                                    @if (!string.IsNullOrWhiteSpace(r.Improvement))
+                                    {
+                                        <dt>Areas of improvement</dt>
+                                        <dd>@RichText.Show(r.Improvement)</dd>
+                                    }
+                                </dl>
+                            }
+                        }
+                        else
+                        {
+                            @* Graded before juries existed: the single evaluation's comments *@
+                            <dl>
+                                <dt>Strengths</dt>
+                                <dd>@RichText.Show(b.PositivePoints)</dd>
+                                <dt>Weaknesses</dt>
+                                <dd>@RichText.Show(b.NegativePoints)</dd>
+                                <dt>Areas of improvement</dt>
+                                <dd>@RichText.Show(b.ImprovementAreas)</dd>
+                            </dl>
+                        }
                     </details>
                 </figcaption>
             </figure>

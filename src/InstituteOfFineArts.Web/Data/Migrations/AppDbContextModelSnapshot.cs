@@ -443,6 +443,11 @@ namespace InstituteOfFineArts.Web.Data.Migrations
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("SYSDATETIME()");
 
+                    b.Property<decimal?>("MinScore")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("min_score");
+
                     b.Property<string>("PrizeDescription")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)")
@@ -475,6 +480,8 @@ namespace InstituteOfFineArts.Web.Data.Migrations
 
                     b.ToTable("competition_award", null, t =>
                         {
+                            t.HasCheckConstraint("CK_competition_award_min_score", "[min_score] IS NULL OR ([min_score] >= 0 AND [min_score] <= 100)");
+
                             t.HasCheckConstraint("CK_competition_award_prize", "[prize_value] >= 0");
 
                             t.HasCheckConstraint("CK_competition_award_quantity", "[quantity] > 0");
@@ -1550,6 +1557,16 @@ namespace InstituteOfFineArts.Web.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)")
                         .HasColumnName("description");
+
+                    b.Property<DateTime?>("DisqualifiedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetime2(0)")
+                        .HasColumnName("disqualified_at");
+
+                    b.Property<string>("DisqualifiedReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("disqualified_reason");
 
                     b.Property<long>("FileSize")
                         .HasColumnType("bigint")

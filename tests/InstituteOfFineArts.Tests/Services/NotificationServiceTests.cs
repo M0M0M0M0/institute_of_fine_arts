@@ -1,11 +1,13 @@
 using InstituteOfFineArts.Web.Data;
 using InstituteOfFineArts.Web.Exceptions;
+using InstituteOfFineArts.Web.Infrastructure.BackgroundJobs;
 using InstituteOfFineArts.Web.Models.Entities;
 using InstituteOfFineArts.Web.Models.Enums;
 using InstituteOfFineArts.Web.Services.Implementations;
 using InstituteOfFineArts.Web.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 
@@ -352,5 +354,59 @@ public class NotificationServiceTests : IDisposable
         /// <inheritdoc />
         public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
             => throw new DbUpdateException("Connection lost");
+    }
+
+    // ------------------------------------------------------------------ Background delivery (review B4)
+
+    /// <summary>
+    /// B4: with the delivery queue the bell rows are saved at once and NotifyAsync returns without e-mailing; the
+    /// queued delivery then sends the e-mails.
+    /// </summary>
+    [Fact]
+    public async Task Notify_WithQueue_RowsNow_EmailsInTheBackground()
+    {
+        var queue = new NotificationDeliveryQueue();
+        var service = new NotificationService(_data.Db, NullLogger<NotificationService>.Instance, _email.Object, queue: queue);
+
+        var count = await service.NotifyAsync([_data.Student1Account, Student2Account], "New competition", "Paint the sea", null, sendEmail: true);
+
+        Assert.Equal(2, count);
+        Assert.Equal(2, Rows().Count);
+        Assert.Equal(0, EmailsSent());
+
+        using var stop = new CancellationTokenSource();
+        NotificationDelivery? queued = null;
+        await foreach (var d in queue.ReadAllAsync(stop.Token))
+        {
+            queued = d;
+            break;
+        }
+        Assert.NotNull(queued);
+        Assert.True(queued!.SendEmail);
+        await service.DeliverAsync(queued);
+        Assert.Equal(2, EmailsSent());
+    }
+
+    /// <summary>B4: the background job delivers in its own DI scope, and a failing delivery never stops the job.</summary>
+    [Fact]
+    public async Task DeliveryJob_SendsInScope_AndSurvivesFailures()
+    {
+        var services = new ServiceCollection();
+        services.AddScoped<INotificationService>(_ => Service());
+        await using var provider = services.BuildServiceProvider();
+        var job = new NotificationDeliveryBackgroundService(new NotificationDeliveryQueue(), provider.GetRequiredService<IServiceScopeFactory>(),
+            NullLogger<NotificationDeliveryBackgroundService>.Instance);
+
+        await job.DeliverAsync(new NotificationDelivery([_data.Student1Account], "Payment recorded", "Paid", null, SendEmail: true), CancellationToken.None);
+        Assert.Equal(1, EmailsSent());
+
+        var broken = new ServiceCollection();
+        var failing = new Mock<INotificationService>();
+        failing.Setup(n => n.DeliverAsync(It.IsAny<NotificationDelivery>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("SMTP down"));
+        broken.AddScoped(_ => failing.Object);
+        await using var brokenProvider = broken.BuildServiceProvider();
+        var brokenJob = new NotificationDeliveryBackgroundService(new NotificationDeliveryQueue(), brokenProvider.GetRequiredService<IServiceScopeFactory>(),
+            NullLogger<NotificationDeliveryBackgroundService>.Instance);
+        await brokenJob.DeliverAsync(new NotificationDelivery([1], "x", "y", null, SendEmail: true), CancellationToken.None);
     }
 }

@@ -27,6 +27,10 @@ public class StaffService : IStaffService
     /// <summary>BR-03: own role.</summary>
     public const string OwnRoleMessage = "You cannot change your own role.";
 
+    /// <summary>A teacher on the jury of a competition not published yet keeps the TEACHER role (review A2).</summary>
+    public static string OnJuryMessage(IEnumerable<string> competitions)
+        => $"This teacher is on the jury of {string.Join(", ", competitions)}. Remove them from the jury first (their grades are kept), then change the role.";
+
     /// <summary>BR-03: own account.</summary>
     public const string SelfMessage = "You cannot lock or delete your own account.";
 
@@ -183,6 +187,12 @@ public class StaffService : IStaffService
             {
                 throw new BusinessException(LastAdminMessage, nameof(StaffFormVm.Role));
             }
+            // A judge who stops being a teacher could neither grade nor be replaced on the form: the competition could
+            // not be published. They leave the jury first (review A2).
+            if (s.Account.Role == Role.TEACHER && await OpenJuriesAsync(s.Id) is { Count: > 0 } juries)
+            {
+                throw new BusinessException(OnJuryMessage(juries), nameof(StaffFormVm.Role));
+            }
         }
 
         await EnsureEmailFreeAsync(email, s.AccountId);
@@ -258,9 +268,20 @@ public class StaffService : IStaffService
     }
 
     /// <summary>True when the person created, evaluated, awarded or handled exhibition data.</summary>
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<string>> OpenJuriesAsync(long id)
+        => await _db.CompetitionJudges.AsNoTracking()
+            .Where(j => j.JudgeId == id && j.Competition.Status != CompetitionStatus.GRADED)
+            .OrderBy(j => j.Competition.EndDate)
+            .Select(j => j.Competition.Code + " – " + j.Competition.Title)
+            .ToListAsync();
+
     private async Task<bool> HasRelatedDataAsync(StaffProfile s)
         => await _db.Competitions.AnyAsync(c => c.CreatedBy == s.Id || c.PublishedBy == s.Id)
            || await _db.Evaluations.AnyAsync(e => e.EvaluatedBy == s.Id)
+           // A judge (on a jury, or with grades kept from a jury they left) stays: the foreign keys keep the history
+           || await _db.CompetitionJudges.AnyAsync(j => j.JudgeId == s.Id)
+           || await _db.JudgeEvaluations.AnyAsync(e => e.JudgeId == s.Id)
            || await _db.AwardsIssued.AnyAsync(a => a.IssuedBy == s.Id)
            || await _db.Exhibitions.AnyAsync(x => x.CreatedBy == s.Id)
            || await _db.ExhibitionEntries.AnyAsync(e => e.ReviewedBy == s.Id || e.ProposedBy == s.AccountId);

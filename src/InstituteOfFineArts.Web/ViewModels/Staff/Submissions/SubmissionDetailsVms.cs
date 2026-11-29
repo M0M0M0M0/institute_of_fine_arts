@@ -79,6 +79,21 @@ public class SubmissionDetailsVm
     /// The form itself lives at /staff/evaluations/{submissionId} (BE1-10).
     /// </summary>
     public bool CanEvaluate => CompetitionStatus == CompetitionStatus.CLOSED;
+
+    /// <summary>
+    /// Teacher view only: the signed-in judge has graded this entry (null for staff). Before publishing a judge does
+    /// not get <see cref="Evaluation"/> (the jury's result, BR-22), so this decides "Evaluate" / "Edit evaluation".
+    /// </summary>
+    public bool? GradedByMe { get; set; }
+
+    /// <summary>Why staff disqualified it after the results were published, or null (review A7).</summary>
+    public string? DisqualifiedReason { get; set; }
+
+    /// <summary>
+    /// Staff may still disqualify it (review A7): the results are published and it is not disqualified yet.
+    /// </summary>
+    public bool CanDisqualifyAfterPublishing
+        => CompetitionStatus == CompetitionStatus.GRADED && DisqualifiedReason == null && Evaluation?.Rating != Rating.DISQUALIFIED;
 }
 
 /// <summary>

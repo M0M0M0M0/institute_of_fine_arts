@@ -280,7 +280,9 @@ public static class GradingQueries
                 ? (g ? query.Where(s => s.Evaluation != null) : query.Where(s => s.Evaluation == null))
                 : (g ? query.Where(s => s.JudgeEvaluations.Any(e => e.JudgeId == judgeId)) : query.Where(s => !s.JudgeEvaluations.Any(e => e.JudgeId == judgeId)));
         }
-        if (rating is { } r)
+        // A judge only sees the jury's result once it is published (BR-22): no rating filter or rating before that
+        var resultVisible = judgeId == null || CompetitionStatusResolver.Resolve(competition) == CompetitionStatus.GRADED;
+        if (rating is { } r && resultVisible)
         {
             query = query.Where(s => s.Evaluation != null && s.Evaluation.Rating == r);
         }
@@ -298,7 +300,7 @@ public static class GradingQueries
             {
                 Id = s.Id, Title = s.Title, StudentName = s.Student.Account.FullName, StudentCode = s.Student.StudentCode,
                 SubmittedAt = s.SubmittedAt,
-                Rating = s.Evaluation != null ? (Rating?)s.Evaluation.Rating : null,
+                Rating = resultVisible && s.Evaluation != null ? (Rating?)s.Evaluation.Rating : null,
                 GradedByMe = judgeId != null && s.JudgeEvaluations.Any(e => e.JudgeId == judgeId),
                 SubmissionId = s.Id, HasThumbnail = s.ThumbnailPath != null,
             })
@@ -353,6 +355,7 @@ public static class GradingQueries
             .FirstOrDefault();
 
         var criteria = page.Criteria.ToDictionary(c => c.CompetitionCriterionId);
+        var resultVisible = judgeId == null || page.CompetitionStatus == CompetitionStatus.GRADED;
         return new GradingDetailDto
         {
             Id = page.SubmissionId, CompetitionId = page.CompetitionId, CompetitionTitle = page.CompetitionTitle,
@@ -374,8 +377,9 @@ public static class GradingQueries
                 EvaluatedAt = page.EvaluatedAt ?? default,
                 RowVersion = RowVersion.Of(meta.Mine.CreatedAt, meta.Mine.UpdatedAt),
             },
-            ResultRating = meta.Result?.Rating,
-            ResultScore = meta.Result?.TotalScore is { } total ? Math.Round(total, 2, MidpointRounding.AwayFromZero) : null,
+            // The jury's result: for a judge only once published (BR-22), staff only see GRADED competitions anyway
+            ResultRating = resultVisible ? meta.Result?.Rating : null,
+            ResultScore = resultVisible && meta.Result?.TotalScore is { } total ? Math.Round(total, 2, MidpointRounding.AwayFromZero) : null,
             Jury = page.Jury.Select(j => new GradingJudgeDto { Name = j.Name, IsChair = j.IsChair, Done = j.Done, IsMe = j.IsMe }).ToList(),
             ScoreSheet = ScoreSheetDto.From(await evaluations.GetScoreSheetAsync(submissionId, viewer)),
             ImageIds = page.ImageIds.ToList(),

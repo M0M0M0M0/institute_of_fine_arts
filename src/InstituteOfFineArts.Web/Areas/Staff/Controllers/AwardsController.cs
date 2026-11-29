@@ -143,7 +143,10 @@ public class AwardsController : StaffBaseController
         }
     }
 
-    /// <summary>Revokes the award; the reason is required and logged (BR-33). POST only, with anti-forgery token.</summary>
+    /// <summary>
+    /// Revokes the award once the results are published (reason required and logged, BR-33), or removes it before
+    /// publishing. POST only, with anti-forgery token.
+    /// </summary>
     /// <param name="id">award_issued.id</param>
     /// <param name="revoke">Reason typed on the edit page</param>
     [HttpPost("{id:long}/delete")]
@@ -151,7 +154,7 @@ public class AwardsController : StaffBaseController
     {
         try
         {
-            var competitionId = await _awards.RevokeAsync(id, revoke.Reason, User.GetProfileId());
+            var competitionId = await _awards.RemoveAsync(id, revoke.Reason, User.GetProfileId());
             TempData["Success"] = "Award revoked.";
             return RedirectToAction(nameof(CompetitionsController.Details), "Competitions", new { id = competitionId });
         }

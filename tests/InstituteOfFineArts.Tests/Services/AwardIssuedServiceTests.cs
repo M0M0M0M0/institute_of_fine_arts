@@ -294,6 +294,36 @@ public class AwardIssuedServiceTests
             It.Is<string>(s => s.Contains("Reason: Entry found to be copied"))), Times.Once);
     }
 
+    /// <summary>
+    /// BR-33 (review B14): revoking is for published results; before publishing the award is removed instead (no
+    /// reason needed, logged as a removal). After publishing, removing is a revoke and needs the reason.
+    /// </summary>
+    [Fact]
+    public async Task Revoke_OnlyWhenPublished_RemoveBefore()
+    {
+        var d = Seed(CompetitionStatus.CLOSED);
+        using var db = d.Db;
+        var issued = Issue(db, d.First, d.Entries["best1"]);
+        var audit = new Mock<IAuditLogService>();
+        var service = new AwardIssuedService(db, NullLogger<AwardIssuedService>.Instance, _notifications.Object, audit.Object);
+
+        var ex = await Assert.ThrowsAsync<BusinessException>(() => service.RevokeAsync(issued.Id, "Entry found to be copied", _staffId));
+        Assert.Equal(AwardIssuedService.RevokeOnlyPublishedMessage, ex.Message);
+
+        await service.RemoveAsync(issued.Id, null, _staffId);
+        Assert.Equal(0, await db.AwardsIssued.CountAsync());
+        audit.Verify(a => a.LogAsync("AwardRemoved", "AwardIssued", issued.Id, It.Is<string>(s => s.Contains("before the results were published"))), Times.Once);
+
+        var graded = Seed(CompetitionStatus.GRADED);
+        using var gradedDb = graded.Db;
+        var published = Issue(gradedDb, graded.First, graded.Entries["best1"]);
+        var gradedService = Service(gradedDb);
+        var noReason = await Assert.ThrowsAsync<BusinessException>(() => gradedService.RemoveAsync(published.Id, null, _staffId));
+        Assert.Equal(RevokeAwardVm.ReasonRequiredMessage, noReason.Message);
+        await gradedService.RemoveAsync(published.Id, "Entry found to be copied", _staffId);
+        Assert.Equal(0, await gradedDb.AwardsIssued.CountAsync());
+    }
+
     /// <summary>Unknown issued award → NotFoundException for edit, save and revoke.</summary>
     [Fact]
     public async Task Unknown_NotFound()

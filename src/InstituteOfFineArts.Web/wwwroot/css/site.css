@@ -1000,7 +1000,9 @@ h1, .h1, .hero-title, .band-title { letter-spacing: -0.02em; }
 .award-head, .award-row { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) 8rem 5.5rem 4rem; gap: .5rem; align-items: center; }
 .award-head { font-size: .8125rem; color: var(--ifa-muted); padding: 0 0 .25rem; }
 .award-row { padding: .6rem 0; border-top: 1px solid var(--ifa-line); }
-.award-row .award-desc, .award-row .award-error { grid-column: 2 / -1; }
+.award-row .award-desc { grid-column: 2 / 4; }
+.award-row .award-min { grid-column: 4 / -1; }
+.award-row .award-error { grid-column: 2 / -1; }
 .award-row.is-removed > input:not([type=hidden]) { opacity: .45; text-decoration: line-through; pointer-events: none; }
 .award-given { font-size: .75rem; color: var(--ifa-gilt-text); white-space: nowrap; }
 .award-given .bi { margin-right: .2rem; }
@@ -1026,6 +1028,7 @@ h1, .h1, .hero-title, .band-title { letter-spacing: -0.02em; }
 @media (max-width: 575.98px) {
     .award-head { display: none; }
     .award-row { grid-template-columns: 4rem minmax(0, 1fr) 4rem; }
+    .award-row .award-desc, .award-row .award-min { grid-column: 2 / -1; }
 }
 
 /* ---------- History of an object (Views/Shared/_History.cshtml, audit_log) ---------- */

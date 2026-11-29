@@ -3,11 +3,14 @@
 @*
     Teacher – entry details (/teacher/submissions/{id}, SCR-27): painting + download, texts, student, dates,
     evaluation and award; link to the grading form while the competition is CLOSED. 404 while it still takes entries.
+    The jury's result (rating, comments, reasons) is only shown once published (BR-22): until then the judge only
+    sees whether they graded the entry themselves.
     Same layout as the Staff page (painting on its stone mat with the wall label beside it).
 *@
 @{
     ViewData["Title"] = Model.Title;
     var awarded = Model.Award != null || Model.Evaluation?.Rating == Rating.BEST;
+    var gradeLabel = Model.GradedByMe == true ? "Edit evaluation" : "Evaluate";
 }
 
 <div class="page-head">
@@ -29,7 +32,7 @@
         @* BR-21: evaluating only while the competition is CLOSED; the form is the evaluation page (BE1-10) *@
         @if (Model.CanEvaluate)
         {
-            <a href="/teacher/evaluations/@Model.Id" class="btn btn-primary" id="evaluate-link"><i class="bi bi-pencil-square" aria-hidden="true"></i>@(Model.Evaluation == null ? "Evaluate" : "Edit evaluation")</a>
+            <a href="/teacher/evaluations/@Model.Id" class="btn btn-primary" id="evaluate-link"><i class="bi bi-pencil-square" aria-hidden="true"></i>@gradeLabel</a>
         }
     </div>
 </div>
@@ -94,7 +97,7 @@
         <h2 id="evaluation-title">Evaluation</h2>
         @if (Model.CanEvaluate)
         {
-            <a href="/teacher/evaluations/@Model.Id" class="btn btn-sm btn-outline-primary">@(Model.Evaluation == null ? "Evaluate" : "Edit evaluation")</a>
+            <a href="/teacher/evaluations/@Model.Id" class="btn btn-sm btn-outline-primary">@gradeLabel</a>
         }
     </div>
     @if (Model.Evaluation is { } e)
@@ -110,6 +113,14 @@
                 <dd>@RichText.Show(e.ImprovementAreas)</dd>
             </dl>
         </div>
+    }
+    else if (Model.CompetitionStatus != CompetitionStatus.GRADED)
+    {
+        @* BR-22: the jury's result stays hidden from the judges until it is published *@
+        <p class="text-muted" id="evaluation-hidden">
+            @(Model.GradedByMe == true ? "You have graded this entry." : "You have not graded this entry yet.")
+            The jury's result is shown once the results are published.
+        </p>
     }
     else
     {

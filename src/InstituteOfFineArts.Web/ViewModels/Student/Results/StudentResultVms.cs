@@ -90,7 +90,11 @@ public class BestWorkSearchVm
     public int Page { get; set; } = 1;
 }
 
-/// <summary>One BEST entry of a GRADED competition with the staff comments (F-M06-08, US-10 AC4).</summary>
+/// <summary>
+/// One BEST entry of a GRADED competition with the jury's comments (F-M06-08; decided 29/11/2026, review A8): what
+/// each judge wrote as strengths and areas of improvement, without the judges' names and without any score (scores
+/// stay for the owner, BR-24). Entries graded before juries existed keep their single evaluation's comments.
+/// </summary>
 public class BestWorkItemVm
 {
     /// <summary>Submission id.</summary>
@@ -122,7 +126,15 @@ public class BestWorkItemVm
 
     /// <summary>Award won by the entry, or null.</summary>
     public string? AwardName { get; set; }
+
+    /// <summary>Comments of each judge of the jury (chair first), anonymous; empty for an entry graded before juries.</summary>
+    public List<JudgeRemarkVm> JudgeRemarks { get; set; } = new();
 }
+
+/// <summary>What one judge wrote about a BEST entry, shown without the judge's name or scores (review A8).</summary>
+/// <param name="Strengths">Positive points (rich text)</param>
+/// <param name="Improvement">Areas of improvement (rich text), or null</param>
+public record JudgeRemarkVm(string? Strengths, string? Improvement);
 
 /// <summary>
 /// Filters of the issued awards /student/awards (F-M06-09, F-M08-04 pub, SCR-47): competition, student name,

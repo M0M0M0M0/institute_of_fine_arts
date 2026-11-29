@@ -162,6 +162,10 @@ builder.Services.AddSingleton<InstituteOfFineArts.Web.Infrastructure.Push.IPushS
 // QuestPDF (report PDF export, F-M14-01): free Community license, set once for the whole application
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
+// E-mails and push of the notifications are sent in the background, outside the requests (review B4)
+builder.Services.AddSingleton<InstituteOfFineArts.Web.Infrastructure.BackgroundJobs.INotificationDeliveryQueue,
+    InstituteOfFineArts.Web.Infrastructure.BackgroundJobs.NotificationDeliveryQueue>();
+
 // Background jobs: every BackgroundService in Infrastructure/BackgroundJobs is registered automatically
 builder.Services.AddBackgroundJobs();
 

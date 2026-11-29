@@ -88,10 +88,13 @@ public class StaffSubmissionService : IStaffSubmissionService
             }
         }
 
-        // Rating (implies evaluated)
+        // Rating (implies evaluated). A judge only sees the jury's result once it is published (BR-22): before that
+        // the filter would tell them what the others gave
         if (search.Rating is { } rating)
         {
-            query = query.Where(s => s.Evaluation != null && s.Evaluation.Rating == rating);
+            query = judgeId == null
+                ? query.Where(s => s.Evaluation != null && s.Evaluation.Rating == rating)
+                : query.Where(s => s.Evaluation != null && s.Evaluation.Rating == rating && s.Competition.Status == CompetitionStatus.GRADED);
         }
 
         // Student: part of the full name or the student code
@@ -122,9 +125,18 @@ public class StaffSubmissionService : IStaffSubmissionService
             var mine = (await _db.JudgeEvaluations.AsNoTracking()
                 .Where(j => j.JudgeId == judgeProfile && ids.Contains(j.SubmissionId))
                 .Select(j => j.SubmissionId).ToListAsync()).ToHashSet();
+            // The jury's result stays hidden from a judge until it is published (BR-22)
+            var competitionIds = page.Items.Select(i => i.CompetitionId).Distinct().ToList();
+            var published = (await _db.Competitions.AsNoTracking()
+                .Where(c => competitionIds.Contains(c.Id) && c.Status == CompetitionStatus.GRADED)
+                .Select(c => c.Id).ToListAsync()).ToHashSet();
             foreach (var item in page.Items)
             {
                 item.GradedByMe = mine.Contains(item.Id);
+                if (!published.Contains(item.CompetitionId))
+                {
+                    item.Rating = null;
+                }
             }
         }
         return page;
@@ -192,6 +204,7 @@ public class StaffSubmissionService : IStaffSubmissionService
                     CompetitionEndDate = s.Competition.EndDate,
                     SubmittedAt = s.SubmittedAt,
                     UpdatedAt = s.UpdatedAt,
+                    DisqualifiedReason = s.DisqualifiedReason,
                     Evaluation = s.Evaluation == null ? null : new EvaluationInfoVm
                     {
                         Rating = s.Evaluation.Rating,
@@ -240,6 +253,15 @@ public class StaffSubmissionService : IStaffSubmissionService
                 || !await _db.CompetitionJudges.AnyAsync(j => j.CompetitionId == vm.CompetitionId && j.JudgeId == judge)))
         {
             throw new NotFoundException($"Submission {id} was not found.");
+        }
+        if (judgeId is { } me)
+        {
+            vm.GradedByMe = await _db.JudgeEvaluations.AnyAsync(j => j.SubmissionId == id && j.JudgeId == me);
+            // Judges grade on their own: the jury's result (rating, reasons of the others) only after publishing (BR-22)
+            if (vm.CompetitionStatus != CompetitionStatus.GRADED)
+            {
+                vm.Evaluation = null;
+            }
         }
         return vm;
     }

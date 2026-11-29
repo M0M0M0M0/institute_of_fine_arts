@@ -18,7 +18,9 @@ namespace InstituteOfFineArts.Web.Services.Implementations;
 /// next places until its quantity is reached – a shared place is never split, so a tie can exceed the quantity, and
 /// every winner gets the full prize. No BEST rating is required. Staff do not pick winners; they may still revoke an
 /// award for a violation (BR-33), which leaves the place empty.</item>
-/// <item>Publishing (BR-08): CLOSED, a jury, criteria, and every entry graded by every judge.</item>
+/// <item>Publishing (BR-08): CLOSED, a jury, criteria, and every entry graded by every judge. It is all or nothing: one
+/// transaction with the competition's row locked (<see cref="CompetitionWriteLock"/>), so a second click waits and is
+/// then refused, and no grade is saved meanwhile. The students are told only once it is committed.</item>
 /// </list>
 /// </summary>
 public class CompetitionResultService : ICompetitionResultService
@@ -100,6 +102,8 @@ public class CompetitionResultService : ICompetitionResultService
     /// <inheritdoc />
     public async Task<int> PublishAsync(long competitionId, string? resultRemarks, long staffProfileId)
     {
+        // B1: everything below in one transaction, the competition locked first (another click or a grade waits)
+        await using var transaction = await CompetitionWriteLock.BeginAsync(_db, competitionId);
         var competition = await _db.Competitions.FirstOrDefaultAsync(c => c.Id == competitionId)
             ?? throw new NotFoundException($"Competition {competitionId} was not found.");
 
@@ -157,11 +161,12 @@ public class CompetitionResultService : ICompetitionResultService
         competition.PublishedBy = staffProfileId;
         competition.ResultRemarks = remarks;
         await _db.SaveChangesAsync();
+        await CompetitionWriteLock.CommitAsync(transaction);
 
         _logger.LogInformation("Results of competition {Code} published by staff {StaffId} ({AwardCount} award(s) given from the scores)",
             competition.Code, staffProfileId, winners.Count);
 
-        // M12: every student who submitted is told (in-app + e-mail; never fails the publish)
+        // M12: every student who submitted is told (in-app + e-mail; never fails the publish), once committed
         await _notifications.ResultsPublishedAsync(competitionId);
         return winners.Count;
     }
@@ -169,5 +174,5 @@ public class CompetitionResultService : ICompetitionResultService
     /// <summary>The awards of a competition as slots for <see cref="GradingMath.Awards"/>.</summary>
     private async Task<List<GradingMath.AwardSlot>> AwardSlotsAsync(long competitionId)
         => await _db.CompetitionAwards.AsNoTracking().Where(a => a.CompetitionId == competitionId)
-            .Select(a => new GradingMath.AwardSlot(a.Id, a.Rank, a.Quantity)).ToListAsync();
+            .Select(a => new GradingMath.AwardSlot(a.Id, a.Rank, a.Quantity, a.MinScore)).ToListAsync();
 }

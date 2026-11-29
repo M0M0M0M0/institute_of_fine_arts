@@ -1,3 +1,4 @@
+using InstituteOfFineArts.Web.Infrastructure.BackgroundJobs;
 using InstituteOfFineArts.Web.ViewModels.Common;
 using InstituteOfFineArts.Web.ViewModels.Notifications;
 
@@ -24,6 +25,13 @@ public interface INotificationService
     /// <returns>Number of notifications inserted (0 when saving failed)</returns>
     Task<int> NotifyAsync(IEnumerable<long> accountIds, string title, string message, string? link, bool sendEmail,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Sends the e-mails (when asked) and push messages of a notification whose rows are already saved. Called by the
+    /// background delivery job (review B4), or directly by <see cref="NotifyAsync"/> when there is no queue. Never
+    /// throws for a single failed recipient: failures are logged.
+    /// </summary>
+    Task DeliverAsync(NotificationDelivery delivery, CancellationToken cancellationToken = default);
 
     /// <summary>Notifications of the account, newest first, one page.</summary>
     /// <param name="accountId">Signed-in account</param>

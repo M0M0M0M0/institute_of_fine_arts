@@ -61,7 +61,8 @@
         </select>
     </div>
     <div class="filter">
-        <label class="form-label" for="Rating">Rating</label>
+        @* BR-22: the jury's rating is only known to the judges once published, so the filter only finds published entries *@
+        <label class="form-label" for="Rating">Rating (published)</label>
         <select class="form-select" id="Rating" name="Rating">
             <option value="">All</option>
             @foreach (var r in Enum.GetValues<Rating>())

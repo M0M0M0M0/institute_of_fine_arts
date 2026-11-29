@@ -15,7 +15,11 @@ namespace InstituteOfFineArts.Web.Services.Implementations;
 /// weighted totals (<see cref="GradingMath"/>) and the rating from the thresholds. An incomplete entry has no
 /// evaluation row, so it counts as "not graded" everywhere (progress, BR-08 before publishing).
 /// </para>
-/// A competition without a jury is left alone: its evaluations, if any, were made before juries existed.
+/// Only the grades of the judges on the jury now count: a judge removed from the jury keeps their judge_evaluation
+/// rows (hidden, not counted) and gets them back when put on the jury again.
+/// A competition without a jury keeps only the evaluations made before juries existed (no judge rows behind them).
+/// An entry disqualified by staff after publishing (submission.disqualified_reason, review A7) is DISQUALIFIED whatever
+/// the judges gave, so it stays out of the ranking when the results are reopened and published again.
 /// </summary>
 public static class JuryResults
 {
@@ -48,7 +52,7 @@ public static class JuryResults
             .ToDictionaryAsync(c => c.Id, c => c.WeightPercent);
         var entries = await db.Submissions.AsNoTracking()
             .Where(s => s.CompetitionId == competitionId && (submissionId == null || s.Id == submissionId))
-            .Select(s => s.Id).ToListAsync();
+            .Select(s => new { s.Id, s.DisqualifiedReason }).ToListAsync();
         var grades = await db.JudgeEvaluations.AsNoTracking()
             .Where(e => e.Submission.CompetitionId == competitionId && (submissionId == null || e.SubmissionId == submissionId)
                         && jury.Contains(e.JudgeId))
@@ -60,21 +64,27 @@ public static class JuryResults
             .ToListAsync();
 
         var byEntry = grades.ToLookup(g => g.SubmissionId);
-        return entries.ToDictionary(id => id, id =>
+        return entries.ToDictionary(e => e.Id, e =>
         {
-            var mine = byEntry[id].ToList();
-            var disqualified = mine.Any(g => g.Disqualified);
+            var mine = byEntry[e.Id].ToList();
+            // A7: staff disqualified it after publishing → disqualified whatever the judges gave
+            var disqualified = e.DisqualifiedReason != null || mine.Any(g => g.Disqualified);
             var totals = mine.Where(g => !g.Disqualified)
                 .Select(g => GradingMath.JudgeTotal(g.Scores.Select(s => (s.Score, weights.GetValueOrDefault(s.CompetitionCriterionId)))))
                 .ToList();
-            return new EntryResult(id, mine.Count, jury.Count, disqualified, disqualified ? null : GradingMath.Average(totals),
-                mine.Where(g => g.Disqualified && g.NegativePoints != null).Select(g => g.NegativePoints!).ToList());
+            var reasons = mine.Where(g => g.Disqualified && g.NegativePoints != null).Select(g => g.NegativePoints!).ToList();
+            if (e.DisqualifiedReason != null)
+            {
+                reasons.Insert(0, DisqualifiedAfterPublishing(e.DisqualifiedReason));
+            }
+            return new EntryResult(e.Id, mine.Count, jury.Count, disqualified, disqualified ? null : GradingMath.Average(totals), reasons);
         });
     }
 
     /// <summary>
     /// Writes the result rows (evaluation) of a competition, or of one entry, from the judges' grades: complete entries
-    /// get or update their row, incomplete ones lose it. Saves the changes. Nothing happens without a jury.
+    /// get or update their row, incomplete ones lose it. Saves the changes. Without a jury the results made by a jury
+    /// (entries with judge rows) are removed, those made before juries existed are left alone.
     /// </summary>
     public static async Task RecomputeAsync(AppDbContext db, long competitionId, long? submissionId = null)
     {
@@ -82,6 +92,16 @@ public static class JuryResults
             .OrderByDescending(j => j.IsChair).ThenBy(j => j.Id).Select(j => j.JudgeId).ToListAsync();
         if (judges.Count == 0)
         {
+            // Everybody left the jury: nobody's grades count any more
+            var stale = await db.Evaluations
+                .Where(e => e.Submission.CompetitionId == competitionId && (submissionId == null || e.SubmissionId == submissionId)
+                            && e.Submission.JudgeEvaluations.Any())
+                .ToListAsync();
+            if (stale.Count > 0)
+            {
+                db.Evaluations.RemoveRange(stale);
+                await db.SaveChangesAsync();
+            }
             return;
         }
         var thresholds = await ThresholdsAsync(db);
@@ -127,6 +147,9 @@ public static class JuryResults
         }
         await db.SaveChangesAsync();
     }
+
+    /// <summary>Reason shown for an entry disqualified by staff after the results were published (review A7).</summary>
+    public static string DisqualifiedAfterPublishing(string reason) => $"Disqualified after the results were published: {reason}";
 
     /// <summary>Cuts a text to a maximum length.</summary>
     private static string Cut(string text, int max) => text.Length <= max ? text : text[..max];

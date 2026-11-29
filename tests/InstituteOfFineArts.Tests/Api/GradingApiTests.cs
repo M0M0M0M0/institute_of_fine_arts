@@ -210,8 +210,11 @@ public class GradingApiTests
         Assert.Equal("Harbour", Assert.Single(pending.Items).Title);
         Assert.Null(pending.Items[0].Rating);
 
+        // BR-22 (review A4): before publishing a judge gets neither the jury's rating nor a filter on it
         var good = Value(await Api(db).Submissions(c.Id, null, Rating.GOOD, null));
-        Assert.Equal(Rating.GOOD, Assert.Single(good.Items).Rating);
+        Assert.Equal(2, good.Items.Count);
+        Assert.All(good.Items, i => Assert.Null(i.Rating));
+        Assert.Equal(Rating.GOOD, (await db.Evaluations.SingleAsync()).Rating);
 
         var search = Value(await Api(db).Submissions(c.Id, null, null, "HV0001"));
         Assert.Equal(2, search.Items.Count);
@@ -291,7 +294,10 @@ public class GradingApiTests
         Assert.NotNull(d.Evaluation);
         Assert.Equal(85m, d.Evaluation!.TotalScore);
         Assert.Equal(85m, Assert.Single(d.Evaluation.Scores).Score);
-        Assert.Equal(Rating.BETTER, d.ResultRating);
+        // The result exists but a judge only sees it once published (BR-22, review A4)
+        Assert.Null(d.ResultRating);
+        Assert.Null(d.ResultScore);
+        Assert.Equal(Rating.BETTER, (await db.Evaluations.SingleAsync()).Rating);
         Assert.Equal("<p>Good light</p>", d.Evaluation.PositivePoints); // rich text (BR-50)
         Assert.Equal("Pham Thu Ha", d.Evaluation.EvaluatedByName);
         Assert.False(string.IsNullOrEmpty(d.Evaluation.RowVersion));
@@ -311,7 +317,8 @@ public class GradingApiTests
 
         var second = Value(await Api(db).Save(e.Id, Request(e, 92m, "Better", first.Evaluation!.RowVersion)));
 
-        Assert.Equal(Rating.BEST, second.ResultRating);
+        Assert.Null(second.ResultRating); // hidden from the judge until published (review A4)
+        Assert.Equal(Rating.BEST, (await db.Evaluations.SingleAsync()).Rating);
         Assert.Single(db.JudgeEvaluations);
         Assert.Single(db.Evaluations);
     }
@@ -397,7 +404,7 @@ public class GradingApiTests
             Assert.True(root.TryGetProperty(key, out _), key);
         }
         Assert.Equal("CLOSED", root.GetProperty("competitionStatus").GetString());
-        Assert.Equal("BEST", root.GetProperty("resultRating").GetString());
+        Assert.Equal(JsonValueKind.Null, root.GetProperty("resultRating").ValueKind); // judge, not published yet (review A4)
         Assert.Equal(92m, root.GetProperty("evaluation").GetProperty("totalScore").GetDecimal());
         Assert.Equal(JsonValueKind.Null, root.GetProperty("nextUnevaluatedId").ValueKind);
 

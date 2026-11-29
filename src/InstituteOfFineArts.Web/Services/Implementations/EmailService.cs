@@ -12,11 +12,23 @@ namespace InstituteOfFineArts.Web.Services.Implementations;
 /// With an SMTP host configured (Email:Host) the message is sent over SMTP; otherwise it is written as an .eml file
 /// into the pickup folder (open it with any mail client). Errors are logged and reported as false, never thrown,
 /// so a mail problem never breaks the user's action.
+/// One instance (one request, or one background delivery) keeps its SMTP connection open between messages, so a batch
+/// of notification e-mails logs in once instead of once per recipient (review B4). A failed send drops the connection
+/// and the next message connects again; the connection is closed when the instance is disposed.
 /// </summary>
-public class EmailService : IEmailService
+public class EmailService : IEmailService, IAsyncDisposable, IDisposable
 {
     /// <summary>SMTP connect/send timeout in milliseconds.</summary>
     private const int SmtpTimeoutMilliseconds = 15000;
+
+    /// <summary>Messages sent over one connection before it is renewed (mail servers limit a session).</summary>
+    public const int MessagesPerConnection = 50;
+
+    /// <summary>Open SMTP connection of this instance, or null.</summary>
+    private SmtpClient? _client;
+
+    /// <summary>Messages sent over <see cref="_client"/>.</summary>
+    private int _sentOnClient;
 
     /// <summary>E-mail settings (section "Email").</summary>
     private readonly EmailOptions _options;
@@ -87,20 +99,77 @@ public class EmailService : IEmailService
         return path;
     }
 
-    /// <summary>Connects to the SMTP server, authenticates when a user name is configured and sends the message.</summary>
+    /// <summary>
+    /// Sends the message over this instance's SMTP connection, connecting (and authenticating when a user name is
+    /// configured) first when there is none. Any error drops the connection, so the next message starts afresh.
+    /// </summary>
     private async Task SendSmtpAsync(MimeMessage message, CancellationToken cancellationToken)
     {
-        using var client = new SmtpClient { Timeout = SmtpTimeoutMilliseconds };
-        var security = _options.UseStartTls ? SecureSocketOptions.StartTls : SecureSocketOptions.Auto;
-        await client.ConnectAsync(_options.Host!,_options.Port, security, cancellationToken);
-
-        // Servers such as Gmail require a login (Gmail: an app password, set via User Secrets)
-        if (!string.IsNullOrEmpty(_options.UserName))
+        try
         {
-            await client.AuthenticateAsync(_options.UserName, _options.Password ?? string.Empty, cancellationToken);
-        }
+            if (_client is not { IsConnected: true } || _sentOnClient >= MessagesPerConnection)
+            {
+                await CloseAsync();
+                _client = new SmtpClient { Timeout = SmtpTimeoutMilliseconds };
+                var security = _options.UseStartTls ? SecureSocketOptions.StartTls : SecureSocketOptions.Auto;
+                await _client.ConnectAsync(_options.Host!, _options.Port, security, cancellationToken);
 
-        await client.SendAsync(message, cancellationToken);
-        await client.DisconnectAsync(true, cancellationToken);
+                // Servers such as Gmail require a login (Gmail: an app password, set via User Secrets)
+                if (!string.IsNullOrEmpty(_options.UserName))
+                {
+                    await _client.AuthenticateAsync(_options.UserName, _options.Password ?? string.Empty, cancellationToken);
+                }
+            }
+            await _client.SendAsync(message, cancellationToken);
+            _sentOnClient++;
+        }
+        catch
+        {
+            await CloseAsync();
+            throw;
+        }
+    }
+
+    /// <summary>Closes the SMTP connection, if any (errors while closing are ignored).</summary>
+    private async Task CloseAsync()
+    {
+        var client = _client;
+        _client = null;
+        _sentOnClient = 0;
+        if (client == null)
+        {
+            return;
+        }
+        try
+        {
+            if (client.IsConnected)
+            {
+                await client.DisconnectAsync(true);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "Closing the SMTP connection failed");
+        }
+        finally
+        {
+            client.Dispose();
+        }
+    }
+
+    /// <inheritdoc />
+    public async ValueTask DisposeAsync()
+    {
+        await CloseAsync();
+        GC.SuppressFinalize(this);
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        // Synchronous disposal (rare): drop the connection without the QUIT exchange
+        _client?.Dispose();
+        _client = null;
+        GC.SuppressFinalize(this);
     }
 }

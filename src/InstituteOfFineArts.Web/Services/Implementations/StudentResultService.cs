@@ -111,7 +111,28 @@ public class StudentResultService : IStudentResultService
                 AwardName = s.AwardIssued != null ? s.AwardIssued.CompetitionAward.AwardName : null,
             });
 
-        return await PagedResult<BestWorkItemVm>.CreateAsync(rows, search.Page, pageSize);
+        var page = await PagedResult<BestWorkItemVm>.CreateAsync(rows, search.Page, pageSize);
+
+        // A8: the comments now come from each judge of the jury (the result row holds none): strengths and areas of
+        // improvement, chair first, anonymous and without scores. Only the jury that made the result counts.
+        var ids = page.Items.Select(i => i.Id).ToList();
+        var remarks = await _db.JudgeEvaluations.AsNoTracking()
+            .Where(e => ids.Contains(e.SubmissionId) && !e.Disqualified
+                        && e.Submission.Competition.Judges.Any(j => j.JudgeId == e.JudgeId))
+            .Select(e => new
+            {
+                e.SubmissionId, e.PositivePoints, e.ImprovementAreas, e.JudgeId,
+                Chair = e.Submission.Competition.Judges.Any(j => j.JudgeId == e.JudgeId && j.IsChair),
+            })
+            .ToListAsync();
+        foreach (var item in page.Items)
+        {
+            item.JudgeRemarks = remarks.Where(r => r.SubmissionId == item.Id)
+                .OrderByDescending(r => r.Chair).ThenBy(r => r.JudgeId)
+                .Select(r => new JudgeRemarkVm(r.PositivePoints, r.ImprovementAreas))
+                .ToList();
+        }
+        return page;
     }
 
     /// <inheritdoc />

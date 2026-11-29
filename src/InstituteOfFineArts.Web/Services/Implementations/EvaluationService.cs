@@ -175,6 +175,10 @@ public class EvaluationService : IEvaluationService
     /// <inheritdoc />
     public async Task<bool> SaveAsync(long submissionId, long judgeId, EvaluationFormVm form)
     {
+        // B1: the competition is locked while the grade and the entry's result are written, so publishing never sees
+        // half of it, and a grade sent while the results are being published waits and is then refused (GRADED)
+        var competitionId = await CompetitionIdAsync(submissionId);
+        await using var transaction = await CompetitionWriteLock.BeginAsync(_db, competitionId);
         var submission = await _db.Submissions.Include(s => s.Competition).FirstOrDefaultAsync(s => s.Id == submissionId)
             ?? throw new NotFoundException($"Submission {submissionId} was not found.");
 
@@ -256,6 +260,7 @@ public class EvaluationService : IEvaluationService
         }
 
         await JuryResults.RecomputeAsync(_db, submission.CompetitionId, submissionId);
+        await CompetitionWriteLock.CommitAsync(transaction);
         _logger.LogInformation("Submission {SubmissionId} {Action} by judge {JudgeId} ({Result})", submissionId,
             created ? "graded" : "re-graded", judgeId, form.Disqualified ? "disqualified" : grade.TotalScore?.ToString("0.00"));
         return created;
@@ -264,6 +269,9 @@ public class EvaluationService : IEvaluationService
     /// <inheritdoc />
     public async Task DeleteAsync(long submissionId, long judgeId)
     {
+        // B1: same lock as saving
+        var competitionId = await CompetitionIdAsync(submissionId);
+        await using var transaction = await CompetitionWriteLock.BeginAsync(_db, competitionId);
         var submission = await _db.Submissions.Include(s => s.Competition).FirstOrDefaultAsync(s => s.Id == submissionId)
             ?? throw new NotFoundException($"Submission {submissionId} was not found.");
         var grade = await _db.JudgeEvaluations.FirstOrDefaultAsync(e => e.SubmissionId == submissionId && e.JudgeId == judgeId)
@@ -276,8 +284,14 @@ public class EvaluationService : IEvaluationService
         _db.JudgeEvaluations.Remove(grade);
         await _db.SaveChangesAsync();
         await JuryResults.RecomputeAsync(_db, submission.CompetitionId, submissionId);
+        await CompetitionWriteLock.CommitAsync(transaction);
         _logger.LogInformation("Grade of submission {SubmissionId} by judge {JudgeId} deleted", submissionId, judgeId);
     }
+
+    /// <summary>Competition of an entry (to lock it before reading anything else), or 404.</summary>
+    private async Task<long> CompetitionIdAsync(long submissionId)
+        => await _db.Submissions.AsNoTracking().Where(s => s.Id == submissionId).Select(s => (long?)s.CompetitionId).FirstOrDefaultAsync()
+           ?? throw new NotFoundException($"Submission {submissionId} was not found.");
 
     /// <inheritdoc />
     public async Task<ScoreSheetVm?> GetScoreSheetAsync(long submissionId, ScoreSheetViewer viewer)
@@ -303,10 +317,13 @@ public class EvaluationService : IEvaluationService
     /// <summary>The score sheet of an entry: each judge's scores and comments, averages, total and rating.</summary>
     private async Task<ScoreSheetVm> BuildScoreSheetAsync(long submissionId, long competitionId, IReadOnlyList<CriterionLineVm> criteria)
     {
-        var chairs = await _db.CompetitionJudges.AsNoTracking().Where(j => j.CompetitionId == competitionId && j.IsChair)
-            .Select(j => j.JudgeId).ToListAsync();
+        var jury = await _db.CompetitionJudges.AsNoTracking().Where(j => j.CompetitionId == competitionId)
+            .Select(j => new { j.JudgeId, j.IsChair }).ToListAsync();
+        var chairs = jury.Where(j => j.IsChair).Select(j => j.JudgeId).ToList();
+        var members = jury.Select(j => j.JudgeId).ToList();
+        // Grades of a judge removed from the jury are kept but not shown or counted (review A2)
         var grades = await _db.JudgeEvaluations.AsNoTracking()
-            .Where(e => e.SubmissionId == submissionId)
+            .Where(e => e.SubmissionId == submissionId && members.Contains(e.JudgeId))
             .Select(e => new
             {
                 e.JudgeId, Name = e.Judge.Account.FullName, e.Disqualified, e.TotalScore, e.PositivePoints, e.NegativePoints,

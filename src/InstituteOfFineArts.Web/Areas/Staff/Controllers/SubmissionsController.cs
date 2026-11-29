@@ -28,9 +28,14 @@ public class SubmissionsController : StaffBaseController
     /// <summary>The jury's score sheet.</summary>
     private readonly IEvaluationService _evaluations;
 
+    /// <summary>Disqualifying after publishing (review A7).</summary>
+    private readonly IResultCorrectionService _corrections;
+
     /// <summary>Receives the services through Dependency Injection.</summary>
-    public SubmissionsController(IStaffSubmissionService submissions, IAuditLogService audit, IEvaluationService evaluations)
+    public SubmissionsController(IStaffSubmissionService submissions, IAuditLogService audit, IEvaluationService evaluations,
+        IResultCorrectionService corrections)
     {
+        _corrections = corrections;
         _submissions = submissions;
         _audit = audit;
         _evaluations = evaluations;
@@ -79,5 +84,30 @@ public class SubmissionsController : StaffBaseController
         {
             return NotFound();
         }
+    }
+
+    /// <summary>
+    /// Disqualifies the entry after the results were published (review A7): reason required, result DISQUALIFIED,
+    /// award revoked, out of the public pages and exhibitions, student told. POST with anti-forgery token.
+    /// </summary>
+    /// <param name="id">Submission id</param>
+    /// <param name="form">Reason typed on the details page</param>
+    [HttpPost("{id:long}/disqualify")]
+    public async Task<IActionResult> Disqualify(long id, ViewModels.Admin.Results.CorrectionReasonVm form)
+    {
+        try
+        {
+            HttpContext.Items[AuditItems.Changes] = (await _corrections.DisqualifyAsync(id, form.Reason, User.GetProfileId())).ToList();
+            TempData["Success"] = "The entry is disqualified: its award is revoked and it no longer appears on the public pages.";
+        }
+        catch (NotFoundException)
+        {
+            return NotFound();
+        }
+        catch (BusinessException ex)
+        {
+            TempData["Error"] = ex.Message;
+        }
+        return RedirectToAction(nameof(Details), new { id });
     }
 }

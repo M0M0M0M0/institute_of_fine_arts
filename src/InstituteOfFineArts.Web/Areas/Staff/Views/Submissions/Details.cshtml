@@ -117,6 +117,13 @@
     </section>
 }
 
+@if (Model.DisqualifiedReason != null)
+{
+    <div class="alert alert-warning" id="disqualified-later">
+        <i class="bi bi-slash-circle me-1" aria-hidden="true"></i>Disqualified after the results were published: @Model.DisqualifiedReason
+    </div>
+}
+
 <section class="section" aria-labelledby="award-title">
     <div class="section-head"><h2 id="award-title">Award</h2></div>
     @if (Model.Award is { } a)
@@ -155,3 +162,25 @@
 }
 
 <p class="mt-4"><a asp-action="Index" asp-route-competitionId="@Model.CompetitionId" class="btn btn-link px-0">Back to submissions</a></p>
+
+@* Review A7: plagiarism or a rule breach found after publishing. POST with anti-forgery token, reason required, a
+   confirmation dialog asks first *@
+@if (Model.CanDisqualifyAfterPublishing)
+{
+    <section class="section form-sheet" aria-labelledby="disqualify-title">
+        <div class="section-head"><h2 id="disqualify-title" class="text-danger">Disqualify after publishing</h2></div>
+        <p class="text-muted small">
+            For a breach found after the results were published (plagiarism, rules). The result becomes DISQUALIFIED, the award
+            is revoked, the painting leaves the public pages and the exhibitions (a sale already made stays), and the student is told.
+        </p>
+        <form asp-action="Disqualify" asp-route-id="@Model.Id" method="post"
+              data-confirm="Disqualify this entry? This cannot be undone here." data-confirm-ok="Disqualify">
+            <div class="mb-3">
+                <label for="Reason" class="form-label">Reason</label>
+                <textarea name="Reason" id="Reason" class="form-control" rows="2" maxlength="1000" required></textarea>
+                <div class="form-text">Required. The student sees it, and it is recorded in the activity log.</div>
+            </div>
+            <button type="submit" class="btn btn-outline-danger"><i class="bi bi-slash-circle" aria-hidden="true"></i>Disqualify entry</button>
+        </form>
+    </section>
+}

@@ -1,0 +1,229 @@
+using InstituteOfFineArts.Web.Data;
+using InstituteOfFineArts.Web.Exceptions;
+using InstituteOfFineArts.Web.Helpers;
+using InstituteOfFineArts.Web.Models.Entities;
+using InstituteOfFineArts.Web.Models.Enums;
+using InstituteOfFineArts.Web.Services.Interfaces;
+using InstituteOfFineArts.Web.ViewModels.Admin.Results;
+using Microsoft.EntityFrameworkCore;
+
+namespace InstituteOfFineArts.Web.Services.Implementations;
+
+/// <summary>
+/// Correcting published results (review A7, decided 29/11/2026). Before, a published result could only lose its
+/// award (BR-33): a plagiarised painting kept its BEST rating, stayed public and could still be exhibited and sold, and
+/// a grading mistake could only be fixed in the database, outside the activity log.
+/// <list type="bullet">
+/// <item><b>Disqualify after publishing</b> (staff or administrator, reason required): the entry keeps the reason
+/// (submission.disqualified_reason) so it stays DISQUALIFIED even if the results are later reopened and published
+/// again (<see cref="JuryResults"/>); its result becomes DISQUALIFIED, its award is revoked, so it leaves the gallery
+/// and the public pages (they only show BEST or awarded entries), it can no longer be proposed to an exhibition and its
+/// pending or accepted proposals are rejected. A sale already made is not undone. The student is told.</item>
+/// <item><b>Reopen the results</b> (administrator only, reason required): the competition goes back to CLOSED, the
+/// awards given by publishing are removed (publishing again gives them from the new ranking), the judges may change
+/// their grades and staff publish again. The jury is told. The students see no result until it is published again.</item>
+/// </list>
+/// Both run in a transaction with the competition locked (<see cref="CompetitionWriteLock"/>), like publishing.
+/// </summary>
+public class ResultCorrectionService : IResultCorrectionService
+{
+    /// <summary>The entry's competition is not published.</summary>
+    public const string NotPublishedMessage = "Only entries of a competition whose results are published can be disqualified this way. Before that, the jury disqualifies entries while grading.";
+
+    /// <summary>Already disqualified.</summary>
+    public const string AlreadyDisqualifiedMessage = "This entry is already disqualified.";
+
+    /// <summary>Reopening a competition that is not published.</summary>
+    public const string ReopenNotPublishedMessage = "The results of this competition are not published, so there is nothing to reopen.";
+
+    /// <summary>Missing reason.</summary>
+    public const string ReasonRequiredMessage = "Please give the reason.";
+
+    /// <summary>Reason too long.</summary>
+    public const string ReasonTooLongMessage = "The reason must be at most 1000 characters.";
+
+    /// <summary>Title of the student's notification.</summary>
+    public const string DisqualifiedTitle = "Entry disqualified";
+
+    /// <summary>Title of the jury's notification.</summary>
+    public const string ReopenedTitle = "Results reopened";
+
+    private const int MaxRejectReason = 500, MaxEvaluationText = 2000;
+
+    private readonly AppDbContext _db;
+    private readonly INotificationService _notifications;
+    private readonly ILogger<ResultCorrectionService> _logger;
+
+    /// <summary>Receives the required services through Dependency Injection.</summary>
+    public ResultCorrectionService(AppDbContext db, INotificationService notifications, ILogger<ResultCorrectionService> logger)
+    {
+        _db = db;
+        _notifications = notifications;
+        _logger = logger;
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<string>> DisqualifyAsync(long submissionId, string? reason, long staffProfileId)
+    {
+        var why = CheckReason(reason);
+        var competitionId = await _db.Submissions.AsNoTracking().Where(s => s.Id == submissionId)
+                                .Select(s => (long?)s.CompetitionId).FirstOrDefaultAsync()
+                            ?? throw new NotFoundException($"Submission {submissionId} was not found.");
+
+        await using var transaction = await CompetitionWriteLock.BeginAsync(_db, competitionId);
+        var entry = await _db.Submissions
+            .Include(s => s.Competition)
+            .Include(s => s.Evaluation)
+            .Include(s => s.AwardIssued).ThenInclude(a => a!.CompetitionAward)
+            .Include(s => s.ExhibitionEntries).ThenInclude(e => e.Exhibition)
+            .Include(s => s.Student)
+            .FirstAsync(s => s.Id == submissionId);
+        if (CompetitionStatusResolver.Resolve(entry.Competition) != CompetitionStatus.GRADED)
+        {
+            throw new BusinessException(NotPublishedMessage);
+        }
+        if (entry.DisqualifiedReason != null || entry.Evaluation?.Rating == Rating.DISQUALIFIED)
+        {
+            throw new BusinessException(AlreadyDisqualifiedMessage);
+        }
+
+        var changes = new List<string> { $"Disqualified after publishing: \"{entry.Title}\". Reason: {why}" };
+        var now = DateTimeHelper.Now;
+        entry.DisqualifiedReason = why;
+        entry.DisqualifiedAt = now;
+
+        // The result (an entry of a published competition has one; one made before juries may lack it)
+        var evaluation = entry.Evaluation;
+        if (evaluation == null)
+        {
+            evaluation = new Evaluation { SubmissionId = entry.Id, EvaluatedBy = staffProfileId };
+            _db.Evaluations.Add(evaluation);
+        }
+        changes.Add($"Result: {evaluation.Rating} → DISQUALIFIED");
+        evaluation.Rating = Rating.DISQUALIFIED;
+        evaluation.TotalScore = null;
+        evaluation.NegativePoints = Cut(JuryResults.DisqualifiedAfterPublishing(why), MaxEvaluationText);
+        evaluation.EvaluatedAt = now;
+
+        // Award revoked (BR-33), so the painting also leaves the gallery and the public pages
+        if (entry.AwardIssued is { } award)
+        {
+            _db.AwardsIssued.Remove(award);
+            changes.Add($"Award revoked: {award.CompetitionAward.AwardName}");
+        }
+
+        // Exhibition proposals not sold yet are rejected; a sale already made stays as it is
+        foreach (var proposal in entry.ExhibitionEntries.Where(e => e.Status is EntryStatus.PENDING or EntryStatus.ACCEPTED))
+        {
+            proposal.Status = EntryStatus.REJECTED;
+            proposal.RejectReason = Cut($"The painting was disqualified from its competition: {why}", MaxRejectReason);
+            proposal.ReviewedBy = staffProfileId;
+            changes.Add($"Exhibition proposal rejected: {proposal.Exhibition.Name}");
+        }
+        if (entry.ExhibitionEntries.Any(e => e.Status == EntryStatus.SOLD))
+        {
+            changes.Add("A sale already made at an exhibition is kept.");
+        }
+
+        await _db.SaveChangesAsync();
+        await CompetitionWriteLock.CommitAsync(transaction);
+        _logger.LogInformation("Submission {SubmissionId} of competition {Code} disqualified after publishing by staff {StaffId}",
+            entry.Id, entry.Competition.Code, staffProfileId);
+
+        await _notifications.NotifyAsync([entry.Student.AccountId], DisqualifiedTitle,
+            $"Your entry \"{entry.Title}\" in the competition \"{entry.Competition.Title}\" has been disqualified after the results were published. Reason: {why}",
+            NotificationService.ResultsLink, sendEmail: true);
+        return changes;
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<string>> ReopenAsync(long competitionId, string? reason, long adminProfileId)
+    {
+        var why = CheckReason(reason);
+        await using var transaction = await CompetitionWriteLock.BeginAsync(_db, competitionId);
+        var competition = await _db.Competitions.FirstOrDefaultAsync(c => c.Id == competitionId)
+                          ?? throw new NotFoundException($"Competition {competitionId} was not found.");
+        if (CompetitionStatusResolver.Resolve(competition) != CompetitionStatus.GRADED)
+        {
+            throw new BusinessException(ReopenNotPublishedMessage);
+        }
+
+        // The awards come from the ranking when publishing again
+        var awards = await _db.AwardsIssued.Include(a => a.CompetitionAward)
+            .Where(a => a.CompetitionAward.CompetitionId == competitionId).ToListAsync();
+        _db.AwardsIssued.RemoveRange(awards);
+
+        competition.Status = CompetitionStatus.CLOSED;
+        competition.PublishedAt = null;
+        competition.PublishedBy = null;
+        await _db.SaveChangesAsync();
+        await CompetitionWriteLock.CommitAsync(transaction);
+        _logger.LogInformation("Results of competition {Code} reopened by administrator {AdminId} ({AwardCount} award(s) removed)",
+            competition.Code, adminProfileId, awards.Count);
+
+        var jury = await _db.CompetitionJudges.AsNoTracking().Where(j => j.CompetitionId == competitionId)
+            .Select(j => j.Judge.AccountId).ToListAsync();
+        await _notifications.NotifyAsync(jury, ReopenedTitle,
+            $"The results of the competition \"{competition.Title}\" have been reopened, so you can change your grades again. Reason: {why}",
+            $"/teacher/submissions?competitionId={competitionId}", sendEmail: false);
+
+        return
+        [
+            $"Results reopened: back to CLOSED. Reason: {why}",
+            awards.Count == 0 ? "No award was given." : $"Awards removed: {string.Join(", ", awards.Select(a => a.CompetitionAward.AwardName))}",
+        ];
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<PublishedCompetitionVm>> GetPublishedAsync()
+        => await _db.Competitions.AsNoTracking()
+            .Where(c => c.Status == CompetitionStatus.GRADED)
+            .OrderByDescending(c => c.PublishedAt).ThenByDescending(c => c.Id)
+            .Select(c => new PublishedCompetitionVm(c.Id, c.Code, c.Title, c.PublishedAt, c.Submissions.Count,
+                c.Submissions.Count(s => s.AwardIssued != null), c.Submissions.Count(s => s.DisqualifiedReason != null)))
+            .ToListAsync();
+
+    /// <inheritdoc />
+    public async Task<PublishedResultsVm> GetResultsAsync(long competitionId)
+    {
+        var vm = await _db.Competitions.AsNoTracking()
+                     .Where(c => c.Id == competitionId && c.Status == CompetitionStatus.GRADED)
+                     .Select(c => new PublishedResultsVm { Id = c.Id, Code = c.Code, Title = c.Title, PublishedAt = c.PublishedAt })
+                     .FirstOrDefaultAsync()
+                 ?? throw new NotFoundException($"Published competition {competitionId} was not found.");
+        var rows = await _db.Submissions.AsNoTracking().Where(s => s.CompetitionId == competitionId)
+            .Select(s => new
+            {
+                s.Id, s.Title, Student = s.Student.Account.FullName, s.Student.StudentCode,
+                Rating = s.Evaluation == null ? (Rating?)null : s.Evaluation.Rating,
+                Score = s.Evaluation == null ? null : s.Evaluation.TotalScore,
+                Award = s.AwardIssued == null ? null : s.AwardIssued.CompetitionAward.AwardName,
+                s.DisqualifiedReason,
+            })
+            .ToListAsync();
+        vm.Entries = rows
+            .OrderBy(r => r.Rating == Rating.DISQUALIFIED).ThenByDescending(r => r.Score).ThenBy(r => r.Title)
+            .Select(r => new PublishedEntryVm(r.Id, r.Title, r.Student, r.StudentCode, r.Rating,
+                r.Score is { } score ? Math.Round(score, 2, MidpointRounding.AwayFromZero) : null, r.Award, r.DisqualifiedReason))
+            .ToList();
+        return vm;
+    }
+
+    /// <summary>The trimmed reason, or a BusinessException (field Reason).</summary>
+    private static string CheckReason(string? reason)
+    {
+        var why = reason?.Trim();
+        if (string.IsNullOrEmpty(why))
+        {
+            throw new BusinessException(ReasonRequiredMessage, nameof(CorrectionReasonVm.Reason));
+        }
+        if (why.Length > CorrectionReasonVm.MaxLength)
+        {
+            throw new BusinessException(ReasonTooLongMessage, nameof(CorrectionReasonVm.Reason));
+        }
+        return why;
+    }
+
+    /// <summary>Cuts a text to a maximum length.</summary>
+    private static string Cut(string text, int max) => text.Length <= max ? text : text[..max];
+}

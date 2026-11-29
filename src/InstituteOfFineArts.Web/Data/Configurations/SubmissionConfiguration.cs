@@ -31,6 +31,9 @@ public class SubmissionConfiguration : IEntityTypeConfiguration<Submission>
         b.Property(x => x.TextContent);
         b.Property(x => x.Description);
         b.Property(x => x.SubmittedAt).HasPrecision(0).HasDefaultValueSql("SYSDATETIME()");
+        // Disqualified after publishing (review A7): reason and time, both null otherwise
+        b.Property(x => x.DisqualifiedReason).HasMaxLength(1000);
+        b.Property(x => x.DisqualifiedAt).HasPrecision(0);
 
         // At most one submission per student per competition (BR-15)
         b.HasIndex(x => new { x.CompetitionId, x.StudentId }).IsUnique().HasDatabaseName("UX_submission_competition_student");

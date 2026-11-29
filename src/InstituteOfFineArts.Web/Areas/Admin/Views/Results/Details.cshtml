@@ -1,0 +1,88 @@
+@model InstituteOfFineArts.Web.ViewModels.Admin.Results.PublishedResultsVm
+@*
+    Admin – one published competition (/admin/results/{id}, review A7): its entries with result and award, a
+    "Disqualify" form per entry (plagiarism or a rule breach found after publishing) and "Reopen results" (back to
+    CLOSED so the jury can change the grades; the awards are given again when staff publish). Both need a reason and
+    ask for confirmation first; both are recorded in the activity log.
+*@
+@{
+    ViewData["Title"] = $"Results – {Model.Title}";
+}
+<div class="page-head">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-action="Index">Published results</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@Model.Code</li>
+            </ol>
+        </nav>
+        <h1>@Model.Title</h1>
+        <p class="page-sub">@Model.Code · published @(Model.PublishedAt?.ToString("dd MMM yyyy HH:mm") ?? "–")</p>
+    </div>
+</div>
+<partial name="_Alerts" />
+
+<section class="section" aria-labelledby="entries-title">
+    <div class="section-head"><h2 id="entries-title">Entries</h2></div>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Entry</th><th>Student</th><th>Result</th><th class="text-end">Score</th><th>Award</th><th><span class="visually-hidden">Actions</span></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Model.Entries)
+                {
+                    <tr>
+                        <td class="row-title">@e.Title</td>
+                        <td>@e.StudentName <span class="text-muted small">(@e.StudentCode)</span></td>
+                        <td>
+                            @if (e.Rating is { } rating)
+                            {
+                                <span class="tag tag-@rating">@rating</span>
+                            }
+                            @if (e.DisqualifiedReason != null)
+                            {
+                                <span class="d-block small text-muted">After publishing: @e.DisqualifiedReason</span>
+                            }
+                        </td>
+                        <td class="text-end num">@(e.Score?.ToString("0.00") ?? "–")</td>
+                        <td>@(e.AwardName ?? "–")</td>
+                        <td>
+                            @if (e.Rating != InstituteOfFineArts.Web.Models.Enums.Rating.DISQUALIFIED)
+                            {
+                                <details>
+                                    <summary class="btn btn-sm btn-outline-danger">Disqualify</summary>
+                                    <form asp-action="Disqualify" asp-route-submissionId="@e.SubmissionId" method="post" class="mt-2"
+                                          data-confirm="Disqualify &quot;@e.Title&quot;? Its award is revoked and the student is told." data-confirm-ok="Disqualify">
+                                        <input type="hidden" name="competitionId" value="@Model.Id" />
+                                        <label class="form-label small" for="reason-@e.SubmissionId">Reason</label>
+                                        <textarea class="form-control form-control-sm" id="reason-@e.SubmissionId" name="Reason" rows="2" maxlength="1000" required></textarea>
+                                        <button type="submit" class="btn btn-sm btn-danger mt-2">Disqualify entry</button>
+                                    </form>
+                                </details>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="section form-sheet" aria-labelledby="reopen-title">
+    <div class="section-head"><h2 id="reopen-title" class="text-danger">Reopen results</h2></div>
+    <p class="text-muted small">
+        For a grading mistake. The competition goes back to CLOSED: the students no longer see the results, the awards given
+        by publishing are removed, the judges can change their grades, and staff publish again (the awards then follow the new
+        ranking). Entries disqualified after publishing stay disqualified.
+    </p>
+    <form asp-action="Reopen" asp-route-id="@Model.Id" method="post"
+          data-confirm="Reopen the results of this competition?" data-confirm-ok="Reopen results">
+        <div class="mb-3">
+            <label for="Reason" class="form-label">Reason</label>
+            <textarea name="Reason" id="Reason" class="form-control" rows="2" maxlength="1000" required></textarea>
+            <div class="form-text">Required. The jury sees it, and it is recorded in the activity log.</div>
+        </div>
+        <button type="submit" class="btn btn-outline-danger"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>Reopen results</button>
+    </form>
+</section>

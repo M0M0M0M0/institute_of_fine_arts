@@ -46,10 +46,21 @@ public interface IAwardIssuedService
     /// <returns>Competition id of the award (to go back to its page)</returns>
     Task<long> UpdateAsync(long id, AwardIssuedFormVm form);
 
-    /// <summary>Revokes (deletes) an issued award; the reason is required and written to the log (BR-33).</summary>
+    /// <summary>
+    /// Revokes (deletes) an award of a competition whose results are published (BR-33): the reason is required and
+    /// written to the activity log. Before publishing it is refused: use <see cref="RemoveAsync"/>.
+    /// </summary>
     /// <param name="id">award_issued.id</param>
     /// <param name="reason">Why the award is revoked</param>
     /// <param name="staffProfileId">staff_profile.id of the staff member revoking it</param>
     /// <returns>Competition id of the revoked award (to go back to its page)</returns>
     Task<long> RevokeAsync(long id, string? reason, long staffProfileId);
+
+    /// <summary>
+    /// Takes an award away: a revoke (<see cref="RevokeAsync"/>, reason required) once the results are published,
+    /// otherwise a plain removal before publishing (publishing gives the awards from the ranking anyway), logged as
+    /// such with the reason when one is given.
+    /// </summary>
+    /// <returns>Competition id of the award (to go back to its page)</returns>
+    Task<long> RemoveAsync(long id, string? reason, long staffProfileId);
 }

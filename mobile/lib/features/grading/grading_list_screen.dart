@@ -70,7 +70,13 @@ class _GradingListScreenState extends ConsumerState<GradingListScreen> {
             _Progress(total: header.total, evaluated: header.evaluated, status: header.status)
           else
             Skeleton(child: _Progress(total: 12, evaluated: 6, status: CompetitionStatus.ongoing)),
-          _Filters(filter: _filter, search: _search, onChanged: _setFilter),
+          // The jury's ratings are only known to the judges once the results are published (BR-22)
+          _Filters(
+            filter: _filter,
+            search: _search,
+            onChanged: _setFilter,
+            showRating: header?.status == CompetitionStatus.graded,
+          ),
           Expanded(
             child: AsyncValueView(
               value: list,
@@ -146,11 +152,13 @@ class _Filters extends StatelessWidget {
     required this.filter,
     required this.search,
     required this.onChanged,
+    required this.showRating,
   });
 
   final GradingFilter filter;
   final TextEditingController search;
   final ValueChanged<GradingFilter> onChanged;
+  final bool showRating;
 
   @override
   Widget build(BuildContext context) {
@@ -197,14 +205,15 @@ class _Filters extends StatelessWidget {
               i == 0 ? with_(clearGraded: true) : with_(graded: i == 2),
             ),
           ),
-          FilterTabs<SubmissionRating?>(
-            values: [null, ...SubmissionRating.values],
-            selected: filter.rating,
-            labelOf: (r) => r == null ? 'Any rating' : ratingName(r),
-            onSelected: (r) => onChanged(
-              r == null ? with_(clearRating: true) : with_(rating: r),
+          if (showRating)
+            FilterTabs<SubmissionRating?>(
+              values: [null, ...SubmissionRating.values],
+              selected: filter.rating,
+              labelOf: (r) => r == null ? 'Any rating' : ratingName(r),
+              onSelected: (r) => onChanged(
+                r == null ? with_(clearRating: true) : with_(rating: r),
+              ),
             ),
-          ),
         ],
       ),
     );

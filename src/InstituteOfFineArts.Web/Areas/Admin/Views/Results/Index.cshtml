@@ -1,0 +1,47 @@
+@model IReadOnlyList<InstituteOfFineArts.Web.ViewModels.Admin.Results.PublishedCompetitionVm>
+@*
+    Admin – published results (/admin/results, review A7): the competitions whose results are published. Open one to
+    reopen its results or to disqualify an entry found to break the rules after publishing.
+*@
+@{
+    ViewData["Title"] = "Published results";
+}
+<div class="page-head">
+    <div>
+        <h1>Published results</h1>
+        <p class="page-sub">Correct a published result: disqualify an entry found to break the rules, or reopen the results so the jury can regrade.</p>
+    </div>
+</div>
+<partial name="_Alerts" />
+
+@if (Model.Count == 0)
+{
+    <div class="empty">
+        <i class="bi bi-trophy" aria-hidden="true"></i>
+        <p>No competition has published results yet.</p>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Competition</th><th>Published</th><th class="text-end">Entries</th><th class="text-end">Awards</th><th class="text-end">Disqualified later</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td class="row-title"><a asp-action="Details" asp-route-id="@c.Id">@c.Code – @c.Title</a></td>
+                        <td class="num">@(c.PublishedAt?.ToString("dd MMM yyyy HH:mm") ?? "–")</td>
+                        <td class="text-end num">@c.EntryCount</td>
+                        <td class="text-end num">@c.AwardCount</td>
+                        <td class="text-end num">@c.DisqualifiedLater</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
