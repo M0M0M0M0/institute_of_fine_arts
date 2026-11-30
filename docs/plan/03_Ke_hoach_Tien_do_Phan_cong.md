@@ -111,7 +111,7 @@ Cột: `Backlog` → `Ready` → `In Progress` → `In Review (PR)` → `Testing
 - [ ] Code chạy được bằng `dotnet run` (hoặc F5), không lỗi biên dịch, không lỗi console khi dùng chức năng.
 - [ ] **Mọi khối mã đều có chú thích (comment)** – yêu cầu bắt buộc của đặc tả.
 - [ ] Phân quyền đúng: vai trò khác truy cập URL sẽ bị chặn (403/redirect).
-- [ ] Validation phía server (Bean Validation) + giao diện và thông báo lỗi **tiếng Anh** thống nhất theo GUI Standards.
+- [ ] Validation phía server (DataAnnotations) + giao diện và thông báo lỗi **tiếng Anh** thống nhất theo GUI Standards.
 - [ ] PR đã được review và merge vào `develop`.
 - [ ] QA đã chạy test case của thẻ → Pass; bug (nếu có) đã sửa hoặc ghi nhận.
 - [ ] Đã có ảnh chụp màn hình lưu vào `docs/screenshots/<module>/`.
@@ -401,7 +401,7 @@ Thang đo: Xác suất (Thấp/TB/Cao) × Ảnh hưởng (Thấp/TB/Cao).
 | R8 | Thiếu/không đạt tài liệu (13 mục) | TB | Cao | Viết nháp song song từ Day 2; QA làm chủ bộ tài liệu, mỗi người viết tài liệu được giao (docs/plan/04 mục 6.2); template sẵn | Dồn nguồn lực Day 26–27; BE/FE viết phần kỹ thuật | QA |
 | R9 | Nộp bài thiếu file (chỉ được nộp 1 lần) | Thấp | Rất cao | Final Check List; dry-run Day 27 trên máy sạch; 2 người kiểm tra chéo ZIP | Không có phương án khắc phục sau khi nộp → phải phòng ngừa tuyệt đối | BE1 + QA |
 | R10 | Thành viên ốm/vắng đột xuất | TB | TB | Code có comment + PR mô tả rõ; tài liệu trên Drive chung | Phân lại việc trong stand-up; BE1 ưu tiên việc găng | BE1 |
-| R11 | Lỗi bảo mật cơ bản (lộ mật khẩu, truy cập trái quyền, upload file độc hại) | TB | TB | BCrypt; phân quyền URL + kiểm tra chủ sở hữu bài nộp ở Service; anti-forgery token của ASP.NET Core (CSRFity; không lưu file thực thi | Sửa trước code freeze; test case truy cập trái quyền | BE1, QA |
+| R11 | Lỗi bảo mật cơ bản (lộ mật khẩu, truy cập trái quyền, upload file độc hại) | TB | TB | BCrypt; phân quyền URL + kiểm tra chủ sở hữu bài nộp ở Service; anti-forgery token của ASP.NET Core (CSRF); không lưu file thực thi | Sửa trước code freeze; test case truy cập trái quyền | BE1, QA |
 
 ---
 
@@ -466,10 +466,10 @@ git push -u origin feature/M06-upload-submission
 | Loại | Cách làm | Tần suất | Người |
 |---|---|---|---|
 | Mã nguồn | `git push` nhánh đang làm lên GitHub | Cuối mỗi ngày (bắt buộc) | Mọi người |
-| CSDL | `BACKUP DATABASE InstituteOfFineArts TO DISK = 'D:\backup\IFA_dayNN.bak' WITH INIT;` rồi chép lên Google Drive nhóm | Hằng ngày (giữ 3 bản gần nhất + bản Day 11, 17, final) | BE1 |
+| CSDL | `BACKUP DATABASE IFA_DB TO DISK = 'D:\backup\IFA_dayNN.bak' WITH INIT;` rồi chép lên Google Drive nhóm | Hằng ngày (giữ 3 bản gần nhất + bản Day 11, 17, final) | BE1 |
 | Script CSDL | `01_schema.sql` (xuất từ migration), `02_seed_data.sql` (xuất ở Day 26) nằm trong `database/` | Mỗi lần đổi | BE1 |
 | Ảnh mẫu & tài liệu | Thư mục Google Drive chung + bản trong repo (`docs/`, `database/seed-images/`) | Hằng ngày | QA |
-| Mốc phiên bản | Tag `v0.1` (D5), `v0.2` (D11), `v0.9` (D17), `v1.0-rc` (D24), `v1.0` (D28) | Theo mốc | BE1 |
+| Mốc phiên bản | Tag `v0.1` (D5), `v0.2` (D11), `v0.9` (D17), `v1.0-rc` (D24), `v1.0` (D28) – 30/11/2026: chưa tạo tag nào | Theo mốc | BE1 |
 
 ---
 
@@ -510,7 +510,7 @@ Quy tắc chung: quyết định quan trọng (đổi CSDL, cắt tính năng) p
 
 ### 10.1. Cấu trúc ZIP
 
-Tên file: **`Batch_Group_ProjectTitle.zip`** → ví dụ `T1.2410.E1_Group3_InstituteOfFineArts.zip` (thay đúng mã khóa và nhóm).
+Tên file: **`Batch_Group_ProjectTitle.zip`** → ví dụ `T1.2409.E1_Group3_InstituteOfFineArts.zip` (thay đúng mã khóa và nhóm).
 
 Cấu trúc thư mục bên trong ZIP: **docs/plan/04 mục 8.1** (chỉ mô tả ở một nơi để không lệch nhau).
 

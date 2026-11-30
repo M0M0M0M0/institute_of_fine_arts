@@ -37,7 +37,7 @@
 |---|---|---|---|---|
 | **Unit test** | BE (FE hỗ trợ nếu có thời gian) | xUnit + Moq (+ EF Core InMemory cho dữ liệu giả) | Các service có logic quan trọng: `SubmissionService` (kiểm tra hạn nộp, quyền sở hữu), `FileStorageService` / `ImageValidator` (JPG/PNG/WebP, kích thước, tên file an toàn), `CompetitionService` (tính trạng thái, chặn xóa khi đã có bài nộp, ban giám khảo, tổng trọng số 100%), `EvaluationService` (chỉ giám khảo, điểm 0–100, bài nộp trễ → loại, bảng điểm), `GradingMath` / `CompetitionResultService` (trung bình, ngưỡng, xếp hạng đồng hạng, trao giải), `ExhibitionEntryService` (duyệt, bán tranh, trả tiền học viên), `CompetitionReportService` / `ExhibitionReportService` / `AccountReportService` (lọc theo khoảng ngày, tổng) | Viết song song khi code, `dotnet test` xanh 100% trước Day 24 (30/11/2026: 820 test .NET, 219 test Flutter) |
 | **Integration test** | BE | xUnit gọi thẳng controller API với EF Core InMemory (`tests/.../Api`), Postman hoặc script HTTP trên server chạy với SQL Server thật | Controller ↔ Service ↔ DbContext ↔ DB; phân quyền URL theo vai trò; upload multipart | Từ Day 12, chạy lại trước code freeze |
-| **System test (thủ công)** | **QA** (người làm chức năng tự test trước khi tạo PR) | Trình duyệt Chrome/Edge, file test case Excel/Google Sheets, Selenium IDE (tùy chọn) | Toàn bộ chức năng M01–M11 theo test case ở mục 3 | Mỗi module xong (BE/FE báo "Ready for test") → test trong 24 giờ; vòng test đầy đủ Day 16–19 |
+| **System test (thủ công)** | **QA** (người làm chức năng tự test trước khi tạo PR) | Trình duyệt Chrome/Edge, file test case Excel/Google Sheets, Selenium IDE (tùy chọn) | Toàn bộ chức năng M01–M11 theo test case ở mục 3 | Mỗi module xong (BE/FE báo "Ready for test") → test trong 24 giờ; vòng test đầy đủ Day 17–19 |
 | **UAT theo vai trò** | QA đóng vai STUDENT + GUEST, FE1 đóng vai STAFF, FE2 đóng vai ADMIN + TEACHER (2 giám khảo); BE1/BE2 quan sát | Kịch bản demo (mục 9) | Đi trọn luồng nghiệp vụ như người dùng thật | Day 19 (lần 1), Day 26 (lần 2 trên bản đóng gói) |
 | **Regression** | QA | Selenium IDE (ghi/phát lại) + danh sách test case ưu tiên "Cao" | Chạy lại tất cả test case mức ưu tiên Cao + các bug đã sửa | Day 24 (trước code freeze) và Day 26 (trên máy sạch) |
 
@@ -101,7 +101,7 @@
 
 | ID | Module | Tiêu đề | Tiền điều kiện | Các bước | Dữ liệu | Kết quả mong đợi | Kết quả thực tế | Trạng thái | Người test | Ngày |
 |---|---|---|---|---|---|---|---|---|---|---|
-| TC-M06-03 | M06 | Upload file GIF bị từ chối | Đăng nhập `student01`; cuộc thi "Colors of Autumn" đang ONGOING | 1. Vào Cuộc thi → "Colors of Autumn" → Nộp bài<br>2. Chọn file<br>3. Nhập mô tả<br>4. Bấm "Submit" | `image.gif`; mô tả "Test" | Hiện lỗi "Only JPG, PNG or WebP images are allowed."; không có bài mới trong "My Submissions"; không có file mới trong `uploads/` | (điền khi test) | Pass / Fail / Blocked / Not run | QA | 20/xx |
+| TC-M06-03 | M06 | Upload file GIF bị từ chối | Đăng nhập `student01`; cuộc thi "Colors of Autumn" đang ONGOING | 1. Vào Cuộc thi → "Colors of Autumn" → Nộp bài<br>2. Chọn file<br>3. Nhập mô tả<br>4. Bấm "Submit" | `image.gif`; mô tả "Test" | Hiện lỗi "Only JPG, PNG or WebP images are allowed."; không có bài mới trong "My entries"; không có file mới trong `uploads/` | (điền khi test) | Pass / Fail / Blocked / Not run | QA | 20/xx |
 
 **Quy tắc viết:**
 - **ID:** `TC-Mxx-yy` (xx = mã module, yy = số thứ tự). Không đổi ID sau khi đã đặt.
@@ -130,7 +130,7 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 4. Bấm "Submit"
 
 **Kết quả mong đợi:** Báo lỗi "Only JPG, PNG or WebP images are allowed.", không lưu bài.
-**Kết quả thực tế:** Bài được lưu, ảnh GIF hiển thị trong "My Submissions".
+**Kết quả thực tế:** Bài được lưu, ảnh GIF hiển thị trong "My entries".
 **Ảnh chụp / log:** (kéo thả ảnh vào đây; nếu có lỗi ở cửa sổ Output/console của Visual Studio thì copy 10–20 dòng)
 **Mức độ:** High
 **Tần suất:** Luôn luôn (3/3 lần)
@@ -238,7 +238,7 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 
 | ID | Tiêu đề | Tiền điều kiện | Các bước | Dữ liệu | Kết quả mong đợi | Ưu tiên |
 |---|---|---|---|---|---|---|
-| TC-M06-01 | Nộp bài hợp lệ nhiều ảnh | `student01`; "Colors of Autumn" ONGOING; chưa nộp | 1. Cuộc thi → Nộp bài 2. Chọn 3 ảnh, chọn ảnh thứ 2 làm ảnh đại diện 3. Nhập thơ/trích dẫn/câu chuyện + mô tả 4. Nộp | `ok_small.jpg`, `ok.png`, `ok.webp`, thơ 4 câu | Thành công; bài có trong "My Submissions" với ảnh đại diện đúng; 3 file mới trong `uploads/` với **tên do hệ thống sinh** (Guid, đúng đuôi) + 3 thumbnail `.jpg` | C |
+| TC-M06-01 | Nộp bài hợp lệ nhiều ảnh | `student01`; "Colors of Autumn" ONGOING; chưa nộp | 1. Cuộc thi → Nộp bài 2. Chọn 3 ảnh, chọn ảnh thứ 2 làm ảnh đại diện 3. Nhập thơ/trích dẫn/câu chuyện + mô tả 4. Nộp | `ok_small.jpg`, `ok.png`, `ok.webp`, thơ 4 câu | Thành công; bài có trong "My entries" với ảnh đại diện đúng; 3 file mới trong `uploads/` với **tên do hệ thống sinh** (Guid, đúng đuôi) + 3 thumbnail `.jpg` | C |
 | TC-M06-02 | JPEG phần mở rộng viết hoa | Như trên (cuộc thi ONGOING khác) | Nộp | `ok_upper.JPEG` | Được chấp nhận | T |
 | TC-M06-03 | File GIF bị từ chối | Như TC-M06-01 | Nộp | `image.gif` | "Only JPG, PNG or WebP images are allowed."; không lưu bài, không có file mới | C |
 | TC-M06-04 | File giả (đổi đuôi) | Như trên | Nộp | `fake_jpg.jpg`, `fake.png` | Bị từ chối "The file is not a valid JPG, PNG or WebP image." (magic bytes không khớp đuôi) | C |
@@ -263,13 +263,13 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 |---|---|---|---|---|---|---|
 | TC-M07-01 | Giám khảo xem bài cần chấm | Đăng nhập `teacher01`, là giám khảo "City at Night" (CLOSED) | Dashboard → "Grade N left" | | Chỉ thấy cuộc thi mình là giám khảo; ảnh thu nhỏ, tên học viên, ngày nộp; mở bài xem các ảnh, tải ảnh gốc | C |
 | TC-M07-02 | Chấm theo tiêu chí | Bài chưa chấm; tiêu chí A 60%, B 40% | Nhập A = 80, B = 90, điểm mạnh → Lưu | | "Evaluation saved."; tổng của giám khảo 84.00; tiến độ của mình tăng 1; bài **chưa** có kết quả khi giám khảo khác chưa chấm | C |
-| TC-M07-03 | Kết quả khi đủ ban | Giám khảo 1 tổng 84; ngưỡng BETTER 80, BEST 90 | `teacher02` chấm tổng 91 → Lưu | | Kết quả bài 87.50 – BETTER; Staff thấy "Entries not graded yet" giảm 1 | C |
+| TC-M07-03 | Kết quả khi đủ ban | Cuộc thi CLOSED có ban đúng 2 giám khảo (Staff chọn ban trên form cuộc thi); giám khảo 1 tổng 84; ngưỡng BETTER 80, BEST 90 | Giám khảo 2 chấm tổng 91 → Lưu | | Kết quả bài 87.50 – BETTER; Staff thấy "Entries not graded yet" giảm 1 | C |
 | TC-M07-04 | Điểm sai / thiếu | Như TC-M07-02 | Bỏ trống B; nhập 101; nhập 80.555 | | Báo lỗi tại đúng dòng tiêu chí; không lưu | C |
-| TC-M07-05 | Bài nộp trễ chỉ được loại | Seed có bài `submittedAt` > endDate | Mở bài; thử bỏ "Disqualify" và lưu điểm (Postman) | | Form khóa "Disqualify" kèm lý do gợi ý; lưu điểm bị từ chối "…can only be disqualified." | C |
+| TC-M07-05 | Bài có ngày nộp sau hạn chỉ được loại | Bài "Sunset Bridge" (Hometown Landscapes) của seed; Admin mở lại kết quả cuộc thi này trước (TC-M08-10) | Giám khảo mở bài; thử bỏ "Disqualify" và lưu điểm (Postman) | | Form khóa "Disqualify" kèm lý do gợi ý; lưu điểm bị từ chối "…can only be disqualified." | C |
 | TC-M07-06 | Loại bài bắt buộc lý do; 1 giám khảo loại → DISQUALIFIED | Bài chưa chấm | Tích "Disqualify", để trống lý do → Lưu; nhập lý do → Lưu; giám khảo còn lại chấm điểm | | Lần 1 báo lỗi; kết quả cuối DISQUALIFIED, lý do hiện trong bảng điểm | C |
-| TC-M07-07 | Chấm độc lập | `teacher01` đã chấm | `teacher02` mở bài | | Thấy `teacher01` "đã chấm" nhưng không thấy điểm/nhận xét của `teacher01` | C |
+| TC-M07-07 | Chấm độc lập | "City at Night": `teacher01` (trưởng ban) đã chấm 3 bài | Một giám khảo khác trong ban mở bài đó | | Thấy `teacher01` "đã chấm" nhưng không thấy điểm/nhận xét của `teacher01` | C |
 | TC-M07-08 | Không lộ bài trước hạn nộp | Cuộc thi ONGOING có `teacher01` là giám khảo | `teacher01` mở trực tiếp `/teacher/submissions/{id}`, `/files/submissions/{id}`, API `/api/staff/submissions/{id}` | | 404 cho cả 3 | C |
-| TC-M07-09 | Giáo viên ngoài ban giám khảo | `teacher03` không thuộc ban "City at Night" | Mở URL bài, ảnh, form chấm của cuộc thi đó | | 404; dashboard không có cuộc thi đó | C |
+| TC-M07-09 | Giáo viên ngoài ban giám khảo | Một cuộc thi CLOSED; Staff bỏ một giáo viên khỏi ban (xem ban ở trang cuộc thi – ban của dữ liệu mẫu khác nhau tùy có tải dữ liệu lưu trữ hay không) | Giáo viên đó mở URL bài, ảnh, form chấm của cuộc thi | | 404; dashboard không có cuộc thi đó | C |
 | TC-M07-10 | STAFF / STUDENT không chấm được | `staff01`, `student01` | Mở `/teacher/evaluations/{id}`; PUT `/api/staff/submissions/{id}/evaluation` | | 403 Forbidden | C |
 | TC-M07-11 | Lọc bài theo xếp loại | Seed có đủ 6 loại | Staff lọc BEST; lọc DISQUALIFIED | | Chỉ hiện bài đúng loại | C |
 | TC-M07-12 | XSS / SQL trong ô thơ & nhận xét | `student04` nộp bài với thơ = `<script>alert(1)</script>` và trích dẫn = `'; DROP TABLE Submission; --`; giám khảo nhập nhận xét = `<b>bold</b>` | Giám khảo mở bài; student xem bảng điểm (web và app) | | Không có alert; `<script>` không chạy (hiện dạng chữ đã mã hóa); chuỗi SQL hiện nguyên văn; `<b>` là thẻ được phép nên "bold" hiện **đậm** (BR-50); bảng `submission` vẫn còn; không lỗi 500 | C |
@@ -279,15 +279,15 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 | ID | Tiêu đề | Tiền điều kiện | Các bước | Dữ liệu | Kết quả mong đợi | Ưu tiên |
 |---|---|---|---|---|---|---|
 | TC-M08-01 | Xem trước xếp hạng | Cuộc thi CLOSED, mọi bài đã được cả ban chấm | `staff01` mở chi tiết cuộc thi | | "Ranking preview": hạng, bài, học viên, điểm trung bình, xếp loại, giải dự kiến | C |
-| TC-M08-02 | Công bố – tự trao giải | Như trên; giải Nhất (1), Nhì (1) | Nhập nhận xét → "Publish results" | | GRADED; giải trao đúng 2 bài điểm cao nhất; hiện ở trang chủ & "Awards" của học viên; học viên nhận thông báo | C |
+| TC-M08-02 | Công bố – tự trao giải | Như trên; giải Nhất (1), Nhì (1) | Nhập nhận xét → "Publish results" | | GRADED; giải trao đúng 2 bài điểm cao nhất; hiện ở trang chủ & "Awards" của học viên; mọi học viên đã nộp nhận thông báo kết quả, người đạt giải nhận thêm "You received an award". Làm lại trên app: nhập nhận xét chung khi công bố | C |
 | TC-M08-03 | Đồng điểm đồng giải | Hai bài cùng 92.50, một bài 88.00 | Công bố | | Hai bài cùng nhận giải Nhất (đủ giá trị), bài 88 nhận giải Nhì; RPT-03 cộng đủ 2 giải Nhất | C |
 | TC-M08-04 | Chưa chấm xong / chưa có ban | Còn bài thiếu phần chấm; cuộc thi không có giám khảo | Bấm công bố | | "N submissions have not been graded by the whole jury yet." / "This competition has no jury yet…" | C |
-| TC-M08-05 | Không trao tay | `staff01` | Mở `/staff/awards/new`; gọi API `POST /api/staff/awarding/competitions/{id}/awards` | | Bị từ chối "Awards are given automatically…" | T |
+| TC-M08-05 | Không trao tay | `staff01` | Mở `/staff/awards/new`; gọi API `POST /api/staff/awarding/competitions/{id}/awards` | | Trang 404; API bị từ chối "Awards are given automatically…" | T |
 | TC-M08-06 | Thu hồi giải khi vi phạm | Giải đã trao (GRADED) | Thu hồi không nhập lý do; có lý do | | Lần 1 bị từ chối; lần 2 giải bị xóa, suất để trống, nhật ký cuộc thi có dòng "Revoked … (lý do)" | C |
 | TC-M08-07 | STUDENT xem giải & bảng điểm | Đăng nhập `student05`, bài thuộc cuộc thi GRADED | Bài của tôi → chi tiết; Giải thưởng → chọn cuộc thi | | Thấy bảng điểm (tiêu chí × giám khảo, trung bình, tổng, xếp loại, nhận xét); danh sách người đạt giải; học viên khác mở URL bài này không thấy điểm | T |
 | TC-M08-08 | Điểm sàn của giải | Cuộc thi CLOSED đã chấm xong; giải Nhất có điểm sàn cao hơn điểm bài cao nhất, giải Nhì không có sàn | Xem "Ranking preview" → "Publish results" | Sàn 95, bài cao nhất 92.50 | Suất giải Nhất để trống; bài 92.50 nhận giải Nhì (BR-30) | T |
 | TC-M08-09 | Loại bài sau công bố | Cuộc thi GRADED, bài đang có giải và có đề xuất triển lãm PENDING | 1. Staff (chi tiết bài) hoặc Admin (Published results) bấm "Disqualify", để trống lý do 2. Nhập lý do | "Copied work" | 1. Bị từ chối 2. Bài DISQUALIFIED, giải bị thu hồi (suất trống), bài rời gallery và trang công khai, đề xuất PENDING bị từ chối, học viên được báo, có nhật ký (BR-32) | C |
-| TC-M08-10 | Admin mở lại kết quả | Cuộc thi GRADED | 1. `admin01` → Published results → "Reopen results" kèm lý do 2. `teacher01` sửa điểm 3. `staff01` công bố lại | | 1. Cuộc thi về CLOSED, giải bị gỡ, học viên không thấy kết quả, ban giám khảo được báo 2. Sửa được 3. Giải trao lại theo xếp hạng mới; bài đã bị loại sau công bố vẫn DISQUALIFIED; Staff không có nút mở lại (BR-32) | C |
+| TC-M08-10 | Admin mở lại kết quả | Cuộc thi GRADED, có một bài BEST đang có đề xuất triển lãm PENDING và một tranh ACCEPTED | 1. `admin01` → Published results → "Reopen results" kèm lý do 2. `teacher01` sửa điểm 3. `staff01` công bố lại | | 1. Cuộc thi về CLOSED, giải bị gỡ, học viên không thấy kết quả, ban giám khảo được báo 2. Sửa được 3. Giải trao lại theo xếp hạng mới; bài đã bị loại sau công bố vẫn DISQUALIFIED; Staff không có nút mở lại (BR-32). Trong lúc mở lại, duyệt đề xuất bị từ chối; bài tụt xuống dưới BETTER thì các entry PENDING/ACCEPTED thành WITHDRAWN, học viên được báo (BR-40) | C |
 
 ### M09 – Triển lãm & bán tranh (11 TC)
 
@@ -299,7 +299,7 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 | TC-M09-04 | Gửi một tranh tới nhiều triển lãm (BR-43) | Tranh đã gửi triển lãm A; triển lãm B trùng ngày với A, C không trùng | 1. Gửi lại tới A 2. Gửi tới B và C khi A còn PENDING 3. Duyệt ở A 4. Gửi tranh tới một triển lãm khác trùng ngày với A | | 1. Báo "already been sent to this exhibition" 2. Gửi được cả hai 3. Đề xuất ở B thành WITHDRAWN (kèm lý do), ở C vẫn PENDING 4. Bị từ chối vì trùng thời gian | C |
 | TC-M09-05 | Đánh dấu ĐÃ BÁN kèm khách hàng | Entry ACCEPTED, triển lãm đã bắt đầu | Mở entry → "Sold" → nhập giá bán, ngày bán, chọn khách hàng → Lưu | Giá bán $250.00 | `status = SOLD`, `sold_price`, `sold_date`, khách hàng lưu đúng; hiện "Not paid to student"; các entry khác của tranh thành WITHDRAWN | C |
 | TC-M09-06 | Bán nhưng thiếu giá bán/khách hàng | Entry ACCEPTED | "Sold", để trống giá bán → Lưu | | Báo lỗi bắt buộc | C |
-| TC-M09-07 | Cập nhật ĐÃ TRẢ TIỀN cho học viên | Entry SOLD, chưa trả | "Paid to student": số tiền = giá bán, ngày trả → Lưu; sau đó đăng nhập `student01` xem "My Exhibition Entries" | | Học viên thấy: giá, đã bán, giá khách trả, **đã được trả tiền** | C |
+| TC-M09-07 | Cập nhật ĐÃ TRẢ TIỀN cho học viên | Entry SOLD, chưa trả | "Paid to student": số tiền = giá bán, ngày trả → Lưu; sau đó đăng nhập `student01` xem "My artworks on show" | | Học viên thấy: giá, đã bán, giá khách trả, **đã được trả tiền** | C |
 | TC-M09-08 | Không cho "Paid to student" khi chưa bán | Entry chưa bán | Gọi thẳng `POST /staff/exhibition-entries/{id}/paid` | | Báo lỗi "Not sold yet" | C |
 | TC-M09-09 | Xóa entry / hủy giao dịch bán | (a) entry SOLD đã trả; (b) entry SOLD chưa trả; (c) entry ACCEPTED của triển lãm chưa bắt đầu | (a) Staff xóa; Admin "Void a sale" (b) Admin "Void a sale" có lý do (c) Staff xóa, có lý do | | (a) Cả hai bị chặn (b) Entry về ACCEPTED hoặc UNSOLD, học viên được báo, có nhật ký (c) Xóa được, học viên được báo kèm lý do | T |
 | TC-M09-10 | Hủy triển lãm | Triển lãm chưa bắt đầu, có tranh PENDING, ACCEPTED, REJECTED; một triển lãm đang diễn ra | 1. Hủy không có lý do 2. Hủy có lý do 3. Sửa triển lãm vừa hủy 4. Hủy triển lãm đang diễn ra | | 1. Bị từ chối 2. CANCELLED; tranh PENDING/ACCEPTED thành WITHDRAWN, REJECTED giữ nguyên, học viên được báo 3. Bị từ chối 4. Bị từ chối (BR-42) | C |
@@ -328,7 +328,7 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 | TC-M11-09 | Lịch sử đăng nhập tài khoản | Đăng nhập sai 1 lần bằng `teacher01` | `admin01` mở Staff → `teacher01` → tab "Login history" | | Thấy "Signed in", "Signed out", "Sign-in refused" kèm IP | T |
 | TC-M11-10 | Nhật ký lọc theo cuộc thi | `admin01` | Audit log → lọc Kind = Grading; bấm "Competition #3" | | Chỉ các dòng chấm bài; sau khi bấm chỉ các dòng của cuộc thi 3 | T |
 | TC-M11-07 | GUEST truy cập trang cần đăng nhập | Chưa đăng nhập | Mở `/student/submissions` | | Chuyển về `/login`; sau đăng nhập quay lại đúng trang | C |
-| TC-M11-08 | STUDENT xem tranh triển lãm & nhận xét của mình | `student01` | Mở "My Results" và "Exhibition Entries" | | Thấy xếp loại + nhận xét tất cả bài đã nộp; thấy giá, đã bán chưa, đã trả tiền chưa, khách trả bao nhiêu; **chỉ** dữ liệu của chính mình (trang "All Best Works" thì thấy của mọi người) | C |
+| TC-M11-08 | STUDENT xem tranh triển lãm & nhận xét của mình | `student01` | Mở "My results" và "My artworks on show" | | Thấy xếp loại + nhận xét tất cả bài đã nộp; thấy giá, đã bán chưa, đã trả tiền chưa, khách trả bao nhiêu; **chỉ** dữ liệu của chính mình (trang "Best works" thì thấy của mọi người) | C |
 | TC-M11-11 | ADMIN xem bài dự thi (chỉ đọc) | `admin01`; một bài của cuộc thi ONGOING và một bài đã công bố | Mở `/admin/submissions/{id}`, tải ảnh; mở `/staff/submissions`, `/teacher/evaluations/{id}`; xem Audit log | | Xem và tải được, bài đã chấm đủ có bảng điểm; không có nút sửa / chấm; khu Staff, Teacher → 403; nhật ký có dòng mở bài của `admin01` (BR-20, BR-48) | T |
 | TC-M11-12 | Thông báo | `student01`, `student02` có bài ở cuộc thi sắp công bố; app mobile đã đăng nhập | 1. `staff01` công bố 2. Bấm chuông, mở thông báo, "Mark all as read" 3. Trên app: bấm thông báo | | 1. Mỗi người chỉ có thông báo của mình, đúng bảng BA 4.6c 2. Mở đúng trang; số chưa đọc về 0 3. Mở đúng màn hình, app không lỗi. Chưa cấu hình e-mail / push thì chuông vẫn có (BR-53, BR-54) | T |
 
@@ -372,7 +372,7 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 |---|---|---|---|---|---|---|---|
 | 1 | Hometown Landscapes | D-60 | D-30 | GRADED | First, Second, Third | 8 | Đã chấm và công bố (có 1 bài nộp trễ → DISQUALIFIED); 3 bài BEST nhận First, Second, Third theo xếp hạng điểm (trao tự động – BR-30) |
 | 2 | Wildlife | D-45 | D-15 | GRADED | First, Second, Third, Honorable Mention | 6 | Đã chấm và công bố; đủ 4 hạng giải theo xếp hạng (First, Second: BEST; Third và 1 Honorable Mention: BETTER; 1 Honorable Mention: GOOD) |
-| 3 | City at Night | D-25 | D-1 | CLOSED | First, Second | 5 | **Chưa chấm** – để demo chấm bài |
+| 3 | City at Night | D-25 | D-1 | CLOSED | First, Second | 5 | Trưởng ban đã chấm 3/5 bài, chưa bài nào có kết quả – để demo chấm bài |
 | 4 | Colors of Autumn | D-10 | D+10 | ONGOING | First, Second, Third | 6 | Dùng test sửa/xóa bài, xóa cuộc thi bị chặn |
 | 5 | Deadline Today | D-7 | **D** | ONGOING | First | 2 | Test biên nộp đúng ngày end date |
 | 6 | Lunar New Year 2027 | D+5 | D+30 | UPCOMING | First, Second, Third | 0 | |
@@ -397,7 +397,7 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 - Nguồn ưu tiên (theo thứ tự):
   1. **Tự vẽ/tự tạo** (vẽ tay chụp lại, vẽ bằng Paint/Krita/Canva bản free) – an toàn nhất.
   2. **Unsplash** (unsplash.com/license), **Pexels** (pexels.com/license), **Pixabay** – giấy phép free, cho phép dùng không cần xin phép.
-- **Bắt buộc ghi nguồn**: file `Database/seed-images/CREDITS.txt` theo mẫu: `fileName | nguồn | tác giả | link | giấy phép`. Đưa đoạn "Nguồn ảnh" vào User Guide.
+- **Bắt buộc ghi nguồn**: file `database/seed-images/CREDITS.txt` theo mẫu: `fileName | nguồn | tác giả | link | giấy phép`. Đưa đoạn "Nguồn ảnh" vào User Guide.
 - KHÔNG dùng ảnh lấy từ Google Images, Pinterest, tranh của họa sĩ nổi tiếng còn bản quyền, ảnh có logo/thương hiệu, ảnh có khuôn mặt người thật dễ nhận diện.
 - Thơ/trích dẫn mẫu: **tiếng Anh**, tự viết (2–4 câu) hoặc trích tác phẩm đã thuộc phạm vi công cộng (ví dụ William Blake, Emily Dickinson) – ghi tên tác giả. Thêm 2–3 bài có thơ tiếng Việt có dấu để kiểm tra lưu & hiển thị Unicode.
 - Tên người mẫu: tiếng Việt **không dấu** (ví dụ Nguyen Minh Khoa); tên cuộc thi, giải, lớp, khóa học, triển lãm: tiếng Anh.
@@ -446,7 +446,7 @@ Checklist nội dung tối thiểu:
 - [ ] `FileStorageService.Delete` – xóa file cũ khi thay ảnh
 - [ ] `CompetitionStatusResolver.Resolve` – trả đúng UPCOMING/ONGOING/CLOSED (3 test biên)
 - [ ] `CompetitionService.DeleteAsync` – ném lỗi khi đã có Submission
-- [ ] `CompetitionService.SaveAsync` – endDate < startDate bị từ chối
+- [ ] `CompetitionService.CreateAsync` / `UpdateAsync` – endDate < startDate bị từ chối
 - [ ] `EvaluationService.SaveAsync` – bài nộp trễ chỉ được loại (DISQUALIFIED)
 - [ ] `CompetitionResultService.PublishAsync` / `AwardIssuedService` – trao tự động theo xếp hạng, bài DISQUALIFIED không nhận giải, điểm sàn, trao tay bị từ chối, thu hồi chỉ sau công bố và bắt buộc lý do
 - [ ] `ExhibitionEntryRules` – nhiều đề xuất cùng lúc, chặn trùng thời gian, duyệt / bán thì rút entry khác; `ExhibitionService.CancelAsync`; `VoidSaleAsync`
@@ -530,7 +530,7 @@ Checklist nội dung tối thiểu:
 | 12 | **Unit Testing Check List** | Mục 5.1 + kết quả `dotnet test` + bảng tổng hợp test case Pass/Fail | QA (trình bày) + BE1, BE2 (unit test) | BE1 | Day 19 | Day 24 | Word + Excel |
 | 13 | **Final Check List** | Mục 5.2, tick & ký | QA | BE1 | Day 26 | Day 27 | Word |
 | 14 | **User Guide (Hướng dẫn sử dụng)** | 1. Giới thiệu 2. Đăng nhập/đăng xuất 3. Hướng dẫn theo vai trò (GUEST, STUDENT, STAFF, TEACHER, ADMIN) – mỗi chức năng: mục đích, các bước, ảnh chụp 4. Câu hỏi thường gặp & lỗi thường gặp 5. Nguồn ảnh | FE1 (GUEST, STUDENT, STAFF) + FE2 (ADMIN, TEACHER) | QA (làm thử theo hướng dẫn) | Day 18 | Day 25 | Word |
-| 15 | **Installation Guide (Hướng dẫn cài đặt)** | 1. Yêu cầu hệ thống (.NET 10 SDK, SQL Server, SSMS) 2. Restore DB từ `.bak` hoặc chạy `.sql` 3. Cấu hình `appsettings.json` (chuỗi kết nối) 4. Copy thư mục ảnh `uploads/` 5. Chạy ứng dụng (`dotnet run --project src/InstituteOfFineArts.Web`, hoặc bản publish `dotnet InstituteOfFineArts.Web.dll`) 6. Truy cập `http://localhost:5000` 7. **Bảng tài khoản đăng nhập** (mục 4.5) 8. **Tùy chọn** (không cần để chạy và demo): e-mail (SMTP) và push Firebase – cách cấu hình bằng User Secrets; không cấu hình thì hệ thống vẫn chạy đủ 9. Lỗi thường gặp (cổng 5000 bận, TCP/IP SQL Server chưa bật, sai mật khẩu `sa`) | BE2 | QA (cài thử trên máy sạch) | Day 24 | Day 26 (sau test máy sạch) | Word |
+| 15 | **Installation Guide (Hướng dẫn cài đặt)** | 1. Yêu cầu hệ thống (.NET 10 SDK, SQL Server, SSMS) 2. Restore DB từ `.bak` hoặc chạy `.sql` 3. Cấu hình `appsettings.json` (chuỗi kết nối) 4. Copy thư mục ảnh `uploads/` 5. Chạy ứng dụng (`dotnet run --project src/InstituteOfFineArts.Web`, hoặc bản publish `dotnet InstituteOfFineArts.Web.dll`) 6. Truy cập `http://localhost:5000` 7. **Bảng tài khoản đăng nhập** (mục 4.5) 8. **Tùy chọn** (không cần để chạy và demo): e-mail (SMTP) và push Firebase – cách cấu hình bằng User Secrets; không cấu hình thì hệ thống vẫn chạy đủ. **Bản publish (Production) bắt buộc đặt `Email:AppBaseUrl`** (địa chỉ trang, thiếu thì không khởi động) và không tự chạy migration / dữ liệu mẫu 9. Lỗi thường gặp (cổng 5000 bận, TCP/IP SQL Server chưa bật, sai mật khẩu `sa`) | BE2 | QA (cài thử trên máy sạch) | Day 24 | Day 26 (sau test máy sạch) | Word |
 | — | **Project Report (bản ghép)** | Bìa → Certificate → Mục lục → **Synopsis** (1–2 trang) → tài liệu 3–13 → User Guide → Installation Guide → Phụ lục: code chính có comment | QA | BE1 | Day 26 | **Day 27** | Word → PDF |
 
 > Ghi nhớ yêu cầu spec: *mọi khối code phải có comment; phải giải thích logic chương trình; báo cáo hoàn chỉnh gồm synopsis, mã nguồn và tài liệu.* BE1, BE2, FE1, FE2 tự rà comment code Day 18–24; QA kiểm tra ngẫu nhiên 10 file (có XML comment `///` cho class/method public không) và ghi vào Final Check List.
@@ -612,8 +612,8 @@ FUNCTION judgeTotal(scores, weights)                     // một giám khảo: 
 END FUNCTION
 
 FUNCTION entryResult(entry, jury, thresholds)            // BR-22, BR-27, BR-28
+    IF not every judge graded entry THEN RETURN none     // chưa có kết quả (xét trước)
     IF any judge of the jury disqualified entry THEN RETURN "DISQUALIFIED" (lý do: gộp lý do của các giám khảo đó)
-    IF not every judge graded entry THEN RETURN none     // chưa có kết quả
     average ← mean of judgeTotal of every judge          // decimal đủ độ chính xác, KHÔNG làm tròn
     RETURN rating of the highest threshold ≤ average     // 90 BEST, 80 BETTER, 65 GOOD, 50 MODERATE, còn lại NORMAL
 END FUNCTION
@@ -697,8 +697,8 @@ END FUNCTION
 <Batch>_<Group>_InstituteOfFineArts/
 ├── README.txt                      ← đọc đầu tiên: giới thiệu, yêu cầu, các bước chạy, TÀI KHOẢN ĐĂNG NHẬP, tài khoản DB
 ├── SourceCode/
-│   └── institute-of-fine-arts/     ← solution .NET (.sln, src/, tests/) – KHÔNG kèm bin/, obj/, .vs/
-│       └── uploads/                ← ảnh seed (để app hiển thị ngay sau khi chạy)
+│   └── institute-of-fine-arts/     ← solution .NET (.sln, src/, tests/) + mobile/ (app Flutter) – KHÔNG kèm bin/, obj/, .vs/, mobile/build/
+│       └── src/InstituteOfFineArts.Web/uploads/   ← ảnh seed (để app hiển thị ngay sau khi chạy)
 ├── Database/
 │   ├── IFA_DB.bak              ← bản backup SQL Server
 │   ├── 01_schema.sql               ← tạo bảng
@@ -714,7 +714,7 @@ END FUNCTION
 │   └── TestCases_FineArts.xlsx, Phan_cong_task.xlsx
 ├── Screenshots/                    ← ảnh màn hình theo vai trò (Mxx_ROLE_screen.png)
 └── Feedback/
-    └── FeedbackForm.docx           ← phiếu phản hồi đã điền
+    └── eProject_Feedback_Form.xls  ← phiếu phản hồi (mẫu .xls) đã điền
 ```
 
 ### 8.2. Quy tắc đặt tên ZIP
@@ -731,7 +731,7 @@ Người A (QA) đóng gói, người B (FE2) kiểm tra **trên máy khác**; s
 |---|---|---|---|
 | 1 | Tên ZIP đúng quy tắc | [ ] | [ ] |
 | 2 | Giải nén không lỗi, đủ 5 thư mục + README.txt | [ ] | [ ] |
-| 3 | README có tài khoản 5 vai trò + tài khoản DB + bước chạy | [ ] | [ ] |
+| 3 | README có tài khoản 4 vai trò (ADMIN, STAFF, TEACHER, STUDENT) + tài khoản DB + bước chạy | [ ] | [ ] |
 | 4 | Restore `.bak` thành công **hoặc** chạy 2 file `.sql` thành công | [ ] | [ ] |
 | 5 | App chạy, đăng nhập được 4 vai trò (+ xem được như GUEST) | [ ] | [ ] |
 | 6 | Ảnh seed hiển thị (không ảnh vỡ) | [ ] | [ ] |
@@ -773,11 +773,11 @@ Người A (QA) đóng gói, người B (FE2) kiểm tra **trên máy khác**; s
 | 0:00–1:30 | Mở đầu | BE1 | Giới thiệu nhóm, bài toán (quản lý giấy → website), kiến trúc (ASP.NET Core MVC + Razor + EF Core + SQL Server), ERD 1 slide | — |
 | 1:30–3:00 | GUEST – Trang chủ | BE2 | Cuộc thi sắp/đang diễn ra, số bài nộp, danh sách đạt giải; xem chi tiết cuộc thi | (không đăng nhập) |
 | 3:00–5:30 | STUDENT | FE1 | Đăng nhập → xem cuộc thi "Colors of Autumn" → nộp 3 ảnh (JPG/PNG/WebP) + thơ → sửa bài (xóa 1 ảnh, đổi ảnh đại diện) → **thử nộp file GIF / file đổi đuôi (bị chặn)** → **cuộc thi đã kết thúc: không có nút sửa** → xem bảng điểm & nhận xét các giám khảo → xem tranh triển lãm (đã bán, đã được trả tiền) | `student01` |
-| 5:30–9:00 | STAFF | BE1 | Tạo cuộc thi + giải + ban giám khảo + tiêu chí (tổng 100%) → **thử xóa cuộc thi có bài (bị chặn)** → xem xếp hạng dự kiến "City at Night" → công bố (hệ thống tự trao giải) → xem lịch sử cuộc thi → gửi tranh BEST đi triển lãm với giá học viên → đánh dấu đã bán + khách hàng → đã trả tiền → báo cáo BEST theo khoảng ngày | `staff01` |
+| 5:30–9:00 | STAFF | BE1 | Tạo cuộc thi + giải + ban giám khảo + tiêu chí (tổng 100%) → **thử xóa cuộc thi có bài (bị chặn)** → xem xếp hạng dự kiến "City at Night" (chấm đủ cả ban ở phần TEACHER trước) → công bố (hệ thống tự trao giải) → xem lịch sử cuộc thi → gửi tranh BEST đi triển lãm với giá học viên → đánh dấu đã bán + khách hàng → đã trả tiền → báo cáo BEST theo khoảng ngày | `staff01` |
 | 9:00–10:30 | ADMIN | FE2 | Thêm nhân viên/học viên, tìm kiếm, khóa tài khoản | `admin01` |
-| 10:30–12:00 | TEACHER | QA | Dashboard giám khảo → chấm "City at Night" theo tiêu chí (tổng tính ngay) → thấy ai trong ban đã chấm (không thấy điểm) → **mở link bài của cuộc thi đang mở (404)** | `teacher01`, `teacher02` |
+| 10:30–12:00 | TEACHER | QA | Dashboard giám khảo → chấm "City at Night" theo tiêu chí (tổng tính ngay) → thấy ai trong ban đã chấm (không thấy điểm) → **mở link bài của cuộc thi đang mở (404)** | `teacher01` và một giám khảo khác trong ban |
 | 12:00–13:30 | Bảo mật & chất lượng | QA + BE1 | STUDENT mở URL `/staff/...` → 403; mật khẩu BCrypt trong DB; upload đổi tên Guid; `dotnet test` xanh; số liệu test (105 TC) | — |
-| 13:30–15:00 | Kết luận | BE1 | Hạn chế & hướng phát triển (thanh toán online, giao diện tiếng Việt, triển khai lên cloud); cảm ơn | — |
+| 13:30–15:00 | Kết luận | BE1 | Hạn chế & hướng phát triển (thanh toán online, quên mật khẩu trên app, triển khai lên cloud); cảm ơn | — |
 
 **Chuẩn bị trước buổi demo:** reset DB bằng seed; mở sẵn 3 trình duyệt/tab ẩn danh cho 3 vai trò; tắt thông báo Windows; zoom trình duyệt 110–125%; có **video quay sẵn demo** (OBS/Xbox Game Bar) phòng khi máy lỗi; kiểm tra máy chiếu.
 
@@ -798,7 +798,7 @@ Người A (QA) đóng gói, người B (FE2) kiểm tra **trên máy khác**; s
 | 11 | Quy trình bán tranh & trả tiền học viên? | BE1 / FE1 | ExhibitionEntry: giá học viên → đánh dấu đã bán + giá bán + Customer → đánh dấu đã trả học viên (chỉ khi đã bán). |
 | 12 | Nhóm kiểm thử thế nào? | QA | 105 test case thủ công M01–M11, báo bug bằng GitHub Issues, regression bằng Selenium IDE, unit test xUnit/Moq cho service chính, test cài đặt trên máy sạch. |
 | 13 | Phân công công việc trong nhóm? | QA | Trình bày Task Sheet: BE1 + FE1 phần nghiệp vụ khó (nộp bài, chấm, trao giải, bán tranh), BE2 + FE2 phần quản lý & trang xem (Admin, trang chủ, báo cáo, tổng quan), QA kiểm thử & tài liệu; BE1 review mọi PR. |
-| 14 | Nếu có thêm thời gian sẽ làm gì? | FE2 | Thanh toán online, giao diện tiếng Việt (M19), quên mật khẩu trên app mobile, tùy chọn tắt từng loại thông báo, triển khai lên cloud. (E-mail, push, xuất PDF/Excel đã làm.) |
+| 14 | Nếu có thêm thời gian sẽ làm gì? | FE2 | Thanh toán online, quên mật khẩu trên app mobile, tùy chọn tắt từng loại thông báo, triển khai lên cloud. (E-mail, push, xuất PDF/Excel đã làm.) |
 | 15 | Chỉ ra đoạn code có comment / giải thích thuật toán X | Người được hỏi | Mở `FileStorageService`/`SubmissionService`, đọc comment; đối chiếu tài liệu Algorithms. |
 
 > **Luyện tập:** Diễn tập đầy đủ 2 lần (Day 26 và Day 27), bấm giờ. Mỗi người phải tự trả lời được ít nhất 5 câu trong bảng trên — BE2 luyện câu 6, 9; QA luyện câu 3, 12, 13.

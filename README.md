@@ -67,7 +67,7 @@ Dùng khi máy **không cài SQL Server**. Chỉ CSDL chạy trong Docker, ứng
 | Xóa sạch CSDL để seed lại từ đầu | `docker compose down -v` rồi `docker compose up -d` |
 | Kết nối bằng SSMS / Azure Data Studio | Server `localhost,1433`, SQL Server Authentication, user `sa`, mật khẩu trong `.env`, chọn *Trust server certificate* |
 
-> Máy đã có SQL Server dùng cổng 1433 thì đổi `SQL_PORT` trong `.env` (ví dụ `1434`) và sửa `localhost,1434` trong chuỗi kết nối.
+> Máy đã có SQL Server dùng cổng 1433 thì đổi `SQL_PORT` trong `.env` (ví dụ `1434`); ứng dụng tự đọc cổng này, khi dùng SSMS thì kết nối `localhost,1434`.
 > Script `scripts/backup-db.cmd` dùng cho SQL Server cài trên máy; với Docker, backup bằng SSMS (Tasks → Back Up) hoặc chép volume.
 
 ## Lệnh thường dùng
@@ -93,7 +93,7 @@ institute-of-fine-arts/
 ```
 
 ## Quy ước làm việc
-- Nhánh: `main` (bản nộp) ← `develop` (tích hợp, web và mobile) ← `feature/Mxx-ten-ngan`. Không push thẳng vào `main`.
+- Nhánh: `main` (bản nộp) ← `develop` (tích hợp, web và mobile) ← `feature/Mxx-ten-ngan`. Không push thẳng vào `main`. Các nhánh `feature/mobile-api`, `feature/mobile-app`, `feature/ui-motion-artwork` đã gộp vào `develop`, không dùng nữa.
 - **Mọi khối code phải có comment** (yêu cầu của đề bài): `///` cho class/method, `//` cho từng khối xử lý.
 - Chỉ **BE** tạo migration để tránh xung đột.
 - Cuối ngày: push code + chạy `scripts/backup-db.cmd`.

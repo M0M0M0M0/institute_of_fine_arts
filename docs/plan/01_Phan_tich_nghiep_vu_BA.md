@@ -74,7 +74,7 @@
 | 8 | Staff quản lý triển lãm (Exhibition); quản lý tranh gửi triển lãm (ExhibitionEntry), bán tranh, khách mua (Customer), trả tiền cho học viên |
 | 9 | Staff xem tổng quan toàn bộ dữ liệu (dashboard, biểu đồ, báo cáo) – phần trước đây của Manager; nhật ký hoạt động gắn theo cuộc thi / triển lãm / bài / tài khoản |
 | 10 | Báo cáo & thống kê (lọc theo cuộc thi, khoảng thời gian, xếp loại...) |
-| 11 | Giao diện responsive (Bootstrap 5), **tiếng Anh** (ngôn ngữ chính – sản phẩm được team nước ngoài chấm); thêm giao diện tiếng Việt là tính năng phụ (Could) |
+| 11 | Giao diện responsive (Bootstrap 5), **tiếng Anh** (ngôn ngữ chính – sản phẩm được team nước ngoài chấm); giao diện tiếng Việt đã bỏ (M19) |
 
 **Out-of-scope (ngoài phạm vi):**
 
@@ -130,11 +130,11 @@ Ký hiệu: **C** = Create, **R** = Read/xem, **U** = Update, **D** = Delete, **
 | Account + StaffProfile (nhân viên, giáo viên) (M03) | – | – | R, S (trang Team) | – | C, R, U, D, S |
 | Account + StudentProfile (học viên) (M04) | – | R/U hạn chế (own) | R, S | – | C, R, U, D, S |
 | Reset mật khẩu / khóa tài khoản | – | – | – | – | U |
-| Competition (M05) | R, S (pub, tóm tắt) | R, S | C, R, U, D, S; công bố kết quả | R, S | R, S (trang công khai); R kết quả đã công bố (`/admin/results`), **mở lại kết quả** |
+| Competition (M05) | R, S (pub, tóm tắt) | R (sắp tới, đang diễn ra); S ở trang công khai | C, R, U, D, S; công bố kết quả | R, S | R, S (trang công khai); R kết quả đã công bố (`/admin/results`), **mở lại kết quả** |
 | CompetitionAward – giải định nghĩa (M05) | R (pub) | R | C, R, U, D | R | R (trang công khai) |
 | Ban giám khảo, tiêu chí & trọng số của cuộc thi (M21) | – | – | C, R, U, D | R | R (qua bảng điểm của bài) |
 | Thư viện tiêu chí, ngưỡng xếp loại (M21) | – | – | R | R | C, R, U, D |
-| Submission – bài dự thi (M06) | R (ảnh + tên tranh của bài đạt giải/BEST đã công bố), không có phần chữ và nhận xét | C (chỉ khi đang STUDYING), R, U, D, S (own); R (bài BEST/đạt giải đã công bố, không có điểm) | R, S, tải ảnh (cả khi ONGOING); loại bài sau công bố | R, S, tải ảnh: **chỉ cuộc thi mình là giám khảo, sau hạn nộp** | R, tải ảnh (chỉ đọc, mọi bài, có ghi nhật ký – chốt 29/11/2026); loại bài sau công bố |
+| Submission – bài dự thi (M06) | R (ảnh + tên tranh của bài đạt giải/BEST đã công bố), không có phần chữ và nhận xét | C (chỉ khi đang STUDYING), R, U, D, S (own); R (ảnh bài BEST/đạt giải đã công bố; nhận xét của bài BEST; không có điểm) | R, S, tải ảnh (cả khi ONGOING); loại bài sau công bố | R, S, tải ảnh: **chỉ cuộc thi mình là giám khảo, sau hạn nộp** | R, tải ảnh (chỉ đọc, mọi bài, có ghi nhật ký – chốt 29/11/2026); loại bài sau công bố |
 | Chấm bài của giám khảo (M07) | – | – | – (không chấm) | C, R, U, D (own, khi CLOSED) | – |
 | Bảng điểm đầy đủ & kết quả (M07) | – | R (own, sau khi công bố) | R (khi bài đã chấm đủ) | R (cuộc thi mình chấm, sau khi công bố) | R (web, khi bài đã chấm đủ – BR-24) |
 | AwardIssued – giải đã trao (M08) | R (pub: tên HV, giải, cuộc thi) | R, S (pub) | R, S, U (ngày/ghi chú), D (thu hồi); hệ thống tự tạo khi công bố | R (pub) | R (kết quả đã công bố) |
@@ -176,7 +176,7 @@ Ký hiệu: **C** = Create, **R** = Read/xem, **U** = Update, **D** = Delete, **
 | F-M02-05 | Xem chi tiết cuộc thi (công khai) | Mô tả, thể lệ, giải thưởng; nút "Log in to submit" | GUEST + tất cả | Should |
 | F-M02-06 | Triển lãm sắp tới | Danh sách Exhibition UPCOMING | GUEST + tất cả | Should |
 | F-M02-07 | Gallery tranh đạt giải | Ảnh thumbnail các tranh đạt giải (đã công bố) | GUEST + tất cả | Could |
-| F-M02-08 | Giới thiệu học viện / liên hệ | Trang tĩnh | GUEST | Could |
+| F-M02-08 | Giới thiệu học viện / liên hệ / FAQ / quyền riêng tư | Trang tĩnh (không có nội dung mua bán online – tranh chỉ bán tại triển lãm) | GUEST | Could |
 
 ### M03 – Admin: quản lý nhân viên
 
@@ -202,7 +202,7 @@ Ký hiệu: **C** = Create, **R** = Read/xem, **U** = Update, **D** = Delete, **
 | F-M04-06 | Staff xem thông tin học viên | Danh sách + chi tiết (cá nhân + nhập học), read-only | STAFF | Must |
 | F-M04-09 | Lịch sử tài khoản | Trang chi tiết tài khoản có 3 tab: lịch sử đăng nhập (gồm đăng nhập sai, web + app), hoạt động của tài khoản, thay đổi trên tài khoản | ADMIN | Should (cập nhật 11/2026) |
 | F-M04-07 | Reset mật khẩu / khóa học viên | | ADMIN | Should |
-| F-M04-08 | Import học viên từ file CSV | Nhập hàng loạt: tải file mẫu, xem trước, xác nhận | ADMIN | Could (đã làm) |
+| F-M04-08 | Import học viên từ file CSV | Nhập hàng loạt: tải file mẫu, xem trước, xác nhận; file ≤ 1 MB, tối đa 500 dòng | ADMIN | Could (đã làm) |
 
 ### M05 – Cuộc thi & giải thưởng
 
@@ -211,7 +211,7 @@ Ký hiệu: **C** = Create, **R** = Read/xem, **U** = Update, **D** = Delete, **
 | F-M05-01 | Tạo cuộc thi | Tên, mô tả (nêu chủ đề), ngày bắt đầu, ngày kết thúc (hạn nộp), thể lệ/điều kiện, ảnh banner (tùy chọn), người tạo | STAFF | Must |
 | F-M05-02 | Sửa cuộc thi | Theo BR-10 (giới hạn sửa khi đã có bài nộp) | STAFF | Must |
 | F-M05-03 | Xóa cuộc thi | Chỉ khi chưa có Submission (BR-11) | STAFF | Must |
-| F-M05-04 | Tìm kiếm & danh sách cuộc thi | Lọc theo tên, trạng thái, khoảng ngày. Công khai: trang chính `/gallery/competitions` (tab Đang mở / Đã qua / Tất cả, tìm kiếm, phân trang) và trang tìm kiếm gọn `/competitions/search` | STAFF, TEACHER, ADMIN, STUDENT, GUEST (pub, tóm tắt) | Must |
+| F-M05-04 | Tìm kiếm & danh sách cuộc thi | Staff: lọc theo tên, trạng thái, khoảng ngày. Công khai: lọc theo tên và trạng thái – trang chính `/gallery/competitions` (tab Đang mở / Đã qua / Tất cả, phân trang) và trang gọn `/competitions/search`. Trang cuộc thi của học viên chỉ liệt kê cuộc thi sắp tới và đang diễn ra (không tìm kiếm); cuộc thi đã kết thúc xem ở trang công khai | STAFF, TEACHER, ADMIN, STUDENT, GUEST (pub, tóm tắt) | Must |
 | F-M05-05 | Xem chi tiết cuộc thi | Thông tin, thể lệ, giải, số bài nộp, trạng thái | Tất cả đã đăng nhập | Must |
 | F-M05-06 | Quản lý giải thưởng định nghĩa (CompetitionAward) | Thêm/sửa/xóa giải cho cuộc thi: tên giải (Nhất, Nhì, Ba, Khuyến khích…), thứ hạng, giá trị (tiền), số lượng, mô tả phần thưởng; nhập ngay trên form tạo/sửa cuộc thi | STAFF | Must |
 | F-M05-07 | Tự động xác định trạng thái | UPCOMING/ONGOING/CLOSED theo ngày hệ thống; GRADED khi công bố kết quả (BR-07) | SYSTEM | Must |
@@ -231,7 +231,7 @@ Ký hiệu: **C** = Create, **R** = Read/xem, **U** = Update, **D** = Delete, **
 | F-M06-05 | Danh sách & tìm kiếm bài của tôi | Lọc theo cuộc thi, tiêu đề, khoảng ngày nộp, xếp loại | STUDENT | Must |
 | F-M06-06 | Xem chi tiết & tải ảnh (download) | Xem các ảnh (ảnh lớn + dải ảnh nhỏ, zoom), tải file gốc qua File I/O | STUDENT (own), STAFF, TEACHER (giám khảo, sau hạn nộp), ADMIN (chỉ đọc) | Must |
 | F-M06-07 | Xem xếp loại & nhận xét các bài của tôi | Sau khi công bố: **bảng điểm đầy đủ** – điểm từng tiêu chí của từng giám khảo, trung bình, tổng, xếp loại, nhận xét riêng của từng giám khảo | STUDENT | Must |
-| F-M06-08 | Xem tất cả bài BEST | Gallery các bài BEST/đạt giải (của mọi HV, cuộc thi đã GRADED) **kèm nhận xét** của từng giám khảo trong ban (điểm mạnh, điểm cần cải thiện), **không hiện tên giám khảo và không hiện điểm** (chốt 29/11/2026, đúng đề bài "along with remarks") | STUDENT | Must |
+| F-M06-08 | Xem tất cả bài BEST | Các bài xếp loại BEST (của mọi HV, cuộc thi đã GRADED; bài đạt giải mà không BEST xem ở gallery công khai) **kèm nhận xét** của từng giám khảo trong ban (điểm mạnh, điểm cần cải thiện), **không hiện tên giám khảo và không hiện điểm** (chốt 29/11/2026, đúng đề bài "along with remarks") | STUDENT | Must |
 | F-M06-09 | Xem giải thưởng đã trao theo cuộc thi | Danh sách AwardIssued theo cuộc thi | STUDENT | Must |
 | F-M06-10 | Cảnh báo hạn nộp | Hiển thị đếm ngược, thông báo "Deadline passed" | STUDENT | Should |
 
@@ -321,10 +321,10 @@ Ký hiệu: **C** = Create, **R** = Read/xem, **U** = Update, **D** = Delete, **
 | F-M13-02 | M13 Ảnh | Watermark tên học viện khi hiển thị công khai | Chống sao chép; **tắt mặc định** (`Upload:PublicWatermark = false`) nên ảnh công khai là ảnh gốc (A-20) | Could (đã làm, tắt) |
 | F-M14-01 | M14 Xuất báo cáo | Xuất PDF (QuestPDF) / Excel (ClosedXML) | Cả 7 báo cáo | Could (đã làm) |
 | F-M15-01 | M15 Biểu đồ | Dashboard Chart.js: bài nộp theo cuộc thi, tỉ lệ xếp loại, doanh thu | Dashboard Staff | Could (đã làm) |
-| F-M16-01 | M16 Quên mật khẩu | Gửi link/token reset qua email | Web (`/forgot-password`); app mobile chưa có màn hình này | Could (đã làm trên web) |
+| F-M16-01 | M16 Quên mật khẩu | Gửi link reset qua email: link dùng một lần, hết hạn sau 30 phút; tối đa 3 yêu cầu mỗi giờ cho một tài khoản | Web (`/forgot-password`); app mobile chưa có màn hình này | Could (đã làm trên web) |
 | F-M17-01 | M17 Audit log | Nhật ký: ai, làm gì, lúc nào (đăng nhập, chấm bài, xóa, bán tranh); **gắn theo đối tượng**: tab lịch sử trên trang cuộc thi, triển lãm, bài dự thi; tab đăng nhập / hoạt động / thay đổi trên trang tài khoản; ghi cả lượt Staff/Teacher/Admin mở, tải bài; câu mô tả dễ đọc, ghi rõ trường thay đổi (cũ → mới) | | Should (đã làm) |
 | F-M18-01 | M18 Phân trang & lọc nâng cao | Phân trang, sắp xếp mọi danh sách (`Skip/Take` trong EF Core) | Phân trang và lọc mọi danh sách chính | Could (đã làm) |
-| F-M19-01 | M19 Đa ngôn ngữ | Thêm giao diện tiếng Việt bên cạnh tiếng Anh mặc định, nút chuyển ngôn ngữ (ASP.NET Core Localization – file `.resx`) | Mới có khung (`IStringLocalizer`, `SharedResource.resx`); chưa có bản tiếng Việt, chưa có nút chuyển | Could (chưa làm) |
+| F-M19-01 | M19 Đa ngôn ngữ | Thêm giao diện tiếng Việt bên cạnh tiếng Anh mặc định, nút chuyển ngôn ngữ (ASP.NET Core Localization – file `.resx`) | **Đã bỏ**: giao diện chỉ tiếng Anh. Code còn giữ `IStringLocalizer` + `SharedResource.resx` (khóa là câu tiếng Anh), không có bản tiếng Việt | Won't (bản này) |
 | F-M20-01 | M20 Tự đăng ký học viên | Đăng ký + Admin duyệt | | Won't (lần này) |
 | F-M21-01 | M21 Ban giám khảo & tiêu chí | Chọn giám khảo (TEACHER, có trưởng ban) và tiêu chí + % trọng số khi tạo/sửa cuộc thi | STAFF | Must (cập nhật 11/2026) |
 | F-M21-02 | M21 Thư viện tiêu chí | Thêm/sửa/ẩn tiêu chí (tên, mô tả); tiêu chí đã dùng chỉ ẩn, không xóa | ADMIN | Must (cập nhật 11/2026) |
@@ -340,7 +340,7 @@ Ký hiệu: **C** = Create, **R** = Read/xem, **U** = Update, **D** = Delete, **
 | Mã | Quy tắc |
 |---|---|
 | BR-01 | `username` và `email` là duy nhất trong toàn hệ thống. `studentCode`, `staffCode` duy nhất. |
-| BR-02 | Mật khẩu ≥ 8 ký tự, có chữ và số; lưu dạng băm **BCrypt**, không bao giờ hiển thị/ghi log. |
+| BR-02 | Mật khẩu 8–72 ký tự (BCrypt chỉ dùng 72 byte đầu), có chữ và số; lưu dạng băm **BCrypt**, không bao giờ hiển thị/ghi log. |
 | BR-03 | Mỗi Account có đúng **1 role** (ADMIN, STAFF, TEACHER, STUDENT). Không ai tự đổi role của mình. Không xóa/khóa được tài khoản ADMIN cuối cùng và không tự xóa chính mình. Người vừa vận hành vừa chấm bài dùng hai tài khoản (STAFF + TEACHER); truy vết bằng nhật ký (BR-48). |
 | BR-04 | Xóa Account/Profile: nếu đã phát sinh dữ liệu nghiệp vụ (Submission, Evaluation, Competition, AwardIssued, ExhibitionEntry; với giáo viên: có tên trong ban giám khảo hoặc đã chấm bài – `competition_judge`, `judge_evaluation`) → **không xóa cứng**, chỉ vô hiệu hóa (`active = false`). Nếu chưa phát sinh → được xóa cứng (sau xác nhận). |
 | BR-04a | (Chốt 29/11/2026) Chỉ học viên có tài khoản active **và** trạng thái học `STUDYING` mới **nộp bài mới**. Học viên SUSPENDED / DROPPED / GRADUATED không nộp bài mới, không nhận thông báo cuộc thi mới và nhắc hạn nộp; bài đã nộp trước đó vẫn được chấm, trao giải, gửi triển lãm và nhận tiền bán tranh bình thường. "Học viên active" trong báo cáo (RPT-02, BR-12) = tài khoản active và `STUDYING`. |
@@ -386,28 +386,28 @@ Ký hiệu: **C** = Create, **R** = Read/xem, **U** = Update, **D** = Delete, **
 | BR-23 | Giám khảo cho **điểm 0–100 (tối đa 2 số lẻ) cho mọi tiêu chí** của cuộc thi, kèm nhận xét riêng từng tiêu chí (tùy chọn) và nhận xét chung: `positivePoints` bắt buộc, `negativePoints`, `improvementAreas` khuyến nghị. Điểm tổng của giám khảo = Σ(điểm × trọng số)/100, hệ thống tính lại ở server. Hoặc giám khảo **loại bài** (DISQUALIFIED): bắt buộc lý do, không chấm điểm. Chỉ cần **1 giám khảo loại** → kết quả bài là DISQUALIFIED; nhiều giám khảo cùng loại thì lý do của kết quả **gộp lý do của tất cả** (ngăn bằng " \| "). Bài nộp trễ chỉ được loại (BR-14). |
 | BR-24 | Học viên chỉ thấy kết quả của mình **sau khi cuộc thi GRADED**: bảng điểm đầy đủ (điểm từng tiêu chí của từng giám khảo, trung bình, tổng, xếp loại, nhận xét từng giám khảo). Bảng điểm chỉ dành cho chủ bài, giám khảo của cuộc thi (sau GRADED) và STAFF / ADMIN trên web (khi bài đã được chấm đủ; app mobile của Staff chỉ hiện kết quả đã công bố); học viên khác và khách không thấy điểm, kể cả với tranh đã công khai. Ngoại lệ duy nhất: trang Best Works (F-M06-08) cho học viên xem nhận xét chữ của giám khảo về bài BEST, không tên, không điểm (chốt 29/11/2026). |
 | BR-27 | **Ngưỡng xếp loại** chung toàn hệ thống, Admin cấu hình (mặc định BEST ≥ 90, BETTER ≥ 80, GOOD ≥ 65, MODERATE ≥ 50, dưới đó NORMAL); mỗi ngưỡng 0–100, giảm dần nghiêm ngặt. Đổi ngưỡng không đổi kết quả của cuộc thi đã GRADED. |
-| BR-28 | **Không làm tròn trước khi so sánh**: điểm trung bình dùng để xếp loại và xếp hạng được tính đủ độ chính xác (`decimal`) từ điểm gốc (`judge_score`), không từ cột đã lưu; chỉ làm tròn 2 chữ số khi hiển thị, theo quy tắc **0,5 làm tròn lên** (`MidpointRounding.AwayFromZero`). Ví dụ: trung bình 89,995 hiển thị 90.00 nhưng xếp loại BETTER (BEST từ 90); hai bài cùng hiển thị 90.00 vẫn có thể khác hạng. `judge_evaluation.total_score` (2 số lẻ) và `evaluation.total_score` (4 số lẻ) chỉ để hiển thị và báo cáo. |
+| BR-28 | **Không làm tròn trước khi so sánh**: điểm trung bình dùng để xếp loại và xếp hạng được tính đủ độ chính xác (`decimal`) từ điểm gốc (`judge_score`), không từ cột đã lưu; chỉ làm tròn 2 chữ số khi hiển thị, theo quy tắc **0,5 làm tròn lên** (`MidpointRounding.AwayFromZero`). Ví dụ: trung bình 89,995 hiển thị 90.00 nhưng xếp loại BETTER (BEST từ 90); hai bài cùng hiển thị 90.00 vẫn có thể khác hạng. `judge_evaluation.total_score` (2 số lẻ) và `evaluation.total_score` (4 số lẻ, **cắt** chứ không làm tròn, để số hiển thị 2 chữ số luôn trùng với bảng xếp hạng) chỉ để hiển thị và báo cáo. |
 
 ### 4.5 Trao giải (AwardIssued)
 
 | Mã | Quy tắc |
 |---|---|
-| BR-30 | (cập nhật 11/2026) **Giải do hệ thống trao khi công bố**, theo xếp hạng điểm trung bình (không còn yêu cầu xếp loại BEST). Xếp hạng **dense**: điểm bằng nhau = cùng hạng ("1, 1, 2"). Các giải xét theo `rank` (1 = cao nhất); mỗi giải nhận các hạng tiếp theo cho đến khi đủ `quantity` người. Bài DISQUALIFIED không bao giờ được xếp hạng / trao giải. Staff không chọn người thắng bằng tay. **Điểm sàn** (chốt 29/11/2026): mỗi giải có thể đặt điểm tối thiểu (0–100, 2 số lẻ, để trống = không có sàn); bài có điểm trung bình dưới sàn không nhận giải đó, suất để trống; hạng đó vẫn được xét cho giải thấp hơn nếu đủ sàn của giải ấy. |
+| BR-30 | (cập nhật 11/2026) **Giải do hệ thống trao khi công bố**, theo xếp hạng điểm trung bình (không còn yêu cầu xếp loại BEST). Xếp hạng **dense**: điểm bằng nhau = cùng hạng ("1, 1, 2"). Các giải xét theo `rank` (1 = cao nhất); mỗi giải nhận các hạng tiếp theo cho đến khi đủ `quantity` người. Bài DISQUALIFIED không bao giờ được xếp hạng / trao giải. Staff không chọn người thắng bằng tay. **Điểm sàn** (chốt 29/11/2026): mỗi giải có thể đặt điểm tối thiểu (0–100, 2 số lẻ, để trống = không có sàn); bài có điểm trung bình dưới sàn không nhận giải đó, suất để trống; hạng đó vẫn được xét cho giải thấp hơn nếu đủ sàn của giải ấy. Điểm sàn chỉ Staff thấy, không hiện cho học viên và khách. |
 | BR-31 | Một nhóm đồng hạng **không bị tách**: số người nhận một giải có thể **vượt `quantity`** khi bằng điểm. Mỗi người đồng giải nhận **đủ giá trị giải** (không chia). Mỗi học viên nhận **tối đa 1 giải / 1 cuộc thi** (unique `submissionId` trong AwardIssued). |
-| BR-32 | Giải chỉ hiển thị công khai khi cuộc thi GRADED. Trước khi công bố Staff xem **bảng xếp hạng dự kiến**. Sau công bố: kết quả chấm khóa (chỉ xem); giải đã trao chỉ sửa được ngày trao và ghi chú. **Sửa sai sau công bố** (chốt 29/11/2026), mọi thao tác bắt buộc lý do và ghi nhật ký: (a) **Loại bài sau công bố** – Staff hoặc Admin, khi phát hiện vi phạm (đạo văn…): bài thành DISQUALIFIED (lý do lưu ở `submission.disqualified_reason`, vẫn giữ khi công bố lại), giải bị thu hồi (suất để trống), bài rời gallery và trang công khai, không gửi triển lãm được nữa, các đề xuất triển lãm PENDING/ACCEPTED bị từ chối (tranh đã SOLD giữ nguyên), học viên được thông báo; (b) **Mở lại kết quả** – chỉ Admin, khi chấm nhầm: cuộc thi về CLOSED, các giải do công bố trao bị gỡ, giám khảo được sửa điểm, ban giám khảo được thông báo, Staff công bố lại (giải trao lại theo xếp hạng mới). Không còn cách "sửa trong CSDL" cho kết quả. |
+| BR-32 | Giải chỉ hiển thị công khai khi cuộc thi GRADED. Trước khi công bố Staff xem **bảng xếp hạng dự kiến**. Sau công bố: kết quả chấm khóa (chỉ xem); giải đã trao chỉ sửa được ngày trao (sau ngày kết thúc cuộc thi, không ở tương lai) và ghi chú. **Sửa sai sau công bố** (chốt 29/11/2026), mọi thao tác bắt buộc lý do và ghi nhật ký: (a) **Loại bài sau công bố** – Staff hoặc Admin, khi phát hiện vi phạm (đạo văn…): bài thành DISQUALIFIED (lý do lưu ở `submission.disqualified_reason`, vẫn giữ khi công bố lại), giải bị thu hồi (suất để trống), bài rời gallery và trang công khai, không gửi triển lãm được nữa, các đề xuất triển lãm PENDING/ACCEPTED bị từ chối (tranh đã SOLD giữ nguyên), học viên được thông báo; (b) **Mở lại kết quả** – chỉ Admin, khi chấm nhầm: cuộc thi về CLOSED, các giải do công bố trao bị gỡ, giám khảo được sửa điểm, ban giám khảo được thông báo, Staff công bố lại (giải trao lại theo xếp hạng mới). Không còn cách "sửa trong CSDL" cho kết quả. |
 | BR-33 | Staff **thu hồi giải** khi có vi phạm (xóa AwardIssued) **chỉ khi GRADED** (trước đó là "xóa giải", nhật ký `AwardRemoved`, vì công bố sẽ trao lại theo xếp hạng), bắt buộc có lý do; lý do lưu trong nhật ký (`audit_log`, action `AwardRevoked`). Suất bị thu hồi **để trống** (không tự dời cho bài kế tiếp). Giá trị giải lấy từ `CompetitionAward.prizeValue` (Financial). |
 
 ### 4.6 Triển lãm & bán tranh (Exhibition, ExhibitionEntry, Customer)
 
 | Mã | Quy tắc |
 |---|---|
-| BR-40 | Chỉ Submission **đã chấm với rating BEST hoặc BETTER** (cuộc thi đã GRADED) mới được gửi triển lãm. |
+| BR-40 | Chỉ Submission **đã chấm với rating BEST hoặc BETTER** (cuộc thi đã GRADED) mới được gửi triển lãm; điều kiện này được kiểm tra lại **lúc duyệt**. **Sau khi mở lại và công bố lại kết quả** (chốt 30/11/2026): tranh không còn BEST/BETTER thì các entry PENDING/ACCEPTED thành WITHDRAWN (lý do: kết quả đã đổi), học viên được báo; tranh đã SOLD giữ nguyên. |
 | BR-41 | Giá bán đề xuất (`askingPrice`) **do học viên quyết định** (> 0 USD). Staff có thể tạo entry trực tiếp nhưng giá phải là giá học viên đã báo (nhập kèm ghi chú nguồn). |
-| BR-42 | Chỉ gửi tranh tới triển lãm **UPCOMING** (chưa bắt đầu); chỉ duyệt đề xuất trước ngày bắt đầu. Exhibition: `startDate` ≤ `endDate`; trạng thái tính tự động UPCOMING / ONGOING / FINISHED, hoặc **CANCELLED** khi Staff hủy. Chỉ xóa triển lãm khi chưa có ExhibitionEntry. **Hủy triển lãm** (chốt 29/11/2026): chỉ khi chưa bắt đầu, bắt buộc lý do; triển lãm đã hủy chỉ xem, không sửa; tranh PENDING/ACCEPTED của nó thành WITHDRAWN (lý do = lý do hủy), tranh REJECTED giữ nguyên; học viên được báo. |
+| BR-42 | Chỉ gửi tranh tới triển lãm **UPCOMING** (chưa bắt đầu); chỉ duyệt đề xuất trước ngày bắt đầu. Exhibition: `startDate` ≤ `endDate`; trạng thái tính tự động UPCOMING / ONGOING / FINISHED, hoặc **CANCELLED** khi Staff hủy. Chỉ xóa triển lãm khi chưa có ExhibitionEntry; triển lãm đã kết thúc và có tranh thì khóa ngày. **Hủy triển lãm** (chốt 29/11/2026): chỉ khi chưa bắt đầu, bắt buộc lý do; triển lãm đã hủy chỉ xem, không sửa; tranh PENDING/ACCEPTED của nó thành WITHDRAWN (lý do = lý do hủy), tranh REJECTED giữ nguyên; học viên được báo. |
 | BR-43 | (Chốt 29/11/2026 – triển lãm là sự kiện thực tế, một bức tranh chỉ treo ở một nơi tại một thời điểm.) Một Submission **được đề xuất tới nhiều triển lãm cùng lúc**. **Không** gửi được tới triển lãm có thời gian **trùng** (chung ít nhất một ngày) với một triển lãm mà tranh **đã được duyệt** (ACCEPTED); không gửi lại tới cùng một triển lãm (TC-M09-04); tranh đã **SOLD** không gửi triển lãm nào nữa. Khi một đề xuất được **duyệt**, các đề xuất PENDING khác của tranh ở triển lãm **trùng thời gian** thành **WITHDRAWN** (các đề xuất không trùng giữ nguyên). Khi tranh **bán được**, mọi entry PENDING/ACCEPTED khác của tranh thành WITHDRAWN. Học viên được báo mỗi lần, kèm lý do. **Vòng đời:** khi triển lãm kết thúc, job trạng thái chuyển ACCEPTED chưa bán → UNSOLD; đề xuất còn PENDING khi triển lãm đã bắt đầu thành WITHDRAWN ("The exhibition started before this proposal was reviewed"). **Hủy giao dịch bán** (Admin, chốt 29/11/2026): chỉ khi **chưa trả tiền** cho học viên, bắt buộc lý do, ghi nhật ký; tranh về ACCEPTED (triển lãm còn diễn ra) hoặc UNSOLD (đã kết thúc), xóa giá bán / ngày bán / khách mua; các entry đã WITHDRAWN vì lần bán đó giữ nguyên. Đã trả tiền thì **không hủy được**. |
 | BR-44 | Đánh dấu SOLD bắt buộc: `soldPrice` > 0, `soldDate` (trong khoảng ngày triển lãm, không ở tương lai), Customer. `soldPrice` mặc định = `askingPrice`, có thể khác (ghi lại giá thực tế khách trả). **Bán muộn:** entry UNSOLD (job đã chuyển khi triển lãm kết thúc) vẫn ghi nhận bán được, với `soldDate` trong khoảng ngày triển lãm, trừ khi tranh đã bán ở nơi khác hoặc đang được duyệt ở một triển lãm đã bắt đầu. Đổi ngày triển lãm không được làm `soldDate` rơi ra ngoài khoảng, cũng không được làm tranh đã duyệt ở đây trùng thời gian với một triển lãm khác mà tranh cũng đã được duyệt. |
-| BR-45 | **Toàn bộ tiền bán tranh trả cho học viên** (không trích hoa hồng – giả định A-10). **Trả đủ một lần:** khi trả, `paidAmount` **phải bằng** `soldPrice` (không cho trả thiếu), `paidToStudent = true`, `paidDate` ≥ `soldDate`. Chỉ ghi nhận trả tiền khi entry SOLD; đã trả thì không ghi nhận lại (chống bấm lặp). |
-| BR-46 | Học viên sửa giá/rút đề xuất chỉ khi entry còn PENDING. Sau ACCEPTED, mọi thay đổi do STAFF. Staff xóa entry (chỉ trước khi triển lãm bắt đầu) phải ghi lý do, học viên được báo. Mọi lần sửa và duyệt đều dựa trên bản đang xem: ai lưu sau trên một bản cũ (ví dụ Staff duyệt khi học viên vừa đổi giá) bị từ chối và phải tải lại (cột `row_version`, BR-52). |
+| BR-45 | **Toàn bộ tiền bán tranh trả cho học viên** (không trích hoa hồng – giả định A-10). **Trả đủ một lần:** khi trả, `paidAmount` **phải bằng** `soldPrice` (không cho trả thiếu), `paidToStudent = true`, `paidDate` ≥ `soldDate` và không ở tương lai. Chỉ ghi nhận trả tiền khi entry SOLD; đã trả thì không ghi nhận lại (chống bấm lặp). |
+| BR-46 | Học viên sửa giá/rút đề xuất chỉ khi entry còn PENDING. Sau ACCEPTED, mọi thay đổi do STAFF. Staff xóa entry (chỉ trước khi triển lãm bắt đầu) phải ghi lý do, học viên được báo (trừ tranh đã REJECTED: không báo lại). Mọi lần sửa và duyệt đều dựa trên bản đang xem: ai lưu sau trên một bản cũ (ví dụ Staff duyệt khi học viên vừa đổi giá) bị từ chối và phải tải lại (cột `row_version`, BR-52). |
 | BR-47 | Tiền tệ **USD**, kiểu `DECIMAL(18,2)` (2 chữ số thập phân), không âm; hiển thị dạng `$1,250.00`. |
 
 ### 4.6b Nhật ký hoạt động (cập nhật 11/2026)
@@ -433,7 +433,7 @@ Ký hiệu: **C** = Create, **R** = Read/xem, **U** = Update, **D** = Delete, **
 | Được trao giải | Học viên nhận giải | ✔ | ✔ | ✔ |
 | Đề xuất triển lãm được duyệt / bị từ chối (kèm lý do) | Học viên của tranh | ✔ | – | ✔ |
 | Tranh bị rút khỏi triển lãm – WITHDRAWN (kèm lý do) | Học viên của tranh | ✔ | – | ✔ |
-| Staff xóa tranh khỏi triển lãm (kèm lý do) | Học viên của tranh | ✔ | – | ✔ |
+| Staff xóa tranh khỏi triển lãm (kèm lý do; tranh REJECTED không báo) | Học viên của tranh | ✔ | – | ✔ |
 | Tranh đã bán | Học viên của tranh | ✔ | ✔ | ✔ |
 | Admin hủy giao dịch bán (kèm lý do) | Học viên của tranh | ✔ | ✔ | ✔ |
 | Đã trả tiền bán tranh | Học viên của tranh | ✔ | – | ✔ |
@@ -516,7 +516,7 @@ Trạng thái thanh toán (`paymentStatus`, suy ra): `N/A` (chưa bán) → `UNP
 |---|---|
 | Actor | STUDENT |
 | Tiền điều kiện | Đăng nhập STUDENT, trạng thái học STUDYING (BR-04a); cuộc thi ONGOING; học viên chưa có bài trong cuộc thi này (BR-15) |
-| Luồng chính | 1. HV mở chi tiết cuộc thi ONGOING → "Submit". 2. Nhập tiêu đề, mô tả, chọn loại phần chữ và nhập thơ/trích dẫn/câu chuyện. 3. Chọn **1–5 ảnh** JPG/PNG/WebP của tác phẩm, chọn ảnh đại diện. 4. Gửi. 5. Server kiểm tra: thời hạn (BR-13), định dạng từng ảnh (BR-16), dung lượng (BR-17), số ảnh và dữ liệu bắt buộc (BR-18, BR-19). 6. Ghi từng file bằng File I/O của .NET (`IFormFile.CopyToAsync` vào `FileStream`) tới `uploads/submissions/{competitionId}/{guid}.{ext}` + thumbnail (BR-18); một ảnh bị từ chối thì xóa các file đã ghi. 7. Lưu Submission + các ảnh (`submittedAt = now`); lỗi DB thì xóa các file vừa ghi. 8. Thông báo thành công, chuyển tới "My Submissions". |
+| Luồng chính | 1. HV mở chi tiết cuộc thi ONGOING → "Submit". 2. Nhập tiêu đề, mô tả, chọn loại phần chữ và nhập thơ/trích dẫn/câu chuyện. 3. Chọn **1–5 ảnh** JPG/PNG/WebP của tác phẩm, chọn ảnh đại diện. 4. Gửi. 5. Server kiểm tra: thời hạn (BR-13), định dạng từng ảnh (BR-16), dung lượng (BR-17), số ảnh và dữ liệu bắt buộc (BR-18, BR-19). 6. Ghi từng file bằng File I/O của .NET (`IFormFile.CopyToAsync` vào `FileStream`) tới `uploads/submissions/{competitionId}/{guid}.{ext}` + thumbnail (BR-18); một ảnh bị từ chối thì xóa các file đã ghi. 7. Lưu Submission + các ảnh (`submittedAt = now`); lỗi DB thì xóa các file vừa ghi. 8. Thông báo thành công, chuyển tới trang chi tiết bài. |
 | Luồng phụ / ngoại lệ | 5a. Quá hạn → từ chối "The submission deadline has passed" (BR-14). 5b. Không phải JPG/PNG/WebP thật / > 10 MB / quá 5 ảnh → báo lỗi, không lưu. 5c. Đã có bài trong cuộc thi, hoặc không ở trạng thái STUDYING → từ chối kèm lý do, về trang cuộc thi (bài cũ sửa bằng nút "Edit"). 6a. Lỗi ghi file (IOException) → rollback, không tạo Submission, thông báo lỗi chung. 7a. Lỗi DB sau khi ghi file → xóa file vừa ghi. |
 | Hậu điều kiện | Submission + file ảnh tồn tại; tổng bài nộp trên trang chủ tăng 1. |
 
@@ -526,7 +526,7 @@ Trạng thái thanh toán (`paymentStatus`, suy ra): `N/A` (chưa bán) → `UNP
 |---|---|
 | Actor | STUDENT |
 | Tiền điều kiện | Bài thuộc học viên; cuộc thi ONGOING |
-| Luồng chính | 1. HV vào "My Submissions" → chọn bài → "Edit". 2. Sửa nội dung; thêm ảnh, đánh dấu xóa ảnh, đổi ảnh đại diện (luôn còn 1–5 ảnh). 3. Lưu → kiểm tra BR-13, BR-16..19. 4. Ghi các file mới trước. 5. Cập nhật `updatedAt`, các ảnh và ảnh đại diện, lưu DB. 6. **Chỉ sau khi lưu DB thành công** mới xóa file của ảnh bị xóa; nếu lưu lỗi thì xóa file mới, bài vẫn giữ nguyên ảnh cũ (nhất quán file–DB). |
+| Luồng chính | 1. HV vào "My entries" → chọn bài → "Edit". 2. Sửa nội dung; thêm ảnh, đánh dấu xóa ảnh, đổi ảnh đại diện (luôn còn 1–5 ảnh). 3. Lưu → kiểm tra BR-13, BR-16..19. 4. Ghi các file mới trước. 5. Cập nhật `updatedAt`, các ảnh và ảnh đại diện, lưu DB. 6. **Chỉ sau khi lưu DB thành công** mới xóa file của ảnh bị xóa; nếu lưu lỗi thì xóa file mới, bài vẫn giữ nguyên ảnh cũ (nhất quán file–DB). |
 | Luồng phụ / ngoại lệ | Xóa: 1a. HV bấm "Delete" → xác nhận → xóa Submission + file. 3a. Quá hạn → nút Sửa/Xóa bị ẩn; nếu gọi trực tiếp URL → từ chối "The submission deadline has passed.". 3b. Bài không thuộc HV → 404 (không lộ là bài có tồn tại). |
 | Hậu điều kiện | Bài cập nhật/bị xóa; file cũ không còn trên đĩa. |
 
@@ -546,7 +546,7 @@ Trạng thái thanh toán (`paymentStatus`, suy ra): `N/A` (chưa bán) → `UNP
 |---|---|
 | Actor | STAFF, SYSTEM |
 | Tiền điều kiện | Cuộc thi CLOSED, có ban giám khảo, mọi bài đã được mọi giám khảo chấm (không bắt buộc có CompetitionAward – BR-09) |
-| Luồng chính | 1. Staff mở cuộc thi → xem "Jury and criteria" (tiến độ từng giám khảo) và **"Ranking preview"**: bài xếp theo điểm trung bình, hạng (đồng điểm = đồng hạng), xếp loại, giải dự kiến. 2. Nhập nhận xét chung (tùy chọn) → "Publish results". 3. Hệ thống tính lại kết quả với ngưỡng hiện tại, xếp hạng (BR-28), trao giải theo hạng và số suất (BR-30, BR-31), chuyển GRADED, gửi thông báo cho học viên. |
+| Luồng chính | 1. Staff mở cuộc thi → xem "Jury and criteria" (tiến độ từng giám khảo) và **"Ranking preview"**: bài xếp theo điểm trung bình, hạng (đồng điểm = đồng hạng), xếp loại, giải dự kiến. 2. Nhập nhận xét chung (tùy chọn; công bố lại thì ô có sẵn nhận xét lần trước) → "Publish results" (web), hoặc "Publish" trên app (xác nhận → nhập nhận xét). 3. Hệ thống tính lại kết quả với ngưỡng hiện tại, xếp hạng (BR-28), trao giải theo hạng và số suất (BR-30, BR-31), chuyển GRADED, gửi thông báo kết quả cho mọi học viên đã nộp và thông báo được giải cho người đạt giải. |
 | Luồng phụ / ngoại lệ | 3a. Còn bài chưa được cả ban chấm → từ chối, báo số bài còn lại. 3b. Chưa có ban giám khảo → từ chối "This competition has no jury yet". 3c. Không có giải → vẫn công bố, cảnh báo 0 giải. 3d. Giải có điểm sàn mà không ai đạt → suất để trống (BR-30). Sau công bố: Staff thu hồi giải khi có vi phạm (bắt buộc lý do, suất để trống – BR-33); Staff/Admin loại bài, Admin mở lại kết quả (BR-32). |
 | Hậu điều kiện | Trang chủ hiển thị học viên đạt giải; học viên thấy bảng điểm, xếp loại, nhận xét, giải. |
 
@@ -556,7 +556,7 @@ Trạng thái thanh toán (`paymentStatus`, suy ra): `N/A` (chưa bán) → `UNP
 |---|---|
 | Actor | STUDENT, STAFF, ADMIN (hủy giao dịch bán) |
 | Tiền điều kiện | Có Exhibition UPCOMING; bài của HV đạt BEST/BETTER, cuộc thi GRADED (BR-40) |
-| Luồng chính | 1. HV xem triển lãm sắp tới → "Propose an artwork". 2. Chọn bài đủ điều kiện, nhập giá đề xuất → entry PENDING. 3. Staff vào "Exhibition Entries" → duyệt → ACCEPTED. 4. Tại triển lãm, tranh bán được: Staff chọn entry → "Sold": nhập/chọn Customer, giá bán, ngày bán → SOLD. 5. Khi trả tiền cho HV: Staff "Paid to student": số tiền, ngày trả → `paidToStudent = true`. 6. HV xem trạng thái ở "My Exhibition Entries". |
+| Luồng chính | 1. HV xem triển lãm sắp tới → "Propose an artwork". 2. Chọn bài đủ điều kiện, nhập giá đề xuất → entry PENDING. 3. Staff vào "Artworks" → duyệt → ACCEPTED. 4. Tại triển lãm, tranh bán được: Staff chọn entry → "Sold": nhập/chọn Customer, giá bán, ngày bán → SOLD. 5. Khi trả tiền cho HV: Staff "Paid to student": số tiền, ngày trả → `paidToStudent = true`. 6. HV xem trạng thái ở "My artworks on show". |
 | Luồng phụ / ngoại lệ | 2a. Bài đã bán, đã gửi tới triển lãm này, hoặc đã được duyệt ở triển lãm trùng thời gian → từ chối (BR-43). 3a. Staff từ chối → REJECTED + lý do. 3b. Staff tự tìm bài BEST (F-M07-06) và tạo entry ACCEPTED với giá HV đã báo. 3c. Duyệt xong → đề xuất trùng thời gian của tranh thành WITHDRAWN. 3d. Triển lãm bắt đầu mà chưa duyệt → WITHDRAWN. 3e. Staff hủy triển lãm trước khi bắt đầu → các entry PENDING/ACCEPTED thành WITHDRAWN. 3f. Học viên đổi giá khi Staff đang mở trang → duyệt bị từ chối, phải tải lại (BR-52). 4a. Triển lãm kết thúc không bán → UNSOLD (vẫn ghi nhận bán muộn được, BR-44). 4b. Bán nhầm / khách trả tranh, chưa trả HV → Admin hủy giao dịch bán (BR-43). 5a. Chưa SOLD → không cho ghi nhận trả tiền. |
 | Hậu điều kiện | Entry có đầy đủ giá đề xuất, giá bán, khách mua, trạng thái trả tiền → dùng cho RPT-04, RPT-05. |
 
@@ -616,7 +616,7 @@ Trạng thái thanh toán (`paymentStatus`, suy ra): `N/A` (chưa bán) → `UNP
 
 ### US-06 (F-M06-01) – Nộp bài
 *Là học viên, tôi muốn upload 1–5 ảnh tác phẩm kèm thơ/trích dẫn trước hạn để tham gia cuộc thi.*
-- **AC1:** Given cuộc thi ONGOING và 3 file (.jpg 2 MB, .png 4 MB, .webp 1 MB), When nộp, Then bài được lưu với 3 ảnh, file tồn tại trong `uploads/submissions/{id}/`, thấy bài trong "My Submissions".
+- **AC1:** Given cuộc thi ONGOING và 3 file (.jpg 2 MB, .png 4 MB, .webp 1 MB), When nộp, Then bài được lưu với 3 ảnh, file tồn tại trong `uploads/submissions/{id}/`, thấy bài trong "My entries".
 - **AC2:** Given file .gif (hoặc file .png giả mạo – đổi đuôi, magic bytes không khớp), When nộp, Then báo "Only JPG, PNG or WebP images are allowed" / "The file is not a valid JPG, PNG or WebP image", không lưu.
 - **AC3:** Given file 11 MB, When nộp, Then báo "Images must be 10 MB or smaller"; Given 6 ảnh, Then báo "An entry can have at most 5 pictures of the artwork".
 - **AC4:** Given cuộc thi đã qua hạn, When gửi request nộp (kể cả gọi thẳng URL), Then bị từ chối "The submission deadline has passed".
@@ -651,7 +651,7 @@ Trạng thái thanh toán (`paymentStatus`, suy ra): `N/A` (chưa bán) → `UNP
 - **AC1:** Given cuộc thi còn 2 bài chưa được cả ban chấm, When Staff bấm công bố, Then bị từ chối "2 submissions have not been graded by the whole jury yet".
 - **AC2:** Given cuộc thi CLOSED (chưa công bố) đã chấm bài tôi, When tôi xem bài, Then hiển thị "Awaiting results".
 - **AC3:** Given GRADED, When xem bài của tôi, Then thấy bảng điểm: điểm từng tiêu chí của từng giám khảo, trung bình, tổng, xếp loại, nhận xét từng giám khảo.
-- **AC4:** Given GRADED, When mở "Best Works", Then thấy mọi bài BEST/đạt giải kèm nhận xét của giám khảo (không tên, không điểm); When học viên khác hoặc khách gọi thẳng URL/API bảng điểm của bài người khác, Then không nhận được điểm (404/không có dữ liệu).
+- **AC4:** Given GRADED, When mở "Best works", Then thấy mọi bài BEST kèm nhận xét của giám khảo (không tên, không điểm); When học viên khác hoặc khách gọi thẳng URL/API bảng điểm của bài người khác, Then không nhận được điểm (404/không có dữ liệu).
 
 ### US-11 (F-M08-01..06) – Trao giải tự động (cập nhật 11/2026)
 *Là Staff, tôi muốn hệ thống trao giải đúng theo điểm khi tôi công bố, để kết quả khách quan.*
@@ -731,7 +731,7 @@ Trạng thái thanh toán (`paymentStatus`, suy ra): `N/A` (chưa bán) → `UNP
 | NFR-08 | Hiệu năng | Trang danh sách < 2 giây với 1.000 bài nộp; phân trang 10–20 dòng; index các cột lọc (competitionId, studentId, submittedAt, rating) | Test với dữ liệu mẫu |
 | NFR-09 | Khả dụng (usability) | Giao diện nhất quán Bootstrap 5, menu theo role, breadcrumb, thông báo flash thành công/lỗi, xác nhận trước khi xóa | GUI Standards Document |
 | NFR-10 | Responsive | Dùng tốt trên desktop, tablet, mobile (≥ 360 px) | Kiểm tra Chrome DevTools |
-| NFR-11 | Ngôn ngữ | **Giao diện và dữ liệu mẫu bằng tiếng Anh** (ngôn ngữ chính). UTF-8 toàn hệ thống (DB `NVARCHAR`, collation `Vietnamese_100_CI_AS_SC_UTF8`) để vẫn lưu và hiển thị đúng nội dung tiếng Việt người dùng nhập (thơ, mô tả). Giao diện tiếng Việt là tính năng phụ (M19 – Could) | Kiểm tra mọi trang hiển thị tiếng Anh; nhập thử tiếng Việt có dấu |
+| NFR-11 | Ngôn ngữ | **Giao diện và dữ liệu mẫu bằng tiếng Anh** (ngôn ngữ chính). UTF-8 toàn hệ thống (DB `NVARCHAR`, collation `Vietnamese_100_CI_AS_SC_UTF8`) để vẫn lưu và hiển thị đúng nội dung tiếng Việt người dùng nhập (thơ, mô tả). Giao diện tiếng Việt đã bỏ (M19) | Kiểm tra mọi trang hiển thị tiếng Anh; nhập thử tiếng Việt có dấu |
 | NFR-12 | Tương thích | Chrome, Edge, Firefox bản mới | |
 | NFR-13 | Sao lưu | Theo đặc tả eProject: **sao lưu mã nguồn và dữ liệu mỗi ngày** – Git push hằng ngày; script `BACKUP DATABASE` SQL Server + nén thư mục `uploads/` | Checklist hằng ngày |
 | NFR-14 | Khả năng bảo trì | Kiến trúc phân lớp Controller – Service – DbContext (EF Core) – Entity; **mọi khối mã có chú thích** (yêu cầu đặc tả); đặt tên theo chuẩn C# | Code review |
@@ -753,7 +753,7 @@ Trạng thái thanh toán (`paymentStatus`, suy ra): `N/A` (chưa bán) → `UNP
 | SCR-03 | Đăng nhập | `/login` | F-M01-01 |
 | SCR-04 | Hồ sơ cá nhân & đổi mật khẩu | `/profile` | F-M01-04, 05 |
 | SCR-05 | Trang lỗi 403/404/500 | `/error` | F-M01-07 |
-| SCR-06 | Giới thiệu, liên hệ, FAQ / Gallery tranh BEST và đạt giải | `/about`, `/contact`, `/faq`, `/gallery`, `/gallery/all`, `/gallery/new`, `/gallery/{nhóm}/{danh mục}`, `/gallery/artworks/{id}` | F-M02-07, 08 |
+| SCR-06 | Giới thiệu, liên hệ, FAQ, quyền riêng tư / `/gallery` = tranh đạt giải; `/gallery/all`, `/gallery/new` và các danh mục = tranh BEST hoặc đạt giải | `/about`, `/contact`, `/faq`, `/privacy`, `/gallery`, `/gallery/all`, `/gallery/new`, `/gallery/{nhóm}/{danh mục}`, `/gallery/artworks/{id}` | F-M02-07, 08 |
 | SCR-07 | Thông báo (chuông + trang đầy đủ; mọi vai trò đã đăng nhập) | `/notifications` | F-M12-02 |
 | SCR-08 | Quên / đặt lại mật khẩu | `/forgot-password`, `/reset-password` | F-M16-01 |
 
@@ -801,7 +801,7 @@ Trạng thái thanh toán (`paymentStatus`, suy ra): `N/A` (chưa bán) → `UNP
 | Mã | Màn hình | URL gợi ý | Chức năng liên quan |
 |---|---|---|---|
 | SCR-40 | Dashboard học viên (cuộc thi đang mở, hạn nộp, kết quả mới) | `/student` | F-M06-10 |
-| SCR-41 | Danh sách cuộc thi (sắp tới / đang diễn ra / đã kết thúc) | `/student/competitions` | F-M05-09 |
+| SCR-41 | Danh sách cuộc thi (sắp tới / đang diễn ra) | `/student/competitions` | F-M05-09 |
 | SCR-42 | Chi tiết cuộc thi + giải + thể lệ + nút Nộp bài | `/student/competitions/{id}` | F-M05-09 |
 | SCR-43 | Form nộp/sửa bài (1–5 ảnh JPG/PNG/WebP, ảnh đại diện, xóa ảnh) | `/student/submissions/new?competitionId=`, `.../{id}/edit` | F-M06-01..03 |
 | SCR-44 | Bài của tôi (danh sách, tìm kiếm, xóa) | `/student/submissions` | F-M06-04, 05 |

@@ -13,7 +13,7 @@
 |---|---|---|
 | [01_Phan_tich_nghiep_vu_BA.md](01_Phan_tich_nghiep_vu_BA.md) | Phân tích nghiệp vụ: phạm vi, ma trận phân quyền, **danh sách chức năng F-Mxx-yy**, **quy tắc nghiệp vụ BR-xx**, use case, user story, báo cáo RPT-01..07, màn hình SCR-01..62, giả định & câu hỏi DOUBT, bảng truy vết 35 yêu cầu đề bài | Cả nhóm (BE1, BE2 đọc toàn bộ) |
 | [02_Kien_truc_Cong_nghe_CSDL.md](02_Kien_truc_Cong_nghe_CSDL.md) | Lý do chọn công nghệ, tech stack, công nghệ optional (free), kiến trúc, xử lý File I/O, cấu trúc solution, **thiết kế CSDL 23 bảng**, bảo mật, bảng URL, quy ước code, setup môi trường, seed & backup | BE1, BE2, FE1, FE2 |
-| [03_Ke_hoach_Tien_do_Phan_cong.md](03_Ke_hoach_Tien_do_Phan_cong.md) | Quy trình các giai đoạn, Scrum-lite 4 sprint, **lịch theo ngày Day 1–28**, Gantt, phân công từng người, mốc, 2 lần STATUS, rủi ro, Git cho người mới, checklist ngày nộp | Cả nhóm |
+| [03_Ke_hoach_Tien_do_Phan_cong.md](03_Ke_hoach_Tien_do_Phan_cong.md) | Quy trình các giai đoạn, Scrum-lite 3 sprint + giai đoạn review, **lịch theo ngày Day 1–28**, Gantt, phân công từng người, mốc, 2 lần STATUS, rủi ro, Git cho người mới, checklist ngày nộp | Cả nhóm |
 | [04_Kiem_thu_Tai_lieu_Nop_bai.md](04_Kiem_thu_Tai_lieu_Nop_bai.md) | Chiến lược test, hướng dẫn tester mới, **105 test case**, dữ liệu mẫu, Unit Testing / Final Check List, kế hoạch 13 tài liệu bắt buộc, gợi ý Algorithms, đóng gói ZIP, kịch bản demo | QA (và cả nhóm phần tài liệu được giao) |
 | [05_Thiet_ke_lai_Mobile.md](05_Thiet_ke_lai_Mobile.md) | Thiết kế app mobile Flutter: vai trò, màn hình, hệ thiết kế, API bổ sung (giá trị cộng thêm, M22) | BE1, FE1 |
 
@@ -64,7 +64,7 @@ Phần BA (file 01) là **nguồn chuẩn cho quy tắc nghiệp vụ**. Nếu c
 | Xếp loại | `BEST`, `BETTER`, `GOOD`, `MODERATE`, `NORMAL` suy ra từ điểm theo **ngưỡng** Admin đặt (mặc định 90/80/65/50); `DISQUALIFIED` khi giám khảo loại bài. Học viên thấy bảng điểm đầy đủ sau `GRADED` |
 | Trao giải | **Tự động khi công bố**, theo xếp hạng điểm (không cần BEST); đồng điểm đồng giải, nhận đủ giá trị; mỗi học viên tối đa 1 giải/cuộc thi. Staff chỉ thu hồi khi có vi phạm |
 | Tranh triển lãm | Chỉ nhận bài `BEST`/`BETTER` của cuộc thi đã `GRADED`. Trạng thái: `PENDING` (học viên đề xuất giá `asking_price`) → `ACCEPTED`/`REJECTED` (Staff duyệt; nếu Staff tự tạo thì vào thẳng `ACCEPTED`) → `SOLD`/`UNSOLD`; `WITHDRAWN` khi triển lãm hủy, tranh được duyệt ở nơi trùng thời gian hoặc đã bán ở nơi khác. Triển lãm: `UPCOMING`/`ONGOING`/`FINISHED`, hoặc `CANCELLED` khi Staff hủy. Khi SOLD phải có giá bán, ngày bán và khách mua. Trả học viên 100% tiền bán, ghi vào `paid_to_student`, `paid_amount`, `paid_date` |
-| Ngôn ngữ | **Giao diện, thông báo, dữ liệu mẫu và comment trong code: tiếng Anh** (team nước ngoài chấm). Tiền tệ **USD**. Tên người mẫu tiếng Việt không dấu. Tiếng Việt là tính năng phụ (M19). Tài liệu hiện viết tiếng Việt, dịch sang tiếng Anh khi chốt |
+| Ngôn ngữ | **Giao diện, thông báo, dữ liệu mẫu và comment trong code: tiếng Anh** (team nước ngoài chấm). Tiền tệ **USD**. Tên người mẫu tiếng Việt không dấu. Giao diện tiếng Việt (M19) đã bỏ. Tài liệu hiện viết tiếng Việt, dịch sang tiếng Anh khi chốt |
 | Tài khoản | Chỉ Admin tạo tài khoản. Tài khoản đã có dữ liệu thì **khóa** (`active = 0`), không xóa hẳn |
 | Dữ liệu mẫu | Theo **file 04 mục 4**: 16 tài khoản, 7 cuộc thi, 27 bài nộp, 2 triển lãm/8 tranh, 3 khách mua. Bảng seed ở file 02 chỉ là bản tối thiểu |
 | CRS | **Day 2** chốt nội dung yêu cầu (file 03). Tài liệu CRS hoàn chỉnh: nháp Day 3, bản chốt **Day 4** (file 04) |
@@ -117,7 +117,7 @@ Phân tích BA  →  ERD/CSDL  →  Khung project + Đăng nhập/phân quyền 
   - Không có cuộc thi thì không có bài nộp.
   - Không có bài nộp thì không có gì để chấm.
   - Không có kết quả chấm thì không trao giải hay gửi triển lãm được.
-- **Luồng lõi** (cuộc thi → nộp bài → chấm → trao giải) phải chạy được trước Day 14. Đây là phần giám khảo chú ý nhiều nhất.
+- **Luồng lõi** (cuộc thi → nộp bài → chấm → trao giải) phải chạy được ở Day 15. Đây là phần giám khảo chú ý nhiều nhất.
 - Chỉ làm tính năng optional khi các chức năng bắt buộc đã xong và đã qua test.
 
 ---

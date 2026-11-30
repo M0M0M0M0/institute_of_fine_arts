@@ -30,8 +30,8 @@ Không thêm nghiệp vụ mới: mọi thao tác ghi đi qua API hiện có (PR
 
 ## 3. Hệ thiết kế (đồng bộ với web)
 
-- **Màu:** nền tường `#FFFFFF`, dải đá `#E6E3D9` (khung quanh tranh), sương `#EAF0F3`, mực navy `#0B2A33` (màu chính, thanh điều hướng), chữ graphite `#2B2924`, chữ phụ `#625D53`, đường kẻ `#D6D2C8`, vàng đồng `#A8814A` (viền tranh đoạt giải, điểm nhấn), vàng đồng chữ nhỏ `#7A5B2E`, nguy hiểm `#A23B2A`. Trạng thái: sắp diễn ra `#2C5D8A`, đang diễn ra `#2F6B4F`, đã đóng `#625D53`, đã công bố = navy.
-- **Chữ:** tiêu đề **Bodoni Moda** (serif, nghiêng cho tên tranh như "wall label"), nội dung **General Sans**. Font đóng gói trong `mobile/assets/fonts/` (TTF chuyển từ woff2 của web), không tải từ mạng.
+- **Màu:** nền tường `#FBFAF7`, dải đá `#E6E3D9` (khung quanh tranh), sương `#F3F0E8`, mực navy `#0B2A33` (màu chính, thanh điều hướng), chữ graphite `#2B2924`, chữ phụ `#625D53`, đường kẻ `#D6D2C8`, vàng đồng `#A8814A` (viền tranh đoạt giải, điểm nhấn), vàng đồng chữ nhỏ `#7A5B2E`, nguy hiểm `#A23B2A`. Trạng thái: sắp diễn ra `#2C5D8A`, đang diễn ra `#2F6B4F`, đã đóng `#625D53`, đã công bố = navy.
+- **Chữ:** **General Sans** cho cả tiêu đề và nội dung (nghiêng cho tên tranh như "wall label"; từ 19/11/2026 bỏ Bodoni Moda trên app). Font đóng gói trong `mobile/assets/fonts/` (TTF chuyển từ woff2 của web), không tải từ mạng.
 - **Tranh là trung tâm:** ảnh tranh có viền "passe-partout" màu đá; tranh đoạt giải viền vàng đồng; nhãn kiểu bảo tàng (tên tranh nghiêng, tác giả, cuộc thi).
 - **Hình khối:** góc bo nhỏ (4–8), nút chính navy chữ trắng, nút phụ viền navy; khoảng trắng rộng; không dùng màu hồng / tím mặc định.
 - **Ngôn ngữ:** toàn bộ chữ trên app **tiếng Anh** (giống web). Thông báo lỗi lấy `title` từ API (đã tiếng Anh).
@@ -44,7 +44,7 @@ Không thêm nghiệp vụ mới: mọi thao tác ghi đi qua API hiện có (PR
 | Mã | Màn hình | Nội dung |
 |---|---|---|
 | M-G1 | **Home** | Phần đầu: tên học viện + một câu giới thiệu + ảnh tranh đoạt giải mới nhất làm nền; nút "Browse competitions". **Open now**: thẻ ngang có ảnh bìa, đếm ngược hạn nộp, số bài. **Coming soon**. **Latest winners**: lưới tranh đoạt giải (ảnh + tên tranh + học viên + giải) của cuộc thi công bố gần nhất. **From the gallery**: dải ảnh ngang tranh công khai → "See the gallery". |
-| M-G2 | **Competitions** | Ba mục chọn: Open (đang diễn ra) · Upcoming · Results (đã công bố). Thẻ có ảnh bìa, trạng thái, ngày. |
+| M-G2 | **Competitions** | Ba mục chọn: Open (đang diễn ra) · Upcoming · Results (đã đóng – chờ kết quả – và đã công bố). Thẻ có ảnh bìa, trạng thái, ngày. |
 | M-G3 | **Competition detail** | Ảnh bìa lớn, chip trạng thái, mã, ngày + đếm ngược; Overview; Rules; Prizes (thẻ giải: hạng, giá trị, số suất); Winners (lưới tranh) khi đã công bố; nút cuối trang theo trạng thái: "Submit your entry" (học viên, đang mở), "Sign in to enter" (khách), "Opens on …", "Submissions closed", "View all artworks". |
 | M-G4 | **Gallery** | Lưới tranh công khai (2 cột), tải thêm khi cuộn; lọc theo chủ đề (Animals, Landscape, People, Flora, Abstract…) như mega-menu web. |
 | M-G5 | **Artwork** | Tranh toàn màn hình, phóng to / kéo bằng hai ngón (InteractiveViewer); nhãn: tên tranh, học viên, cuộc thi, giải. |

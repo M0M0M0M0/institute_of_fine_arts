@@ -14,7 +14,7 @@
 | `ViewModels/` | `XxxFormVm` (dữ liệu nhập, có DataAnnotations), `XxxVm` (dữ liệu hiển thị) | – | BE + FE |
 | `Data/` | `AppDbContext`, `Configurations/` (cấu hình EF từng bảng), `Migrations/` (dotnet ef), `Seed/` (DbSeeder) | – | BE |
 | `Services/` | `Interfaces/` + `Implementations/`: luật nghiệp vụ BR-xx | – | BE |
-| `Infrastructure/FileStorage` | Lưu/đọc/xóa ảnh bằng File I/O, tạo thumbnail | M06 | BE |
+| `Infrastructure/FileStorage` | `UploadOptions` và trả file ảnh (`ImageResponse`); lưu/đọc/xóa ảnh (`FileStorageService`) và thumbnail (`ThumbnailService`) nằm ở `Services/` | M06 | BE |
 | `Infrastructure/Api`, `Email`, `Push` | JWT + cấu hình API mobile; SMTP và Firebase (tùy chọn) | M12, M22 | BE |
 | `Infrastructure/Security` | Hàm lấy Id người dùng từ Claims, kiểm tra phiên (`SessionValidator`), giới hạn đăng nhập (`LoginRateLimit`) | M01 | BE |
 | `Infrastructure/BackgroundJobs` | `StatusSync` – tự đổi trạng thái cuộc thi/triển lãm theo ngày; `DeadlineReminder` – nhắc hạn nộp; `NotificationDelivery` – gửi e-mail, push | M05, M09 | BE |
@@ -22,7 +22,7 @@
 | `Infrastructure/Audit`, `Infrastructure/Filters` | AuditEntry, `[AuditView]`, AuditActionFilter – nhật ký gắn theo đối tượng | M17 | BE |
 | `Validation/` | Attribute tự viết: `[RichTextLength]`, `[StrongPassword]` | – | BE |
 | `Exceptions/` | BusinessException, NotFoundException, ConcurrencyException | – | BE |
-| `wwwroot/` | `css/`, `js/`, `img/` (ảnh giao diện), `lib/` (Bootstrap, jQuery, Chart.js, SweetAlert2) | – | FE |
+| `wwwroot/` | `css/`, `js/`, `img/` (ảnh giao diện), `lib/` (Bootstrap, Bootstrap Icons, jQuery, Chart.js, SweetAlert2, TinyMCE) | – | FE |
 | `uploads/` | Ảnh dự thi lưu bằng File I/O – **không commit** | M06 | – |
 
 Chi tiết thiết kế: `docs/plan/02_Kien_truc_Cong_nghe_CSDL.md` mục 4–5.
