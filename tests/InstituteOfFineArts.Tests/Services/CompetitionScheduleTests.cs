@@ -166,12 +166,17 @@ public class CompetitionScheduleTests : IDisposable
         _db.ChangeTracker.Clear();
 
         var closed = Add(-20, -5);
-        Assert.Equal(CompetitionService.MilestoneInPastMessage, await Refused(closed, Form(-20, -20, -5, -4, -1, 3)));
-        Assert.Equal(CompetitionService.MilestoneInPastMessage, await Refused(closed, Form(-20, -20, -5, -4, -3, -2)));
+        Assert.Equal(CompetitionService.TooSoonMessage, await Refused(closed, Form(-30, -20, -5, -4, -1, 3)));
+        Assert.Equal(CompetitionService.TooSoonMessage, await Refused(closed, Form(-30, -20, -5, -4, -3, -2)));
         _db.ChangeTracker.Clear();
 
         var running = Add(-2, 3);
-        Assert.Equal(CompetitionService.GradingStartMessage, await Refused(running, Form(-2, -2, 8, 4, 12, 13)));
+        Assert.Equal(CompetitionService.GradingStartMessage, await Refused(running, Form(-30, -2, 8, 4, 12, 13)));
+        _db.ChangeTracker.Clear();
+        // Its own milestones too: a new one is tomorrow or later
+        var form = Form(-30, -2, 3, 4, 12, 13);
+        form.Milestones = [new() { Date = Today, Title = "Workshop" }];
+        Assert.Equal(CompetitionService.TooSoonMessage, await Refused(running, form));
     }
 
     /// <summary>A competition made before the dates were required: the form suggests how it worked until now.</summary>
@@ -191,11 +196,11 @@ public class CompetitionScheduleTests : IDisposable
         var c = Add(-20, -5, (MilestoneType.GRADING_START, -4), (MilestoneType.GRADING_END, 0));
         await GradeAsync(c);
 
-        var ex = await Assert.ThrowsAsync<BusinessException>(() => Competitions().UpdateAsync(c.Id, Form(-25, -20, -5, 2, 9, 10)));
+        var ex = await Assert.ThrowsAsync<BusinessException>(() => Competitions().UpdateAsync(c.Id, Form(-30, -20, -5, 2, 9, 10)));
         Assert.Equal(CompetitionService.GradingStartedMessage, ex.Message);
 
         _db.ChangeTracker.Clear();
-        var changes = await Competitions().UpdateAsync(c.Id, Form(-25, -20, -5, -4, 4, 5));
+        var changes = await Competitions().UpdateAsync(c.Id, Form(-30, -20, -5, -4, 4, 5));
         Assert.Contains(changes, x => x.StartsWith("Milestone changed:") && x.EndsWith("Grading ends"));
         Assert.Contains(changes, x => x.StartsWith("Milestone added:") && x.EndsWith("Results announcement"));
         Assert.DoesNotContain(changes, x => x.Contains("Grading starts"));

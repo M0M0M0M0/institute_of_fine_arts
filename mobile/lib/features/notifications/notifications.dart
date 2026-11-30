@@ -118,10 +118,10 @@ class NotificationRepository {
         return res.data!['unreadCount'] as int;
       });
 
-  /// Marks one as read; returns the unread count left.
-  Future<int> markRead(int id) => guardApi(() async {
+  /// Marks one as read; returns why its screen cannot be opened any more (deleted meanwhile…), null when it can.
+  Future<String?> markRead(int id) => guardApi(() async {
         final res = await _dio.post<Map<String, dynamic>>('/api/notifications/$id/read');
-        return res.data!['unreadCount'] as int;
+        return res.data!['unavailableReason'] as String?;
       });
 
   Future<void> markAllRead() => guardApi(() async {
@@ -171,11 +171,11 @@ class NotificationListController extends AsyncNotifier<NotificationPage> {
     }
   }
 
-  /// Marks one as read at once on screen, then on the server (put back if that fails).
-  Future<void> markRead(AppNotification n) async {
-    if (n.isRead) return;
+  /// Marks one as read at once on screen, then on the server (put back if that fails). Returns why its screen cannot be
+  /// opened any more, null when it can (asked for a read one too: what it opens may have been deleted since).
+  Future<String?> markRead(AppNotification n) async {
     final before = state.value;
-    if (before != null) {
+    if (before != null && !n.isRead) {
       state = AsyncData(NotificationPage(
         items: [for (final x in before.items) x.id == n.id ? x.copyWith(isRead: true) : x],
         page: before.page,
@@ -184,7 +184,7 @@ class NotificationListController extends AsyncNotifier<NotificationPage> {
       ));
     }
     try {
-      await ref.read(notificationRepositoryProvider).markRead(n.id);
+      return await ref.read(notificationRepositoryProvider).markRead(n.id);
     } catch (_) {
       if (before != null) state = AsyncData(before);
       rethrow;

@@ -170,7 +170,7 @@ public class ResultCorrectionService : IResultCorrectionService
             .Select(j => j.Judge.AccountId).ToListAsync();
         await _notifications.NotifyAsync(jury, ReopenedTitle,
             $"The results of the competition \"{competition.Title}\" have been reopened, so you can change your grades again. Reason: {why}",
-            $"/teacher/submissions?competitionId={competitionId}", sendEmail: false);
+            NotificationService.JuryCompetitionLink(competitionId), sendEmail: false);
 
         return
         [

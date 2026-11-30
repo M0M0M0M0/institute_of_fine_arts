@@ -1,6 +1,9 @@
 import 'package:fine_arts_mobile/app/theme.dart';
 import 'package:fine_arts_mobile/app/tokens.dart';
+import 'package:fine_arts_mobile/core/api_client.dart';
 import 'package:fine_arts_mobile/features/auth/auth.dart';
+import 'package:fine_arts_mobile/features/competitions/competition_detail_screen.dart';
+import 'package:fine_arts_mobile/features/competitions/competitions.dart';
 import 'package:fine_arts_mobile/features/notifications/notifications.dart';
 import 'package:fine_arts_mobile/features/notifications/notifications_screen.dart';
 import 'package:fine_arts_mobile/app/router.dart';
@@ -24,7 +27,10 @@ class _FakeAuth extends AuthController {
 
 /// Notifications API stand-in: remembers what was marked as read.
 class _FakeRepo implements NotificationRepository {
-  _FakeRepo([this.link = '/student/results']);
+  _FakeRepo([this.link = '/student/results', this.gone]);
+
+  /// Why the first notification cannot be opened any more, as the server would say.
+  final String? gone;
 
   /// Link of the first notification.
   final String? link;
@@ -62,9 +68,9 @@ class _FakeRepo implements NotificationRepository {
   Future<int> unreadCount() async => allRead ? 0 : 1 - read.length;
 
   @override
-  Future<int> markRead(int id) async {
+  Future<String?> markRead(int id) async {
     read.add(id);
-    return 0;
+    return gone;
   }
 
   @override
@@ -77,8 +83,8 @@ class _FakeRepo implements NotificationRepository {
   Future<void> unregisterDevice(String token) async {}
 }
 
-Future<_FakeRepo> _pump(WidgetTester tester) async {
-  final repo = _FakeRepo();
+Future<_FakeRepo> _pump(WidgetTester tester, {String? gone}) async {
+  final repo = _FakeRepo('/student/results', gone);
   final router = GoRouter(
     initialLocation: '/home',
     routes: [
@@ -157,6 +163,48 @@ void main() {
     expect(appRouteFor('/staff/competitions/4'), '/staff/awarding/4');
     expect(appRouteFor('/staff/reports/3'), isNull);
     expect(appRouteFor(null), isNull);
+  });
+
+  testWidgets('a notification whose page was deleted is read, says so and opens nothing', (tester) async {
+    final repo = await _pump(tester, gone: 'This competition is no longer available.');
+    await tester.tap(find.byType(IconButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Results are published'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(repo.read, [1]);
+    expect(find.text('This competition is no longer available.'), findsOneWidget);
+    expect(find.text('MY ENTRIES'), findsNothing);
+    // Already read: still told
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+    await tester.tap(find.text('Results are published'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('This competition is no longer available.'), findsOneWidget);
+  });
+
+  testWidgets('a deleted competition (e.g. from a push) shows a way back, not a spinner', (tester) async {
+    final router = GoRouter(
+      initialLocation: '/home',
+      routes: [
+        GoRoute(path: '/home', builder: (c, s) => const Text('HOME')),
+        GoRoute(path: '/competitions/7', builder: (c, s) => const CompetitionDetailScreen(id: 7)),
+      ],
+    );
+    await tester.pumpWidget(ProviderScope(
+      retry: (_, _) => null,
+      overrides: [
+        authControllerProvider.overrideWith(_FakeAuth.new),
+        competitionDetailProvider(7).overrideWith((ref) async => throw ApiException('Competition 7 was not found.', statusCode: 404)),
+      ],
+      child: MaterialApp.router(theme: buildTheme(), routerConfig: router),
+    ));
+    await tester.pumpAndSettle();
+    openAppRoute(router, appRouteFor('/student/competitions/7')!);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('no longer available'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
+    await tester.tap(find.text('Go back'));
+    await tester.pumpAndSettle();
+    expect(find.text('HOME'), findsOneWidget);
   });
 
   testWidgets('the bell shows the unread count and opens the list', (tester) async {

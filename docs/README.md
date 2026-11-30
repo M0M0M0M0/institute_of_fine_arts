@@ -7,7 +7,7 @@
 | `documentation/` | 13 tài liệu bắt buộc + User Guide + Installation Guide (file khung đã tạo sẵn) | Mỗi người viết phần được giao (docs/plan/04 mục 6.2), QA ghép |
 | `diagrams/` | ERD, use case, kiến trúc, flowchart (.drawio + .png) | BE2 (ERD), QA (flowchart) |
 | `wireframes/` | Phác thảo giao diện | FE1, FE2 |
-| `testing/` | `TestCases_FineArts.xlsx` (110 test case, đồng bộ với plan/04), kết quả test, Selenium IDE (.side) | QA |
+| `testing/` | `TestCases_FineArts.xlsx` (111 test case, đồng bộ với plan/04), kết quả test, Selenium IDE (.side) | QA |
 | `status-reports/` | Form báo cáo tiến độ, Project Review & Monitoring Report từng kỳ | QA soạn, BE1 gửi |
 | `meeting-notes/` | Biên bản họp hằng ngày/tuần | QA |
 | `screenshots/` | Ảnh màn hình theo module: `<module>/Mxx_ROLE_screen.png` | QA |

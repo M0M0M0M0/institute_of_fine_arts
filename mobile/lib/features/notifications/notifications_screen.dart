@@ -40,14 +40,21 @@ class NotificationsScreen extends ConsumerWidget {
 
   Future<void> _open(BuildContext context, WidgetRef ref, AppNotification n) async {
     final route = appRouteFor(n.link);
+    void show(String message) {
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    }
+
+    final String? gone;
     try {
-      await ref.read(notificationListProvider.notifier).markRead(n);
+      gone = await ref.read(notificationListProvider.notifier).markRead(n);
     } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ApiException.from(e).message)));
-      }
+      // Offline, or the notification itself is gone (removed with its competition): reload the list then
+      final err = ApiException.from(e);
+      show(err.statusCode == 404 ? 'This notification is no longer available.' : err.message);
+      if (err.statusCode == 404) ref.invalidate(notificationListProvider);
       return;
     }
+    if (gone != null) return show(gone);
     if (route != null && context.mounted) openAppRoute(GoRouter.of(context), route);
   }
 

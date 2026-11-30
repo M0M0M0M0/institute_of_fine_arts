@@ -23,9 +23,6 @@ public partial class CompetitionService : ICompetitionService
     /// <summary>Message when a GRADED competition is edited.</summary>
     public const string GradedReadOnlyMessage = "Results have been published; this competition can no longer be edited.";
 
-    /// <summary>Message when the end date is in the past.</summary>
-    public const string EndInPastMessage = "The end date cannot be in the past.";
-
     /// <summary>Message when the start date changes after entries exist.</summary>
     public const string StartLockedMessage = "The start date cannot be changed after students have submitted entries.";
 
@@ -271,11 +268,8 @@ public partial class CompetitionService : ICompetitionService
     {
         var (start, end) = Dates(form);
 
-        // BR-06: a new competition must still be open on its last day
-        if (end < DateTimeHelper.Today)
-        {
-            throw new BusinessException(EndInPastMessage, nameof(CompetitionFormVm.EndDate));
-        }
+        // BR-06, BR-29: every date of a new competition is tomorrow or later
+        EnsureNotTooSoon(form, start, end, before: null, own: null);
 
         // Awards typed on the same form: checked before anything is saved, then inserted with the competition
         var awards = CheckAwardRows(form.Awards, otherNames: []);
@@ -368,10 +362,10 @@ public partial class CompetitionService : ICompetitionService
                 throw new BusinessException(ExtendAfterGradingMessage, nameof(CompetitionFormVm.EndDate));
             }
         }
-        if (end != c.EndDate && end < DateTimeHelper.Today)
-        {
-            throw new BusinessException(EndInPastMessage, nameof(CompetitionFormVm.EndDate));
-        }
+        // BR-29: a date that changes is tomorrow or later
+        EnsureNotTooSoon(form, start, end, (c, await CurrentDatesAsync(c)),
+            await _db.CompetitionMilestones.AsNoTracking().Where(m => m.CompetitionId == id && m.Type == MilestoneType.OTHER)
+                .ToDictionaryAsync(m => m.Id, m => m.Date));
 
         // What changed, for the competition's history (audit log): "End date: 20 Nov 2026 → 25 Nov 2026"
         var changes = new List<string>();
@@ -455,7 +449,10 @@ public partial class CompetitionService : ICompetitionService
             throw new BusinessException(HasSubmissionsDeleteMessage);
         }
 
-        // Awards are removed by the cascade rule; the cover file after the delete succeeded
+        // Awards are removed by the cascade rule; notifications that open this competition would lead nowhere, so they go
+        // with it in the same save (bell, list and app); the cover file after the delete succeeded
+        var links = NotificationService.CompetitionLinks(id);
+        _db.Notifications.RemoveRange(await _db.Notifications.Where(n => links.Contains(n.Link)).ToListAsync());
         _db.Competitions.Remove(c);
         await _db.SaveChangesAsync();
         _files.Delete(c.CoverImagePath);

@@ -56,10 +56,11 @@
         </div>
     }
 }
-<fieldset class="milestone-rows mb-3" data-milestone-rows>
+<fieldset class="milestone-rows mb-3" data-milestone-rows data-earliest="@DateTimeHelper.Today.AddDays(1).ToString("yyyy-MM-dd")">
     <legend class="form-label fw-semibold mb-1">Timeline</legend>
     <p class="form-text mt-0 mb-2">
-        These six dates are always there, in this order, and the system follows them by itself. Use
+        These six dates are always there, in this order, and the system follows them by itself. A new date is tomorrow at the
+        earliest. Use
         <i class="bi bi-plus-lg" aria-hidden="true"></i> to add a milestone of your own anywhere between them (workshop, award
         ceremony…): it is information only and is placed by its date.
     </p>

@@ -11,7 +11,7 @@ namespace InstituteOfFineArts.Web.Services.Implementations;
 /// <summary>
 /// Timeline of the competition form (BR-29), saved with the competition. Six dates are fixed and required, in this order:
 /// announced, submissions open, submissions close (start / end date, BR-06, BR-07, BR-10), grading starts, grading ends,
-/// results – the system acts on them (CompetitionSchedule). Between them the staff may add milestones of their own
+/// results – the system acts on them (CompetitionSchedule). A new or changed date is tomorrow at the earliest. Between them the staff may add milestones of their own
 /// (workshop, award ceremony…), which are information only.
 /// </summary>
 public partial class CompetitionService
@@ -32,7 +32,7 @@ public partial class CompetitionService
     public const string GradingStartMessage = "Grading can only start after submissions close";
     public const string GradingEndMessage = "Grading must not end before it starts";
     public const string ResultsMessage = "The results come after grading ends";
-    public const string MilestoneInPastMessage = "This date cannot be in the past";
+    public const string TooSoonMessage = "The earliest date is tomorrow";
     public const string AlreadyPublicMessage = "The competition is already public, so its announcement cannot be moved to a later day";
     public const string GradingStartedMessage = "Entries have already been graded, so grading cannot start later";
 
@@ -59,12 +59,59 @@ public partial class CompetitionService
     /// </summary>
     private async Task FillFixedDatesAsync(CompetitionFormVm form, Competition c)
     {
+        var dates = await CurrentDatesAsync(c);
+        form.AnnouncedDate = dates.Announced;
+        form.GradingStartDate = dates.GradingStart;
+        form.GradingEndDate = dates.GradingEnd;
+        form.ResultsDate = dates.Results;
+    }
+
+    /// <summary>The stored dates of a competition, with the suggestions for the ones an older competition lacks.</summary>
+    private async Task<CompetitionSchedule> CurrentDatesAsync(Competition c)
+    {
         var schedule = await CompetitionSchedule.LoadAsync(_db, c.Id);
         var created = DateOnly.FromDateTime(c.CreatedAt);
-        form.AnnouncedDate = schedule.Announced ?? (created < c.StartDate ? created : c.StartDate);
-        form.GradingStartDate = schedule.GradingStart ?? c.EndDate.AddDays(1);
-        form.GradingEndDate = schedule.GradingEnd;
-        form.ResultsDate = schedule.Results;
+        return schedule with
+        {
+            Announced = schedule.Announced ?? (created < c.StartDate ? created : c.StartDate),
+            GradingStart = schedule.GradingStart ?? c.EndDate.AddDays(1),
+        };
+    }
+
+    /// <summary>
+    /// No date of the timeline can be chosen before tomorrow. A date that did not change is kept as it is, otherwise a running
+    /// competition could not be edited any more.
+    /// </summary>
+    /// <param name="form">Form data</param>
+    /// <param name="start">Submissions open on the form</param>
+    /// <param name="end">Submissions close on the form</param>
+    /// <param name="before">The competition as stored and its dates; null when creating</param>
+    /// <param name="own">Dates of its own milestones by id; null when creating</param>
+    private static void EnsureNotTooSoon(CompetitionFormVm form, DateOnly start, DateOnly end,
+        (Competition Competition, CompetitionSchedule Dates)? before, IReadOnlyDictionary<long, DateOnly>? own)
+    {
+        var tomorrow = DateTimeHelper.Today.AddDays(1);
+        void Check(DateOnly? date, DateOnly? stored, string field)
+        {
+            if (date is { } d && d != stored && d < tomorrow)
+            {
+                throw new BusinessException(TooSoonMessage, field);
+            }
+        }
+        Check(form.AnnouncedDate, before?.Dates.Announced, nameof(form.AnnouncedDate));
+        Check(start, before?.Competition.StartDate, nameof(form.StartDate));
+        Check(end, before?.Competition.EndDate, nameof(form.EndDate));
+        Check(form.GradingStartDate, before?.Dates.GradingStart, nameof(form.GradingStartDate));
+        Check(form.GradingEndDate, before?.Dates.GradingEnd, nameof(form.GradingEndDate));
+        Check(form.ResultsDate, before?.Dates.Results, nameof(form.ResultsDate));
+        for (var i = 0; i < form.Milestones.Count; i++)
+        {
+            var row = form.Milestones[i];
+            if (!row.Remove)
+            {
+                Check(row.Date, own != null && own.TryGetValue(row.Id, out var stored) ? stored : null, MilestoneField(i, nameof(CompetitionMilestoneRowVm.Date)));
+            }
+        }
     }
 
     /// <summary>
@@ -142,21 +189,11 @@ public partial class CompetitionService
     {
         foreach (var f in CheckFixedDates(form, competition.StartDate, competition.EndDate))
         {
-            EnsureNotPast(f, null);
             competition.Milestones.Add(new CompetitionMilestone { Type = f.Type, Date = f.Date, Title = CompetitionSchedule.Label(f.Type) });
         }
         foreach (var row in CheckMilestoneRows(form.Milestones, competition.StartDate, competition.EndDate))
         {
             competition.Milestones.Add(new CompetitionMilestone { Date = row.Date, Title = row.Title, Content = row.Content, SortOrder = row.Index });
-        }
-    }
-
-    /// <summary>A new or moved "grading ends" / "results" date is today or later: the system acts on it at once.</summary>
-    private static void EnsureNotPast(FixedDate f, DateOnly? before)
-    {
-        if (f.Type is MilestoneType.GRADING_END or MilestoneType.RESULTS && f.Date != before && f.Date < DateTimeHelper.Today)
-        {
-            throw new BusinessException(MilestoneInPastMessage, f.Field);
         }
     }
 
@@ -177,7 +214,6 @@ public partial class CompetitionService
         foreach (var f in CheckFixedDates(form, start, end))
         {
             var stored = all.FirstOrDefault(m => m.Type == f.Type);
-            EnsureNotPast(f, stored?.Date);
             if (f.Type == MilestoneType.ANNOUNCED && f.Date > today && !hidden)
             {
                 throw new BusinessException(AlreadyPublicMessage, f.Field);

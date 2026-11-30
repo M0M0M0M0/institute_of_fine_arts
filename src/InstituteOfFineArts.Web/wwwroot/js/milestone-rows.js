@@ -2,7 +2,8 @@
 // dates stay where they are; the staff's own milestones are added after a fixed row ("+") or at the end, from the
 // <template> with a fresh key (bound through Milestones.Index, so keys need not be consecutive). Once a date is entered,
 // an own milestone moves to the place of that date. "Remove" drops a new row, or marks an existing milestone Remove=true
-// and greys it out (click again to keep it).
+// and greys it out (click again to keep it). The calendar only offers the days the server accepts: tomorrow at the earliest
+// and, for a fixed date, not before the fixed date above it.
 (function () {
     "use strict";
     document.querySelectorAll("[data-milestone-rows]").forEach(function (box) {
@@ -11,6 +12,30 @@
         let next = 0;
 
         function dateOf(row) { return row.querySelector("input[type=date]").value; }
+
+        // The day after a yyyy-MM-dd date
+        function dayAfter(date) {
+            const d = new Date(date + "T00:00:00Z");
+            d.setUTCDate(d.getUTCDate() + 1);
+            return d.toISOString().slice(0, 10);
+        }
+
+        // First day that can be chosen for a date field; a fixed date comes after one that counts until 23:59:59, otherwise
+        // on the same day or later
+        function earliest(input) {
+            let min = box.dataset.earliest;
+            const row = input.closest("[data-milestone-fixed]");
+            if (row) {
+                const fixed = Array.from(list.querySelectorAll("[data-milestone-fixed]"));
+                const previous = fixed[fixed.indexOf(row) - 1];
+                const date = previous && dateOf(previous);
+                if (date) {
+                    const after = previous.dataset.endOfDay === "true" ? dayAfter(date) : date;
+                    if (after > min) { min = after; }
+                }
+            }
+            return min;
+        }
 
         // Adds an empty own milestone after a row (null = at the end)
         function add(after) {
@@ -46,6 +71,14 @@
         }
 
         box.querySelector("[data-milestone-add]").addEventListener("click", function () { add(null); });
+
+        // Set only while the field is used, so a stored date that has passed is not marked invalid
+        list.addEventListener("focusin", function (e) {
+            if (e.target.matches("input[type=date]") && !e.target.readOnly) { e.target.min = earliest(e.target); }
+        });
+        list.addEventListener("focusout", function (e) {
+            if (e.target.matches("input[type=date]")) { e.target.removeAttribute("min"); }
+        });
 
         list.addEventListener("change", function (e) {
             if (e.target.matches("input[type=date]")) { place(); }

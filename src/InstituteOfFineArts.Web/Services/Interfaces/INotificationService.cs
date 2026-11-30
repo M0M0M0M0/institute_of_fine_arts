@@ -56,6 +56,14 @@ public interface INotificationService
     /// <param name="accountId">Signed-in account</param>
     Task<string?> MarkReadAsync(long id, long accountId);
 
+    /// <summary>
+    /// Why the page of a notification cannot be opened any more (its competition or exhibition entry was deleted or is not
+    /// visible to the account, or the account has another role); null when it can.
+    /// </summary>
+    /// <param name="link">Link of the notification</param>
+    /// <param name="accountId">Signed-in account</param>
+    Task<string?> UnavailableReasonAsync(string? link, long accountId);
+
     /// <summary>Marks every unread notification of the account as read and returns how many changed.</summary>
     /// <param name="accountId">Signed-in account</param>
     Task<int> MarkAllReadAsync(long accountId);

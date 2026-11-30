@@ -42,8 +42,8 @@ public class NotificationsApiController : ApiControllerBase
     /// <summary>Unread count.</summary>
     public sealed record UnreadCountDto(int UnreadCount);
 
-    /// <summary>Link opened after marking a notification as read.</summary>
-    public sealed record ReadDto(string? Link, int UnreadCount);
+    /// <summary>Link opened after marking a notification as read; UnavailableReason tells why its screen cannot be opened any more.</summary>
+    public sealed record ReadDto(string? Link, int UnreadCount, string? UnavailableReason = null);
 
     /// <summary>Phone to register or remove.</summary>
     public sealed class DeviceDto
@@ -78,7 +78,7 @@ public class NotificationsApiController : ApiControllerBase
     {
         var me = User.GetAccountId();
         var link = await _notifications.MarkReadAsync(id, me);
-        return new ReadDto(link, await _notifications.CountUnreadAsync(me));
+        return new ReadDto(link, await _notifications.CountUnreadAsync(me), await _notifications.UnavailableReasonAsync(link, me));
     }
 
     /// <summary>Marks every notification as read.</summary>

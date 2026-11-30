@@ -1402,7 +1402,7 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET` + `POST
 | POST / GET | `/api/auth/login` / `/api/auth/me` | Guest / đã đăng nhập | Đăng nhập lấy JWT (7 ngày); thông tin tài khoản |
 | GET | `/api/home`, `/api/competitions`, `/api/competitions/{id}`, `/api/competitions/{id}/awards` | Tất cả | Trang chủ, cuộc thi, người đạt giải (đã công bố) |
 | GET | `/api/gallery`, `/api/gallery/categories`, `/api/gallery/artworks/{id}` | Tất cả | Kho tranh công khai |
-| GET / POST | `/api/notifications`, `/api/notifications/unread-count` / `/api/notifications/{id}/read`, `/api/notifications/read-all` | Đã đăng nhập | Thông báo của mình |
+| GET / POST | `/api/notifications`, `/api/notifications/unread-count` / `/api/notifications/{id}/read`, `/api/notifications/read-all` | Đã đăng nhập | Thông báo của mình; đánh dấu đọc trả thêm `unavailableReason` khi trang đích không còn (BR-53) |
 | POST/DELETE | `/api/devices` | Đã đăng nhập | Đăng ký / hủy token push của máy (BR-54) |
 | GET | `/api/submissions/{id}/image`, `/api/submission-images/{id}` | Theo quyền (BR-20) | Ảnh bài dự thi (ảnh đại diện, từng ảnh) |
 | GET/POST | `/api/my/submissions`, `/api/competitions/{id}/my-submission`, `/api/competitions/{id}/submissions` | STUDENT | Bài của tôi; nộp bài |

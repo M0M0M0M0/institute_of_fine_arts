@@ -112,7 +112,7 @@ public class ScheduleService : IScheduleService
             sent += await NotifyOnceAsync(judges, ended ? GradingEndedTitle : GradingReminderTitle,
                 ended ? $"Grading of the competition \"{title}\" ended on {date} and you have not graded every entry. Please contact the staff."
                       : $"Grading of the competition \"{title}\" ends on {date} at 23:59 and you have not graded every entry yet.",
-                $"/teacher/submissions?competitionId={m.CompetitionId}", cancellationToken);
+                NotificationService.JuryCompetitionLink(m.CompetitionId), cancellationToken);
             if (ended)
             {
                 sent += await NotifyOnceAsync(await StaffAsync(cancellationToken), GradingEndedTitle,
@@ -173,7 +173,7 @@ public class ScheduleService : IScheduleService
         => _db.Accounts.AsNoTracking().Where(a => a.Role == Role.STAFF && a.Active).Select(a => a.Id).ToListAsync(cancellationToken);
 
     /// <summary>Staff page of a competition.</summary>
-    private static string StaffLink(long competitionId) => $"/staff/competitions/{competitionId}";
+    private static string StaffLink(long competitionId) => NotificationService.StaffCompetitionLink(competitionId);
 
     /// <summary>Notifies (bell, e-mail, push) the accounts that did not get exactly this message before.</summary>
     private async Task<int> NotifyOnceAsync(IReadOnlyCollection<long> accounts, string title, string message, string link, CancellationToken cancellationToken)

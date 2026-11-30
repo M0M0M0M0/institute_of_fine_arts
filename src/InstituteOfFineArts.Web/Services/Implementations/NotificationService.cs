@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using InstituteOfFineArts.Web.Data;
 using InstituteOfFineArts.Web.Exceptions;
+using InstituteOfFineArts.Web.Helpers;
 using InstituteOfFineArts.Web.Infrastructure.BackgroundJobs;
 using InstituteOfFineArts.Web.Models.Entities;
 using InstituteOfFineArts.Web.Models.Enums;
@@ -111,6 +112,28 @@ public class NotificationService : INotificationService
     /// <summary>Link of a competition for students.</summary>
     /// <param name="competitionId">competition.id</param>
     public static string CompetitionLink(long competitionId) => $"/student/competitions/{competitionId}";
+
+    /// <summary>Link of a competition for staff.</summary>
+    /// <param name="competitionId">competition.id</param>
+    public static string StaffCompetitionLink(long competitionId) => $"/staff/competitions/{competitionId}";
+
+    /// <summary>Link of the entries of a competition for its jury.</summary>
+    /// <param name="competitionId">competition.id</param>
+    public static string JuryCompetitionLink(long competitionId) => $"/teacher/submissions?competitionId={competitionId}";
+
+    /// <summary>Every link that opens one competition (exact links: 1 never matches 12).</summary>
+    /// <param name="competitionId">competition.id</param>
+    public static IReadOnlyList<string?> CompetitionLinks(long competitionId)
+        => [CompetitionLink(competitionId), StaffCompetitionLink(competitionId), JuryCompetitionLink(competitionId)];
+
+    /// <summary>Message when the competition of a notification was deleted or is not visible to the user.</summary>
+    public const string CompetitionGoneMessage = "This competition is no longer available.";
+
+    /// <summary>Message when the exhibition entry of a notification was withdrawn or deleted.</summary>
+    public const string EntryGoneMessage = "This exhibition entry is no longer available.";
+
+    /// <summary>Message when the page belongs to a role the account no longer has.</summary>
+    public const string PageGoneMessage = "This page is no longer available.";
 
     /// <summary>Link of an exhibition entry for its student.</summary>
     /// <param name="entryId">exhibition_entry.id</param>
@@ -275,6 +298,39 @@ public class NotificationService : INotificationService
         }
         return n.Link;
     }
+
+    /// <inheritdoc />
+    public async Task<string?> UnavailableReasonAsync(string? link, long accountId)
+    {
+        var m = LinkPattern.Match(link ?? string.Empty);
+        if (!m.Success)
+        {
+            return null;   // no link, or a page that is not a single object
+        }
+        var role = await _db.Accounts.AsNoTracking().Where(a => a.Id == accountId).Select(a => (Role?)a.Role).FirstOrDefaultAsync();
+        if (!string.Equals(role?.ToString(), m.Groups["area"].Value, StringComparison.OrdinalIgnoreCase))
+        {
+            return PageGoneMessage;
+        }
+        if (!long.TryParse(m.Groups["id"].Value, out var id))
+        {
+            return null;   // a list
+        }
+        return m.Groups["page"].Value switch
+        {
+            // Same visibility as the pages: students once announced (BR-29), the jury only its own competitions
+            "competitions" when role == Role.STUDENT => await _db.Competitions.WhereAnnounced(DateTimeHelper.Today).AnyAsync(c => c.Id == id) ? null : CompetitionGoneMessage,
+            "competitions" => await _db.Competitions.AnyAsync(c => c.Id == id) ? null : CompetitionGoneMessage,
+            "submissions?competitionId=" => await _db.CompetitionJudges.AnyAsync(j => j.CompetitionId == id && j.Judge.AccountId == accountId) ? null : CompetitionGoneMessage,
+            "exhibition-entries" when role == Role.STUDENT => await _db.ExhibitionEntries.AnyAsync(e => e.Id == id && e.Submission.Student.AccountId == accountId) ? null : EntryGoneMessage,
+            _ => null,
+        };
+    }
+
+    /// <summary>Links of the notifications: area, page and the id of the object (none for a list).</summary>
+    private static readonly System.Text.RegularExpressions.Regex LinkPattern = new(
+        @"^/(?<area>student|staff|teacher)/(?:(?<page>competitions|exhibition-entries)/(?<id>\d+)|(?<page>submissions\?competitionId=)(?<id>\d+)|.*)$",
+        System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
     /// <inheritdoc />
     public async Task<int> MarkAllReadAsync(long accountId)

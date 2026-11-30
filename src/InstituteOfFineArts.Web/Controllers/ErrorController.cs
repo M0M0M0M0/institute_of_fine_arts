@@ -58,6 +58,13 @@ public class ErrorController : Controller
             }
         }
 
+        // The anti-forgery check reads the form first, so a body over the limit arrives here as 400: it is a 413 too
+        if (code == StatusCodes.Status400BadRequest
+            && Request.ContentLength > HttpContext.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>()?.MaxRequestBodySize)
+        {
+            code = StatusCodes.Status413PayloadTooLarge;
+        }
+
         // Only real error codes; anything else (e.g. /error/200) is treated as "not found"
         if (code < 400 || code > 599)
         {

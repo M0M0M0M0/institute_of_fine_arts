@@ -9,7 +9,7 @@ namespace InstituteOfFineArts.Web.Controllers;
 /// <summary>
 /// "My notifications" for every signed-in role (optional feature M12, F-M12-02; tasks BE1-OPT 3 + BE2-OPT 5).
 /// GET /notifications – list, newest first · POST /notifications/{id}/read – mark one as read and open its link ·
-/// POST /notifications/read-all – mark all as read. A user only sees and changes his own notifications (404 otherwise).
+/// POST /notifications/read-all – mark all as read. A user only sees and changes his own notifications; any other is "no longer available".
 /// </summary>
 [Authorize]
 [Route("notifications")]
@@ -18,6 +18,9 @@ public class NotificationsController : Controller
 {
     /// <summary>Message after "Mark all as read".</summary>
     public const string AllReadMessage = "All notifications have been marked as read.";
+
+    /// <summary>Message when the notification no longer exists.</summary>
+    public const string NotificationGoneMessage = "This notification is no longer available.";
 
     /// <summary>Notification service.</summary>
     private readonly INotificationService _notifications;
@@ -34,7 +37,7 @@ public class NotificationsController : Controller
     public async Task<IActionResult> Index(int page = 1)
         => View(await _notifications.GetListAsync(User.GetAccountId(), page));
 
-    /// <summary>Opens a notification: marks it as read, then goes to its link (or back to the list).</summary>
+    /// <summary>Opens a notification: marks it as read, then goes to its link, or back to the list (with a message when its page is gone).</summary>
     /// <param name="id">notification.id</param>
     [HttpPost("{id:long}/read")]
     public async Task<IActionResult> Read(long id)
@@ -46,7 +49,16 @@ public class NotificationsController : Controller
         }
         catch (NotFoundException)
         {
-            return NotFound();
+            // Removed with its competition while the bell was open (or not the user's own): back to the current list
+            TempData["Error"] = NotificationGoneMessage;
+            return RedirectToAction(nameof(Index));
+        }
+
+        // The page was deleted meanwhile (or is not visible to the user): say so instead of a 404
+        if (await _notifications.UnavailableReasonAsync(link, User.GetAccountId()) is { } reason)
+        {
+            TempData["Error"] = reason;
+            return RedirectToAction(nameof(Index));
         }
 
         // Only links inside this site are followed (the column could never hold another site, but stay safe)

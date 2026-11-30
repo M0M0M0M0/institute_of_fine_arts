@@ -61,7 +61,6 @@ public class CompetitionsController : StaffBaseController
     /// <summary>Creates the competition with the awards typed on the form, then opens its details.</summary>
     /// <param name="form">Form data</param>
     [HttpPost("new")]
-    [RequestSizeLimit(11 * 1024 * 1024)]
     public async Task<IActionResult> Create(CompetitionFormVm form)
     {
         CheckPostedChair();
@@ -165,7 +164,6 @@ public class CompetitionsController : StaffBaseController
     /// <param name="id">Competition id</param>
     /// <param name="form">Form data</param>
     [HttpPost("{id:long}/edit")]
-    [RequestSizeLimit(11 * 1024 * 1024)]
     public async Task<IActionResult> Edit(long id, CompetitionFormVm form)
     {
         CheckPostedChair();

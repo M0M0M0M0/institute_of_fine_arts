@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../app/motion.dart';
 import 'api_client.dart';
@@ -10,7 +11,7 @@ import 'api_client.dart';
 bool showsContent(AsyncValue<Object?> value) => value.hasValue && !value.hasError && !value.isReloading;
 
 /// Shows an AsyncValue: loading → a [Skeleton] of [data] built from [placeholder], or a spinner; error → message
-/// and "Try again"; data → [data], kept on screen while it is refreshed ([showsContent]). The states hand over with a
+/// and "Try again" (404 → [GoneView], a way back: trying again cannot help); data → [data], kept on screen while it is refreshed ([showsContent]). The states hand over with a
 /// fade through ([StateSwitcher]).
 class AsyncValueView<T> extends StatelessWidget {
   const AsyncValueView({super.key, required this.value, required this.data, required this.onRetry, this.placeholder});
@@ -28,6 +29,7 @@ class AsyncValueView<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final child = switch (value) {
       _ when showsContent(value) => KeyedSubtree(key: const ValueKey('data'), child: data(value.requireValue)),
+      AsyncError(:final error) when ApiException.from(error).statusCode == 404 => const GoneView(key: ValueKey('gone')),
       AsyncError(:final error) => ErrorView(
         key: const ValueKey('error'),
         message: ApiException.from(error).message,
@@ -64,6 +66,33 @@ class ErrorView extends StatelessWidget {
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 12),
             OutlinedButton(onPressed: onRetry, child: const Text('Try again')),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// What was asked for was deleted or is not visible to this account (e.g. opened from an old notification).
+class GoneView extends StatelessWidget {
+  const GoneView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.search_off, size: 48),
+            const SizedBox(height: 12),
+            const Text('This is no longer available. It may have been deleted.', textAlign: TextAlign.center),
+            const SizedBox(height: 12),
+            OutlinedButton(
+              onPressed: () => context.canPop() ? context.pop() : context.go('/'),
+              child: const Text('Go back'),
+            ),
           ],
         ),
       ),

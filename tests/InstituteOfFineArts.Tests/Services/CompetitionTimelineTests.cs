@@ -102,7 +102,7 @@ public class CompetitionTimelineTests
     public async Task Create_SavesMilestones()
     {
         using var db = CreateDb();
-        var id = await Service(db).CreateAsync(Form(Row(-7, "  Planning  ", " On the website "), new CompetitionMilestoneRowVm(), Row(27, "Award ceremony")), _staffId);
+        var id = await Service(db).CreateAsync(Form(Row(2, "  Planning  ", " On the website "), new CompetitionMilestoneRowVm(), Row(27, "Award ceremony")), _staffId);
 
         var saved = await db.CompetitionMilestones.Where(m => m.CompetitionId == id && m.Type == MilestoneType.OTHER).OrderBy(m => m.Date).ToListAsync();
         Assert.Equal(["Planning", "Award ceremony"], saved.Select(m => m.Title));
@@ -133,7 +133,7 @@ public class CompetitionTimelineTests
     public async Task Create_TooMany_Refused()
     {
         using var db = CreateDb();
-        var rows = Enumerable.Range(0, CompetitionService.MaxMilestones + 1).Select(i => Row(i, $"Day {i}")).ToArray();
+        var rows = Enumerable.Range(0, CompetitionService.MaxMilestones + 1).Select(i => Row(i + 1, $"Day {i}")).ToArray();
         var ex = await Assert.ThrowsAsync<BusinessException>(() => Service(db).CreateAsync(Form(rows), _staffId));
         Assert.Equal(CompetitionService.TooManyMilestonesMessage, ex.Message);
     }
@@ -144,7 +144,7 @@ public class CompetitionTimelineTests
     {
         using var db = CreateDb();
         var service = Service(db);
-        var id = await service.CreateAsync(Form(Row(27, "Award ceremony"), Row(-7, "Planning")), _staffId);
+        var id = await service.CreateAsync(Form(Row(27, "Award ceremony"), Row(2, "Planning")), _staffId);
         // Like a new request: nothing already loaded (the teachers' accounts are not in memory)
         db.ChangeTracker.Clear();
 

@@ -153,6 +153,7 @@ public class CompetitionFormAwardsTests
             Row("Honourable Mention", 0m, rank: 4, quantity: 5));     // new
         form.Title = c.Title;
         form.StartDate = c.StartDate;
+        form.AnnouncedDate = (await Service(db).GetForEditAsync(c.Id)).AnnouncedDate;
 
         await Service(db).UpdateAsync(c.Id, form);
 
