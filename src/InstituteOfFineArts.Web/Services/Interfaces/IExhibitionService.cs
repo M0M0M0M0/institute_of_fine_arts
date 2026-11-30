@@ -4,7 +4,7 @@ using InstituteOfFineArts.Web.ViewModels.Staff.Exhibitions;
 namespace InstituteOfFineArts.Web.Services.Interfaces;
 
 /// <summary>
-/// Exhibitions managed by Staff and Manager (M09, task BE2-09; F-M09-01, F-M09-02): create, search, details,
+/// Exhibitions managed by Staff (M09, task BE2-09; F-M09-01, F-M09-02): create, search, details,
 /// edit, delete (BR-42). Business rule violations throw BusinessException (with the form field when there is one);
 /// unknown ids throw NotFoundException.
 /// </summary>
@@ -21,7 +21,7 @@ public interface IExhibitionService
 
     /// <summary>Creates an exhibition; returns its id.</summary>
     /// <param name="form">Form data</param>
-    /// <param name="staffProfileId">staff_profile.id of the creator (STAFF or MANAGER account)</param>
+    /// <param name="staffProfileId">staff_profile.id of the creator (STAFF account)</param>
     Task<long> CreateAsync(ExhibitionFormVm form, long staffProfileId);
 
     /// <summary>Saves changes; dates are limited once artworks have been sent (see ExhibitionService).</summary>

@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore;
 namespace InstituteOfFineArts.Web.Services.Implementations;
 
 /// <summary>
-/// Read-only submission queries for staff (and later the manager): every query is AsNoTracking with a
+/// Read-only submission queries for staff and judges: every query is AsNoTracking with a
 /// projection into view models. Competition status always comes from CompetitionStatusResolver, so
 /// "CLOSED" is right even before the nightly status job has updated the stored value.
 /// </summary>

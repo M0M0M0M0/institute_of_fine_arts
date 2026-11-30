@@ -5,7 +5,7 @@ namespace InstituteOfFineArts.Web.ViewModels.Staff.Exhibitions;
 
 /// <summary>
 /// Filters of the exhibition list (F-M09-02): name, city, date range, status, page.
-/// Used by the Staff, Manager and Student exhibition lists.
+/// Used by the Staff, Teacher and Student exhibition lists.
 /// </summary>
 public class ExhibitionSearchVm
 {

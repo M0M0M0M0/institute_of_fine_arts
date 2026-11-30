@@ -226,6 +226,26 @@ public class ExhibitionServiceTests
         Assert.Equal(ExhibitionStatus.ONGOING, saved.Status);
     }
 
+    /// <summary>BR-52: a form opened before someone else's change is refused and nothing is saved.</summary>
+    [Fact]
+    public async Task Update_OutdatedForm_Refused()
+    {
+        using var db = CreateDb();
+        var e = Add(db, "Hanoi", 5, 10);
+        var service = Service(db);
+        var form = await service.GetForEditAsync(e.Id);
+        form.Name = "Mine";
+        var current = form.Version;
+
+        form.Version = "1";
+        await Assert.ThrowsAsync<ConcurrencyException>(() => service.UpdateAsync(e.Id, form));
+        Assert.Equal("Hanoi", (await db.Exhibitions.AsNoTracking().SingleAsync(x => x.Id == e.Id)).Name);
+
+        form.Version = current;
+        await service.UpdateAsync(e.Id, form);
+        Assert.Equal("Mine", (await db.Exhibitions.AsNoTracking().SingleAsync(x => x.Id == e.Id)).Name);
+    }
+
     /// <summary>Decision BE2-09: a finished exhibition with entries keeps its dates; other fields can still change.</summary>
     [Fact]
     public async Task Update_FinishedWithEntries_DatesLocked()

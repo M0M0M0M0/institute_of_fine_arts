@@ -114,7 +114,7 @@ public class ChartDataService : IChartDataService
     {
         var day = today ?? DateTimeHelper.Today;
 
-        // Revenue = sum of the sold prices of the SOLD entries (same rule as RPT-04 and the manager dashboard)
+        // Revenue = sum of the sold prices of the SOLD entries (same rule as RPT-04 and the staff dashboard)
         var rows = await _db.Exhibitions.AsNoTracking()
             .WhereStatus(status, day)
             .OrderBy(e => e.StartDate).ThenBy(e => e.Id)

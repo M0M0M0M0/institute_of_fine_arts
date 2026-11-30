@@ -13,7 +13,7 @@ namespace InstituteOfFineArts.Web.Areas.Staff.Controllers;
 /// Staff – exhibition management (M09, task BE2-09; F-M09-01, F-M09-02, screen SCR-29):
 /// GET /staff/exhibitions (list + search) · GET/POST /staff/exhibitions/new · GET /staff/exhibitions/{id}
 /// GET/POST /staff/exhibitions/{id}/edit · POST /staff/exhibitions/{id}/delete.
-/// The Manager area has the same pages (/manager/exhibitions) on the same service and shared views.
+/// The Teacher area shows the same exhibitions read only (/teacher/exhibitions) with the shared views.
 /// </summary>
 [Route("staff/exhibitions")]
 public class ExhibitionsController : StaffBaseController

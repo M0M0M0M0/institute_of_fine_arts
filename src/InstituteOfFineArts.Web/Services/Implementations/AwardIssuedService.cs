@@ -188,6 +188,7 @@ public class AwardIssuedService : IAwardIssuedService
         var form = new AwardIssuedFormVm
         {
             Id = issued.Id,
+            Version = RowVersion.Of(issued.RowVersion, issued.CreatedAt, issued.UpdatedAt),
             CompetitionId = issued.CompetitionAward.CompetitionId,
             CompetitionAwardId = issued.CompetitionAwardId,
             SubmissionId = issued.SubmissionId,
@@ -232,6 +233,7 @@ public class AwardIssuedService : IAwardIssuedService
             .FirstOrDefaultAsync(a => a.Id == id)
             ?? throw new NotFoundException($"Issued award {id} was not found.");
         var competition = issued.CompetitionAward.Competition;
+        RowVersion.EnsureUnchanged(form.Version, issued.RowVersion, issued.CreatedAt, issued.UpdatedAt);
 
         // The winner and the award come from the scores: only the date and the remarks can change
         if ((form.CompetitionAwardId is { } award && award != issued.CompetitionAwardId)

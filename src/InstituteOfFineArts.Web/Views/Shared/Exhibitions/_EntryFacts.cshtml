@@ -1,12 +1,11 @@
 @model InstituteOfFineArts.Web.ViewModels.Staff.ExhibitionEntries.EntryDetailsVm
 @*
-    Right side of the exhibition entry page (staff SCR-30/31, manager SCR-55): where the entry stands on the ladder
+    Right side of the exhibition entry page (staff SCR-30/31): where the entry stands on the ladder
     PENDING -> ACCEPTED -> SOLD -> PAID (REJECTED / WITHDRAWN / UNSOLD shown as side exits), then the recorded facts.
     The forms that move the entry live in the Staff view only. Created by FE1-08 / FE1-09 / FE2-10 from the markup of BE1-12 and BE2-13.
 *@
 @using InstituteOfFineArts.Web.Models.Enums
 @{
-    var area = ViewContext.RouteData.Values["area"]?.ToString()?.ToLowerInvariant() ?? "staff";
     // Position on the ladder: 0 pending, 1 accepted (or rejected), 2 sold (or unsold), 3 paid to student
     var position = Model.Status switch
     {
@@ -52,14 +51,7 @@
 <dl class="details">
     <dt>Exhibition</dt>
     <dd>
-        @if (area == "manager")
-        {
-            <text><a asp-controller="Exhibitions" asp-action="Details" asp-route-id="@Model.ExhibitionId">@Model.ExhibitionName</a>, @Model.City</text>
-        }
-        else
-        {
-            <text><a asp-action="Index" asp-route-exhibitionId="@Model.ExhibitionId">@Model.ExhibitionName</a>, @Model.City</text>
-        }
+        <a asp-action="Index" asp-route-exhibitionId="@Model.ExhibitionId">@Model.ExhibitionName</a>, @Model.City
         <div class="small text-muted num">@Model.StartDate.ToString("dd MMM yyyy") – @Model.EndDate.ToString("dd MMM yyyy") <partial name="~/Views/Shared/Exhibitions/_ExhibitionStatus.cshtml" model="Model.ExhibitionStatus" /></div>
     </dd>
     <dt>Asking price</dt>

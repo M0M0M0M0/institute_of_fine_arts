@@ -1,7 +1,7 @@
 namespace InstituteOfFineArts.Web.ViewModels.Common;
 
 /// <summary>
-/// One card of the "Needs attention" strip at the top of the Manager and Staff dashboards: a count of work waiting,
+/// One card of the "Needs attention" strip at the top of the Staff dashboard: a count of work waiting,
 /// linking straight to the list filtered on exactly those rows. Cards with a count of 0 are not shown.
 /// </summary>
 /// <param name="Count">How many rows wait</param>

@@ -202,6 +202,9 @@ public class EditPriceFormVm
     /// <summary>Entry id (from the route).</summary>
     public long Id { get; set; }
 
+    /// <summary>Version of the record the form was opened with (hidden field, BR-52); null = not checked here.</summary>
+    public string? Version { get; set; }
+
     /// <summary>Painting title (display only).</summary>
     public string? Title { get; set; }
 

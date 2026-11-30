@@ -127,6 +127,40 @@ public class ExhibitionEntryServiceTests : IDisposable
         _notifications.Verify(n => n.EntryReviewedAsync(id), Times.Once);
     }
 
+    /// <summary>BR-52: the price changed after staff opened the page → every action is refused; with the current version it works.</summary>
+    [Fact]
+    public async Task Actions_OutdatedPage_Refused()
+    {
+        var pending = Entry(EntryStatus.PENDING, "upcoming");
+        var accepted = Entry(EntryStatus.ACCEPTED);
+        var ended = Entry(EntryStatus.ACCEPTED, "finished");
+        var sold = Entry(EntryStatus.SOLD);
+        var opened = (await Service.GetDetailsAsync(pending)).Version;
+        var changed = await _data.Db.ExhibitionEntries.FindAsync(pending);
+        changed!.AskingPrice = 900m;
+        changed.UpdatedAt = DateTime.Now.AddMinutes(1);
+        changed.RowVersion = [0, 0, 0, 0, 0, 0, 0, 9];
+        await _data.Db.SaveChangesAsync();
+
+        foreach (var action in new Func<Task>[]
+                 {
+                     () => Service.AcceptAsync(pending, _data.StaffId, opened),
+                     () => Service.RejectAsync(pending, new RejectFormVm { Reason = "No" }, _data.StaffId, opened),
+                     () => Service.DeleteAsync(pending, "No", opened),
+                     () => Service.MarkSoldAsync(accepted, SoldForm(), _data.StaffId, "1"),
+                     () => Service.MarkUnsoldAsync(ended, _data.StaffId, "1"),
+                     () => Service.MarkPaidAsync(sold, new PaidFormVm { PaidAmount = 250m, PaidDate = Today }, _data.StaffId, "1"),
+                 })
+        {
+            var ex = await Assert.ThrowsAsync<ConcurrencyException>(action);
+            Assert.Equal(ConcurrencyException.DefaultMessage, ex.Message);
+        }
+        Assert.Equal(EntryStatus.PENDING, _data.Reload(pending)!.Status);
+
+        await Service.AcceptAsync(pending, _data.StaffId, (await Service.GetDetailsAsync(pending)).Version);
+        Assert.Equal(EntryStatus.ACCEPTED, _data.Reload(pending)!.Status);
+    }
+
     /// <summary>Accept only from PENDING.</summary>
     [Theory]
     [InlineData(EntryStatus.ACCEPTED)]

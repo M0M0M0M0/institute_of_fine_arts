@@ -40,7 +40,7 @@ public class Exhibition : BaseEntity
     /// <summary>SQL Server rowversion: a save based on an outdated copy fails instead of overwriting (review B2).</summary>
     public byte[]? RowVersion { get; set; }
 
-    /// <summary>Id of the staff profile that created the exhibition (staff or manager).</summary>
+    /// <summary>Id of the staff profile that created the exhibition (STAFF account).</summary>
     public long CreatedBy { get; set; }
 
     /// <summary>Staff member who created the exhibition.</summary>

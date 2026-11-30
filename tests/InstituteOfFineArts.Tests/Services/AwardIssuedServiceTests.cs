@@ -236,6 +236,29 @@ public class AwardIssuedServiceTests
         Assert.Equal(d.Entries["best2"].Id, saved.SubmissionId);
     }
 
+    /// <summary>BR-52: an edit form opened before someone else's change is refused; showing it again keeps its version.</summary>
+    [Fact]
+    public async Task Update_OutdatedForm_Refused()
+    {
+        var d = Seed();
+        using var db = d.Db;
+        var issued = Issue(db, d.First, d.Entries["best1"], Today.AddDays(-1), "Old");
+        var service = Service(db);
+        var form = await service.GetForEditAsync(issued.Id);
+        form.Remarks = "New";
+        var current = form.Version;
+
+        form.Version = "1";
+        await Assert.ThrowsAsync<ConcurrencyException>(() => service.UpdateAsync(issued.Id, form));
+        await service.FillOptionsAsync(form);
+        Assert.Equal("1", form.Version);
+        Assert.Equal("Old", (await db.AwardsIssued.AsNoTracking().SingleAsync()).Remarks);
+
+        form.Version = current;
+        await service.UpdateAsync(issued.Id, form);
+        Assert.Equal("New", (await db.AwardsIssued.AsNoTracking().SingleAsync()).Remarks);
+    }
+
     /// <summary>The competition of an issued award never changes: a competition id posted by the browser is ignored.</summary>
     [Fact]
     public async Task Update_PostedCompetitionIgnored()

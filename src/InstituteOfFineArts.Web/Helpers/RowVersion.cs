@@ -1,3 +1,5 @@
+using InstituteOfFineArts.Web.Exceptions;
+
 namespace InstituteOfFineArts.Web.Helpers;
 
 /// <summary>
@@ -31,4 +33,20 @@ public static class RowVersion
     public static bool Matches(string? clientValue, byte[]? version, DateTime createdAt, DateTime? updatedAt)
         => !string.IsNullOrWhiteSpace(clientValue)
            && string.Equals(clientValue.Trim(), Of(version, createdAt, updatedAt), StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Web forms (BR-52): refuses a form opened before someone else's change. null = the caller checked already
+    /// (the API compares the token itself).
+    /// </summary>
+    /// <param name="formValue">Token the page was opened with (hidden field)</param>
+    /// <param name="version">Current rowversion of the record</param>
+    /// <param name="createdAt">Creation time (fallback token)</param>
+    /// <param name="updatedAt">Last change time (fallback token)</param>
+    public static void EnsureUnchanged(string? formValue, byte[]? version, DateTime createdAt, DateTime? updatedAt)
+    {
+        if (formValue != null && !Matches(formValue, version, createdAt, updatedAt))
+        {
+            throw new ConcurrencyException();
+        }
+    }
 }

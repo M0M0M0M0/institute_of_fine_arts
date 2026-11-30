@@ -283,6 +283,24 @@ public class StudentExhibitionEntryServiceTests : IDisposable
         Assert.Equal(320.50m, _data.Reload(e.Id)!.AskingPrice);
     }
 
+    /// <summary>BR-52: the form carries the version it was opened with; an outdated one is refused.</summary>
+    [Fact]
+    public async Task UpdatePrice_OutdatedForm_Refused()
+    {
+        var e = _data.AddEntry(_data.AddPainting(_data.Student1, Rating.BEST), _data.Upcoming, EntryStatus.PENDING);
+        var form = await Service.GetForEditAsync(e.Id, _data.Student1);
+        form.AskingPrice = 320m;
+        var current = form.Version;
+
+        form.Version = "1";
+        await Assert.ThrowsAsync<ConcurrencyException>(() => Service.UpdatePriceAsync(e.Id, form, _data.Student1));
+        Assert.NotEqual(320m, _data.Reload(e.Id)!.AskingPrice);
+
+        form.Version = current;
+        await Service.UpdatePriceAsync(e.Id, form, _data.Student1);
+        Assert.Equal(320m, _data.Reload(e.Id)!.AskingPrice);
+    }
+
     /// <summary>BR-46: after review (ACCEPTED / REJECTED / SOLD) the student cannot change the price.</summary>
     [Theory]
     [InlineData(EntryStatus.ACCEPTED)]

@@ -12,7 +12,7 @@ namespace InstituteOfFineArts.Web.Controllers;
 /// Streams stored images (task BE1-04). Images live outside wwwroot, so every request passes here and
 /// the viewing rules (BR-20) are checked first:
 /// GET /files/submissions/{id}               – image shown in a page
-/// GET /files/submissions/{id}?download=true – original file with its name (staff, manager, owner)
+/// GET /files/submissions/{id}?download=true – original file with its name (staff, admin, judges after the deadline, owner)
 /// GET /files/submissions/{id}/thumb         – small version for lists and galleries
 /// GET /files/submission-images/{id}         – one picture of an entry (BR-18; + /thumb, ?download=true), same rules
 /// GET /files/competitions/{id}/cover        – competition cover (public)

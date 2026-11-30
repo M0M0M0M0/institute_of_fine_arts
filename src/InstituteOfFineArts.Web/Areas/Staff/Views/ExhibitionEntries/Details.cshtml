@@ -30,6 +30,7 @@
                 <summary class="btn btn-outline-danger"><i class="bi bi-trash" aria-hidden="true"></i>Delete</summary>
                 <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="mt-2 text-start"
                       data-confirm="Delete this entry? The student is told with your reason." data-confirm-ok="Delete">
+                    <input type="hidden" name="version" value="@Model.Version" />
                     <label for="delete-reason" class="form-label small">Reason (sent to the student)</label>
                     <textarea name="reason" id="delete-reason" class="form-control form-control-sm" rows="2" maxlength="300" required></textarea>
                     <button type="submit" class="btn btn-sm btn-danger mt-2">Delete entry</button>
@@ -56,6 +57,7 @@
                 {
                     <form asp-action="Accept" asp-route-id="@Model.Id" method="post" class="mb-3"
                           data-confirm="Accept this painting for the exhibition?" data-confirm-ok="Accept" data-confirm-tone="neutral">
+                        <input type="hidden" name="version" value="@Model.Version" />
                         <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i>Accept</button>
                     </form>
                 }
@@ -65,6 +67,7 @@
                 }
                 <form asp-action="Reject" asp-route-id="@Model.Id" method="post" novalidate
                       data-confirm="Reject this proposal?" data-confirm-ok="Reject">
+                    <input type="hidden" name="version" value="@Model.Version" />
                     <label asp-for="RejectForm.Reason" class="form-label"></label>
                     <textarea asp-for="RejectForm.Reason" class="form-control mb-1" rows="2"></textarea>
                     <span asp-validation-for="RejectForm.Reason" class="text-danger d-block"></span>
@@ -82,6 +85,7 @@
                 <h2 id="sale-heading">Record the sale</h2>
                 <form asp-action="Sold" asp-route-id="@Model.Id" method="post" novalidate
                       data-confirm="Mark this painting as sold?" data-confirm-ok="Mark as sold" data-confirm-tone="neutral">
+                    <input type="hidden" name="version" value="@Model.Version" />
                     <div class="row">
                         <div class="col-sm-6 mb-2">
                             <label asp-for="SoldForm.SoldPrice" class="form-label"></label>
@@ -124,6 +128,7 @@
                 <h2 id="unsold-heading">Not sold</h2>
                 <form asp-action="Unsold" asp-route-id="@Model.Id" method="post"
                       data-confirm="Mark this painting as unsold?" data-confirm-ok="Mark as unsold" data-confirm-tone="neutral">
+                    <input type="hidden" name="version" value="@Model.Version" />
                     <button type="submit" class="btn btn-outline-primary">Mark as unsold</button>
                 </form>
             </section>
@@ -136,6 +141,7 @@
                 <h2 id="pay-heading">Pay the student</h2>
                 <form asp-action="Paid" asp-route-id="@Model.Id" method="post" novalidate
                       data-confirm="Record the payment to the student?" data-confirm-ok="Record payment" data-confirm-tone="neutral">
+                    <input type="hidden" name="version" value="@Model.Version" />
                     <div class="row">
                         <div class="col-sm-6 mb-2">
                             <label asp-for="PaidForm.PaidAmount" class="form-label"></label>

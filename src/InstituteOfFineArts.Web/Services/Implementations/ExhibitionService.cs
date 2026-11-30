@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 namespace InstituteOfFineArts.Web.Services.Implementations;
 
 /// <summary>
-/// Exhibition management shared by the Staff and Manager areas (task BE2-09). The stored status column is
+/// Exhibition management for the Staff area, read only for Teacher (task BE2-09). The stored status column is
 /// refreshed on every save; screens always show the status calculated from the dates (CompetitionStatusResolver).
 /// </summary>
 /// <remarks>
@@ -189,6 +189,7 @@ public class ExhibitionService : IExhibitionService
         return new ExhibitionFormVm
         {
             Id = e.Id,
+            Version = RowVersion.Of(e.RowVersion, e.CreatedAt, e.UpdatedAt),
             Name = e.Name,
             Description = RichText.ToHtml(e.Description),
             Venue = e.Venue,
@@ -240,6 +241,8 @@ public class ExhibitionService : IExhibitionService
         {
             throw new BusinessException(CancelledMessage);
         }
+        // BR-52: changed by someone else since the form was opened
+        RowVersion.EnsureUnchanged(form.Version, e.RowVersion, e.CreatedAt, e.UpdatedAt);
         CheckText(form);
         var (start, end) = Dates(form);
         var datesChanged = start != e.StartDate || end != e.EndDate;

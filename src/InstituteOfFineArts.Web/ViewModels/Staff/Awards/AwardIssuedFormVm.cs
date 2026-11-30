@@ -33,6 +33,9 @@ public class AwardIssuedFormVm
     /// <summary>award_issued.id (0 when issuing a new award).</summary>
     public long Id { get; set; }
 
+    /// <summary>Version of the record the form was opened with (hidden field, BR-52); null = not checked here.</summary>
+    public string? Version { get; set; }
+
     /// <summary>Competition (fixed when editing: taken from the database, never from the form).</summary>
     [Required(ErrorMessage = CompetitionRequiredMessage)]
     [Display(Name = "Competition")]

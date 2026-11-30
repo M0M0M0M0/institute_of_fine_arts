@@ -33,7 +33,7 @@ public class ExhibitionConfiguration : IEntityTypeConfiguration<Exhibition>
         b.Property(x => x.CancelReason).HasMaxLength(500);
         b.Property(x => x.RowVersion).IsRowVersion();
 
-        // Creator (staff or manager)
+        // Creator (staff)
         b.HasOne(x => x.CreatedByStaff).WithMany()
             .HasForeignKey(x => x.CreatedBy).OnDelete(DeleteBehavior.Restrict);
     }

@@ -9,7 +9,7 @@
     var report = ReportCatalog.All.First(r => r.Code == "RPT-01");
     var filter = Model.Filter;
     var result = Model.Result;
-    // Submission details page of the user's area (staff or manager)
+    // Submission details page (the report is for staff only)
     var detailsBase = "/staff/submissions/";
     var ratingChoices = Enum.GetValues<Rating>().Select(r => (Value: r.ToString(), Text: r.ToString()))
         .Append((Value: Rpt01FilterVm.NotGraded, Text: "Not graded")).ToList();

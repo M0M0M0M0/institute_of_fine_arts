@@ -642,3 +642,761 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261119140912_RolesTeacherAndAuditHistory'
+)
+BEGIN
+    ALTER TABLE [account] DROP CONSTRAINT [CK_account_role];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261119140912_RolesTeacherAndAuditHistory'
+)
+BEGIN
+    DECLARE @var nvarchar(max);
+    SELECT @var = QUOTENAME([d].[name])
+    FROM [sys].[default_constraints] [d]
+    INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+    WHERE ([d].[parent_object_id] = OBJECT_ID(N'[audit_log]') AND [c].[name] = N'details');
+    IF @var IS NOT NULL EXEC(N'ALTER TABLE [audit_log] DROP CONSTRAINT ' + @var + ';');
+    ALTER TABLE [audit_log] ALTER COLUMN [details] nvarchar(1000) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261119140912_RolesTeacherAndAuditHistory'
+)
+BEGIN
+    ALTER TABLE [audit_log] ADD [category] varchar(20) NOT NULL DEFAULT 'OTHER';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261119140912_RolesTeacherAndAuditHistory'
+)
+BEGIN
+    EXEC(N'UPDATE audit_log SET category = ''LOGIN'' WHERE action IN (''LOGIN'', ''LOGIN_FAILED'', ''LOGOUT'');');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261119140912_RolesTeacherAndAuditHistory'
+)
+BEGIN
+    ALTER TABLE [audit_log] ADD [competition_id] bigint NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261119140912_RolesTeacherAndAuditHistory'
+)
+BEGIN
+    ALTER TABLE [audit_log] ADD [exhibition_id] bigint NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261119140912_RolesTeacherAndAuditHistory'
+)
+BEGIN
+    ALTER TABLE [audit_log] ADD [submission_id] bigint NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261119140912_RolesTeacherAndAuditHistory'
+)
+BEGIN
+    ALTER TABLE [audit_log] ADD [summary] nvarchar(300) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261119140912_RolesTeacherAndAuditHistory'
+)
+BEGIN
+    ALTER TABLE [audit_log] ADD [target_account_id] bigint NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261119140912_RolesTeacherAndAuditHistory'
+)
+BEGIN
+    CREATE INDEX [IX_audit_log_competition] ON [audit_log] ([competition_id], [created_at]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261119140912_RolesTeacherAndAuditHistory'
+)
+BEGIN
+    CREATE INDEX [IX_audit_log_exhibition] ON [audit_log] ([exhibition_id], [created_at]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261119140912_RolesTeacherAndAuditHistory'
+)
+BEGIN
+    CREATE INDEX [IX_audit_log_submission] ON [audit_log] ([submission_id], [created_at]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261119140912_RolesTeacherAndAuditHistory'
+)
+BEGIN
+    CREATE INDEX [IX_audit_log_target_account] ON [audit_log] ([target_account_id], [created_at]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261119140912_RolesTeacherAndAuditHistory'
+)
+BEGIN
+    EXEC(N'ALTER TABLE [audit_log] ADD CONSTRAINT [CK_audit_log_category] CHECK ([category] IN (''LOGIN'',''ACCOUNT'',''COMPETITION'',''SUBMISSION'',''GRADING'',''AWARD'',''EXHIBITION'',''SALE'',''OTHER''))');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261119140912_RolesTeacherAndAuditHistory'
+)
+BEGIN
+    UPDATE account SET role = 'STAFF' WHERE role = 'MANAGER';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261119140912_RolesTeacherAndAuditHistory'
+)
+BEGIN
+    EXEC(N'ALTER TABLE [account] ADD CONSTRAINT [CK_account_role] CHECK ([role] IN (''ADMIN'',''STAFF'',''TEACHER'',''STUDENT''))');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261119140912_RolesTeacherAndAuditHistory'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([migration_id], [product_version])
+    VALUES (N'20261119140912_RolesTeacherAndAuditHistory', N'10.0.14');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261120110116_JuryCriteriaImages'
+)
+BEGIN
+    ALTER TABLE [evaluation] ADD [total_score] decimal(9,4) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261120110116_JuryCriteriaImages'
+)
+BEGIN
+    CREATE TABLE [competition_judge] (
+        [id] bigint NOT NULL IDENTITY,
+        [competition_id] bigint NOT NULL,
+        [judge_id] bigint NOT NULL,
+        [is_chair] bit NOT NULL,
+        [created_at] datetime2(0) NOT NULL DEFAULT (SYSDATETIME()),
+        [updated_at] datetime2(0) NULL,
+        CONSTRAINT [pk_competition_judge] PRIMARY KEY ([id]),
+        CONSTRAINT [fk_competition_judge_competition_competition_id] FOREIGN KEY ([competition_id]) REFERENCES [competition] ([id]) ON DELETE CASCADE,
+        CONSTRAINT [fk_competition_judge_staff_profiles_judge_id] FOREIGN KEY ([judge_id]) REFERENCES [staff_profile] ([id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261120110116_JuryCriteriaImages'
+)
+BEGIN
+    CREATE TABLE [grading_criterion] (
+        [id] bigint NOT NULL IDENTITY,
+        [name] nvarchar(100) NOT NULL,
+        [description] nvarchar(500) NULL,
+        [active] bit NOT NULL DEFAULT CAST(1 AS bit),
+        [created_at] datetime2(0) NOT NULL DEFAULT (SYSDATETIME()),
+        [updated_at] datetime2(0) NULL,
+        CONSTRAINT [pk_grading_criterion] PRIMARY KEY ([id])
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261120110116_JuryCriteriaImages'
+)
+BEGIN
+    CREATE TABLE [judge_evaluation] (
+        [id] bigint NOT NULL IDENTITY,
+        [submission_id] bigint NOT NULL,
+        [judge_id] bigint NOT NULL,
+        [disqualified] bit NOT NULL,
+        [total_score] decimal(5,2) NULL,
+        [positive_points] nvarchar(max) NULL,
+        [negative_points] nvarchar(max) NULL,
+        [improvement_areas] nvarchar(max) NULL,
+        [evaluated_at] datetime2(0) NOT NULL DEFAULT (SYSDATETIME()),
+        [created_at] datetime2(0) NOT NULL DEFAULT (SYSDATETIME()),
+        [updated_at] datetime2(0) NULL,
+        CONSTRAINT [pk_judge_evaluation] PRIMARY KEY ([id]),
+        CONSTRAINT [CK_judge_evaluation_dq] CHECK ([disqualified] = 0 OR ([negative_points] IS NOT NULL AND [total_score] IS NULL)),
+        CONSTRAINT [CK_judge_evaluation_total] CHECK ([total_score] IS NULL OR ([total_score] >= 0 AND [total_score] <= 100)),
+        CONSTRAINT [fk_judge_evaluation_staff_profiles_judge_id] FOREIGN KEY ([judge_id]) REFERENCES [staff_profile] ([id]) ON DELETE NO ACTION,
+        CONSTRAINT [fk_judge_evaluation_submissions_submission_id] FOREIGN KEY ([submission_id]) REFERENCES [submission] ([id]) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261120110116_JuryCriteriaImages'
+)
+BEGIN
+    CREATE TABLE [rating_threshold] (
+        [id] bigint NOT NULL IDENTITY,
+        [rating] varchar(20) NOT NULL,
+        [min_score] decimal(5,2) NOT NULL,
+        [created_at] datetime2(0) NOT NULL DEFAULT (SYSDATETIME()),
+        [updated_at] datetime2(0) NULL,
+        CONSTRAINT [pk_rating_threshold] PRIMARY KEY ([id]),
+        CONSTRAINT [CK_rating_threshold_rating] CHECK ([rating] IN ('BEST','BETTER','GOOD','MODERATE')),
+        CONSTRAINT [CK_rating_threshold_score] CHECK ([min_score] >= 0 AND [min_score] <= 100)
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261120110116_JuryCriteriaImages'
+)
+BEGIN
+    CREATE TABLE [submission_image] (
+        [id] bigint NOT NULL IDENTITY,
+        [submission_id] bigint NOT NULL,
+        [image_path] varchar(500) NOT NULL,
+        [thumbnail_path] varchar(500) NULL,
+        [original_file_name] nvarchar(255) NOT NULL,
+        [file_size] bigint NOT NULL,
+        [content_type] varchar(20) NOT NULL,
+        [sort_order] int NOT NULL,
+        [is_cover] bit NOT NULL,
+        [created_at] datetime2(0) NOT NULL DEFAULT (SYSDATETIME()),
+        [updated_at] datetime2(0) NULL,
+        CONSTRAINT [pk_submission_image] PRIMARY KEY ([id]),
+        CONSTRAINT [CK_submission_image_type] CHECK ([content_type] IN ('image/jpeg','image/png','image/webp')),
+        CONSTRAINT [fk_submission_image_submission_submission_id] FOREIGN KEY ([submission_id]) REFERENCES [submission] ([id]) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261120110116_JuryCriteriaImages'
+)
+BEGIN
+    CREATE TABLE [competition_criterion] (
+        [id] bigint NOT NULL IDENTITY,
+        [competition_id] bigint NOT NULL,
+        [criterion_id] bigint NOT NULL,
+        [weight_percent] decimal(5,2) NOT NULL,
+        [sort_order] int NOT NULL,
+        [created_at] datetime2(0) NOT NULL DEFAULT (SYSDATETIME()),
+        [updated_at] datetime2(0) NULL,
+        CONSTRAINT [pk_competition_criterion] PRIMARY KEY ([id]),
+        CONSTRAINT [CK_competition_criterion_weight] CHECK ([weight_percent] > 0 AND [weight_percent] <= 100),
+        CONSTRAINT [fk_competition_criterion_competition_competition_id] FOREIGN KEY ([competition_id]) REFERENCES [competition] ([id]) ON DELETE CASCADE,
+        CONSTRAINT [fk_competition_criterion_grading_criteria_criterion_id] FOREIGN KEY ([criterion_id]) REFERENCES [grading_criterion] ([id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261120110116_JuryCriteriaImages'
+)
+BEGIN
+    CREATE TABLE [judge_score] (
+        [id] bigint NOT NULL IDENTITY,
+        [judge_evaluation_id] bigint NOT NULL,
+        [competition_criterion_id] bigint NOT NULL,
+        [score] decimal(5,2) NOT NULL,
+        [comment] nvarchar(1000) NULL,
+        [created_at] datetime2(0) NOT NULL DEFAULT (SYSDATETIME()),
+        [updated_at] datetime2(0) NULL,
+        CONSTRAINT [pk_judge_score] PRIMARY KEY ([id]),
+        CONSTRAINT [CK_judge_score_range] CHECK ([score] >= 0 AND [score] <= 100),
+        CONSTRAINT [fk_judge_score_competition_criterion_competition_criterion_id] FOREIGN KEY ([competition_criterion_id]) REFERENCES [competition_criterion] ([id]),
+        CONSTRAINT [fk_judge_score_judge_evaluation_judge_evaluation_id] FOREIGN KEY ([judge_evaluation_id]) REFERENCES [judge_evaluation] ([id]) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261120110116_JuryCriteriaImages'
+)
+BEGIN
+    CREATE INDEX [ix_competition_criterion_criterion_id] ON [competition_criterion] ([criterion_id]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261120110116_JuryCriteriaImages'
+)
+BEGIN
+    CREATE UNIQUE INDEX [UX_competition_criterion] ON [competition_criterion] ([competition_id], [criterion_id]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261120110116_JuryCriteriaImages'
+)
+BEGIN
+    CREATE INDEX [IX_competition_judge_judge] ON [competition_judge] ([judge_id]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261120110116_JuryCriteriaImages'
+)
+BEGIN
+    CREATE UNIQUE INDEX [UX_competition_judge] ON [competition_judge] ([competition_id], [judge_id]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261120110116_JuryCriteriaImages'
+)
+BEGIN
+    CREATE UNIQUE INDEX [UX_grading_criterion_name] ON [grading_criterion] ([name]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261120110116_JuryCriteriaImages'
+)
+BEGIN
+    CREATE INDEX [IX_judge_evaluation_judge] ON [judge_evaluation] ([judge_id]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261120110116_JuryCriteriaImages'
+)
+BEGIN
+    CREATE UNIQUE INDEX [UX_judge_evaluation] ON [judge_evaluation] ([submission_id], [judge_id]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261120110116_JuryCriteriaImages'
+)
+BEGIN
+    CREATE INDEX [ix_judge_score_competition_criterion_id] ON [judge_score] ([competition_criterion_id]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261120110116_JuryCriteriaImages'
+)
+BEGIN
+    CREATE UNIQUE INDEX [UX_judge_score] ON [judge_score] ([judge_evaluation_id], [competition_criterion_id]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261120110116_JuryCriteriaImages'
+)
+BEGIN
+    CREATE UNIQUE INDEX [UX_rating_threshold_rating] ON [rating_threshold] ([rating]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261120110116_JuryCriteriaImages'
+)
+BEGIN
+    CREATE INDEX [IX_submission_image_order] ON [submission_image] ([submission_id], [sort_order]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261120110116_JuryCriteriaImages'
+)
+BEGIN
+
+    INSERT INTO submission_image (submission_id, image_path, thumbnail_path, original_file_name, file_size, content_type, sort_order, is_cover, created_at)
+    SELECT s.id, s.image_path, s.thumbnail_path, s.original_file_name, s.file_size,
+           CASE LOWER(RIGHT(s.image_path, 5)) WHEN '.webp' THEN 'image/webp'
+                ELSE CASE LOWER(RIGHT(s.image_path, 4)) WHEN '.png' THEN 'image/png' ELSE 'image/jpeg' END END,
+           0, 1, SYSDATETIME()
+    FROM submission s
+    WHERE NOT EXISTS (SELECT 1 FROM submission_image i WHERE i.submission_id = s.id);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261120110116_JuryCriteriaImages'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([migration_id], [product_version])
+    VALUES (N'20261120110116_JuryCriteriaImages', N'10.0.14');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261124033936_CompetitionTimeline'
+)
+BEGIN
+    CREATE TABLE [competition_milestone] (
+        [id] bigint NOT NULL IDENTITY,
+        [competition_id] bigint NOT NULL,
+        [date] date NOT NULL,
+        [title] nvarchar(100) NOT NULL,
+        [content] nvarchar(1000) NULL,
+        [sort_order] int NOT NULL,
+        [created_at] datetime2(0) NOT NULL DEFAULT (SYSDATETIME()),
+        [updated_at] datetime2(0) NULL,
+        CONSTRAINT [pk_competition_milestone] PRIMARY KEY ([id]),
+        CONSTRAINT [fk_competition_milestone_competition_competition_id] FOREIGN KEY ([competition_id]) REFERENCES [competition] ([id]) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261124033936_CompetitionTimeline'
+)
+BEGIN
+    CREATE INDEX [IX_competition_milestone_date] ON [competition_milestone] ([competition_id], [date], [sort_order]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261124033936_CompetitionTimeline'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([migration_id], [product_version])
+    VALUES (N'20261124033936_CompetitionTimeline', N'10.0.14');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261125111626_RichTextFields'
+)
+BEGIN
+    DECLARE @var1 nvarchar(max);
+    SELECT @var1 = QUOTENAME([d].[name])
+    FROM [sys].[default_constraints] [d]
+    INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+    WHERE ([d].[parent_object_id] = OBJECT_ID(N'[submission]') AND [c].[name] = N'text_content');
+    IF @var1 IS NOT NULL EXEC(N'ALTER TABLE [submission] DROP CONSTRAINT ' + @var1 + ';');
+    ALTER TABLE [submission] ALTER COLUMN [text_content] nvarchar(max) NOT NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261125111626_RichTextFields'
+)
+BEGIN
+    DECLARE @var2 nvarchar(max);
+    SELECT @var2 = QUOTENAME([d].[name])
+    FROM [sys].[default_constraints] [d]
+    INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+    WHERE ([d].[parent_object_id] = OBJECT_ID(N'[submission]') AND [c].[name] = N'description');
+    IF @var2 IS NOT NULL EXEC(N'ALTER TABLE [submission] DROP CONSTRAINT ' + @var2 + ';');
+    ALTER TABLE [submission] ALTER COLUMN [description] nvarchar(max) NOT NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261125111626_RichTextFields'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([migration_id], [product_version])
+    VALUES (N'20261125111626_RichTextFields', N'10.0.14');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261126024853_DeviceTokens'
+)
+BEGIN
+    CREATE TABLE [device_token] (
+        [id] bigint NOT NULL IDENTITY,
+        [account_id] bigint NOT NULL,
+        [token] varchar(512) NOT NULL,
+        [platform] varchar(20) NOT NULL,
+        [last_seen_at] datetime2(0) NOT NULL,
+        [created_at] datetime2(0) NOT NULL DEFAULT (SYSDATETIME()),
+        [updated_at] datetime2(0) NULL,
+        CONSTRAINT [pk_device_token] PRIMARY KEY ([id]),
+        CONSTRAINT [fk_device_token_account_account_id] FOREIGN KEY ([account_id]) REFERENCES [account] ([id]) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261126024853_DeviceTokens'
+)
+BEGIN
+    CREATE INDEX [IX_device_token_account] ON [device_token] ([account_id]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261126024853_DeviceTokens'
+)
+BEGIN
+    CREATE UNIQUE INDEX [UX_device_token_token] ON [device_token] ([token]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261126024853_DeviceTokens'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([migration_id], [product_version])
+    VALUES (N'20261126024853_DeviceTokens', N'10.0.14');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261126034853_SessionSecurity'
+)
+BEGIN
+    ALTER TABLE [account] ADD [security_stamp] varchar(36) NOT NULL DEFAULT (LOWER(REPLACE(CONVERT(varchar(36), NEWID()), '-', '')));
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261126034853_SessionSecurity'
+)
+BEGIN
+    CREATE INDEX [IX_audit_log_username_action] ON [audit_log] ([username], [action], [created_at]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261126034853_SessionSecurity'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([migration_id], [product_version])
+    VALUES (N'20261126034853_SessionSecurity', N'10.0.14');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261129121712_AwardMinScore'
+)
+BEGIN
+    ALTER TABLE [competition_award] ADD [min_score] decimal(5,2) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261129121712_AwardMinScore'
+)
+BEGIN
+    EXEC(N'ALTER TABLE [competition_award] ADD CONSTRAINT [CK_competition_award_min_score] CHECK ([min_score] IS NULL OR ([min_score] >= 0 AND [min_score] <= 100))');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261129121712_AwardMinScore'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([migration_id], [product_version])
+    VALUES (N'20261129121712_AwardMinScore', N'10.0.14');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261129121932_PostPublishCorrections'
+)
+BEGIN
+    ALTER TABLE [submission] ADD [disqualified_at] datetime2(0) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261129121932_PostPublishCorrections'
+)
+BEGIN
+    ALTER TABLE [submission] ADD [disqualified_reason] nvarchar(1000) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261129121932_PostPublishCorrections'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([migration_id], [product_version])
+    VALUES (N'20261129121932_PostPublishCorrections', N'10.0.14');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261129152415_ExhibitionLifecycleAndRowVersion'
+)
+BEGIN
+    DROP INDEX [UX_entry_active_submission] ON [exhibition_entry];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261129152415_ExhibitionLifecycleAndRowVersion'
+)
+BEGIN
+    ALTER TABLE [exhibition_entry] DROP CONSTRAINT [CK_entry_reject];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261129152415_ExhibitionLifecycleAndRowVersion'
+)
+BEGIN
+    ALTER TABLE [exhibition_entry] DROP CONSTRAINT [CK_entry_status];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261129152415_ExhibitionLifecycleAndRowVersion'
+)
+BEGIN
+    ALTER TABLE [exhibition] DROP CONSTRAINT [CK_exhibition_status];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261129152415_ExhibitionLifecycleAndRowVersion'
+)
+BEGIN
+    ALTER TABLE [judge_evaluation] ADD [row_version] rowversion NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261129152415_ExhibitionLifecycleAndRowVersion'
+)
+BEGIN
+    ALTER TABLE [exhibition_entry] ADD [row_version] rowversion NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261129152415_ExhibitionLifecycleAndRowVersion'
+)
+BEGIN
+    ALTER TABLE [exhibition] ADD [cancel_reason] nvarchar(500) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261129152415_ExhibitionLifecycleAndRowVersion'
+)
+BEGIN
+    ALTER TABLE [exhibition] ADD [cancelled_at] datetime2(0) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261129152415_ExhibitionLifecycleAndRowVersion'
+)
+BEGIN
+    ALTER TABLE [exhibition] ADD [row_version] rowversion NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261129152415_ExhibitionLifecycleAndRowVersion'
+)
+BEGIN
+    ALTER TABLE [award_issued] ADD [row_version] rowversion NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261129152415_ExhibitionLifecycleAndRowVersion'
+)
+BEGIN
+    CREATE UNIQUE INDEX [UX_entry_submission_exhibition] ON [exhibition_entry] ([submission_id], [exhibition_id]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261129152415_ExhibitionLifecycleAndRowVersion'
+)
+BEGIN
+    EXEC(N'ALTER TABLE [exhibition_entry] ADD CONSTRAINT [CK_entry_reject] CHECK ([status] NOT IN (''REJECTED'',''WITHDRAWN'') OR [reject_reason] IS NOT NULL)');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261129152415_ExhibitionLifecycleAndRowVersion'
+)
+BEGIN
+    EXEC(N'ALTER TABLE [exhibition_entry] ADD CONSTRAINT [CK_entry_status] CHECK ([status] IN (''PENDING'',''ACCEPTED'',''REJECTED'',''SOLD'',''UNSOLD'',''WITHDRAWN''))');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261129152415_ExhibitionLifecycleAndRowVersion'
+)
+BEGIN
+    EXEC(N'ALTER TABLE [exhibition] ADD CONSTRAINT [CK_exhibition_cancel] CHECK (([status] = ''CANCELLED'' AND [cancelled_at] IS NOT NULL AND [cancel_reason] IS NOT NULL) OR ([status] <> ''CANCELLED'' AND [cancelled_at] IS NULL))');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261129152415_ExhibitionLifecycleAndRowVersion'
+)
+BEGIN
+    EXEC(N'ALTER TABLE [exhibition] ADD CONSTRAINT [CK_exhibition_status] CHECK ([status] IN (''UPCOMING'',''ONGOING'',''FINISHED'',''CANCELLED''))');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261129152415_ExhibitionLifecycleAndRowVersion'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([migration_id], [product_version])
+    VALUES (N'20261129152415_ExhibitionLifecycleAndRowVersion', N'10.0.14');
+END;
+
+COMMIT;
+GO
+

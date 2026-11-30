@@ -35,7 +35,8 @@ namespace InstituteOfFineArts.Web.Data.Migrations
                 defaultValue: "OTHER");
 
             // Rows written before this migration: the sign-in rows are the only ones we can classify
-            migrationBuilder.Sql("UPDATE audit_log SET category = 'LOGIN' WHERE action IN ('LOGIN', 'LOGIN_FAILED', 'LOGOUT');");
+            // EXEC: in the idempotent script the new column does not exist yet when SQL Server compiles this batch
+            migrationBuilder.Sql("EXEC(N'UPDATE audit_log SET category = ''LOGIN'' WHERE action IN (''LOGIN'', ''LOGIN_FAILED'', ''LOGOUT'');');");
 
             migrationBuilder.AddColumn<long>(
                 name: "competition_id",

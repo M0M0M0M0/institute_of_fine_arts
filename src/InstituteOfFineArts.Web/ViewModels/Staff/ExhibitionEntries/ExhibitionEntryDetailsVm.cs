@@ -12,6 +12,9 @@ public class EntryDetailsVm
     /// <summary>Entry id.</summary>
     public long Id { get; set; }
 
+    /// <summary>Version of the entry shown on the page, sent back by every action form (BR-52).</summary>
+    public string Version { get; set; } = string.Empty;
+
     /// <summary>Submission id.</summary>
     public long SubmissionId { get; set; }
 

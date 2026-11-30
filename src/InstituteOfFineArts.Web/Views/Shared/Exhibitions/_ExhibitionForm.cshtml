@@ -1,6 +1,6 @@
 @model InstituteOfFineArts.Web.ViewModels.Staff.Exhibitions.ExhibitionFormVm
 @*
-    Create / edit form of an exhibition, shared by the Staff and Manager areas (SCR-29, SCR-56).
+    Create / edit form of an exhibition in the Staff area (SCR-29).
     Posts to the current action (new or {id}/edit) of the current area. Dates are read-only for a finished exhibition
     with artworks (still posted, so the server can check they did not change).
     Created by BE2-09; styled by FE2-07 (form sheet, hint notes, pill actions).
@@ -10,6 +10,10 @@
 }
 
 <form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@(isEdit ? Model.Id.ToString() : null)" method="post" novalidate class="form-sheet">
+    @if (isEdit)
+    {
+        <input type="hidden" asp-for="Version" />
+    }
     <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
 
     @if (Model.DatesLocked)

@@ -3,7 +3,7 @@ using InstituteOfFineArts.Web.Models.Enums;
 namespace InstituteOfFineArts.Web.ViewModels.Staff.Exhibitions;
 
 /// <summary>
-/// Exhibition details page for Staff and Manager (F-M09-01): information, status and entry counts by status.
+/// Exhibition details page for Staff and Teacher (F-M09-01): information, status and entry counts by status.
 /// </summary>
 public class ExhibitionDetailsVm
 {
@@ -46,7 +46,7 @@ public class ExhibitionDetailsVm
     /// <summary>A cancelled exhibition is kept as it was (history of the withdrawn proposals).</summary>
     public bool CanEdit => Status != ExhibitionStatus.CANCELLED;
 
-    /// <summary>Name of the staff member / manager who created it.</summary>
+    /// <summary>Name of the staff member who created it.</summary>
     public string CreatedByName { get; set; } = string.Empty;
 
     /// <summary>When it was created.</summary>

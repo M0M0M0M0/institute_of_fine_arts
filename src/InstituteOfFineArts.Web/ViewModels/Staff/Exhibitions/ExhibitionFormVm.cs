@@ -4,7 +4,7 @@ using InstituteOfFineArts.Web.Validation;
 namespace InstituteOfFineArts.Web.ViewModels.Staff.Exhibitions;
 
 /// <summary>
-/// Create / edit form of an exhibition (F-M09-01), used by both Staff and Manager.
+/// Create / edit form of an exhibition (F-M09-01), Staff area.
 /// The status is never entered: it follows the dates (BR-42).
 /// </summary>
 public class ExhibitionFormVm : IValidatableObject
@@ -14,6 +14,9 @@ public class ExhibitionFormVm : IValidatableObject
 
     /// <summary>Exhibition id (0 when creating).</summary>
     public long Id { get; set; }
+
+    /// <summary>Version of the record the form was opened with (hidden field, BR-52); null = not checked here.</summary>
+    public string? Version { get; set; }
 
     /// <summary>Exhibition name.</summary>
     [Required(ErrorMessage = "Please enter the exhibition name")]

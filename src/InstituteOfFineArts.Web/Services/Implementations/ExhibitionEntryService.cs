@@ -251,6 +251,7 @@ public class ExhibitionEntryService : IExhibitionEntryService
             .Select(e => new EntryDetailsVm
             {
                 Id = e.Id,
+                Version = RowVersion.Of(e.RowVersion, e.CreatedAt, e.UpdatedAt),
                 SubmissionId = e.SubmissionId,
                 Title = e.Submission.Title,
                 CompetitionTitle = e.Submission.Competition.Title,
@@ -314,12 +315,15 @@ public class ExhibitionEntryService : IExhibitionEntryService
     }
 
     /// <inheritdoc />
-    public async Task AcceptAsync(long id, long staffProfileId)
+    public async Task AcceptAsync(long id, long staffProfileId, string? version = null)
     {
         // Lock the painting first (BR-43): another acceptance of it waits, then sees this one
         await using var transaction = await SubmissionWriteLock.BeginAsync(_db, await SubmissionIdAsync(id));
         var entry = await FindAsync(id);
         EnsureStatus(entry, EntryStatus.PENDING, NotPendingMessage);
+
+        // BR-52: the student may have changed the price since the page was opened
+        RowVersion.EnsureUnchanged(version, entry.RowVersion, entry.CreatedAt, entry.UpdatedAt);
 
         // BR-42: paintings are only sent to exhibitions that have not started (and are not cancelled)
         ExhibitionEntryRules.EnsureUpcoming(entry.Exhibition, AcceptStartedMessage);
@@ -341,10 +345,12 @@ public class ExhibitionEntryService : IExhibitionEntryService
     }
 
     /// <inheritdoc />
-    public async Task RejectAsync(long id, RejectFormVm form, long staffProfileId)
+    public async Task RejectAsync(long id, RejectFormVm form, long staffProfileId, string? version = null)
     {
         var entry = await FindAsync(id);
         EnsureStatus(entry, EntryStatus.PENDING, NotPendingMessage);
+
+        RowVersion.EnsureUnchanged(version, entry.RowVersion, entry.CreatedAt, entry.UpdatedAt);
 
         // The reason is required (CK_entry_reject) and shown to the student
         var reason = ExhibitionEntryRules.Clean(form.Reason)
@@ -365,7 +371,7 @@ public class ExhibitionEntryService : IExhibitionEntryService
     }
 
     /// <inheritdoc />
-    public async Task MarkSoldAsync(long id, SoldFormVm form, long staffProfileId)
+    public async Task MarkSoldAsync(long id, SoldFormVm form, long staffProfileId, string? version = null)
     {
         await using var transaction = await SubmissionWriteLock.BeginAsync(_db, await SubmissionIdAsync(id));
         var entry = await FindAsync(id);
@@ -376,6 +382,7 @@ public class ExhibitionEntryService : IExhibitionEntryService
         {
             throw new BusinessException(SellNotAcceptedMessage);
         }
+        RowVersion.EnsureUnchanged(version, entry.RowVersion, entry.CreatedAt, entry.UpdatedAt);
 
         // The painting can only be sold at the exhibition, i.e. once it has started
         var today = DateTimeHelper.Today;
@@ -486,10 +493,11 @@ public class ExhibitionEntryService : IExhibitionEntryService
             .ToListAsync();
 
     /// <inheritdoc />
-    public async Task MarkUnsoldAsync(long id, long staffProfileId)
+    public async Task MarkUnsoldAsync(long id, long staffProfileId, string? version = null)
     {
         var entry = await FindAsync(id);
         EnsureStatus(entry, EntryStatus.ACCEPTED, UnsoldNotAcceptedMessage);
+        RowVersion.EnsureUnchanged(version, entry.RowVersion, entry.CreatedAt, entry.UpdatedAt);
 
         // Same rule as StatusSyncService: an accepted painting is unsold only once the exhibition has finished
         if (CompetitionStatusResolver.Resolve(entry.Exhibition) != ExhibitionStatus.FINISHED)
@@ -532,7 +540,7 @@ public class ExhibitionEntryService : IExhibitionEntryService
     }
 
     /// <inheritdoc />
-    public async Task MarkPaidAsync(long id, PaidFormVm form, long staffProfileId)
+    public async Task MarkPaidAsync(long id, PaidFormVm form, long staffProfileId, string? version = null)
     {
         var entry = await FindAsync(id);
 
@@ -542,6 +550,7 @@ public class ExhibitionEntryService : IExhibitionEntryService
         {
             throw new BusinessException(AlreadyPaidMessage);
         }
+        RowVersion.EnsureUnchanged(version, entry.RowVersion, entry.CreatedAt, entry.UpdatedAt);
 
         // BR-45: the whole sale price goes to the student
         var amount = ExhibitionEntryRules.CheckAmount(form.PaidAmount, nameof(PaidFormVm.PaidAmount),
@@ -578,13 +587,14 @@ public class ExhibitionEntryService : IExhibitionEntryService
     }
 
     /// <inheritdoc />
-    public async Task<long> DeleteAsync(long id, string? reason)
+    public async Task<long> DeleteAsync(long id, string? reason, string? version = null)
     {
         var entry = await FindAsync(id);
         if (!CanDelete(entry.Status, CompetitionStatusResolver.Resolve(entry.Exhibition)))
         {
             throw new BusinessException(DeleteBlockedMessage);
         }
+        RowVersion.EnsureUnchanged(version, entry.RowVersion, entry.CreatedAt, entry.UpdatedAt);
 
         // Review B14: the student whose painting is taken out is told why
         var text = CheckReason(reason);

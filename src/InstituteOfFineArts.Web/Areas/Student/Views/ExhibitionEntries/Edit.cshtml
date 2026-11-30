@@ -24,6 +24,7 @@
 <partial name="_Alerts" />
 
 <form asp-action="Edit" asp-route-id="@Model.Id" method="post" novalidate class="form-sheet">
+    <input type="hidden" asp-for="Version" />
     <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
     <div class="mb-4">
         <label asp-for="AskingPrice" class="form-label"></label>

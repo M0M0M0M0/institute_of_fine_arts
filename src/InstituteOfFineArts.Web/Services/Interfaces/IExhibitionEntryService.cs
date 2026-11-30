@@ -36,30 +36,35 @@ public interface IExhibitionEntryService
     /// <summary>PENDING → ACCEPTED while the exhibition is UPCOMING.</summary>
     /// <param name="id">Entry id</param>
     /// <param name="staffProfileId">staff_profile.id of the reviewer</param>
-    Task AcceptAsync(long id, long staffProfileId);
+    /// <param name="version">Version of the entry on the page the action came from (BR-52; null = not checked here)</param>
+    Task AcceptAsync(long id, long staffProfileId, string? version = null);
 
     /// <summary>PENDING → REJECTED with a reason.</summary>
     /// <param name="id">Entry id</param>
     /// <param name="form">Reason</param>
     /// <param name="staffProfileId">staff_profile.id of the reviewer</param>
-    Task RejectAsync(long id, RejectFormVm form, long staffProfileId);
+    /// <param name="version">Version of the entry on the page the action came from (BR-52; null = not checked here)</param>
+    Task RejectAsync(long id, RejectFormVm form, long staffProfileId, string? version = null);
 
     /// <summary>ACCEPTED → SOLD with sold price, sale date and customer (BR-44).</summary>
     /// <param name="id">Entry id</param>
     /// <param name="form">Sale data</param>
     /// <param name="staffProfileId">staff_profile.id of the staff member recording the sale</param>
-    Task MarkSoldAsync(long id, SoldFormVm form, long staffProfileId);
+    /// <param name="version">Version of the entry on the page the action came from (BR-52; null = not checked here)</param>
+    Task MarkSoldAsync(long id, SoldFormVm form, long staffProfileId, string? version = null);
 
     /// <summary>ACCEPTED → UNSOLD after the exhibition has finished.</summary>
     /// <param name="id">Entry id</param>
     /// <param name="staffProfileId">staff_profile.id of the staff member</param>
-    Task MarkUnsoldAsync(long id, long staffProfileId);
+    /// <param name="version">Version of the entry on the page the action came from (BR-52; null = not checked here)</param>
+    Task MarkUnsoldAsync(long id, long staffProfileId, string? version = null);
 
     /// <summary>Records the payment of the full sale price to the student (BR-45); the entry must be SOLD.</summary>
     /// <param name="id">Entry id</param>
     /// <param name="form">Amount and date</param>
     /// <param name="staffProfileId">staff_profile.id of the staff member recording the payment</param>
-    Task MarkPaidAsync(long id, PaidFormVm form, long staffProfileId);
+    /// <param name="version">Version of the entry on the page the action came from (BR-52; null = not checked here)</param>
+    Task MarkPaidAsync(long id, PaidFormVm form, long staffProfileId, string? version = null);
 
     /// <summary>
     /// Deletes an entry that is not SOLD/UNSOLD while its exhibition has not started. A reason is required and sent to
@@ -67,8 +72,9 @@ public interface IExhibitionEntryService
     /// </summary>
     /// <param name="id">Entry id</param>
     /// <param name="reason">Why (required, at most 300 characters)</param>
+    /// <param name="version">Version of the entry on the page the action came from (BR-52; null = not checked here)</param>
     /// <returns>Id of the exhibition the entry belonged to</returns>
-    Task<long> DeleteAsync(long id, string? reason);
+    Task<long> DeleteAsync(long id, string? reason, string? version = null);
 
     /// <summary>
     /// Administrator only (review B14, decided 29/11/2026): voids a sale that has not been paid to the student yet

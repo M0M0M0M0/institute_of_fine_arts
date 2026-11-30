@@ -123,67 +123,73 @@ public class ExhibitionEntriesController : StaffBaseController
 
     /// <summary>Accepts a pending proposal (PENDING → ACCEPTED).</summary>
     /// <param name="id">Entry id</param>
+    /// <param name="version">Version of the entry on the page (hidden field, BR-52)</param>
     [HttpPost("{id:long}/accept")]
-    public Task<IActionResult> Accept(long id)
-        => RunAsync(id, () => _entries.AcceptAsync(id, User.GetProfileId()), "The proposal has been accepted.");
+    public Task<IActionResult> Accept(long id, [FromForm] string? version)
+        => RunAsync(id, () => _entries.AcceptAsync(id, User.GetProfileId(), version), "The proposal has been accepted.");
 
     /// <summary>Rejects a pending proposal with a reason (PENDING → REJECTED).</summary>
     /// <param name="id">Entry id</param>
     /// <param name="form">Reason (fields named RejectForm.*)</param>
+    /// <param name="version">Version of the entry on the page (hidden field, BR-52)</param>
     [HttpPost("{id:long}/reject")]
-    public async Task<IActionResult> Reject(long id, [Bind(Prefix = nameof(EntryDetailsVm.RejectForm))] RejectFormVm form)
+    public async Task<IActionResult> Reject(long id, [Bind(Prefix = nameof(EntryDetailsVm.RejectForm))] RejectFormVm form, [FromForm] string? version)
     {
         if (!ModelState.IsValid)
         {
             return await DetailsAgainAsync(id, vm => vm.RejectForm = form);
         }
-        return await RunAsync(id, () => _entries.RejectAsync(id, form, User.GetProfileId()), "The proposal has been rejected.",
+        return await RunAsync(id, () => _entries.RejectAsync(id, form, User.GetProfileId(), version), "The proposal has been rejected.",
             nameof(EntryDetailsVm.RejectForm), vm => vm.RejectForm = form);
     }
 
     /// <summary>Records the sale (ACCEPTED → SOLD).</summary>
     /// <param name="id">Entry id</param>
     /// <param name="form">Sold price, sale date, customer (fields named SoldForm.*)</param>
+    /// <param name="version">Version of the entry on the page (hidden field, BR-52)</param>
     [HttpPost("{id:long}/sold")]
-    public async Task<IActionResult> Sold(long id, [Bind(Prefix = nameof(EntryDetailsVm.SoldForm))] SoldFormVm form)
+    public async Task<IActionResult> Sold(long id, [Bind(Prefix = nameof(EntryDetailsVm.SoldForm))] SoldFormVm form, [FromForm] string? version)
     {
         if (!ModelState.IsValid)
         {
             return await DetailsAgainAsync(id, vm => vm.SoldForm = form);
         }
-        return await RunAsync(id, () => _entries.MarkSoldAsync(id, form, User.GetProfileId()), "The sale has been recorded.",
+        return await RunAsync(id, () => _entries.MarkSoldAsync(id, form, User.GetProfileId(), version), "The sale has been recorded.",
             nameof(EntryDetailsVm.SoldForm), vm => vm.SoldForm = form);
     }
 
     /// <summary>Marks an accepted painting as unsold after the exhibition (ACCEPTED → UNSOLD).</summary>
     /// <param name="id">Entry id</param>
+    /// <param name="version">Version of the entry on the page (hidden field, BR-52)</param>
     [HttpPost("{id:long}/unsold")]
-    public Task<IActionResult> Unsold(long id)
-        => RunAsync(id, () => _entries.MarkUnsoldAsync(id, User.GetProfileId()), "The painting has been marked as unsold.");
+    public Task<IActionResult> Unsold(long id, [FromForm] string? version)
+        => RunAsync(id, () => _entries.MarkUnsoldAsync(id, User.GetProfileId(), version), "The painting has been marked as unsold.");
 
     /// <summary>Records the payment of the sale money to the student.</summary>
     /// <param name="id">Entry id</param>
     /// <param name="form">Amount and payment date (fields named PaidForm.*)</param>
+    /// <param name="version">Version of the entry on the page (hidden field, BR-52)</param>
     [HttpPost("{id:long}/paid")]
-    public async Task<IActionResult> Paid(long id, [Bind(Prefix = nameof(EntryDetailsVm.PaidForm))] PaidFormVm form)
+    public async Task<IActionResult> Paid(long id, [Bind(Prefix = nameof(EntryDetailsVm.PaidForm))] PaidFormVm form, [FromForm] string? version)
     {
         if (!ModelState.IsValid)
         {
             return await DetailsAgainAsync(id, vm => vm.PaidForm = form);
         }
-        return await RunAsync(id, () => _entries.MarkPaidAsync(id, form, User.GetProfileId()), "The payment to the student has been recorded.",
+        return await RunAsync(id, () => _entries.MarkPaidAsync(id, form, User.GetProfileId(), version), "The payment to the student has been recorded.",
             nameof(EntryDetailsVm.PaidForm), vm => vm.PaidForm = form);
     }
 
     /// <summary>Deletes an entry before its exhibition starts (reason sent to the student), then goes back to the exhibition's entries.</summary>
     /// <param name="id">Entry id</param>
     /// <param name="reason">Why (required)</param>
+    /// <param name="version">Version of the entry on the page (hidden field, BR-52)</param>
     [HttpPost("{id:long}/delete")]
-    public async Task<IActionResult> Delete(long id, [FromForm] string? reason)
+    public async Task<IActionResult> Delete(long id, [FromForm] string? reason, [FromForm] string? version)
     {
         try
         {
-            var exhibitionId = await _entries.DeleteAsync(id, reason);
+            var exhibitionId = await _entries.DeleteAsync(id, reason, version);
             TempData["Success"] = "The entry has been deleted.";
             return RedirectToAction(nameof(Index), new { exhibitionId });
         }

@@ -186,6 +186,7 @@ public class StudentExhibitionEntryService : IStudentExhibitionEntryService
         return new EditPriceFormVm
         {
             Id = entry.Id,
+            Version = RowVersion.Of(entry.RowVersion, entry.CreatedAt, entry.UpdatedAt),
             Title = entry.Submission.Title,
             ExhibitionName = entry.Exhibition.Name,
             AskingPrice = entry.AskingPrice,
@@ -197,6 +198,7 @@ public class StudentExhibitionEntryService : IStudentExhibitionEntryService
     {
         // Owner + still PENDING at the moment of the request (BR-46), price > 0 (BR-41)
         var entry = await FindPendingAsync(id, studentProfileId);
+        RowVersion.EnsureUnchanged(form.Version, entry.RowVersion, entry.CreatedAt, entry.UpdatedAt);
         var price = ExhibitionEntryRules.CheckAmount(form.AskingPrice, nameof(EditPriceFormVm.AskingPrice),
             ExhibitionEntryRules.PriceRequiredMessage, ExhibitionEntryRules.PriceMessage);
 
