@@ -1,17 +1,48 @@
-# fine_arts_mobile
+# fine_arts_mobile – app Flutter của Institute of Fine Arts
 
-A new Flutter project.
+App cho **khách, học viên, giáo viên (giám khảo), nhân viên (Staff)**, dùng API `/api/...` của chính web app
+(`src/InstituteOfFineArts.Web`). Quản trị viên (Admin) dùng web. App không có luật nghiệp vụ riêng: mọi thao tác ghi đi qua API.
 
-## Getting Started
+Thiết kế và danh sách màn hình: [`docs/plan/05_Thiet_ke_lai_Mobile.md`](../docs/plan/05_Thiet_ke_lai_Mobile.md) ·
+API: [`docs/plan/02`](../docs/plan/02_Kien_truc_Cong_nghe_CSDL.md) mục 8 · chức năng: F-M22-01.
 
-This project is a starting point for a Flutter application.
+## Chạy
 
-A few resources to get you started if this is your first Flutter project:
+1. Chạy web app trước (xem README ở thư mục gốc) – API ở `http://localhost:5000`.
+2. Trong thư mục `mobile/`:
+   ```powershell
+   flutter pub get
+   ```
+   ```powershell
+   flutter run -d chrome
+   ```
+   Máy Android thật hoặc máy khác: trỏ tới địa chỉ LAN của máy chạy web app.
+   ```powershell
+   flutter run --dart-define=API_BASE_URL=http://<ip-máy-chạy-web>:5000
+   ```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Đăng nhập bằng tài khoản demo trong README ở thư mục gốc.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Kiểm tra
+
+```powershell
+flutter analyze
+```
+```powershell
+flutter test
+```
+
+## Cấu trúc
+
+| Thư mục | Nội dung |
+|---|---|
+| `lib/app` | Theme, router (go_router), khung điều hướng theo vai trò |
+| `lib/core` | Gọi API (dio + JWT), lưu token, định dạng, rich text, push |
+| `lib/features` | Màn hình theo chức năng: guest, home, competitions, gallery, submissions, grading, awarding, exhibitions, notifications, account… |
+| `lib/shared` | Widget dùng chung |
+| `test` | Widget test và unit test |
+
+## Push (tùy chọn)
+
+Push dùng Firebase Cloud Messaging, **tắt** khi chưa cấu hình (không cần để chạy và demo). Cần `android/app/google-services.json`
+trên máy build và file key service account ở server (`Push:ServiceAccountPath`). Hai file này **không bao giờ** đưa lên Git.

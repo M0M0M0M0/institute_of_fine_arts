@@ -2,10 +2,10 @@
 
 | File / thư mục | Nội dung | Khi nào có |
 |---|---|---|
-| `01_schema.sql` | Script tạo bảng, xuất từ EF Core migration: `dotnet ef migrations script --idempotent -o database/01_schema.sql --project src/InstituteOfFineArts.Web` | Day 5–6, xuất lại lần cuối Day 26 |
-| `02_seed_data.sql` | Dữ liệu mẫu, xuất từ SSMS (*Generate Scripts → Types of data to script: Data only*) | Day 26 |
+| `01_schema.sql` | Script tạo bảng, xuất từ EF Core migration: `dotnet ef migrations script --idempotent -o database/01_schema.sql --project src/InstituteOfFineArts.Web` | Đã xuất đủ 11 migration (23 bảng, 30/11/2026); xuất lại mỗi khi có migration mới và lần cuối Day 26 |
+| `02_seed_data.sql` | Dữ liệu mẫu, xuất từ SSMS (*Generate Scripts → Types of data to script: Data only*) | Day 26 (chưa có) |
 | `backups/` | File `.bak` (không đưa lên Git) – bản cuối `IFA_DB.bak` cho vào ZIP nộp | Hằng ngày / Day 26 |
-| `seed-images/` | ~30 ảnh mẫu (JPG/PNG/WebP, 800–1600px, ≤ 1MB) + `CREDITS.txt` ghi nguồn; `DbSeeder` chép vào `uploads/` | QA (task QA-01), Day 5–6 |
+| `seed-images/` | ~30 ảnh mẫu (JPG/PNG/WebP, 800–1600px, ≤ 1MB) + `CREDITS.txt` ghi nguồn; `DbSeeder` chép vào `uploads/`. `nga/`: ~1.500 tranh lưu trữ (tải bằng script, xem README trong đó) | QA (task QA-01), Day 5–6 |
 
 > CSDL do **EF Core Migrations** quản lý (`src/InstituteOfFineArts.Web/Data/Migrations/`). Thư mục này chỉ để nộp bài và backup – không sửa tay CSDL.
 

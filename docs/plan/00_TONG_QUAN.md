@@ -1,7 +1,7 @@
 # KẾ HOẠCH DỰ ÁN – INSTITUTE OF FINE ARTS (Học viện Mỹ thuật)
 
 > eProject Semester 3 · 4 tuần (28 ngày) · chức năng xong trong ~2,5 tuần · Nhóm 5 người
-> Đây là file tổng quan, nên **đọc file này trước**, rồi mới đến 4 file chi tiết bên dưới.
+> Đây là file tổng quan, nên **đọc file này trước**, rồi mới đến 5 file chi tiết bên dưới.
 >
 > **Cập nhật 30/10/2026:** theo yêu cầu của giảng viên, dự án chuyển từ Java/Spring Boot sang **.NET (ASP.NET Core MVC)**. Toàn bộ kế hoạch, khung project và tài liệu đã được cập nhật theo.
 
@@ -11,10 +11,11 @@
 
 | File | Nội dung | Ai đọc kỹ nhất |
 |---|---|---|
-| [01_Phan_tich_nghiep_vu_BA.md](01_Phan_tich_nghiep_vu_BA.md) | Phân tích nghiệp vụ: phạm vi, ma trận phân quyền, **danh sách chức năng F-Mxx-yy**, **quy tắc nghiệp vụ BR-xx**, use case, user story, báo cáo RPT-01..07, màn hình SCR-01..56, giả định & câu hỏi DOUBT, bảng truy vết 35 yêu cầu đề bài | Cả nhóm (BE1, BE2 đọc toàn bộ) |
-| [02_Kien_truc_Cong_nghe_CSDL.md](02_Kien_truc_Cong_nghe_CSDL.md) | Lý do chọn công nghệ, tech stack, công nghệ optional (free), kiến trúc, xử lý File I/O, cấu trúc solution, **thiết kế CSDL 11 bảng**, bảo mật, bảng URL, quy ước code, setup môi trường, seed & backup | BE1, BE2, FE1, FE2 |
+| [01_Phan_tich_nghiep_vu_BA.md](01_Phan_tich_nghiep_vu_BA.md) | Phân tích nghiệp vụ: phạm vi, ma trận phân quyền, **danh sách chức năng F-Mxx-yy**, **quy tắc nghiệp vụ BR-xx**, use case, user story, báo cáo RPT-01..07, màn hình SCR-01..62, giả định & câu hỏi DOUBT, bảng truy vết 35 yêu cầu đề bài | Cả nhóm (BE1, BE2 đọc toàn bộ) |
+| [02_Kien_truc_Cong_nghe_CSDL.md](02_Kien_truc_Cong_nghe_CSDL.md) | Lý do chọn công nghệ, tech stack, công nghệ optional (free), kiến trúc, xử lý File I/O, cấu trúc solution, **thiết kế CSDL 23 bảng**, bảo mật, bảng URL, quy ước code, setup môi trường, seed & backup | BE1, BE2, FE1, FE2 |
 | [03_Ke_hoach_Tien_do_Phan_cong.md](03_Ke_hoach_Tien_do_Phan_cong.md) | Quy trình các giai đoạn, Scrum-lite 4 sprint, **lịch theo ngày Day 1–28**, Gantt, phân công từng người, mốc, 2 lần STATUS, rủi ro, Git cho người mới, checklist ngày nộp | Cả nhóm |
-| [04_Kiem_thu_Tai_lieu_Nop_bai.md](04_Kiem_thu_Tai_lieu_Nop_bai.md) | Chiến lược test, hướng dẫn tester mới, **97 test case**, dữ liệu mẫu, Unit Testing / Final Check List, kế hoạch 13 tài liệu bắt buộc, gợi ý Algorithms, đóng gói ZIP, kịch bản demo | QA (và cả nhóm phần tài liệu được giao) |
+| [04_Kiem_thu_Tai_lieu_Nop_bai.md](04_Kiem_thu_Tai_lieu_Nop_bai.md) | Chiến lược test, hướng dẫn tester mới, **105 test case**, dữ liệu mẫu, Unit Testing / Final Check List, kế hoạch 13 tài liệu bắt buộc, gợi ý Algorithms, đóng gói ZIP, kịch bản demo | QA (và cả nhóm phần tài liệu được giao) |
+| [05_Thiet_ke_lai_Mobile.md](05_Thiet_ke_lai_Mobile.md) | Thiết kế app mobile Flutter: vai trò, màn hình, hệ thiết kế, API bổ sung (giá trị cộng thêm, M22) | BE1, FE1 |
 
 ---
 
@@ -38,7 +39,7 @@
 | Backend | ASP.NET Core MVC (.NET 10, C#), Cookie Authentication + BCrypt, DataAnnotations validation |
 | Giao diện | Razor View (`.cshtml`) + Bootstrap 5.3 + JavaScript (jQuery Validation có sẵn) |
 | CSDL | SQL Server (Developer/Express) + SSMS, tên DB **`IFA_DB`**, truy cập bằng **Entity Framework Core**, tạo bảng bằng **EF Core Migrations** |
-| Upload ảnh | `System.IO` (File I/O – `FileStream`): lưu vào `uploads/submissions/{competitionId}/{guid}.jpg`; DB chỉ lưu đường dẫn |
+| Upload ảnh | `System.IO` (File I/O – `FileStream`): lưu vào `uploads/submissions/{competitionId}/{guid}.{jpg/png/webp}`; DB chỉ lưu đường dẫn |
 | Build & chạy | `dotnet build` / `dotnet run`, hoặc F5 trong Visual Studio Community |
 
 **Công nghệ optional, 100% miễn phí** (chi tiết ở mục 3 của file 02):
@@ -56,13 +57,13 @@ Phần BA (file 01) là **nguồn chuẩn cho quy tắc nghiệp vụ**. Nếu c
 | Chủ đề | Quyết định |
 |---|---|
 | Vai trò | `ADMIN`, `STAFF` (vận hành, gồm phần "Manager" của đề bài; không chấm), `TEACHER` (giám khảo), `STUDENT` (+ `GUEST` chưa đăng nhập). Người làm cả vận hành và chấm dùng 2 tài khoản; mọi thao tác ghi nhật ký (cập nhật 11/2026) |
-| Thực thể / bảng | Account, StaffProfile, StudentProfile, Competition, CompetitionAward, Submission, Evaluation (kết quả của bài), AwardIssued, Exhibition, ExhibitionEntry, Customer + (11/2026) SubmissionImage, CompetitionJudge, GradingCriterion, CompetitionCriterion, JudgeEvaluation, JudgeScore, RatingThreshold, AuditLog |
-| Trạng thái cuộc thi | `UPCOMING` → `ONGOING` → `CLOSED` được tính theo ngày (hạn nộp là 23:59:59 của endDate). Trạng thái `GRADED` chỉ có khi Staff bấm **công bố kết quả** và mọi bài đã được **cả ban giám khảo** chấm |
+| Thực thể / bảng | Account, StaffProfile, StudentProfile, Competition, CompetitionAward, Submission, Evaluation (kết quả của bài), AwardIssued, Exhibition, ExhibitionEntry, Customer + (11/2026) SubmissionImage, CompetitionJudge, GradingCriterion, CompetitionCriterion, JudgeEvaluation, JudgeScore, RatingThreshold, CompetitionMilestone, Notification, DeviceToken, PasswordResetToken, AuditLog (23 bảng) |
+| Trạng thái cuộc thi | `UPCOMING` → `ONGOING` → `CLOSED` được tính theo ngày (hạn nộp là 23:59:59 của endDate). Trạng thái `GRADED` chỉ có khi Staff bấm **công bố kết quả** và mọi bài đã được **cả ban giám khảo** chấm; Admin có thể mở lại kết quả (về `CLOSED`, có lý do) |
 | Nộp bài | Mỗi học viên **1 bài/1 cuộc thi**, **1–5 ảnh** của cùng tác phẩm, **JPG/PNG/WebP** (kiểm tra đuôi file, MIME, magic bytes, giải mã), **tối đa 10 MB/ảnh**. Chỉ được nộp, sửa, xóa khi cuộc thi đang `ONGOING`; quá hạn thì server từ chối |
 | Chấm bài | Chỉ **TEACHER trong ban giám khảo** của cuộc thi, chỉ khi `CLOSED`; điểm 0–100 từng **tiêu chí có trọng số** (tổng 100%) + nhận xét; điểm bài = trung bình ban; giám khảo không thấy điểm nhau trước khi công bố. Teacher chỉ thấy bài sau hạn nộp |
 | Xếp loại | `BEST`, `BETTER`, `GOOD`, `MODERATE`, `NORMAL` suy ra từ điểm theo **ngưỡng** Admin đặt (mặc định 90/80/65/50); `DISQUALIFIED` khi giám khảo loại bài. Học viên thấy bảng điểm đầy đủ sau `GRADED` |
 | Trao giải | **Tự động khi công bố**, theo xếp hạng điểm (không cần BEST); đồng điểm đồng giải, nhận đủ giá trị; mỗi học viên tối đa 1 giải/cuộc thi. Staff chỉ thu hồi khi có vi phạm |
-| Tranh triển lãm | Chỉ nhận bài `BEST`/`BETTER` của cuộc thi đã `GRADED`. Trạng thái: `PENDING` (học viên đề xuất giá `asking_price`) → `ACCEPTED`/`REJECTED` (Staff duyệt; nếu Staff tự tạo thì vào thẳng `ACCEPTED`) → `SOLD`/`UNSOLD`. Khi SOLD phải có giá bán, ngày bán và khách mua. Trả học viên 100% tiền bán, ghi vào `paid_to_student`, `paid_amount`, `paid_date` |
+| Tranh triển lãm | Chỉ nhận bài `BEST`/`BETTER` của cuộc thi đã `GRADED`. Trạng thái: `PENDING` (học viên đề xuất giá `asking_price`) → `ACCEPTED`/`REJECTED` (Staff duyệt; nếu Staff tự tạo thì vào thẳng `ACCEPTED`) → `SOLD`/`UNSOLD`; `WITHDRAWN` khi triển lãm hủy, tranh được duyệt ở nơi trùng thời gian hoặc đã bán ở nơi khác. Triển lãm: `UPCOMING`/`ONGOING`/`FINISHED`, hoặc `CANCELLED` khi Staff hủy. Khi SOLD phải có giá bán, ngày bán và khách mua. Trả học viên 100% tiền bán, ghi vào `paid_to_student`, `paid_amount`, `paid_date` |
 | Ngôn ngữ | **Giao diện, thông báo, dữ liệu mẫu và comment trong code: tiếng Anh** (team nước ngoài chấm). Tiền tệ **USD**. Tên người mẫu tiếng Việt không dấu. Tiếng Việt là tính năng phụ (M19). Tài liệu hiện viết tiếng Việt, dịch sang tiếng Anh khi chốt |
 | Tài khoản | Chỉ Admin tạo tài khoản. Tài khoản đã có dữ liệu thì **khóa** (`active = 0`), không xóa hẳn |
 | Dữ liệu mẫu | Theo **file 04 mục 4**: 16 tài khoản, 7 cuộc thi, 27 bài nộp, 2 triển lãm/8 tranh, 3 khách mua. Bảng seed ở file 02 chỉ là bản tối thiểu |
@@ -91,7 +92,7 @@ Chi tiết từng task: `docs/Phan_cong_task.xlsx`. Ai viết tài liệu nào: 
 |---|---|---|
 | **Sprint 1 (Day 1–5)**<br>Phân tích & nền tảng | Day 1 kickoff → Day 2 BA, chốt CRS → Day 2–3 email **DOUBT:** nếu cần → Day 3 ERD + tầng dữ liệu → Day 4: tài khoản mẫu, layout, khung Area → Day 5 xong **đăng nhập/phân quyền** + dữ liệu mẫu | **MS1 – Day 5** (tag v0.1) |
 | **Sprint 2 (Day 6–11)**<br>Tài khoản, cuộc thi, nộp bài | BE1: File I/O, cuộc thi & giải thưởng, **nộp bài**; BE2: quản lý nhân viên & học viên, danh sách bài nộp; QA kiểm thử vòng 1. **Day 7 gửi STATUS #1** | **MS3 – Day 11** (v0.2) |
-| **Sprint 3 (Day 12–17)**<br>Chấm bài, giải, triển lãm | BE1: chấm bài → trao giải & công bố (**Day 15 chạy trọn luồng cuộc thi → nộp → chấm → trao giải**) → đề xuất & bán tranh; BE2: triển lãm, khách mua, kết quả học viên, trang chủ, báo cáo, Manager; QA kiểm thử vòng 2 | **MS5 – Day 17: đủ chức năng** (v0.9) |
+| **Sprint 3 (Day 12–17)**<br>Chấm bài, giải, triển lãm | BE1: chấm bài → trao giải & công bố (**Day 15 chạy trọn luồng cuộc thi → nộp → chấm → trao giải**) → đề xuất & bán tranh; BE2: triển lãm, khách mua, kết quả học viên, trang chủ, báo cáo, tổng quan; QA kiểm thử vòng 2 | **MS5 – Day 17: đủ chức năng** (v0.9) |
 | **Review & thay đổi (Day 18–23)** | **Day 18 review toàn hệ thống** → ghi danh sách thay đổi → Day 19–23 sửa theo góp ý + kiểm thử vòng 3; tùy chọn (M12+) chỉ khi đã sửa xong | **MS5b – Day 18** |
 | **Phát hành (Day 24–28)** | **Day 24 code freeze 18:00** (v1.0-rc) → **Day 25 STATUS #2** → Day 26 cài thử máy sạch, ghép tài liệu, backup DB bản cuối → Day 27 Final Check List, đóng gói → **Day 28 nộp PROJECT SUBMISSION (chỉ 1 lần)** | v1.0 |
 

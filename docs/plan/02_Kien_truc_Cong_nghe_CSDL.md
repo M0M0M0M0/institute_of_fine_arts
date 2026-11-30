@@ -105,12 +105,22 @@
     <PackageReference Include="SkiaSharp" Version="4.154.0" />
     <!-- Ghi log ra file -->
     <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
+    <!-- Đăng nhập app mobile bằng JWT -->
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.14" />
+    <!-- Lọc HTML của rich text (BR-50) -->
+    <PackageReference Include="HtmlSanitizer" Version="11.0.26" />
+    <!-- Xuất Excel / PDF (M14) -->
+    <PackageReference Include="ClosedXML" Version="0.105.1" />
+    <PackageReference Include="QuestPDF" Version="2026.9.1" />
+    <!-- E-mail và push thông báo (M12) – tùy chọn khi chạy -->
+    <PackageReference Include="MailKit" Version="4.18.2" />
+    <PackageReference Include="FirebaseAdmin" Version="3.7.1" />
     <!-- Nâng gói phụ của SqlClient lên bản đã vá lỗ hổng (bản mặc định 9.0.11 bị cảnh báo NU1903) -->
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
   </ItemGroup>
 </Project>
 ```
-> Phiên bản trên là bản đã cài trong khung project (30/10/2026). File `global.json` cố định .NET SDK 10.0.401 (cho phép bản vá mới hơn) để 4 máy build giống nhau.
+> Phiên bản trên là bản đang dùng (30/11/2026). File `global.json` cố định .NET SDK 10.0.401 (cho phép bản vá mới hơn) để 4 máy build giống nhau.
 
 ---
 
@@ -129,10 +139,10 @@ Mức độ khó: ⭐ dễ · ⭐⭐ trung bình · ⭐⭐⭐ khó. Khuyến ngh
 | **QuestPDF** (Community License – miễn phí cho cá nhân/dự án học tập) | Xuất báo cáo PDF | Báo cáo đẹp | ⭐⭐ | **Tùy chọn** |
 | **MailKit** (MIT) + **Mailtrap** (sandbox) | Email thông báo (M12) | Điểm cộng | ⭐⭐ | **Tùy chọn** |
 | **FluentValidation** | Validate phức tạp | DataAnnotations đã đủ cho dự án | ⭐⭐ | **Bỏ qua** |
-| **AutoMapper** | Map Entity ↔ ViewModel | Bản mới đã đổi giấy phép; viết hàm map tay dễ hiểu hơn | ⭐⭐ | **Bỏ qua** – viết map tay trong `Mappers/` |
+| **AutoMapper** | Map Entity ↔ ViewModel | Bản mới đã đổi giấy phép; viết hàm map tay dễ hiểu hơn | ⭐⭐ | **Bỏ qua** – map tay trong service (`Select(...)`) |
 | **ASP.NET Core Identity** | Quản lý người dùng | Xem mục 1.4 | ⭐⭐⭐ | **Bỏ qua** |
 | Repository pattern riêng | Bọc DbContext | `DbContext` đã là Unit of Work + Repository | ⭐⭐ | **Bỏ qua** – Service dùng `AppDbContext` trực tiếp |
-| Swagger / Web API | Tài liệu REST API | App render server-side, gần như không có API | ⭐ | **Bỏ qua** |
+| Swagger | Tài liệu REST API | API (`/api/...`) chỉ phục vụ app mobile của nhóm, liệt kê ở mục 8 | ⭐ | **Bỏ qua** |
 | **Docker** (`docker-compose.yml`) | Chạy SQL Server 2022 trong container | Thành viên không cài SQL Server vẫn có CSDL giống hệt nhau bằng 1 lệnh; ứng dụng web vẫn chạy ngoài Docker | ⭐ | **Tùy chọn** – dùng khi máy không cài SQL Server (hướng dẫn trong README) |
 
 ### 3.2. Thư viện frontend (đặt trong `wwwroot/lib/`)
@@ -180,7 +190,7 @@ flowchart TB
         FS["FileStorageService<br/>(System.IO – File I/O)"]
         DBC["AppDbContext<br/>(EF Core)"]
         E["Entity / Enum"]
-        BG["StatusSyncBackgroundService<br/>(cập nhật trạng thái theo ngày)"]
+        BG["Job nền: StatusSync (trạng thái theo ngày),<br/>DeadlineReminder (nhắc hạn nộp),<br/>NotificationDelivery (e-mail, push)"]
     end
 
     DB[("SQL Server<br/>IFA_DB")]
@@ -198,7 +208,8 @@ flowchart TB
 **Quy tắc phụ thuộc (bắt buộc):**
 | Lớp | Được gọi | KHÔNG được |
 |---|---|---|
-| Controller | Service, ViewModel, Mapper | Truy cập `AppDbContext` trực tiếp; chứa luật nghiệp vụ; đưa Entity thẳng ra form (dùng ViewModel) |
+| Controller (web) | Service, ViewModel | Truy cập `AppDbContext` trực tiếp; chứa luật nghiệp vụ; đưa Entity thẳng ra form (dùng ViewModel) |
+| Controller API (`Controllers/Api`) | Service; `AppDbContext` **chỉ để đọc** dữ liệu ra DTO | Ghi dữ liệu bằng `AppDbContext` (mọi thao tác ghi nghiệp vụ đi qua Service, cùng luật với web) |
 | Service | `AppDbContext`, `IFileStorageService`, Service khác | Biết về `HttpContext`, `ViewBag`, `TempData` |
 | `AppDbContext` / Entity | – | Chứa luật nghiệp vụ |
 
@@ -217,20 +228,22 @@ sequenceDiagram
     participant DB as SQL Server (EF Core)
     participant Disk as uploads/
 
-    St->>Auth: POST /student/submissions (multipart, anti-forgery token)
+    St->>Auth: POST /student/submissions/new (multipart, anti-forgery token)
     Auth->>Auth: Kiểm tra cookie đăng nhập + vai trò STUDENT + token
     Auth->>C: chuyển tiếp request
-    C->>C: ModelState.IsValid (SubmissionFormVm: Title, TextType, TextContent, Description, ImageFile)
+    C->>C: ModelState.IsValid (SubmissionFormVm: Title, TextType, TextContent, Description, 1–5 ảnh, ảnh đại diện)
     C->>S: CreateAsync(form, currentStudentId)
     S->>DB: Lấy Competition; kiểm tra start_date ≤ now ≤ end_date 23:59:59 (BR-13)
-    S->>DB: Kiểm tra học viên chưa nộp cuộc thi này (BR-15)
+    S->>DB: Kiểm tra học viên đang STUDYING (BR-04a) và chưa nộp cuộc thi này (BR-15)
+    loop từng ảnh (1–5)
     S->>FS: SaveSubmissionImageAsync(file, competitionId)
-    FS->>FS: Kiểm tra đuôi/MIME/magic bytes/kích thước
-    FS->>Disk: Ghi file {Guid}.jpg + thumbnail (FileStream)
-    FS-->>S: StoredFile(relativePath, thumbPath, size)
-    S->>DB: SaveChangesAsync() – INSERT submission
+    FS->>FS: Kiểm tra đuôi/MIME/magic bytes/giải mã/kích thước
+    FS->>Disk: Ghi file {Guid}.{jpg|png|webp} + thumbnail .jpg (FileStream)
+    FS-->>S: StoredImage(relativePath, thumbPath, size)
+    end
+    S->>DB: SaveChangesAsync() – INSERT submission + submission_image
     alt Lỗi lưu CSDL
-        S->>FS: Delete(relativePath) – dọn file mồ côi
+        S->>FS: Delete – dọn mọi file vừa ghi
     end
     S-->>C: Id bài mới
     C-->>St: RedirectToAction("Details") + TempData "Submission created successfully"
@@ -262,13 +275,13 @@ src/InstituteOfFineArts.Web/uploads/       ← Upload:RootPath (cấu hình tron
 | Nhiều ảnh (BR-18) | Mỗi ảnh một dòng `submission_image` (thứ tự, ảnh đại diện); ảnh đại diện được chép sang các cột ảnh của `submission` để danh sách, gallery, báo cáo vẫn dùng 1 ảnh |
 | Sửa ảnh | Ghi các file mới → `SaveChangesAsync()` thành công → mới xóa file của ảnh bị bỏ (`File.Delete`). Nếu lưu CSDL lỗi (hoặc một ảnh bị từ chối) → xóa các file mới đã ghi |
 | Xóa bài | Xóa bản ghi → sau khi lưu thành công xóa mọi file gốc + thumbnail của bài |
-| Tải xuống / hiển thị | Ảnh **không** đặt trong `wwwroot`. Truy cập qua `FilesController` `GET /files/submissions/{id}` (ảnh đại diện), `GET /files/submission-images/{imageId}` (từng ảnh) và `/thumb` → kiểm tra quyền → mở `FileStream`, content-type theo đuôi file; `?download=true` thì trả kèm tên file. API mobile: `/api/submissions/{id}/image`, `/api/submissions/{id}/images/{imageId}` |
-| Quyền xem ảnh (BR-20) | Guest/Student khác: chỉ ảnh bài **BEST hoặc đạt giải của cuộc thi đã GRADED**. Student: ảnh của mình. Staff: tất cả. **Teacher: chỉ cuộc thi mình là giám khảo, khi đã qua hạn nộp** (`SubmissionImagePolicy`) |
+| Tải xuống / hiển thị | Ảnh **không** đặt trong `wwwroot`. Truy cập qua `FilesController` `GET /files/submissions/{id}` (ảnh đại diện), `GET /files/submission-images/{imageId}` (từng ảnh) và `/thumb` → kiểm tra quyền → mở `FileStream`, content-type theo đuôi file; `?download=true` thì trả kèm tên file. API mobile: `/api/submissions/{id}/image`, `/api/submission-images/{imageId}` |
+| Quyền xem ảnh (BR-20) | Guest/Student khác: chỉ ảnh bài **BEST hoặc đạt giải của cuộc thi đã GRADED**. Student: ảnh của mình. Staff, Admin: tất cả (Admin chỉ đọc, có ghi nhật ký). **Teacher: chỉ cuộc thi mình là giám khảo, khi đã qua hạn nộp** (`SubmissionImagePolicy`) |
 | Chống path traversal | Đường dẫn luôn tạo từ dữ liệu trong DB, không nhận path từ URL; kiểm tra `Path.GetFullPath(target).StartsWith(rootFullPath)` |
 | Khởi động | `Directory.CreateDirectory(root)` khi ứng dụng chạy |
 | Backup | Thư mục `uploads/` được nén cùng file `.bak` hằng ngày (mục 11.2) |
 
-**Snippet minh họa (có comment theo quy ước):**
+**Snippet minh họa (rút gọn từ `FileStorageService`, có comment theo quy ước):**
 ```csharp
 /// <summary>
 /// Lưu một ảnh (JPG/PNG/WebP) của bài dự thi xuống đĩa bằng File I/O.
@@ -276,7 +289,7 @@ src/InstituteOfFineArts.Web/uploads/       ← Upload:RootPath (cấu hình tron
 /// <param name="file">File người dùng tải lên</param>
 /// <param name="competitionId">Id cuộc thi – dùng làm thư mục con</param>
 /// <returns>Thông tin file đã lưu (đường dẫn tương đối, kích thước)</returns>
-public async Task<StoredFile> SaveSubmissionImageAsync(IFormFile file, long competitionId)
+public async Task<StoredImage> SaveSubmissionImageAsync(IFormFile file, long competitionId)
 {
     // 1. Kiểm tra file hợp lệ: đuôi, MIME, magic bytes, giải mã, kích thước (≤ 10 MB)
     var check = await ImageValidator.ValidateAsync(file, _options.MaxFileSizeBytes);
@@ -288,7 +301,7 @@ public async Task<StoredFile> SaveSubmissionImageAsync(IFormFile file, long comp
 
     // 3. Đảm bảo đường dẫn đích vẫn nằm trong thư mục gốc uploads/
     if (!target.StartsWith(_rootPath, StringComparison.OrdinalIgnoreCase))
-        throw new FileStorageException("Invalid file path");
+        throw new InvalidOperationException("Invalid file path");
 
     // 4. Tạo thư mục nếu chưa có rồi ghi file xuống đĩa bằng FileStream
     Directory.CreateDirectory(dir);
@@ -297,28 +310,29 @@ public async Task<StoredFile> SaveSubmissionImageAsync(IFormFile file, long comp
         await file.CopyToAsync(stream);
     }
 
-    // 5. Tạo thumbnail phục vụ trang danh sách
-    var thumbPath = await _thumbnailService.CreateAsync(target, competitionId, fileName);
+    // 5. Tạo thumbnail phục vụ trang danh sách (lỗi thumbnail không làm hỏng lần nộp)
+    var thumbPath = await _thumbnails.CreateAsync(target, competitionId, fileName);
 
     // 6. Trả về đường dẫn tương đối để lưu vào CSDL
     var relative = Path.GetRelativePath(_rootPath, target).Replace('\\', '/');
-    return new StoredFile(relative, thumbPath, file.Length);
+    return new StoredImage(relative, thumbPath, file.Length);
 }
 ```
 
 ```csharp
 /// <summary>
 /// Trả ảnh bài dự thi về trình duyệt (đọc file bằng File I/O).
-/// Quyền xem được kiểm tra trong SubmissionService.GetImageForViewerAsync().
+/// Quyền xem được kiểm tra trong ImageAccessService.GetSubmissionImageAsync() (SubmissionImagePolicy).
 /// </summary>
 [HttpGet("files/submissions/{id:long}")]
 public async Task<IActionResult> Submission(long id, bool download = false)
 {
     // Lấy thông tin file sau khi đã kiểm tra quyền của người xem
-    var image = await _submissionService.GetImageForViewerAsync(id, User);
+    var image = await _access.GetSubmissionImageAsync(id, User, thumbnail: false, download);
+    if (image == null) return NotFound();   // không có quyền hoặc không tồn tại: cùng 404
 
-    // Mở luồng đọc file từ ổ đĩa
-    var stream = new FileStream(image.FullPath, FileMode.Open, FileAccess.Read);
+    // Mở luồng đọc file từ ổ đĩa (FileStream)
+    var stream = _storage.OpenRead(image.RelativePath);
 
     // Content-type theo đuôi file (image/jpeg, image/png, image/webp)
     var type = ImageValidator.ContentTypeOf(image.RelativePath);
@@ -336,16 +350,16 @@ Mã luật lấy **đúng theo tài liệu BA** (`01_Phan_tich_nghiep_vu_BA.md`,
 | Mã BA | Luật (tóm tắt) | Hiện thực |
 |---|---|---|
 | BR-01 | `username`, `email`, `student_code`, `staff_code` duy nhất | UNIQUE trong DB + kiểm tra ở `StaffService`, `StudentService` |
-| BR-02 | Mật khẩu ≥ 8 ký tự, có chữ và số; lưu BCrypt | `StaffFormVm/StudentFormVm` + `IPasswordHasher` (BCrypt.Net-Next) |
+| BR-02 | Mật khẩu ≥ 8 ký tự, có chữ và số; lưu BCrypt | `StrongPasswordAttribute` trên form + `BCrypt.Net.BCrypt` (BCrypt.Net-Next) |
 | BR-03 | 1 Account = 1 role; không tự đổi role; không khóa/xóa ADMIN cuối cùng, không tự xóa mình | `StaffService`, `StudentService` |
 | BR-04, BR-05 | Account đã phát sinh dữ liệu → **không xóa cứng**, chỉ `active = 0`; account bị khóa không đăng nhập được | `StaffService`, `StudentService` + `AuthService` (đăng nhập) |
-| BR-06 | `start_date ≤ end_date`; hạn nộp = **23:59:59 ngày `end_date`** | Attribute `[DateRange]` + `CompetitionService` + CHECK |
+| BR-06 | `start_date ≤ end_date`; hạn nộp = **23:59:59 ngày `end_date`** | `CompetitionFormVm.Validate` + `CompetitionService` + CHECK |
 | BR-07 | Trạng thái **UPCOMING / ONGOING / CLOSED tính từ ngày** (không nhập tay); **GRADED** chỉ khi Staff công bố | `CompetitionStatusResolver` (dùng khi đọc) + `StatusSyncBackgroundService` (đồng bộ cột `status`) |
 | BR-08 | Công bố (→ GRADED) chỉ khi đang CLOSED, **có ban giám khảo** và **mọi bài đã được mọi giám khảo chấm**; tính lại kết quả, tự trao giải | `CompetitionResultService.PublishAsync()` |
 | BR-09 | Nên có ≥ 1 CompetitionAward (chỉ cảnh báo, không chặn); `rank ≥ 1`, `prize_value ≥ 0`, `quantity ≥ 1` | `CompetitionService` + CHECK |
 | BR-10 | Không có bản nháp (hiện công khai ngay khi lưu). Đã có bài: không sửa `start_date` và `title`, chỉ **gia hạn** `end_date`; GRADED: chỉ xem | `CompetitionService` |
 | BR-11 | Chỉ xóa cuộc thi khi **chưa có Submission** (xóa kèm CompetitionAward) | `CompetitionService` + FK CASCADE award |
-| BR-13, BR-14 | Chỉ nộp/sửa/thay ảnh/xóa khi cuộc thi **ONGOING** (kiểm tra ở server); quá hạn → từ chối. DISQUALIFIED dùng cho bài nhập bù sau hạn hoặc vi phạm thể lệ | `SubmissionService`, `EvaluationService` |
+| BR-13, BR-14 | Chỉ nộp/sửa/thay ảnh/xóa khi cuộc thi **ONGOING** (kiểm tra ở server); quá hạn → từ chối. DISQUALIFIED dùng cho bài vi phạm thể lệ hoặc dữ liệu cũ có ngày nộp sau hạn (không có chức năng nhập bù) | `SubmissionService`, `EvaluationService` |
 | BR-15 | Mỗi học viên **tối đa 1 bài / 1 cuộc thi** | UNIQUE (`competition_id`, `student_id`) |
 | BR-16..BR-18 | JPG/PNG/WebP (đuôi + MIME + magic bytes + giải mã), ≤ 10 MB/ảnh, 1–5 ảnh/bài, lưu `uploads/submissions/{competitionId}/{uuid}.{ext}`; thêm/bỏ ảnh → ghi file mới rồi mới xóa file cũ; xóa bài → xóa mọi file | `ImageValidator`, `FileStorageService`, `SubmissionService` |
 | BR-19 | Bắt buộc `title` ≤ 150, ảnh, `description` ≤ 2000, `text_content` ≤ 4000 (ký tự chữ, không tính thẻ – BR-50) + `text_type` ∈ POEM/QUOTATION/STORY/OTHER | `SubmissionFormVm` (DataAnnotations) + CHECK |
@@ -353,7 +367,7 @@ Mã luật lấy **đúng theo tài liệu BA** (`01_Phan_tich_nghiep_vu_BA.md`,
 | BR-21 | Chỉ chấm khi cuộc thi **CLOSED**; chỉ giám khảo của cuộc thi; sửa/xóa phần chấm khi **chưa GRADED** | `EvaluationService` |
 | BR-22 | **Mỗi giám khảo chấm mỗi bài 1 lần**; kết quả (`evaluation`) chỉ có khi mọi giám khảo đã chấm = trung bình điểm tổng | UNIQUE `judge_evaluation(submission_id, judge_id)`, UNIQUE `evaluation.submission_id`; `JuryResults` |
 | BR-23 | Điểm 0–100 (2 số lẻ) cho mọi tiêu chí; tổng = Σ điểm × trọng số / 100 tính lại ở server; loại bài bắt buộc lý do; 1 giám khảo loại → DISQUALIFIED | `EvaluationService`, `GradingMath`, CHECK `judge_score`, `judge_evaluation` |
-| BR-24 | Bảng điểm: chủ bài + giám khảo sau GRADED, Staff khi bài đã chấm đủ | `EvaluationService.GetScoreSheetAsync()` |
+| BR-24 | Bảng điểm: chủ bài + giám khảo sau GRADED, Staff / Admin (web) khi bài đã chấm đủ | `EvaluationService.GetScoreSheetAsync()` |
 | BR-25, BR-26 | Ban giám khảo (TEACHER active, 1 trưởng ban); tiêu chí không trùng, trọng số > 0, tổng 100%; khóa tiêu chí khi đã chấm; bỏ giám khảo đã chấm thì giữ `judge_evaluation` nhưng chỉ tính các giám khảo đang trong ban (`JuryResults`), thêm lại thì tính lại; thành viên cũ bị khóa vẫn hợp lệ khi lưu form | `CompetitionService` (Jury) + `JuryResults` + CHECK `competition_criterion.weight_percent` |
 | BR-29 | Mốc timeline chỉ để thông tin (≤ 12 mốc), không đổi trạng thái; khóa khi GRADED | `CompetitionService`, `CompetitionTimeline` |
 | BR-50 | Rich text lọc khi lưu, khi hiển thị và khi API trả về; giới hạn tính theo ký tự chữ | `RichText` (HtmlSanitizer) |
@@ -368,7 +382,8 @@ Mã luật lấy **đúng theo tài liệu BA** (`01_Phan_tich_nghiep_vu_BA.md`,
 | BR-43 | Đề xuất tới nhiều triển lãm cùng lúc; không gửi tới triển lãm trùng thời gian với nơi tranh đã ACCEPTED; không gửi 2 lần tới cùng triển lãm; đã SOLD thì không gửi nữa; duyệt → rút đề xuất trùng thời gian, bán → rút mọi entry khác (WITHDRAWN); Admin hủy bán chưa trả | `ExhibitionEntryRules` dưới `SubmissionWriteLock` + UNIQUE (`submission_id`, `exhibition_id`) |
 | BR-44 | SOLD bắt buộc `sold_price` > 0, `sold_date` (trong khoảng ngày triển lãm), `customer_id`; bán muộn từ UNSOLD | CHECK + `ExhibitionEntryService` |
 | BR-45 | Trả toàn bộ tiền cho học viên: `paid_to_student = 1`, `paid_amount` **bằng đúng** `sold_price`, `paid_date ≥ sold_date`; chỉ khi SOLD | CHECK + `ExhibitionEntryService` |
-| BR-46 | Học viên sửa giá/rút đề xuất chỉ khi entry **PENDING**; mọi lần sửa dựa trên bản đang xem (`row_version`, API trả 409) | `ExhibitionEntryService`, `RowVersion` |
+| BR-46 | Học viên sửa giá/rút đề xuất chỉ khi entry **PENDING**; mọi lần sửa dựa trên bản đang xem | `StudentExhibitionEntryService`, `ExhibitionEntryService`, `RowVersion` |
+| BR-52 | Không ghi đè thay đổi của người khác: form web gửi `Version`, app gửi `rowVersion`; bản cũ → web báo lỗi, API 409; lưu cùng lúc → EF Core kiểm tra `row_version` | `RowVersion.EnsureUnchanged` / `Matches`, `ConcurrencyException`, cột `row_version` của `exhibition`, `exhibition_entry`, `judge_evaluation`, `award_issued` |
 | BR-47 | Tiền USD `DECIMAL(18,2)`, không âm | CHECK |
 
 **Trạng thái hiển thị của Submission** (SUBMITTED / LOCKED / EVALUATED / AWARDED / DISQUALIFIED – BA mục 4.7b) **được suy ra** từ dữ liệu (cuộc thi, Evaluation, AwardIssued) → **không lưu cột `status`** trong bảng `submission`.
@@ -393,11 +408,12 @@ institute-of-fine-arts/                         ← thư mục gốc repo
 │       │   ├── Staff/   {Controllers, Views}   ← M05, M08, M09, M11 (dashboard tổng quan), xem học viên, Team
 │       │   ├── Teacher/ {Controllers, Views}   ← M07 chấm bài theo tiêu chí, xem cuộc thi/triển lãm (11/2026)
 │       │   └── Student/ {Controllers, Views}   ← M06, kết quả, triển lãm của học viên
-│       ├── Controllers/                        ← HomeController (M02), AccountController (M01),
-│       │                                          ProfileController, FilesController, ReportsController (M10), ErrorController
+│       ├── Controllers/                        ← HomeController, GalleryController, CompetitionsController (M02), AccountController (M01),
+│       │                                          PasswordResetController, ProfileController, NotificationsController, FilesController,
+│       │                                          ReportsController + FinanceReportsController (M10), ChartsController, ErrorController, Api/ (app mobile)
 │       ├── Views/
 │       │   ├── Home/, Account/, Profile/, Reports/, Error/
-│       │   └── Shared/                         ← _Layout.cshtml, _LayoutDashboard.cshtml, _Sidebar, _Pagination, _Alerts
+│       │   └── Shared/                         ← _Layout.cshtml, _LayoutDashboard.cshtml, _LayoutAuth.cshtml, _RailNav, _Alerts, Components/ (NotificationBell, CompetitionTimeline)
 │       ├── Models/
 │       │   ├── Entities/                       ← entity + BaseEntity (CreatedAt/UpdatedAt)
 │       │   └── Enums/                          ← Role, Gender, EnrollmentStatus, CompetitionStatus, TextType,
@@ -410,31 +426,33 @@ institute-of-fine-arts/                         ← thư mục gốc repo
 │       │   └── Seed/                           ← DbSeeder (dữ liệu mẫu, chạy ở môi trường Development)
 │       ├── Services/
 │       │   ├── Interfaces/                     ← IAuthService, IProfileService, IStaffService, IStudentService, ICompetitionService,
-│       │   │                                      ICompetitionAwardService, IFileStorageService, ISubmissionService, IHomeService,
+│       │   │                                      ICompetitionAwardService, IFileStorageService, ISubmissionService, IPublicSiteService, IArtworkCatalogService,
 │       │   │                                      IStaffSubmissionService, IEvaluationService, IAwardIssuedService, ICompetitionResultService,
 │       │   │                                      IStudentResultService, IExhibitionService, IExhibitionEntryService,
-│       │   │                                      ICustomerService, IReportService, IStaffDashboardService, ITeacherDashboardService,
-│       │   │                                      ICompetitionResultService, IGradingCriterionService, IAuditLogService, IAuditTargetService
+│       │   │                                      ICustomerService, ICompetitionReportService, IExhibitionReportService, IAccountReportService,
+│       │   │                                      IStaffDashboardService, ITeacherDashboardService, IResultCorrectionService, INotificationService,
+│       │   │                                      IGradingCriterionService, IAuditLogService, IAuditTargetService
 │       │   └── Implementations/
 │       ├── Infrastructure/
 │       │   ├── FileStorage/                    ← UploadOptions (FileStorageService, ThumbnailService ở Services/)
 │       │   ├── Audit/, Filters/                ← AuditEntry, [AuditView], AuditActionFilter (nhật ký)
-│       │   ├── Security/                       ← cấu hình cookie, ClaimsPrincipal extensions (lấy Id người dùng)
-│       │   └── BackgroundJobs/                 ← StatusSyncBackgroundService
-│       ├── Helpers/                            ← ImageValidator, GradingMath, DateTimeHelper, CompetitionStatusResolver, RoleNames
-│       ├── Validation/                         ← attribute tự viết: [DateRange]
-│       ├── Exceptions/                         ← BusinessException, NotFoundException, FileStorageException
-│       ├── Mappers/                            ← hàm map tay Entity ↔ ViewModel
+│       │   ├── Security/                       ← ClaimsPrincipal extensions (lấy Id người dùng), SessionValidator, LoginRateLimit
+│       │   ├── Api/, Email/, Push/             ← JWT + cấu hình API, SMTP, Firebase (tùy chọn)
+│       │   └── BackgroundJobs/                 ← StatusSync, DeadlineReminder, NotificationDelivery (+ hàng đợi)
+│       ├── Helpers/                            ← ImageValidator, GradingMath, DateTimeHelper, CompetitionStatusResolver, RichText, RowVersion, RoleNames…
+│       ├── Validation/                         ← attribute tự viết: [RichTextLength], [StrongPassword]
+│       ├── Exceptions/                         ← BusinessException, NotFoundException, ConcurrencyException
 │       ├── wwwroot/                            ← css/, js/, img/ (ảnh giao diện), lib/ (bootstrap, chart.js, sweetalert2)
 │       └── uploads/                            ← ảnh dự thi (File I/O) – KHÔNG commit
 ├── tests/
-│   └── InstituteOfFineArts.Tests/              ← xUnit: Services/, Helpers/
-├── database/                                   ← 01_schema.sql, 02_seed_data.sql, backups/, seed-images/ (để nộp)
+│   └── InstituteOfFineArts.Tests/              ← xUnit: Services/, Helpers/, Api/, Controllers/
+├── mobile/                                     ← app Flutter (Student, Teacher, Staff, khách)
+├── database/                                   ← 01_schema.sql, backups/, seed-images/; 02_seed_data.sql xuất ở Day 26 (để nộp)
 ├── scripts/                                    ← backup-db.cmd, restore-db.cmd
 └── docs/                                       ← kế hoạch, tài liệu nộp, test case, báo cáo tiến độ
 ```
 
-**Quy ước tên lớp:** `XxxController`, `IXxxService` / `XxxService`, `XxxFormVm` (dữ liệu nhập), `XxxVm` (dữ liệu hiển thị), `XxxConfiguration` (cấu hình EF), `XxxMapper`, `XxxException`.
+**Quy ước tên lớp:** `XxxController`, `IXxxService` / `XxxService`, `XxxFormVm` (dữ liệu nhập), `XxxVm` (dữ liệu hiển thị), `XxxConfiguration` (cấu hình EF), `XxxException`.
 
 ---
 
@@ -475,6 +493,11 @@ erDiagram
     judge_evaluation ||--|{ judge_score : "điểm từng tiêu chí"
     competition_criterion ||--o{ judge_score : "của tiêu chí"
     submission ||--|{ submission_image : "1-5 ảnh"
+    competition ||--o{ competition_milestone : "mốc timeline"
+    account ||--o{ notification : "nhận"
+    account ||--o{ device_token : "máy nhận push"
+    account ||--o{ password_reset_token : "đặt lại mật khẩu"
+    account |o--o{ audit_log : "thực hiện"
 
     account {
         bigint id PK
@@ -488,6 +511,7 @@ erDiagram
         nvarchar address
         varchar role "ADMIN STAFF TEACHER STUDENT"
         bit active
+        varchar security_stamp
         datetime2 last_login_at
     }
     staff_profile {
@@ -549,6 +573,8 @@ erDiagram
         nvarchar text_content
         nvarchar description
         datetime2 submitted_at
+        nvarchar disqualified_reason
+        datetime2 disqualified_at
     }
     evaluation {
         bigint id PK
@@ -568,6 +594,7 @@ erDiagram
         bigint issued_by FK
         date issued_date
         nvarchar remarks
+        rowversion row_version
     }
     exhibition {
         bigint id PK
@@ -577,15 +604,18 @@ erDiagram
         nvarchar city
         date start_date
         date end_date
-        varchar status "UPCOMING ONGOING FINISHED"
+        varchar status "UPCOMING ONGOING FINISHED CANCELLED"
+        datetime2 cancelled_at
+        nvarchar cancel_reason
         bigint created_by FK
+        rowversion row_version
     }
     exhibition_entry {
         bigint id PK
         bigint exhibition_id FK
         bigint submission_id FK
         decimal asking_price
-        varchar status "PENDING ACCEPTED REJECTED SOLD UNSOLD"
+        varchar status "PENDING ACCEPTED REJECTED SOLD UNSOLD WITHDRAWN"
         nvarchar reject_reason
         decimal sold_price
         date sold_date
@@ -596,6 +626,7 @@ erDiagram
         bigint proposed_by FK
         bigint reviewed_by FK
         nvarchar notes
+        rowversion row_version
     }
     competition_judge {
         bigint id PK
@@ -625,6 +656,7 @@ erDiagram
         nvarchar positive_points
         nvarchar negative_points
         nvarchar improvement_areas
+        rowversion row_version
     }
     judge_score {
         bigint id PK
@@ -654,6 +686,49 @@ erDiagram
         nvarchar address
         nvarchar notes
     }
+    competition_milestone {
+        bigint id PK
+        bigint competition_id FK
+        date date
+        nvarchar title
+        nvarchar content
+        int sort_order
+    }
+    notification {
+        bigint id PK
+        bigint account_id FK
+        nvarchar title
+        nvarchar message
+        varchar link
+        bit is_read
+    }
+    device_token {
+        bigint id PK
+        bigint account_id FK
+        varchar token UK
+        varchar platform
+        datetime2 last_seen_at
+    }
+    password_reset_token {
+        bigint id PK
+        bigint account_id FK
+        char token_hash UK
+        datetime2 expires_at
+        datetime2 used_at
+    }
+    audit_log {
+        bigint id PK
+        bigint account_id FK
+        varchar action
+        varchar category
+        nvarchar summary
+        bigint competition_id
+        bigint exhibition_id
+        bigint submission_id
+        bigint target_account_id
+        nvarchar details
+        varchar ip_address
+    }
 ```
 
 > Mọi bảng có thêm `created_at`, `updated_at` (không vẽ trong ERD cho gọn). ERD chính thức để nộp: vẽ lại bằng **draw.io** từ chính file `database/01_schema.sql` (xuất từ EF Core migration).
@@ -674,7 +749,8 @@ erDiagram
 | address | NVARCHAR(255) | ✔ | | |
 | role | VARCHAR(20) | ✘ | CHECK (`ADMIN`,`STAFF`,`TEACHER`,`STUDENT`) | 1 tài khoản 1 role (BR-03); migration 11/2026 đổi MANAGER → STAFF |
 | active | BIT | ✘ | DEFAULT 1 | `0` = khóa/vô hiệu hóa (BR-04, BR-05) – thay cho xóa cứng |
-| last_login_at | DATETIME2(0) | ✔ | | Cập nhật ở LoginSuccessHandler |
+| security_stamp | VARCHAR(36) | ✘ |  | Đổi khi khóa, đổi role, đổi mật khẩu → mọi phiên cũ hết hiệu lực (BR-05) |
+| last_login_at | DATETIME2(0) | ✔ | | `AuthService` cập nhật khi đăng nhập thành công |
 | created_at / updated_at | DATETIME2(0) | ✘ / ✔ | DEFAULT SYSDATETIME() | Audit |
 
 Index: `UX_account_username`, `UX_account_email`, `IX_account_role`.
@@ -856,7 +932,7 @@ CREATE UNIQUE INDEX UX_entry_submission_exhibition ON exhibition_entry (submissi
 -- BR-43 (29/11/2026): "không được duyệt ở hai triển lãm trùng thời gian" và "đã SOLD thì không gửi nữa" không viết
 -- được bằng index → ExhibitionEntryRules kiểm tra trong transaction khóa dòng submission (SubmissionWriteLock)
 ```
-Index: `IX_entry_exhibition_status (exhibition_id, status)`. (Không đặt UNIQUE `exhibition_id, submission_id` vì tranh REJECTED có thể đề xuất lại.)
+Index: `IX_entry_exhibition_status (exhibition_id, status)`. (Vì UNIQUE ở trên, tranh đã REJECTED / WITHDRAWN ở một triển lãm không đề xuất lại được tới chính triển lãm đó.)
 
 #### 6.2.11. `customer` – Khách mua tranh (Entity `Customer`)
 | Cột | Kiểu | Null | Ràng buộc | Ghi chú |
@@ -984,6 +1060,16 @@ Index `IX_notification_account_read` (`account_id`, `is_read`, `created_at`).
 | last_seen_at | DATETIME2(0) | ✘ | | Quá 60 ngày không đăng ký lại thì không gửi (`Push:StaleAfterDays`) |
 | created_at, updated_at | DATETIME2(0) | | | |
 
+**`password_reset_token`** – liên kết đặt lại mật khẩu (Entity `PasswordResetToken`, F-M16-01)
+| Cột | Kiểu | Null | Ràng buộc | Ghi chú |
+|---|---|---|---|---|
+| id | BIGINT IDENTITY | ✘ | **PK** | |
+| account_id | BIGINT | ✘ | **FK → account(id)** CASCADE | |
+| token_hash | CHAR(64) | ✘ | **UNIQUE** `UX_password_reset_token_hash` | SHA-256 (hex) của token gửi qua e-mail; không lưu token gốc |
+| expires_at | DATETIME2 | ✘ | | Hết hạn |
+| used_at | DATETIME2 | ✔ | | Đã dùng thì không dùng lại được |
+| created_at, updated_at | DATETIME2(0) | | | |
+
 CSDL hiện có **23 bảng** (gồm `password_reset_token`, `audit_log`, `notification`, `device_token`).
 
 ### 6.3. Trích đoạn script tạo bảng (mẫu – 2 bảng)
@@ -1066,9 +1152,9 @@ Các báo cáo khác: số bài nộp theo cuộc thi; phân bố xếp loại; 
 | Hạng mục | Thiết kế |
 |---|---|
 | Xác thực | **Cookie Authentication**: `GET/POST /login`, `POST /logout`. `AuthService` đọc bảng `account` theo `username`, so mật khẩu bằng `BCrypt.Verify`; tài khoản `active = 0` không đăng nhập được (BR-05) |
-| Claims trong cookie | `NameIdentifier` (account id), `Name` (username), `GivenName` (họ tên), `Role` (ADMIN/STAFF/TEACHER/STUDENT) |
+| Claims trong cookie và JWT | `NameIdentifier` (account id), `Name` (username), `GivenName` (họ tên), `Role` (ADMIN/STAFF/TEACHER/STUDENT), id hồ sơ, `security_stamp` (mỗi request so với CSDL – `SessionValidator`) |
 | Mật khẩu (BR-02) | **BCrypt** (`BCrypt.Net.BCrypt.HashPassword`, work factor 11). Không bao giờ lưu/ghi log mật khẩu thô |
-| Chính sách mật khẩu | ≥ 8 ký tự, có chữ và số (BR-02; `[RegularExpression]` trong `StaffFormVm/StudentFormVm`) |
+| Chính sách mật khẩu | ≥ 8 ký tự, có chữ và số (BR-02; `[StrongPassword]` trên mọi form đặt mật khẩu) |
 | Sau đăng nhập | Chuyển trang theo vai trò: ADMIN→`/admin`, STAFF→`/staff`, TEACHER→`/teacher`, STUDENT→`/student`; cập nhật `last_login_at`; ghi nhật ký đăng nhập (cả đăng nhập sai, cả từ app) |
 | Phân quyền | `[Authorize(Roles = "STAFF")]` đặt ở **base controller của từng Area** (ví dụ `StaffBaseController`); trang công khai dùng `[AllowAnonymous]` |
 | Phân quyền theo dữ liệu (ownership) | Học viên chỉ xem/sửa **bài của chính mình**: Service so sánh chủ bài với hồ sơ của người đăng nhập, sai → trả **404** như bài không tồn tại (BR-20, không lộ là bài có tồn tại). Giáo viên ngoài ban giám khảo cũng nhận 404. Không tin Id trên URL |
@@ -1076,21 +1162,23 @@ Các báo cáo khác: số bài nộp theo cuộc thi; phân bố xếp loại; 
 | Cookie | `HttpOnly`, `SameSite=Lax`, hết hạn sau **30 phút** không hoạt động (`SlidingExpiration = true`) |
 | Ghi nhớ đăng nhập | Tùy chọn (checkbox, cookie 7 ngày) |
 | XSS | Razor tự mã hóa HTML khi dùng `@Model.X`; **cấm** `@Html.Raw` với dữ liệu người dùng. Riêng rich text (thơ, mô tả, nhận xét – BR-50) hiện bằng `RichText.Show` / `RichText.ToHtml`, luôn lọc lại bằng HtmlSanitizer khi hiển thị; API trả rich text qua `RichText.ToHtml` |
-| SQL Injection | Chỉ dùng LINQ / `FromSqlInterpolated` (tham số hóa) – cấm nối chuỗi SQL |
+| SQL Injection | Chỉ dùng LINQ / `ExecuteSqlInterpolated` (tham số hóa) – cấm nối chuỗi SQL |
 | Upload | Mục 4.3 (JPG/PNG/WebP, 10 MB/ảnh, 1–5 ảnh/bài, Guid, chống path traversal) |
 | Trang lỗi | `app.UseExceptionHandler("/error/500")` + `app.UseStatusCodePagesWithReExecute("/error/{0}")` – không lộ chi tiết lỗi |
 
 ### 7.2. Ma trận phân quyền URL
 | Mẫu URL | GUEST | STUDENT | STAFF | TEACHER | ADMIN |
 |---|:-:|:-:|:-:|:-:|:-:|
-| `/`, `/competitions/**`, `/winners/**`, `/exhibitions/**` (trang công khai) | ✔ | ✔ | ✔ | ✔ | ✔ |
-| `/login`, `/css/**`, `/js/**`, `/img/**`, `/lib/**`, `/error/**` | ✔ | ✔ | ✔ | ✔ | ✔ |
+| `/`, `/about`, `/contact`, `/faq`, `/competitions/**`, `/gallery/**` (trang công khai) | ✔ | ✔ | ✔ | ✔ | ✔ |
+| `/login`, `/forgot-password`, `/reset-password`, `/css/**`, `/js/**`, `/img/**`, `/lib/**`, `/error/**` | ✔ | ✔ | ✔ | ✔ | ✔ |
 | `/files/**` (ảnh – kiểm tra quyền chi tiết trong `SubmissionImagePolicy`) | ✔* | ✔* | ✔ | ✔* | ✔ |
-| `/profile/**` (hồ sơ cá nhân, đổi mật khẩu) | | ✔ | ✔ | ✔ | ✔ |
+| `/profile/**` (hồ sơ cá nhân, đổi mật khẩu), `/notifications/**` | | ✔ | ✔ | ✔ | ✔ |
 | `/student/**` | | ✔ | | | |
 | `/staff/**` | | | ✔ | | |
 | `/teacher/**` (chỉ cuộc thi mình là giám khảo – kiểm tra ở Service) | | | | ✔ | |
-| `/reports/**`, `/charts/**` (từng báo cáo kiểm tra vai trò chi tiết) | | | ✔ | | ✔ |
+| `/reports`, `/reports/rpt-07` | | | ✔ | | ✔ |
+| `/reports/rpt-01` … `rpt-06`, `/charts/**` | | | ✔ | | |
+| `/api/**` (app mobile, JWT – vai trò từng API ở mục 8) | công khai một phần | ✔ | ✔ | ✔ | chỉ xem ảnh, kết quả |
 | `/admin/**` | | | | | ✔ |
 
 (*) chỉ ảnh công khai / ảnh của mình; TEACHER: ảnh cuộc thi mình chấm, sau hạn nộp. Mỗi phân hệ là một vai trò riêng (Admin quản lý tài khoản, không chấm bài; Staff vận hành, không chấm; Teacher chấm).
@@ -1150,7 +1238,7 @@ public abstract class StaffBaseController : Controller
 
 ## 8. Bảng URL / route theo module
 
-Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET /xxx/new` + `POST /xxx`; form sửa `GET /xxx/{id}/edit` + `POST /xxx/{id}`; xóa `POST /xxx/{id}/delete` (form có CSRF, không dùng GET để xóa). Sau POST thành công → **redirect** (PRG pattern) + thông báo qua `TempData`.
+Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET` + `POST /xxx/new`; form sửa `GET` + `POST /xxx/{id}/edit`; xóa `POST /xxx/{id}/delete` (form có CSRF, không dùng GET để xóa). Sau POST thành công → **redirect** (PRG pattern) + thông báo qua `TempData`.
 
 > Hiện thực trong ASP.NET Core: mỗi vai trò là một **Area** (`Areas/Admin`, `Areas/Staff`, `Areas/Teacher`, `Areas/Student`); URL đặt bằng **attribute routing** (`[Route("staff/competitions")]`, `[HttpGet("{id}/edit")]`…) để giữ đúng bảng dưới. Form POST luôn có anti-forgery token (`asp-action` tự chèn).
 
@@ -1162,17 +1250,21 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET /xxx/new
 | POST | `/logout` | Đã đăng nhập | Đăng xuất |
 | GET/POST | `/profile` | Đã đăng nhập | Xem/sửa thông tin cá nhân (không đổi role) |
 | GET/POST | `/profile/change-password` | Đã đăng nhập | Đổi mật khẩu |
+| GET/POST | `/forgot-password`, `/reset-password` | Guest | Quên / đặt lại mật khẩu qua e-mail (M16) |
+| GET | `/notifications`; POST `/notifications/{id}/read`, `/notifications/read-all` | Đã đăng nhập | Thông báo (M12) |
 | GET | `/error/403`, `/error/404` | Tất cả | Trang lỗi |
 
 ### M02 – Public home
 | Method | URL | Role | Mô tả |
 |---|---|---|---|
 | GET | `/` | Tất cả | Trang chủ: cuộc thi sắp diễn ra, đang diễn ra (kèm **tổng số bài đã nộp**), học viên đạt giải cuộc thi trước, triển lãm sắp tới |
-| GET | `/competitions` | Tất cả | Danh sách cuộc thi (lọc theo trạng thái) |
+| GET | `/competitions`, `/competitions/search` | Tất cả | Danh sách và tìm kiếm cuộc thi (lọc theo trạng thái) |
 | GET | `/competitions/{id}` | Tất cả | Chi tiết, thể lệ, giải thưởng |
-| GET | `/winners` | Tất cả | Danh sách đạt giải theo cuộc thi |
-| GET | `/exhibitions` | Tất cả | Triển lãm sắp/đang diễn ra |
-| GET | `/files/submissions/{id}` , `/files/submissions/{id}/thumb` | Theo quyền | Stream ảnh (File I/O); `?download=true` để tải về |
+| GET | `/gallery/competitions`, `/gallery/competitions/{id}`, `/gallery/competitions/{id}/artworks` | Tất cả | Trang cuộc thi chính (tab Đang mở / Đã qua / Tất cả), chi tiết + người đạt giải, tranh công khai của cuộc thi |
+| GET | `/gallery`, `/gallery/all`, `/gallery/new`, `/gallery/{subject\|style\|medium}/{category}`, `/gallery/artworks/{id}` | Tất cả | Kho tranh công khai (BEST / đạt giải của cuộc thi GRADED) |
+| GET | `/about`, `/contact`, `/faq` | Tất cả | Trang tĩnh (triển lãm sắp tới nằm trên trang chủ) |
+| GET | `/files/submissions/{id}` , `/files/submissions/{id}/thumb` | Theo quyền | Stream ảnh đại diện (File I/O); `?download=true` để tải về |
+| GET | `/files/submission-images/{imageId}`, `/files/submission-images/{imageId}/thumb` | Theo quyền | Từng ảnh của bài |
 | GET | `/files/competitions/{id}/cover` | Tất cả | Ảnh bìa cuộc thi |
 
 ### M03 – Admin quản lý nhân sự (Staff/Teacher/Admin)
@@ -1195,19 +1287,19 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET /xxx/new
 | GET | `/admin/students/{id}` | ADMIN | Chi tiết |
 | GET/POST | `/admin/students/{id}/edit` | ADMIN | Sửa |
 | POST | `/admin/students/{id}/lock`, `/unlock`, `/reset-password`, `/delete` | ADMIN | Khóa / mở / reset / xóa (BR-04) |
-| GET/POST | `/admin/students/import`, `/import/confirm` | ADMIN | Nhập học viên từ CSV |
+| GET/POST | `/admin/students/import`, POST `/admin/students/import/confirm`, GET `/admin/students/import/template.csv` | ADMIN | Nhập học viên từ CSV (xem trước rồi xác nhận) |
 
 ### M05 – Cuộc thi & giải thưởng (Staff)
 | Method | URL | Role | Mô tả |
 |---|---|---|---|
 | GET | `/staff` | STAFF | Dashboard Staff (bài chờ chấm, cuộc thi sắp hết hạn) |
-| GET | `/staff/students`, `/staff/students/{id}` | STAFF | Xem thông tin học viên (chỉ đọc) |
+| GET | `/staff/students`, `/staff/students/{id}`, `/staff/students/{id}/history` | STAFF | Xem thông tin và hồ sơ học tập của học viên (chỉ đọc) |
 | GET | `/staff/competitions` | STAFF | Danh sách + tìm kiếm |
 | GET/POST | `/staff/competitions/new` | STAFF | Tạo cuộc thi (+ ảnh bìa); không chọn trạng thái – tính từ ngày (BR-07) |
 | GET | `/staff/competitions/{id}` | STAFF | Chi tiết + danh sách giải + số bài |
 | GET/POST | `/staff/competitions/{id}/edit` | STAFF | Sửa (đã có bài: không sửa tên, chỉ gia hạn `end_date`; GRADED: chỉ xem – BR-10) |
 | POST | `/staff/competitions/{id}/delete` | STAFF | Xóa – chỉ khi chưa có bài (BR-11) |
-| POST | `/staff/competitions/{id}/publish` | STAFF | **Công bố kết quả** CLOSED → GRADED, chỉ khi 100% bài đã chấm (BR-08) |
+| POST | `/staff/competitions/{id}/publish` | STAFF | **Công bố kết quả** CLOSED → GRADED, chỉ khi có ban giám khảo và 100% bài đã được cả ban chấm (BR-08) |
 | GET/POST | `/staff/competitions/{id}/awards/new` | STAFF | Thêm giải dự kiến |
 | GET/POST | `/staff/competitions/{id}/awards/{awardId}/edit`, POST `/delete` | STAFF | Sửa / xóa giải |
 
@@ -1237,7 +1329,6 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET /xxx/new
 | GET | `/teacher/submissions`, `/teacher/submissions/{id}` | TEACHER | Bài của cuộc thi mình là giám khảo, sau hạn nộp (404 nếu không) |
 | GET/POST | `/teacher/evaluations/{id}` | TEACHER | Chấm theo tiêu chí (điểm + nhận xét) hoặc loại bài – chỉ khi CLOSED (BR-21..23) |
 | POST | `/teacher/evaluations/{id}/delete` | TEACHER | Xóa phần chấm của mình – khi CLOSED |
-| GET/PUT/DELETE | `/api/staff/competitions`, `/api/staff/competitions/{id}/submissions`, `/api/staff/submissions/{id}`, `.../evaluation` | TEACHER (ghi), STAFF (xem kết quả đã công bố) | API mobile chấm bài |
 
 ### M08 – Trao giải (tự động khi công bố; Staff sửa/thu hồi) (cập nhật 11/2026)
 | Method | URL | Role | Mô tả |
@@ -1270,8 +1361,10 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET /xxx/new
 | Method | URL | Role | Mô tả |
 |---|---|---|---|
 | GET | `/reports` | STAFF, ADMIN | Danh sách báo cáo (SCR-33) |
-| GET | `/reports/{code}?...` | STAFF, ADMIN (theo từng RPT) | Chạy báo cáo `RPT-xx` theo BA mục 7, VD `/reports/RPT-01?competitionId=&from=&to=&rating=` |
-| GET | `/reports/{code}/export?format=xlsx\|pdf` | như trên | (Tùy chọn) xuất Excel/PDF |
+| GET | `/reports/rpt-01` … `/reports/rpt-06` | STAFF | Chạy báo cáo theo BA mục 7, tham số lọc trên query string |
+| GET | `/reports/rpt-07` | STAFF, ADMIN | Thống kê tài khoản |
+| GET | `/reports/rpt-01/export` … `/reports/rpt-07/export` | như trên | Xuất Excel / PDF (`?format=`) |
+| GET | `/charts/submissions-by-competition`, `/charts/ratings`, `/charts/sales-by-exhibition` | STAFF | Dữ liệu JSON cho biểu đồ dashboard (M15) |
 
 ### M11 – Tổng quan (trước đây Manager; từ 11/2026 trong Area Staff) + M17, M21
 | Method | URL | Role | Mô tả |
@@ -1281,7 +1374,7 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET /xxx/new
 | GET | `/staff/competitions/{id}/history`, `/staff/exhibitions/{id}/history` | STAFF | Lịch sử đầy đủ của cuộc thi / triển lãm (lọc loại việc, người) |
 | GET | `/admin/audit-log?Category=&CompetitionId=&ExhibitionId=` | ADMIN | Nhật ký toàn hệ thống |
 | GET | `/admin/staff/{id}?tab=logins\|activity\|changes`, `/admin/students/{id}?tab=…` | ADMIN | Lịch sử tài khoản |
-| GET/POST | `/admin/results`, `/{id}`, `/{id}/reopen`, `/entries/{submissionId}/disqualify` | ADMIN | Kết quả đã công bố: mở lại kết quả, loại bài (bắt buộc lý do – BR-32) |
+| GET/POST | `/admin/results`, `/admin/results/{id}`, POST `/admin/results/{id}/reopen`, POST `/admin/results/entries/{submissionId}/disqualify` | ADMIN | Kết quả đã công bố: mở lại kết quả, loại bài (bắt buộc lý do – BR-32) |
 | GET | `/admin/submissions/{id}` | ADMIN | Xem bài dự thi, chỉ đọc, có ghi nhật ký (BR-20, BR-48) |
 | POST | `/staff/submissions/{id}/disqualify` | STAFF | Loại bài sau công bố (bắt buộc lý do – BR-32) |
 | GET/POST | `/admin/grading`, `/admin/grading/criteria/**`, `/admin/grading/thresholds` | ADMIN | Thư viện tiêu chí, ngưỡng xếp loại |
@@ -1290,9 +1383,31 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET /xxx/new
 | Tính năng | URL gợi ý |
 |---|---|
 | Thông báo: chuông, email (MailKit) và push (Firebase) | Chuông: `/notifications`, `/{id}/read`, `/read-all`; app: `/api/devices`. E-mail và push không có URL. Dòng `notification` lưu trong request; e-mail và push đưa vào hàng đợi trong bộ nhớ (`NotificationDeliveryQueue`, `Channel<T>`) và job nền `NotificationDeliveryBackgroundService` gửi lần lượt, mỗi lô dùng chung một kết nối SMTP (tối đa 50 thư mỗi kết nối). Thư còn trong hàng đợi khi tắt ứng dụng thì bỏ (thông báo trong ứng dụng vẫn còn). |
-| Xuất PDF/Excel | `/reports/{code}/export` |
-| Thư viện tranh công khai đạt giải | `/gallery` |
-| Quên mật khẩu qua email | `/forgot-password` |
+| Xuất PDF/Excel, biểu đồ | Xem M10 |
+| Thư viện tranh công khai, quên mật khẩu, nhập CSV | Xem M02, M01, M04 |
+
+### API cho app mobile (`/api/...`, JWT; thiếu hoặc sai `rowVersion` → 409)
+| Method | URL | Vai trò | Mô tả |
+|---|---|---|---|
+| POST / GET | `/api/auth/login` / `/api/auth/me` | Guest / đã đăng nhập | Đăng nhập lấy JWT (7 ngày); thông tin tài khoản |
+| GET | `/api/home`, `/api/competitions`, `/api/competitions/{id}`, `/api/competitions/{id}/awards` | Tất cả | Trang chủ, cuộc thi, người đạt giải (đã công bố) |
+| GET | `/api/gallery`, `/api/gallery/categories`, `/api/gallery/artworks/{id}` | Tất cả | Kho tranh công khai |
+| GET / POST | `/api/notifications`, `/api/notifications/unread-count` / `/api/notifications/{id}/read`, `/api/notifications/read-all` | Đã đăng nhập | Thông báo của mình |
+| POST/DELETE | `/api/devices` | Đã đăng nhập | Đăng ký / hủy token push của máy (BR-54) |
+| GET | `/api/submissions/{id}/image`, `/api/submission-images/{id}` | Theo quyền (BR-20) | Ảnh bài dự thi (ảnh đại diện, từng ảnh) |
+| GET/POST | `/api/my/submissions`, `/api/competitions/{id}/my-submission`, `/api/competitions/{id}/submissions` | STUDENT | Bài của tôi; nộp bài |
+| GET/PUT/DELETE | `/api/submissions/{id}` | STUDENT (own) | Chi tiết (kèm bảng điểm sau công bố), sửa, xóa |
+| GET | `/api/student/dashboard`, `/api/student/exhibitions`, `/api/student/exhibitions/{id}`, `/api/student/eligible-submissions` | STUDENT | Tổng quan; triển lãm; tranh đủ điều kiện gửi |
+| GET/POST/PUT/DELETE | `/api/student/exhibition-entries`, `/api/student/exhibition-entries/{id}` | STUDENT (own) | Đề xuất, sửa giá, rút |
+| GET | `/api/staff/competitions`, `/api/staff/competitions/{id}/submissions`, `/api/staff/submissions/{id}` | TEACHER (cuộc thi mình chấm, sau hạn), STAFF (kết quả đã công bố) | Danh sách và chi tiết bài để chấm |
+| PUT/DELETE | `/api/staff/submissions/{id}/evaluation` | TEACHER | Lưu / xóa phần chấm của mình |
+| GET | `/api/staff/dashboard`, `/api/staff/customers`, `/api/staff/eligible-submissions` | STAFF | Việc chờ; khách mua; tranh đủ điều kiện gửi |
+| GET/POST | `/api/staff/awarding/competitions`, `/api/staff/awarding/competitions/{id}`, `/api/staff/awarding/competitions/{id}/candidates`, POST `/api/staff/awarding/competitions/{id}/publish` | STAFF | Xếp hạng dự kiến, công bố |
+| PUT/DELETE/POST | `/api/staff/awarding/awards/{id}`, POST `/api/staff/awarding/awards/{id}/revoke` | STAFF | Sửa ghi chú, xóa giải, thu hồi (có lý do) |
+| GET/POST/PUT/DELETE | `/api/staff/exhibitions`, `/api/staff/exhibitions/{id}`, POST `/api/staff/exhibitions/{id}/cancel`, `/api/staff/exhibitions/{id}/finish`, `/api/staff/exhibitions/{id}/entries` | STAFF | Triển lãm; thêm tranh trực tiếp |
+| GET/POST/PUT | `/api/staff/exhibition-entries`, `/api/staff/exhibition-entries/{id}`, POST `/api/staff/exhibition-entries/{id}/review`, `/api/staff/exhibition-entries/{id}/sell`, `/api/staff/exhibition-entries/{id}/pay`; PUT `/api/staff/exhibition-entries/{id}/sale` | STAFF | Duyệt, bán, trả tiền |
+
+> Giữ để app cũ không lỗi: `GET /api/competitions/{id}/result-adjustment` (luôn trống). Các API chỉ còn để trả lỗi rõ ràng: trao tay (`POST /api/staff/awarding/competitions/{id}/awards` → từ chối, giải do hệ thống trao), phát thưởng (`PUT /api/staff/awarding/awards/{id}/delivery`) và sửa điểm sau công bố (`PUT /api/staff/awarding/submissions/{id}/adjust-evaluation`) → 409.
 
 ---
 
@@ -1328,8 +1443,11 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET /xxx/new
   "Upload": {
     "RootPath": "uploads",
     "MaxFileSizeBytes": 10485760,      // 10 MB mỗi ảnh (BR-17); tối đa 40 megapixel (ImageValidator.MaxPixels)
-    "ThumbnailWidth": 400
+    "ThumbnailWidth": 400,
+    "PublicWatermark": false          // true = in tên học viện lên ảnh công khai (F-M13-02)
   },
+  // Push Firebase: tùy chọn, để trống là tắt (BR-54)
+  "Push": { "ServiceAccountPath": "", "StaleAfterDays": 60 },
   "Logging": { "LogLevel": { "Default": "Information", "Microsoft.AspNetCore": "Warning" } },
   "AllowedHosts": "*"
 }
@@ -1347,14 +1465,15 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET /xxx/new
 |---|---|
 | `BusinessException` (vi phạm luật nghiệp vụ, ví dụ "The submission deadline has passed") | Controller bắt, thêm vào `ModelState` hoặc `TempData["Error"]`, hiển thị lại form |
 | `NotFoundException` | Trả `NotFound()` → trang 404 |
-| Không đủ quyền | `Forbid()` → trang 403 |
+| `ConcurrencyException` (bản đang xem đã cũ – BR-52) | Web: như `BusinessException`, yêu cầu tải lại; API: 409 |
+| Không đủ quyền | Sai vai trò: `[Authorize]` → trang 403; không phải dữ liệu của mình: 404 |
 | File quá lớn | Bắt lỗi giới hạn request → trang 413; từng ảnh > 10 MB → "Images must be 10 MB or smaller" |
 | Lỗi không lường trước | `UseExceptionHandler("/error/500")` → trang 500 thân thiện; chi tiết ghi vào log |
 
 ### 9.5. Validation
-- **Phía server:** DataAnnotations trên ViewModel (`[Required]`, `[StringLength]`, `[EmailAddress]`, `[Range]`, `[RegularExpression]`) + attribute tự viết (`[DateRange]`); file ảnh kiểm tra bằng `ImageValidator` trong service; controller luôn kiểm tra `ModelState.IsValid`.
+- **Phía server:** DataAnnotations trên ViewModel (`[Required]`, `[StringLength]`, `[EmailAddress]`, `[Range]`) + attribute tự viết (`[RichTextLength]`, `[StrongPassword]`) + `IValidatableObject` cho luật nhiều ô (ngày bắt đầu / kết thúc); file ảnh kiểm tra bằng `ImageValidator` trong service; controller luôn kiểm tra `ModelState.IsValid`.
 - **Phía client:** jQuery Validation Unobtrusive (có sẵn) hiện lỗi ngay khi nhập; **không thay** cho kiểm tra phía server.
-- Thông báo lỗi **tiếng Anh**, ghi trực tiếp trong attribute (`ErrorMessage = "Please enter a title"`). Khi làm tính năng tiếng Việt (M19) mới chuyển sang file `.resx`.
+- Thông báo lỗi **tiếng Anh**, ghi trực tiếp trong attribute (`ErrorMessage = "Please enter a title"`); văn bản đi qua `IStringLocalizer<SharedResource>` (khóa là câu tiếng Anh), bản tiếng Việt (M19) chưa làm.
 - Luật liên quan nhiều bảng (hạn nộp, 1 bài/cuộc thi, trao giải theo xếp hạng điểm…) kiểm tra trong **Service**.
 
 ### 9.6. Logging
@@ -1382,7 +1501,7 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET /xxx/new
 **Lead Backend (1 lần):**
 1. Tạo solution (đã làm sẵn trong repo – xem `README.md`): `dotnet new mvc`, `dotnet new xunit`, `dotnet new sln`.
 2. Thêm các gói NuGet ở mục 2.1.
-3. Tạo `AppDbContext`, 11 entity, cấu hình EF; tạo migration đầu tiên: `dotnet ef migrations add InitialCreate`.
+3. Tạo `AppDbContext`, các entity (ban đầu 11, nay 23 bảng), cấu hình EF; tạo migration đầu tiên: `dotnet ef migrations add InitialCreate`.
 4. Tạo repo GitHub private, push nhánh `main` và `develop`, bật **branch protection** (cấm push thẳng `main`/`develop`, bắt buộc 1 review).
 5. Tạo GitHub Project (Kanban: *Backlog → To do → In progress → Review → Done*) và issue theo module M01–M11.
 
@@ -1398,7 +1517,7 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET /xxx/new
    dotnet run --project src/InstituteOfFineArts.Web
    ```
    Ở môi trường Development, `DbSeeder` tự thêm dữ liệu mẫu và chép ảnh mẫu vào `uploads/` nếu CSDL còn trống.
-5. Mở địa chỉ hiện trong cửa sổ console (ví dụ `https://localhost:7xxx`), đăng nhập bằng tài khoản seed (mục 7.3).
+5. Mở địa chỉ hiện trong cửa sổ console (`http://localhost:5000`), đăng nhập bằng tài khoản seed (mục 7.3).
 
 ### 10.3. Git branching
 ```mermaid
@@ -1412,12 +1531,12 @@ gitGraph
     checkout develop
     merge feature/M01-auth
     branch feature/M06-submission-upload
-    commit id: "upload JPEG"
+    commit id: "upload images"
     commit id: "edit/delete"
     checkout develop
     merge feature/M06-submission-upload
     checkout main
-    merge develop tag: "v0.1-week2-demo"
+    merge develop tag: "v0.2"
     checkout develop
     branch fix/M07-rating-validation
     commit id: "fix"
@@ -1429,7 +1548,7 @@ gitGraph
 | Nhánh | Mục đích | Quy tắc |
 |---|---|---|
 | `main` | Bản ổn định để demo/nộp | Chỉ merge từ `develop` cuối mỗi sprint, gắn tag `v0.x` |
-| `develop` | Tích hợp hằng ngày | Merge qua Pull Request, Lead review |
+| `develop` | Tích hợp hằng ngày (web và mobile) | Merge qua Pull Request, Lead review; từ 20/11/2026 trưởng nhóm commit thẳng lên đây |
 | `feature/Mxx-mo-ta` | Mỗi task 1 nhánh | Tạo từ `develop`, sống ≤ 2–3 ngày |
 | `fix/Mxx-mo-ta` | Sửa lỗi do tester báo | Gắn số issue |
 | `docs/...` | Tài liệu (thành viên docs) | |
@@ -1442,8 +1561,8 @@ Quy tắc: `git pull origin develop` mỗi sáng trước khi code; **không** c
 | BE1 (trưởng nhóm) | Kiến trúc, xác thực/phân quyền, Entity + EF Core migration (chỉ BE1 tạo migration), FileStorageService, Service có luật nghiệp vụ (cuộc thi, nộp bài, chấm, trao giải, bán tranh), review mọi Pull Request |
 | BE2 (đang học) | Dữ liệu mẫu, CRUD Admin, StatusSyncBackgroundService, Service chỉ đọc (bài nộp, kết quả, trang chủ, báo cáo, tổng quan), triển lãm, khách mua |
 | FE1 | `_Layout`, Bootstrap, site.css, View cho phần của BE1, JS xem trước ảnh / đếm ngược |
-| FE2 | Khung Area, `_Sidebar`, partial dùng chung, View cho phần của BE2, Chart.js |
-| QA | Test case, Selenium IDE, báo lỗi bằng GitHub Issue, trang lỗi, trang giới thiệu, print.css |
+| FE2 | Khung Area, `_RailNav`, partial dùng chung, View cho phần của BE2, Chart.js |
+| QA | Test case, Selenium IDE, báo lỗi bằng GitHub Issue, trang lỗi, trang giới thiệu, CSS in (`@media print` trong site.css) |
 
 ### 10.5. Backup hằng ngày (đặc tả yêu cầu)
 | Thứ cần backup | Cách | Tần suất | Người phụ trách |
@@ -1469,7 +1588,7 @@ Quy tắc: `git pull origin develop` mỗi sáng trước khi code; **không** c
 
 - Ngày tháng trong seed tính **tương đối theo ngày chạy** (`DateTimeHelper.Today.AddDays(-5)`…) để cuộc thi “đang diễn ra / sắp diễn ra” luôn đúng khi demo.
 - `DbSeeder` chép ảnh mẫu từ `database/seed-images/` vào `uploads/submissions/...` nếu chưa có; đường dẫn trong dữ liệu phải khớp tên file.
-- Chi tiết số lượng và tài khoản: **PLAN/04 mục 4** (16 tài khoản, 7 cuộc thi, 27 bài nộp…).
+- Chi tiết số lượng và tài khoản: **docs/plan/04 mục 4** (16 tài khoản, 7 cuộc thi, 27 bài nộp…).
 
 **Nội dung dữ liệu mẫu:** số lượng và tài khoản theo **docs/plan/04 mục 4** (16 tài khoản, 7 cuộc thi, 27 bài nộp, đánh giá đủ 6 xếp loại, giải đã trao, 2 triển lãm / 8 tranh, 3 khách mua). Không ghi số liệu ở đây để tránh lệch giữa hai tài liệu.
 
@@ -1572,3 +1691,7 @@ endlocal
 | `Exhibition` | `exhibition` | `ExhibitionStatus`: UPCOMING, ONGOING, FINISHED, CANCELLED |
 | `ExhibitionEntry` | `exhibition_entry` | `EntryStatus`: PENDING, ACCEPTED, REJECTED, SOLD, UNSOLD, WITHDRAWN · `paymentStatus` suy ra: N/A, UNPAID, PAID |
 | `Customer` | `customer` | – |
+| `CompetitionJudge`, `GradingCriterion`, `CompetitionCriterion`, `JudgeEvaluation`, `JudgeScore`, `RatingThreshold` | `competition_judge`, `grading_criterion`, `competition_criterion`, `judge_evaluation`, `judge_score`, `rating_threshold` | `Rating` |
+| `SubmissionImage`, `CompetitionMilestone` | `submission_image`, `competition_milestone` | – |
+| `AuditLog` | `audit_log` | `AuditCategory` |
+| `Notification`, `DeviceToken`, `PasswordResetToken` | `notification`, `device_token`, `password_reset_token` | – |

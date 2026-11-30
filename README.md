@@ -5,12 +5,13 @@ Website (kèm app mobile Flutter) quản lý cuộc thi vẽ tranh của Học v
 nhân viên đưa tranh đi triển lãm và bán.
 
 > **Trạng thái:** đủ chức năng bắt buộc; đang trong giai đoạn review & cải tiến (11/2026: vai trò Teacher, ban giám khảo,
-> chấm theo tiêu chí, trao giải tự động, nhiều ảnh, nhật ký theo đối tượng).
+> chấm theo tiêu chí, trao giải tự động, nhiều ảnh, nhật ký theo đối tượng, vòng đời triển lãm, thông báo, app mobile).
 > Kế hoạch đầy đủ: [`docs/plan/00_TONG_QUAN.md`](docs/plan/00_TONG_QUAN.md) · nghiệp vụ: [`docs/plan/01_Phan_tich_nghiep_vu_BA.md`](docs/plan/01_Phan_tich_nghiep_vu_BA.md)
 
 ## Công nghệ
 .NET 10 · ASP.NET Core MVC (C#) · Razor + Bootstrap 5.3 · Entity Framework Core 10 + SQL Server (`IFA_DB`) ·
-Cookie Authentication + BCrypt · SkiaSharp (thumbnail) · Serilog · xUnit + Moq
+Cookie Authentication + BCrypt (JWT cho app mobile) · SkiaSharp (ảnh) · HtmlSanitizer (rich text) ·
+ClosedXML / QuestPDF (xuất báo cáo) · MailKit, Firebase (tùy chọn) · Serilog · xUnit + Moq · Flutter (app mobile)
 
 ## Cài đặt lần đầu (mỗi thành viên)
 1. Cài **.NET SDK 10**, **Git**, **Visual Studio Community** (chọn workload *ASP.NET and web development*)
@@ -28,7 +29,7 @@ Cookie Authentication + BCrypt · SkiaSharp (thumbnail) · Serilog · xUnit + Mo
      ```powershell
      dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Database=IFA_DB;User Id=<user>;Password=<mật khẩu>;TrustServerCertificate=True" --project src/InstituteOfFineArts.Web
      ```
-5. Tạo CSDL (sau khi đã có migration `InitialCreate` – Day 3–4):
+5. Tạo CSDL (ở môi trường Development ứng dụng cũng tự chạy migration khi khởi động):
    ```powershell
    dotnet ef database update --project src/InstituteOfFineArts.Web
    ```
@@ -84,7 +85,7 @@ institute-of-fine-arts/
 ├── InstituteOfFineArts.sln
 ├── src/InstituteOfFineArts.Web/    ← project ASP.NET Core MVC (xem README.md bên trong để biết từng thư mục)
 ├── tests/InstituteOfFineArts.Tests/← unit test (xUnit + Moq)
-├── mobile/                         ← app Flutter (học viên, staff, giám khảo) dùng API /api/...
+├── mobile/                         ← app Flutter (khách, học viên, staff, giám khảo) dùng API /api/... – xem mobile/README.md
 ├── database/                       ← script SQL + backup + ảnh mẫu để nộp bài
 ├── scripts/                        ← backup, restore CSDL
 ├── docs/                           ← đề bài, kế hoạch, tài liệu nộp, test case, báo cáo tiến độ
@@ -92,7 +93,7 @@ institute-of-fine-arts/
 ```
 
 ## Quy ước làm việc
-- Nhánh: `main` (bản nộp) ← `develop` (tích hợp) ← `feature/Mxx-ten-ngan`. Không push thẳng vào `main`.
+- Nhánh: `main` (bản nộp) ← `develop` (tích hợp, web và mobile) ← `feature/Mxx-ten-ngan`. Không push thẳng vào `main`.
 - **Mọi khối code phải có comment** (yêu cầu của đề bài): `///` cho class/method, `//` cho từng khối xử lý.
 - Chỉ **BE** tạo migration để tránh xung đột.
 - Cuối ngày: push code + chạy `scripts/backup-db.cmd`.

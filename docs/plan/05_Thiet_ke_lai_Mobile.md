@@ -24,8 +24,9 @@ Không thêm nghiệp vụ mới: mọi thao tác ghi đi qua API hiện có (PR
 | Vai trò | Chức năng trên app |
 |---|---|
 | Khách | Xem trang chủ, danh sách và chi tiết cuộc thi, kết quả và người đạt giải, kho tranh công khai, xem tranh phóng to; đăng nhập. |
-| Học viên | Tổng quan cá nhân; xem cuộc thi; nộp / sửa / xoá bài (1–5 ảnh JPG/PNG/WebP ≤ 10 MB + thơ / trích dẫn / câu chuyện); bài của tôi + bảng điểm + giải; triển lãm: đề xuất tranh, sửa giá, rút đề xuất, theo dõi bán và trả tiền; tài khoản. |
-| Staff | Tổng quan việc cần làm (theo dõi tiến độ chấm, không chấm); xem kết quả đã công bố; công bố kết quả (hệ thống tự trao giải), thu hồi giải; triển lãm: tạo / sửa, duyệt đề xuất, ghi nhận bán, trả tiền học viên; tài khoản. |
+| Học viên | Tổng quan cá nhân; xem cuộc thi; nộp / sửa / xoá bài (1–5 ảnh JPG/PNG/WebP ≤ 10 MB + thơ / trích dẫn / câu chuyện); bài của tôi + bảng điểm + giải; triển lãm: đề xuất tranh, sửa giá, rút đề xuất, theo dõi bán và trả tiền; thông báo; tài khoản. |
+| Staff | Tổng quan việc cần làm (theo dõi tiến độ chấm, không chấm); xem kết quả đã công bố; công bố kết quả (hệ thống tự trao giải), thu hồi giải; triển lãm: tạo / sửa / hủy, duyệt đề xuất, ghi nhận bán, trả tiền học viên; thông báo; tài khoản. |
+| Teacher | Chấm bài theo tiêu chí các cuộc thi mình là giám khảo (sau hạn nộp), xem bảng điểm cả ban sau công bố; thông báo; tài khoản (mục 4.3b). |
 
 ## 3. Hệ thiết kế (đồng bộ với web)
 
@@ -81,7 +82,18 @@ Không thêm nghiệp vụ mới: mọi thao tác ghi đi qua API hiện có (PR
 | M-J3 | **Grade entry** | Như M-T3 (form theo tiêu chí); sau công bố hiện bảng điểm của cả ban. |
 | M-J4 | Account | Tên, mã nhân viên, email; đăng xuất. |
 
+### 4.4 Thông báo – mọi vai trò đã đăng nhập (bổ sung 11/2026)
+
+| Mã | Màn hình | Nội dung |
+|---|---|---|
+| M-N1 | **Notifications** (`/notifications`, mở từ chuông ở đầu trang) | Danh sách thông báo của mình, chấm báo chưa đọc, "Mark all read"; bấm một dòng thì mở đúng màn hình (bài, kết quả, triển lãm, chấm bài). |
+| – | Push (tùy chọn) | Chỉ khi server cấu hình Firebase (BR-54); bấm push mở cùng màn hình như trên. Đăng xuất thì app hủy token của máy. |
+
+App chưa có màn hình "Quên mật khẩu" (dùng trang web `/forgot-password`).
+
 ## 5. API bổ sung (không đổi CSDL)
+
+> Danh sách API đầy đủ hiện hành: file 02 mục 8 "API cho app mobile".
 
 Ảnh công khai (bìa cuộc thi, tranh BEST / đoạt giải của cuộc thi đã công bố) tải thẳng bằng URL công khai của web, không cần token:
 `GET /files/competitions/{id}/cover`, `GET /files/submissions/{id}/thumb`, `GET /files/submissions/{id}`.
