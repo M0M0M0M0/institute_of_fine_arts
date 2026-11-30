@@ -105,6 +105,31 @@ public class ArtworkCatalogServiceTests
         Assert.Equal("Oil Paintings", oil.Category!.Label);
     }
 
+    /// <summary>Review C3: lists and categories are paged by the database in one order; a page past the end shows the last one.</summary>
+    [Fact]
+    public async Task Lists_ArePaged()
+    {
+        using var db = CreateDb();
+        var graded = AddCompetition(db, "Wildlife", -40, -10, graded: true);
+        var ids = Enumerable.Range(1, 5).Select(i => AddEntry(db, graded, $"Horse {i}", "A horse", Rating.BEST).Id).ToList();
+        var service = new ArtworkCatalogService(db);
+        var animals = service.FindCategory("subject", "Animals")!;
+
+        foreach (var load in new Func<int, Task<ArtworkListVm>>[]
+                 {
+                     p => service.GetCategoryAsync(animals, p, 2), p => service.GetAllAsync(p, 2),
+                     p => service.GetNewArrivalsAsync(p, 2), p => service.GetCompetitionArtworksAsync(graded.Id, p, 2),
+                 })
+        {
+            var second = (await load(2)).Items;
+            Assert.Equal(ids.Skip(2).Take(2), second.Items.Select(a => a.SubmissionId));
+            Assert.Equal((5, 3, 2), (second.TotalCount, second.TotalPages, second.Page));
+            var last = (await load(99)).Items;
+            Assert.Equal(3, last.Page);
+            Assert.Equal(ids[4], Assert.Single(last.Items).SubmissionId);
+        }
+    }
+
     /// <summary>A keyword matches the start of a word only ("oil" is not found in "toil").</summary>
     [Fact]
     public async Task Category_WholeWordStart()

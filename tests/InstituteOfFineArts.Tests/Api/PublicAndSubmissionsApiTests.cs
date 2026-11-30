@@ -334,8 +334,16 @@ public sealed class PublicAndSubmissionsApiTests : IDisposable
         var json = ToJson((await StudentApi(1).Details(s.Id)).Value);
         Assert.False(json.GetProperty("canEdit").GetBoolean());
         Assert.Equal("BEST", json.GetProperty("evaluation").GetProperty("rating").GetString());
-        Assert.Equal("Good colours", json.GetProperty("evaluation").GetProperty("positivePoints").GetString());
+        Assert.Equal("<p>Good colours</p>", json.GetProperty("evaluation").GetProperty("positivePoints").GetString());
         Assert.Equal("First", json.GetProperty("awards")[0].GetProperty("awardName").GetString());
+
+        // Review C1: an unsafe text stored before the fix still leaves the API harmless
+        s.Description = "<img src=x onerror=alert(1)>";
+        s.TextContent = "<p>Poem<img src=x onerror=alert(1)></p>";
+        _db.SaveChanges();
+        var safe = ToJson((await StudentApi(1).Details(s.Id)).Value);
+        Assert.Equal("<p>&lt;img src=x onerror=alert(1)&gt;</p>", safe.GetProperty("description").GetString());
+        Assert.Equal("<p>Poem</p>", safe.GetProperty("textContent").GetString());
 
         var closed = AddCompetition("Grading", -10, -2, CompetitionStatus.CLOSED);
         var hidden = AddSubmission(closed, 1, rating: Rating.BEST);

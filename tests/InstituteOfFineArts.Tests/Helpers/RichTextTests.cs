@@ -33,6 +33,22 @@ public class RichTextTests
         Assert.Equal(expected, RichText.Clean(posted));
     }
 
+    /// <summary>
+    /// Review C1: text without a known tag but with "&lt;" is stored encoded, so no unknown tag is ever kept as markup and
+    /// nothing typed is lost.
+    /// </summary>
+    [Theory]
+    [InlineData("<img src=x onerror=alert(1)>", "<p>&lt;img src=x onerror=alert(1)&gt;</p>")]
+    [InlineData("<script>alert(1)</script>", "<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>")]
+    [InlineData("I <3 art\na < b", "<p>I &lt;3 art<br>a &lt; b</p>")]
+    public void Clean_UnknownTags_StoredEncoded(string posted, string expected)
+    {
+        var saved = RichText.Clean(posted);
+        Assert.Equal(expected, saved);
+        Assert.Equal(expected, RichText.Clean(saved)); // saving it again changes nothing
+        Assert.Equal(posted, RichText.ToPlainText(saved));
+    }
+
     /// <summary>A web link opens in a new tab without access back to the page.</summary>
     [Fact]
     public void Clean_Link_OpensSafely()

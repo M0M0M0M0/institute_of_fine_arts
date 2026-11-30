@@ -1,6 +1,6 @@
 # 05 – Thiết kế lại app mobile (Flutter)
 
-> Phạm vi: thư mục `mobile/` + API `/api/...` trong `src/InstituteOfFineArts.Web` (nhánh `feature/mobile-api`).
+> Phạm vi: thư mục `mobile/` + API `/api/...` trong `src/InstituteOfFineArts.Web` (nay ở nhánh `develop`).
 > Ngày lập: 15/11/2026. Người quản lý: BE1. Thực hiện: các agent theo mục 6.
 >
 > **Cập nhật 19–20/11/2026:** code đã gộp vào nhánh `develop`. Vai trò: bỏ Manager, thêm **Teacher** (giám khảo, app có Grading + Account); Staff không chấm nữa (tab Grading chỉ xem kết quả đã công bố). Chấm theo tiêu chí, bảng điểm, nộp 1–5 ảnh JPG/PNG/WebP ≤ 10 MB – xem mục 4.3b và BA (01).
@@ -68,8 +68,9 @@ Không thêm nghiệp vụ mới: mọi thao tác ghi đi qua API hiện có (PR
 | M-T1 | **Home** | Việc cần làm: cuộc thi đã đóng đang được giám khảo chấm (thanh tiến độ, chỉ để theo dõi), cuộc thi chấm xong chưa công bố, đề xuất triển lãm đang chờ duyệt, tranh đã bán chưa trả tiền học viên. Mỗi thẻ dẫn thẳng tới màn hình xử lý. |
 | M-T2 | Grading | Danh sách cuộc thi + tiến độ; danh sách bài (lọc đã / chưa chấm, xếp loại, tìm kiếm) **có ảnh thu nhỏ**. |
 | M-T3 | **Grade entry** | (Teacher) Tranh lớn phóng to được ở đầu; thông tin bài + phần chữ; form chấm: điểm 0–100 + nhận xét cho từng tiêu chí, tổng tính ngay, ba ô nhận xét chung, hoặc "Disqualify" + lý do; danh sách ban giám khảo đã chấm; Save / Save & next; xoá phần chấm. (Staff: chỉ xem bảng điểm đã công bố.) |
-| M-T4 | Awards | Như hiện tại (trao, sửa, xoá, công bố, thu hồi) nhưng **thẻ giải có ảnh tranh** của người nhận và ứng viên. |
+| M-T4 | Awards | Giải được trao **tự động** khi Staff bấm công bố (không trao tay): xem xếp hạng và giải dự kiến, công bố, sửa ghi chú, thu hồi (bắt buộc lý do, sau công bố); **thẻ giải có ảnh tranh** của người nhận. |
 | M-T5 | Exhibitions | Như hiện tại, thêm ảnh tranh ở danh sách đề xuất và chi tiết. |
+| M-T6 | Account | Như M-S7 (mã nhân viên, chức vụ). |
 
 ### 4.3b Teacher – giám khảo (thanh dưới: Grading · Account) (cập nhật 11/2026)
 
@@ -79,7 +80,6 @@ Không thêm nghiệp vụ mới: mọi thao tác ghi đi qua API hiện có (PR
 | M-J2 | Entries | Bài của cuộc thi (lọc đã / chưa chấm bởi mình, tìm kiếm), có ảnh thu nhỏ. |
 | M-J3 | **Grade entry** | Như M-T3 (form theo tiêu chí); sau công bố hiện bảng điểm của cả ban. |
 | M-J4 | Account | Tên, mã nhân viên, email; đăng xuất. |
-| M-T6 | Account | Như M-S7 (mã nhân viên, chức vụ). |
 
 ## 5. API bổ sung (không đổi CSDL)
 
@@ -116,6 +116,6 @@ Quy tắc chung cho agent: không sửa file của nhóm khác; không đổi CS
 
 1. Mọi màn hình mục 4 dùng theme mới, không còn màu / chữ mặc định, toàn bộ tiếng Anh.
 2. Ảnh hiện ở: trang chủ, danh sách và chi tiết cuộc thi, gallery, bài của tôi, chấm bài, trao giải, triển lãm.
-3. Học viên làm trọn: xem cuộc thi → nộp bài có ảnh → sửa → xem kết quả. Staff làm trọn: chấm → trao giải → công bố. Chạy thật với API ở `http://localhost:5000` và tài khoản seed.
+3. Học viên làm trọn: xem cuộc thi → nộp bài có ảnh → sửa → xem kết quả. Teacher làm trọn: chấm bài theo tiêu chí. Staff làm trọn: theo dõi tiến độ chấm → công bố (hệ thống tự trao giải) → duyệt, bán và trả tiền tranh triển lãm. Chạy thật với API ở `http://localhost:5000` và tài khoản seed.
 4. `flutter analyze` 0 lỗi; `flutter test` pass; `dotnet test` pass.
 5. Hiển thị tốt ở 360×640 và 412×915 (không tràn chữ, không cuộn ngang).

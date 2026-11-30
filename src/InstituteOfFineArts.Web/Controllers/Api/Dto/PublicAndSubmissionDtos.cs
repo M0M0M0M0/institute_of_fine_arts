@@ -230,10 +230,11 @@ public static class PublicAndSubmissionQueries
                 ?? throw new NotFoundException($"Submission {id} was not found.");
         var status = CompetitionStatusResolver.Resolve(s.Competition);
         var graded = status == CompetitionStatus.GRADED;
-        return new SubmissionDetailDto(s.Id, s.CompetitionId, s.Competition.Title, status, s.Title, s.Description, s.TextType,
-            s.TextContent, true, s.OriginalFileName, s.SubmittedAt, s.UpdatedAt, status == CompetitionStatus.ONGOING,
+        return new SubmissionDetailDto(s.Id, s.CompetitionId, s.Competition.Title, status, s.Title, RichText.ToHtml(s.Description) ?? "", s.TextType,
+            RichText.ToHtml(s.TextContent) ?? "", true, s.OriginalFileName, s.SubmittedAt, s.UpdatedAt, status == CompetitionStatus.ONGOING,
             graded && s.Evaluation is { } e
-                ? new SubmissionEvaluationDto(e.Rating, e.PositivePoints, e.NegativePoints, e.ImprovementAreas, e.EvaluatedAt,
+                ? new SubmissionEvaluationDto(e.Rating, RichText.ToHtml(e.PositivePoints), RichText.ToHtml(e.NegativePoints),
+                    RichText.ToHtml(e.ImprovementAreas), e.EvaluatedAt,
                     e.TotalScore is { } total ? Math.Round(total, 2, MidpointRounding.AwayFromZero) : null)
                 : null,
             graded && s.AwardIssued is { } a

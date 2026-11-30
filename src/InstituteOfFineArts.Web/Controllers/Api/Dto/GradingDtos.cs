@@ -126,7 +126,8 @@ public class ScoreSheetDto
         {
             Name = j.Name, IsChair = j.IsChair, Disqualified = j.Disqualified, TotalScore = j.Total,
             Scores = j.Scores.Select(s => new GradingScoreDto { CriterionId = s.Key, Score = s.Value.Score, Comment = s.Value.Comment }).ToList(),
-            PositivePoints = j.PositivePoints, NegativePoints = j.NegativePoints, ImprovementAreas = j.ImprovementAreas,
+            PositivePoints = RichText.ToHtml(j.PositivePoints), NegativePoints = RichText.ToHtml(j.NegativePoints),
+            ImprovementAreas = RichText.ToHtml(j.ImprovementAreas),
         }).ToList(),
         Averages = vm.CriterionAverages.Select(a => new GradingScoreDto { CriterionId = a.Key, Score = a.Value }).ToList(),
         TotalScore = vm.Total,
@@ -223,35 +224,29 @@ public static class GradingQueries
     /// <param name="judgeId">staff_profile.id of the teacher; null for staff</param>
     public static async Task<List<GradingCompetitionDto>> CompetitionsAsync(AppDbContext db, IReadOnlySet<CompetitionStatus> visible, long? judgeId = null)
     {
-        var competitions = await db.Competitions.AsNoTracking()
-            .Where(c => judgeId == null || c.Judges.Any(j => j.JudgeId == judgeId))
-            .ToListAsync();
-        var counts = await db.Submissions.AsNoTracking()
-            .GroupBy(s => s.CompetitionId)
-            .Select(g => new
-            {
-                Id = g.Key, Total = g.Count(),
-                Evaluated = judgeId == null ? g.Count(s => s.Evaluation != null) : g.Count(s => s.JudgeEvaluations.Any(e => e.JudgeId == judgeId)),
-            })
-            .ToDictionaryAsync(x => x.Id);
-
-        return competitions
-            .Select(c => new
-            {
-                Competition = c,
-                Status = CompetitionStatusResolver.Resolve(c),
-                Total = counts.TryGetValue(c.Id, out var n) ? n.Total : 0,
-                Evaluated = counts.TryGetValue(c.Id, out var m) ? m.Evaluated : 0,
-            })
-            .Where(x => visible.Contains(x.Status))
-            .OrderBy(x => x.Status == CompetitionStatus.CLOSED ? 0 : 1)
-            .ThenByDescending(x => x.Competition.EndDate)
-            .Select(x => new GradingCompetitionDto
-            {
-                Id = x.Competition.Id, Title = x.Competition.Title, EndDate = x.Competition.EndDate, Status = x.Status,
-                SubmissionCount = x.Total, EvaluatedCount = x.Evaluated, HasCover = x.Competition.CoverImagePath != null,
-            })
-            .ToList();
+        // Review C3: only the competitions of these statuses are read, and only their entries are counted (in SQL)
+        var today = DateTimeHelper.Today;
+        var result = new List<GradingCompetitionDto>();
+        foreach (var status in new[] { CompetitionStatus.CLOSED, CompetitionStatus.GRADED }.Where(visible.Contains))
+        {
+            var items = await db.Competitions.AsNoTracking()
+                .Where(c => judgeId == null || c.Judges.Any(j => j.JudgeId == judgeId))
+                .WhereStatus(status, today)
+                .OrderByDescending(c => c.EndDate).ThenByDescending(c => c.Id)
+                .Select(c => new GradingCompetitionDto
+                {
+                    Id = c.Id, Title = c.Title, EndDate = c.EndDate,
+                    SubmissionCount = c.Submissions.Count,
+                    EvaluatedCount = judgeId == null
+                        ? c.Submissions.Count(s => s.Evaluation != null)
+                        : c.Submissions.Count(s => s.JudgeEvaluations.Any(e => e.JudgeId == judgeId)),
+                    HasCover = c.CoverImagePath != null,
+                })
+                .ToListAsync();
+            items.ForEach(i => i.Status = status);
+            result.AddRange(items);
+        }
+        return result;
     }
 
     /// <summary>All entries of a competition matching the filters, oldest submission first.</summary>
@@ -359,8 +354,8 @@ public static class GradingQueries
         return new GradingDetailDto
         {
             Id = page.SubmissionId, CompetitionId = page.CompetitionId, CompetitionTitle = page.CompetitionTitle,
-            CompetitionStatus = page.CompetitionStatus, Title = page.Title, Description = page.Description,
-            TextType = page.TextType, TextContent = page.TextContent, StudentName = page.StudentName,
+            CompetitionStatus = page.CompetitionStatus, Title = page.Title, Description = RichText.ToHtml(page.Description) ?? "",
+            TextType = page.TextType, TextContent = RichText.ToHtml(page.TextContent) ?? "", StudentName = page.StudentName,
             StudentCode = page.StudentCode, SubmittedAt = page.SubmittedAt, UpdatedAt = meta.UpdatedAt, IsLate = page.IsLate,
             CanEvaluate = judgeId != null && page.CanEvaluate,
             CanDeleteEvaluation = judgeId != null && page.CanDelete,
@@ -372,7 +367,8 @@ public static class GradingQueries
                 Scores = page.Form.Scores.Where(s => criteria.ContainsKey(s.CompetitionCriterionId))
                     .Select(s => new GradingScoreDto { CriterionId = s.CompetitionCriterionId, Score = s.Score, Comment = s.Comment }).ToList(),
                 TotalScore = page.MyTotal,
-                PositivePoints = page.Form.PositivePoints, NegativePoints = page.Form.NegativePoints, ImprovementAreas = page.Form.ImprovementAreas,
+                PositivePoints = RichText.ToHtml(page.Form.PositivePoints), NegativePoints = RichText.ToHtml(page.Form.NegativePoints),
+                ImprovementAreas = RichText.ToHtml(page.Form.ImprovementAreas),
                 EvaluatedByName = page.EvaluatedByName ?? string.Empty,
                 EvaluatedAt = page.EvaluatedAt ?? default,
                 RowVersion = RowVersion.Of(meta.Mine.RowVersion, meta.Mine.CreatedAt, meta.Mine.UpdatedAt),

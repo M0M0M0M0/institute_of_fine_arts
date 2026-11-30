@@ -17,6 +17,8 @@ namespace InstituteOfFineArts.Web.Helpers;
 /// between two paragraphs, a single line break kept).</item>
 /// <item>Lists, cards, search results, the API's short descriptions and the reports use <see cref="ToPlainText"/>,
 /// never the HTML.</item>
+/// <item>The API sends rich text through <see cref="ToHtml"/> (review C1): a client that renders HTML never receives
+/// unsafe markup, whatever is stored.</item>
 /// </list>
 /// </summary>
 public static partial class RichText
@@ -107,12 +109,14 @@ public static partial class RichText
 
     /// <summary>
     /// The HTML to save for what the editor posted: only the allowed tags, trimmed; null when there is no text
-    /// (an editor left empty posts <c>&lt;p&gt;&lt;/p&gt;</c> or similar). Plain text is kept as it is.
+    /// (an editor left empty posts <c>&lt;p&gt;&lt;/p&gt;</c> or similar). Plain text is kept as it is, unless it contains
+    /// a "&lt;" (review C1): it is then saved as encoded paragraphs, so that nothing typed is lost ("a &lt; b") and nothing
+    /// that looks like an unknown tag (<c>&lt;img onerror=…&gt;</c>) is ever stored as markup.
     /// </summary>
     public static string? Clean(string? posted)
     {
         if (string.IsNullOrWhiteSpace(posted)) return null;
-        if (!LooksLikeHtml(posted)) return posted.Trim();
+        if (!LooksLikeHtml(posted)) return posted.Contains('<') ? ToHtml(posted) : posted.Trim();
         var html = Sanitize(posted).Trim();
         return ToPlainText(html).Length == 0 ? null : html;
     }

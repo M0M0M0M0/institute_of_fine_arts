@@ -162,7 +162,7 @@ public class EvaluationService : IEvaluationService
                 page.Form.NegativePoints = $"Submitted after the submission deadline ({data.Competition.EndDate:dd MMM yyyy}, 23:59:59).";
             }
         }
-        page.Form.Version = mine == null ? string.Empty : Version(mine.CreatedAt, mine.UpdatedAt);
+        page.Form.Version = mine == null ? string.Empty : RowVersion.Of(mine.RowVersion, mine.CreatedAt, mine.UpdatedAt);
 
         // After publishing, the jury sees the whole score sheet
         if (status == CompetitionStatus.GRADED)
@@ -210,7 +210,7 @@ public class EvaluationService : IEvaluationService
         // BA-07: refuse to overwrite a grade that changed (or appeared) after the page was opened
         var grade = await _db.JudgeEvaluations.Include(e => e.Scores)
             .FirstOrDefaultAsync(e => e.SubmissionId == submissionId && e.JudgeId == judgeId);
-        if (form.Version != null && form.Version != (grade == null ? string.Empty : Version(grade.CreatedAt, grade.UpdatedAt)))
+        if (form.Version != null && form.Version != (grade == null ? string.Empty : RowVersion.Of(grade.RowVersion, grade.CreatedAt, grade.UpdatedAt)))
         {
             throw new BusinessException(grade != null && form.Version == string.Empty ? ConcurrentCreateMessage : ChangedMeanwhileMessage);
         }
@@ -372,13 +372,6 @@ public class EvaluationService : IEvaluationService
             .OrderBy(c => c.SortOrder).ThenBy(c => c.Id)
             .Select(c => new CriterionLineVm(c.Id, c.Criterion.Name, c.Criterion.Description, c.WeightPercent))
             .ToListAsync();
-
-    /// <summary>Version token of a grade: its last change time in whole seconds (the column keeps no fractions).</summary>
-    internal static string Version(DateTime createdAt, DateTime? updatedAt)
-    {
-        var ticks = (updatedAt ?? createdAt).Ticks;
-        return (ticks - ticks % TimeSpan.TicksPerSecond).ToString();
-    }
 
     /// <summary>
     /// Checks the form again (no caller can skip the rules) and returns the scores and the trimmed comments.

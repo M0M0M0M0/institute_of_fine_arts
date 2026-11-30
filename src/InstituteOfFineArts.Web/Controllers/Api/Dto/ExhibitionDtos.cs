@@ -121,7 +121,7 @@ public static class ExhibitionApiQueries
         var total = counts.Sum(c => c.Count);
         var status = CompetitionStatusResolver.Resolve(e);
         var staff = studentProfileId == null;
-        return new ExhibitionDetailDto(e.Id, e.Name, e.Venue, e.City, e.Organizer, e.Description, e.StartDate, e.EndDate, status,
+        return new ExhibitionDetailDto(e.Id, e.Name, e.Venue, e.City, e.Organizer, RichText.ToHtml(e.Description), e.StartDate, e.EndDate, status,
             e.CancelReason, total, Of(EntryStatus.PENDING), Of(EntryStatus.ACCEPTED), Of(EntryStatus.SOLD),
             CanEdit: staff && status != ExhibitionStatus.CANCELLED, CanDelete: staff && total == 0,
             // Review B14: only before it starts; its pending and accepted paintings become WITHDRAWN

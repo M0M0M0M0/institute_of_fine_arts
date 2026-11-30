@@ -213,7 +213,8 @@ public class AwardingApiTests
 
         var ok = Value(await c.Api.Update(issued.Id, new UpdateAwardRequest
         { CompetitionAwardId = c.First.Id, SubmissionId = issued.SubmissionId, Remarks = "Outstanding", RowVersion = issued.RowVersion }));
-        Assert.Equal("Outstanding", ok.Awards.Single(a => a.Id == c.First.Id).Issued[0].Remarks);
+        // Review C1: rich text leaves the API as sanitized HTML
+        Assert.Equal("<p>Outstanding</p>", ok.Awards.Single(a => a.Id == c.First.Id).Issued[0].Remarks);
     }
 
     [Fact]

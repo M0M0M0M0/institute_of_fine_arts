@@ -342,8 +342,8 @@ Mã luật lấy **đúng theo tài liệu BA** (`01_Phan_tich_nghiep_vu_BA.md`,
 | BR-06 | `start_date ≤ end_date`; hạn nộp = **23:59:59 ngày `end_date`** | Attribute `[DateRange]` + `CompetitionService` + CHECK |
 | BR-07 | Trạng thái **UPCOMING / ONGOING / CLOSED tính từ ngày** (không nhập tay); **GRADED** chỉ khi Staff công bố | `CompetitionStatusResolver` (dùng khi đọc) + `StatusSyncBackgroundService` (đồng bộ cột `status`) |
 | BR-08 | Công bố (→ GRADED) chỉ khi đang CLOSED, **có ban giám khảo** và **mọi bài đã được mọi giám khảo chấm**; tính lại kết quả, tự trao giải | `CompetitionResultService.PublishAsync()` |
-| BR-09 | Có ≥ 1 CompetitionAward (cảnh báo); `rank ≥ 1`, `prize_value ≥ 0`, `quantity ≥ 1` | `CompetitionService` + CHECK |
-| BR-10 | Đã có bài: không sửa `start_date`, chỉ **gia hạn** `end_date`; GRADED: chỉ xem | `CompetitionService` |
+| BR-09 | Nên có ≥ 1 CompetitionAward (chỉ cảnh báo, không chặn); `rank ≥ 1`, `prize_value ≥ 0`, `quantity ≥ 1` | `CompetitionService` + CHECK |
+| BR-10 | Không có bản nháp (hiện công khai ngay khi lưu). Đã có bài: không sửa `start_date` và `title`, chỉ **gia hạn** `end_date`; GRADED: chỉ xem | `CompetitionService` |
 | BR-11 | Chỉ xóa cuộc thi khi **chưa có Submission** (xóa kèm CompetitionAward) | `CompetitionService` + FK CASCADE award |
 | BR-13, BR-14 | Chỉ nộp/sửa/thay ảnh/xóa khi cuộc thi **ONGOING** (kiểm tra ở server); quá hạn → từ chối. DISQUALIFIED dùng cho bài nhập bù sau hạn hoặc vi phạm thể lệ | `SubmissionService`, `EvaluationService` |
 | BR-15 | Mỗi học viên **tối đa 1 bài / 1 cuộc thi** | UNIQUE (`competition_id`, `student_id`) |
@@ -355,6 +355,9 @@ Mã luật lấy **đúng theo tài liệu BA** (`01_Phan_tich_nghiep_vu_BA.md`,
 | BR-23 | Điểm 0–100 (2 số lẻ) cho mọi tiêu chí; tổng = Σ điểm × trọng số / 100 tính lại ở server; loại bài bắt buộc lý do; 1 giám khảo loại → DISQUALIFIED | `EvaluationService`, `GradingMath`, CHECK `judge_score`, `judge_evaluation` |
 | BR-24 | Bảng điểm: chủ bài + giám khảo sau GRADED, Staff khi bài đã chấm đủ | `EvaluationService.GetScoreSheetAsync()` |
 | BR-25, BR-26 | Ban giám khảo (TEACHER active, 1 trưởng ban); tiêu chí không trùng, trọng số > 0, tổng 100%; khóa tiêu chí khi đã chấm; bỏ giám khảo đã chấm thì giữ `judge_evaluation` nhưng chỉ tính các giám khảo đang trong ban (`JuryResults`), thêm lại thì tính lại; thành viên cũ bị khóa vẫn hợp lệ khi lưu form | `CompetitionService` (Jury) + `JuryResults` + CHECK `competition_criterion.weight_percent` |
+| BR-29 | Mốc timeline chỉ để thông tin (≤ 12 mốc), không đổi trạng thái; khóa khi GRADED | `CompetitionService`, `CompetitionTimeline` |
+| BR-50 | Rich text lọc khi lưu, khi hiển thị và khi API trả về; giới hạn tính theo ký tự chữ | `RichText` (HtmlSanitizer) |
+| BR-53, BR-54 | Thông báo: chuông lưu ngay, e-mail và push chạy nền; push tùy chọn, chỉ tài khoản active | `NotificationService`, `NotificationDeliveryBackgroundService`, `PushService` |
 | BR-27, BR-28 | Ngưỡng xếp loại chung (giảm dần, 0–100); so sánh bằng `decimal` đầy đủ, chỉ làm tròn khi hiển thị | `GradingMath`, `GradingCriterionService`, bảng `rating_threshold` |
 | BR-30, BR-31 | Trao giải tự động khi công bố: xếp hạng dense theo trung bình, mỗi giải lấy hạng tiếp theo đến đủ `quantity` (không tách nhóm đồng hạng), đủ giá trị mỗi người; bài DISQUALIFIED không xếp hạng; **tối đa 1 giải / học viên / cuộc thi** | `GradingMath.Awards`, `CompetitionResultService` + UNIQUE `award_issued.submission_id` |
 | BR-32, BR-33 | Xếp hạng dự kiến trước khi công bố; giải chỉ công khai khi GRADED; Staff chỉ sửa ngày/ghi chú, thu hồi phải ghi lý do (suất để trống) | `CompetitionResultService.GetRankingAsync`, `AwardIssuedService` |
@@ -408,7 +411,7 @@ institute-of-fine-arts/                         ← thư mục gốc repo
 │       ├── Services/
 │       │   ├── Interfaces/                     ← IAuthService, IProfileService, IStaffService, IStudentService, ICompetitionService,
 │       │   │                                      ICompetitionAwardService, IFileStorageService, ISubmissionService, IHomeService,
-│       │   │                                      IStaffSubmissionService, IEvaluationService, IAwardService, IResultService,
+│       │   │                                      IStaffSubmissionService, IEvaluationService, IAwardIssuedService, ICompetitionResultService,
 │       │   │                                      IStudentResultService, IExhibitionService, IExhibitionEntryService,
 │       │   │                                      ICustomerService, IReportService, IStaffDashboardService, ITeacherDashboardService,
 │       │   │                                      ICompetitionResultService, IGradingCriterionService, IAuditLogService, IAuditTargetService
@@ -438,7 +441,7 @@ institute-of-fine-arts/                         ← thư mục gốc repo
 ## 6. Thiết kế cơ sở dữ liệu
 
 - **Tên CSDL:** `IFA_DB` · **Collation:** `Vietnamese_100_CI_AS_SC_UTF8` – dữ liệu chính là tiếng Anh nhưng collation UTF-8 này vẫn sắp xếp/tìm kiếm tiếng Anh bình thường và lưu đúng nội dung tiếng Việt người dùng nhập; mọi cột chữ dùng `NVARCHAR`.
-- **Quy ước:** tên bảng/cột `snake_case` số ít, khóa chính `id BIGINT IDENTITY(1,1)`, khóa ngoại `<bảng>_id`, thời gian `DATETIME2(0)`, tiền `DECIMAL(18,2)` (VND), cờ `BIT`.
+- **Quy ước:** tên bảng/cột `snake_case` số ít, khóa chính `id BIGINT IDENTITY(1,1)`, khóa ngoại `<bảng>_id`, thời gian `DATETIME2(0)`, tiền `DECIMAL(18,2)` (USD – BR-47), cờ `BIT`.
 - **Enum:** lưu dạng `VARCHAR` + `CHECK` constraint (C#: enum + `.HasConversion<string>()` trong EF Core) – dễ đọc trong SSMS, không cần bảng lookup.
 - **Audit:** mọi bảng có `created_at DATETIME2(0) NOT NULL DEFAULT SYSDATETIME()` và `updated_at DATETIME2(0) NULL` (gán tự động trong `AppDbContext.SaveChangesAsync` cho mọi entity kế thừa `BaseEntity`).
 - **Quan hệ người dùng:** `account` (đăng nhập + thông tin cá nhân chung + role) 1–1 `staff_profile` (ADMIN, STAFF, TEACHER – đều là nhân sự học viện; tên bảng giữ nguyên, dùng chung cho Staff và Teacher) hoặc 1–1 `student_profile` (STUDENT).
@@ -958,6 +961,31 @@ Index: **UNIQUE (`judge_evaluation_id`, `competition_criterion_id`)**.
 
 Mốc "Submissions open / close" và "Results published" **không lưu** trong bảng này: chúng lấy từ `competition.start_date`, `end_date`, `published_at` (`Helpers/CompetitionTimeline`), nên không thể lệch với trạng thái cuộc thi.
 
+**`notification`** – thông báo trong hệ thống (Entity `Notification`, BR-53)
+| Cột | Kiểu | Null | Ràng buộc | Ghi chú |
+|---|---|---|---|---|
+| id | BIGINT IDENTITY | ✘ | **PK** | |
+| account_id | BIGINT | ✘ | **FK → account(id)** CASCADE | Người nhận |
+| title | NVARCHAR(150) | ✘ | | Tiếng Anh |
+| message | NVARCHAR(1000) | ✘ | | |
+| link | VARCHAR(255) | ✔ | | URL tương đối khi bấm vào |
+| is_read | BIT | ✘ | | |
+| created_at, updated_at | DATETIME2(0) | | | |
+
+Index `IX_notification_account_read` (`account_id`, `is_read`, `created_at`).
+
+**`device_token`** – máy nhận push của app mobile (Entity `DeviceToken`, BR-54)
+| Cột | Kiểu | Null | Ràng buộc | Ghi chú |
+|---|---|---|---|---|
+| id | BIGINT IDENTITY | ✘ | **PK** | |
+| account_id | BIGINT | ✘ | **FK → account(id)** CASCADE | Tài khoản đang đăng nhập trên máy; index `IX_device_token_account` |
+| token | VARCHAR(512) | ✘ | **UNIQUE** `UX_device_token_token` | Token FCM; đăng nhập tài khoản khác thì chuyển sang tài khoản đó |
+| platform | VARCHAR(20) | ✘ | | `android` / `ios` |
+| last_seen_at | DATETIME2(0) | ✘ | | Quá 60 ngày không đăng ký lại thì không gửi (`Push:StaleAfterDays`) |
+| created_at, updated_at | DATETIME2(0) | | | |
+
+CSDL hiện có **23 bảng** (gồm `password_reset_token`, `audit_log`, `notification`, `device_token`).
+
 ### 6.3. Trích đoạn script tạo bảng (mẫu – 2 bảng)
 
 > Schema được tạo bằng **EF Core Code-First Migrations**. Script SQL dưới đây là kết quả mong muốn (xuất bằng `dotnet ef migrations script` → `database/01_schema.sql` để nộp).
@@ -1010,7 +1038,7 @@ CREATE TABLE submission (
 CREATE INDEX IX_submission_competition_submitted ON submission (competition_id, submitted_at);
 ```
 
-**Thứ tự tạo bảng:** `account` → `staff_profile` → `student_profile` → `customer` → `competition` → `competition_award` → `submission` → `evaluation` → `award_issued` → `exhibition` → `exhibition_entry`.
+**Thứ tự tạo bảng (11 bảng gốc):** `account` → `staff_profile` → `student_profile` → `customer` → `competition` → `competition_award` → `submission` → `evaluation` → `award_issued` → `exhibition` → `exhibition_entry`; các bảng thêm sau do migration tạo.
 
 **Quản lý schema:** chỉ thay đổi CSDL bằng migration (`dotnet ef migrations add <Ten>` → `dotnet ef database update`). Không sửa tay bảng trong SSMS; migration đã merge vào `develop` thì không sửa, muốn đổi thì tạo migration mới.
 
@@ -1047,7 +1075,7 @@ Các báo cáo khác: số bài nộp theo cuộc thi; phân bố xếp loại; 
 | Anti-forgery (CSRF) | Bật toàn cục: `options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute())`; form dùng Tag Helper `asp-action` tự chèn token |
 | Cookie | `HttpOnly`, `SameSite=Lax`, hết hạn sau **30 phút** không hoạt động (`SlidingExpiration = true`) |
 | Ghi nhớ đăng nhập | Tùy chọn (checkbox, cookie 7 ngày) |
-| XSS | Razor tự mã hóa HTML khi dùng `@Model.X`; **cấm** `@Html.Raw` với dữ liệu người dùng (thơ, mô tả) |
+| XSS | Razor tự mã hóa HTML khi dùng `@Model.X`; **cấm** `@Html.Raw` với dữ liệu người dùng. Riêng rich text (thơ, mô tả, nhận xét – BR-50) hiện bằng `RichText.Show` / `RichText.ToHtml`, luôn lọc lại bằng HtmlSanitizer khi hiển thị; API trả rich text qua `RichText.ToHtml` |
 | SQL Injection | Chỉ dùng LINQ / `FromSqlInterpolated` (tham số hóa) – cấm nối chuỗi SQL |
 | Upload | Mục 4.3 (JPG/PNG/WebP, 10 MB/ảnh, 1–5 ảnh/bài, Guid, chống path traversal) |
 | Trang lỗi | `app.UseExceptionHandler("/error/500")` + `app.UseStatusCodePagesWithReExecute("/error/{0}")` – không lộ chi tiết lỗi |
@@ -1152,10 +1180,10 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET /xxx/new
 |---|---|---|---|
 | GET | `/admin` | ADMIN | Dashboard (số NV, HV, cuộc thi) |
 | GET | `/admin/staff` | ADMIN | Danh sách + tìm kiếm (tên, mã, môn, role) |
-| GET/POST | `/admin/staff/new`, `/admin/staff` | ADMIN | Thêm nhân sự (account + staff_profile trong 1 transaction) |
+| GET/POST | `/admin/staff/new` | ADMIN | Thêm nhân sự (account + staff_profile trong 1 transaction) |
 | GET | `/admin/staff/{id}` | ADMIN | Chi tiết |
-| GET/POST | `/admin/staff/{id}/edit`, `/admin/staff/{id}` | ADMIN | Sửa |
-| POST | `/admin/staff/{id}/toggle-active` | ADMIN | Khóa/mở tài khoản (`active`) – không khóa ADMIN cuối cùng (BR-03) |
+| GET/POST | `/admin/staff/{id}/edit` | ADMIN | Sửa |
+| POST | `/admin/staff/{id}/lock`, `/unlock` | ADMIN | Khóa/mở tài khoản (`active`) – không khóa ADMIN cuối cùng (BR-03) |
 | POST | `/admin/staff/{id}/reset-password` | ADMIN | Đặt lại mật khẩu |
 | POST | `/admin/staff/{id}/delete` | ADMIN | Xóa cứng chỉ khi chưa phát sinh dữ liệu, ngược lại chuyển `active = 0` (BR-04) |
 
@@ -1163,10 +1191,11 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET /xxx/new
 | Method | URL | Role | Mô tả |
 |---|---|---|---|
 | GET | `/admin/students` | ADMIN | Danh sách + tìm kiếm (tên, mã, lớp, khóa, trạng thái) |
-| GET/POST | `/admin/students/new`, `/admin/students` | ADMIN | Thêm học viên (account + student_profile) |
+| GET/POST | `/admin/students/new` | ADMIN | Thêm học viên (account + student_profile) |
 | GET | `/admin/students/{id}` | ADMIN | Chi tiết |
-| GET/POST | `/admin/students/{id}/edit`, `/admin/students/{id}` | ADMIN | Sửa |
-| POST | `/admin/students/{id}/toggle-active`, `/reset-password`, `/delete` | ADMIN | Khóa / reset / xóa (BR-04) |
+| GET/POST | `/admin/students/{id}/edit` | ADMIN | Sửa |
+| POST | `/admin/students/{id}/lock`, `/unlock`, `/reset-password`, `/delete` | ADMIN | Khóa / mở / reset / xóa (BR-04) |
+| GET/POST | `/admin/students/import`, `/import/confirm` | ADMIN | Nhập học viên từ CSV |
 
 ### M05 – Cuộc thi & giải thưởng (Staff)
 | Method | URL | Role | Mô tả |
@@ -1174,13 +1203,13 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET /xxx/new
 | GET | `/staff` | STAFF | Dashboard Staff (bài chờ chấm, cuộc thi sắp hết hạn) |
 | GET | `/staff/students`, `/staff/students/{id}` | STAFF | Xem thông tin học viên (chỉ đọc) |
 | GET | `/staff/competitions` | STAFF | Danh sách + tìm kiếm |
-| GET/POST | `/staff/competitions/new`, `/staff/competitions` | STAFF | Tạo cuộc thi (+ ảnh bìa); không chọn trạng thái – tính từ ngày (BR-07) |
+| GET/POST | `/staff/competitions/new` | STAFF | Tạo cuộc thi (+ ảnh bìa); không chọn trạng thái – tính từ ngày (BR-07) |
 | GET | `/staff/competitions/{id}` | STAFF | Chi tiết + danh sách giải + số bài |
-| GET/POST | `/staff/competitions/{id}/edit`, `/staff/competitions/{id}` | STAFF | Sửa (đã có bài: chỉ gia hạn `end_date`; GRADED: chỉ xem – BR-10) |
+| GET/POST | `/staff/competitions/{id}/edit` | STAFF | Sửa (đã có bài: không sửa tên, chỉ gia hạn `end_date`; GRADED: chỉ xem – BR-10) |
 | POST | `/staff/competitions/{id}/delete` | STAFF | Xóa – chỉ khi chưa có bài (BR-11) |
 | POST | `/staff/competitions/{id}/publish` | STAFF | **Công bố kết quả** CLOSED → GRADED, chỉ khi 100% bài đã chấm (BR-08) |
-| POST | `/staff/competitions/{id}/awards` | STAFF | Thêm giải dự kiến |
-| POST | `/staff/competitions/{id}/awards/{awardId}` , `/delete` | STAFF | Sửa / xóa giải |
+| GET/POST | `/staff/competitions/{id}/awards/new` | STAFF | Thêm giải dự kiến |
+| GET/POST | `/staff/competitions/{id}/awards/{awardId}/edit`, POST `/delete` | STAFF | Sửa / xóa giải |
 
 ### M06 – Bài dự thi (Student)
 | Method | URL | Role | Mô tả |
@@ -1188,17 +1217,17 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET /xxx/new
 | GET | `/student` | STUDENT | Dashboard học viên |
 | GET | `/student/competitions` , `/student/competitions/{id}` | STUDENT | Cuộc thi sắp/đang diễn ra + giải, thể lệ |
 | GET | `/student/submissions` | STUDENT | Bài của tôi (tìm theo tên, cuộc thi) |
-| GET/POST | `/student/competitions/{id}/submit`, `/student/submissions` | STUDENT | Nộp bài: 1–5 ảnh JPG/PNG/WebP + thơ/trích dẫn + mô tả (BR-13, BR-15..19) |
+| GET/POST | `/student/submissions/new?competitionId=` | STUDENT | Nộp bài: 1–5 ảnh JPG/PNG/WebP + thơ/trích dẫn + mô tả (BR-13, BR-15..19) |
 | GET | `/student/submissions/{id}` | STUDENT | Chi tiết bài + kết quả chấm (nếu có) |
-| GET/POST | `/student/submissions/{id}/edit`, `/student/submissions/{id}` | STUDENT | Đổi ảnh/nội dung – chỉ khi ONGOING (BR-13) |
+| GET/POST | `/student/submissions/{id}/edit` | STUDENT | Đổi ảnh/nội dung – chỉ khi ONGOING (BR-13) |
 | POST | `/student/submissions/{id}/delete` | STUDENT | Xóa bài + file – chỉ khi ONGOING (BR-13, BR-18) |
 | GET | `/student/results` | STUDENT | Xếp loại & nhận xét mọi bài đã tham gia (chỉ cuộc thi GRADED – BR-24) |
 | GET | `/student/awards` | STUDENT | Giải đã trao theo cuộc thi |
-| GET | `/student/best-works` | STUDENT | Tất cả bài BEST (mọi HV, cuộc thi GRADED) + nhận xét |
-| GET | `/student/exhibitions` | STUDENT | Triển lãm sắp tới + tranh của tôi đang triển lãm (giá, đã bán, đã nhận tiền) |
-| GET | `/student/exhibitions/entries` | STUDENT | Tất cả tranh đã gửi triển lãm kèm trạng thái |
-| POST | `/student/exhibitions/{id}/entries` | STUDENT | Gửi tranh BEST/BETTER (cuộc thi GRADED) + `asking_price` → entry `PENDING` (BR-40..43) |
-| POST | `/student/entries/{id}` , `/student/entries/{id}/withdraw` | STUDENT | Sửa giá / rút đề xuất – chỉ khi `PENDING` (BR-46) |
+| GET | `/student/best` | STUDENT | Tất cả bài BEST/đạt giải (mọi HV, cuộc thi GRADED) + nhận xét của giám khảo, không tên, không điểm (BR-24) |
+| GET | `/student/exhibitions`, `/student/exhibitions/{id}` | STUDENT | Triển lãm + tranh của tôi ở triển lãm đó |
+| GET | `/student/exhibition-entries`, `/{id}` | STUDENT | Tất cả tranh đã gửi triển lãm kèm trạng thái |
+| GET/POST | `/student/exhibition-entries/new?exhibitionId=` | STUDENT | Gửi tranh BEST/BETTER (cuộc thi GRADED) + `asking_price` → entry `PENDING` (BR-40..43) |
+| GET/POST | `/student/exhibition-entries/{id}/edit`, POST `/delete` | STUDENT | Sửa giá / rút đề xuất – chỉ khi `PENDING` (BR-46) |
 
 ### M07 – Chấm bài (Teacher – ban giám khảo; Staff chỉ xem) (cập nhật 11/2026)
 | Method | URL | Role | Mô tả |
@@ -1223,16 +1252,16 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET /xxx/new
 | Method | URL | Role | Mô tả |
 |---|---|---|---|
 | GET | `/staff/exhibitions` | STAFF | CRUD + tìm kiếm triển lãm |
-| GET/POST | `/staff/exhibitions/new`, `/staff/exhibitions`, `/{id}/edit`, `/{id}`, `/{id}/delete` | STAFF | Thêm/sửa/xóa triển lãm |
+| GET/POST | `/staff/exhibitions/new`, `/{id}`, `/{id}/edit`, `/{id}/delete` | STAFF | Thêm/sửa/xóa triển lãm |
 | POST | `/staff/exhibitions/{id}/cancel` | STAFF | Hủy triển lãm chưa bắt đầu (lý do bắt buộc) → CANCELLED, entry PENDING/ACCEPTED → WITHDRAWN (BR-42) |
-| GET | `/staff/exhibitions/{id}/entries` | STAFF | Tranh của triển lãm + giá + trạng thái |
-| GET | `/staff/exhibitions/{id}/candidates?rating=BEST` | STAFF | Tìm bài BEST/BETTER (cuộc thi GRADED) để gửi đi (BR-40) |
-| POST | `/staff/exhibitions/{id}/entries` | STAFF | Thêm tranh trực tiếp → `ACCEPTED` (nhập `asking_price` học viên đã báo – BR-41) |
-| POST | `/staff/entries/{id}/accept` | STAFF | Duyệt đề xuất PENDING → `ACCEPTED` |
-| POST | `/staff/entries/{id}/reject` | STAFF | Từ chối → `REJECTED` + `reject_reason` |
-| GET/POST | `/staff/entries/{id}/sell` | STAFF | ACCEPTED → `SOLD`: khách hàng (chọn/tạo mới), `sold_price`, `sold_date` (BR-44) |
-| POST | `/staff/entries/{id}/pay` | STAFF | Ghi nhận trả tiền: `paid_amount`, `paid_date` (BR-45) |
-| POST | `/staff/entries/{id}/unsold` , `/delete` | STAFF | Đánh dấu `UNSOLD` (`StatusSyncBackgroundService` cũng tự làm khi triển lãm FINISHED) / xóa entry chưa bán, trước khi triển lãm bắt đầu (lý do bắt buộc, báo học viên) |
+| GET | `/staff/exhibition-entries?exhibitionId=`, `/{id}` | STAFF | Tranh của triển lãm + giá + trạng thái |
+| GET | `/staff/submissions/by-rating` | STAFF | Tìm bài theo xếp loại (BEST/BETTER, cuộc thi GRADED) để gửi đi (BR-40) |
+| GET/POST | `/staff/exhibition-entries/new?exhibitionId=` | STAFF | Thêm tranh trực tiếp → `ACCEPTED` (nhập `asking_price` học viên đã báo – BR-41) |
+| POST | `/staff/exhibition-entries/{id}/accept` | STAFF | Duyệt đề xuất PENDING → `ACCEPTED` |
+| POST | `/staff/exhibition-entries/{id}/reject` | STAFF | Từ chối → `REJECTED` + `reject_reason` |
+| POST | `/staff/exhibition-entries/{id}/sold` | STAFF | ACCEPTED → `SOLD`: khách hàng (chọn/tạo mới), `sold_price`, `sold_date` (BR-44) |
+| POST | `/staff/exhibition-entries/{id}/paid` | STAFF | Ghi nhận trả tiền: `paid_amount`, `paid_date` (BR-45) |
+| POST | `/staff/exhibition-entries/{id}/unsold` , `/delete` | STAFF | Đánh dấu `UNSOLD` (`StatusSyncBackgroundService` cũng tự làm khi triển lãm FINISHED) / xóa entry chưa bán, trước khi triển lãm bắt đầu (lý do bắt buộc, báo học viên) |
 | GET/POST | `/admin/sales`, `/admin/sales/{entryId}/void` | ADMIN | Hủy giao dịch bán chưa trả học viên (lý do bắt buộc) → ACCEPTED / UNSOLD (BR-43) |
 | GET/POST | `/staff/customers`, `/staff/customers/new`, `/{id}/edit`… | STAFF | Quản lý khách hàng |
 | GET | `/teacher/exhibitions`, `/teacher/exhibitions/{id}` | TEACHER | Xem triển lãm (dùng chung view, không có nút sửa) |
@@ -1252,12 +1281,15 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET /xxx/new
 | GET | `/staff/competitions/{id}/history`, `/staff/exhibitions/{id}/history` | STAFF | Lịch sử đầy đủ của cuộc thi / triển lãm (lọc loại việc, người) |
 | GET | `/admin/audit-log?Category=&CompetitionId=&ExhibitionId=` | ADMIN | Nhật ký toàn hệ thống |
 | GET | `/admin/staff/{id}?tab=logins\|activity\|changes`, `/admin/students/{id}?tab=…` | ADMIN | Lịch sử tài khoản |
+| GET/POST | `/admin/results`, `/{id}`, `/{id}/reopen`, `/entries/{submissionId}/disqualify` | ADMIN | Kết quả đã công bố: mở lại kết quả, loại bài (bắt buộc lý do – BR-32) |
+| GET | `/admin/submissions/{id}` | ADMIN | Xem bài dự thi, chỉ đọc, có ghi nhật ký (BR-20, BR-48) |
+| POST | `/staff/submissions/{id}/disqualify` | STAFF | Loại bài sau công bố (bắt buộc lý do – BR-32) |
 | GET/POST | `/admin/grading`, `/admin/grading/criteria/**`, `/admin/grading/thresholds` | ADMIN | Thư viện tiêu chí, ngưỡng xếp loại |
 
 ### M12+ – Tùy chọn
 | Tính năng | URL gợi ý |
 |---|---|
-| Thông báo email (MailKit) và push (Firebase) | (nội bộ, không có URL). Dòng `notification` lưu trong request; e-mail và push đưa vào hàng đợi trong bộ nhớ (`NotificationDeliveryQueue`, `Channel<T>`) và job nền `NotificationDeliveryBackgroundService` gửi lần lượt, mỗi lô dùng chung một kết nối SMTP (tối đa 50 thư mỗi kết nối). Thư còn trong hàng đợi khi tắt ứng dụng thì bỏ (thông báo trong ứng dụng vẫn còn). |
+| Thông báo: chuông, email (MailKit) và push (Firebase) | Chuông: `/notifications`, `/{id}/read`, `/read-all`; app: `/api/devices`. E-mail và push không có URL. Dòng `notification` lưu trong request; e-mail và push đưa vào hàng đợi trong bộ nhớ (`NotificationDeliveryQueue`, `Channel<T>`) và job nền `NotificationDeliveryBackgroundService` gửi lần lượt, mỗi lô dùng chung một kết nối SMTP (tối đa 50 thư mỗi kết nối). Thư còn trong hàng đợi khi tắt ứng dụng thì bỏ (thông báo trong ứng dụng vẫn còn). |
 | Xuất PDF/Excel | `/reports/{code}/export` |
 | Thư viện tranh công khai đạt giải | `/gallery` |
 | Quên mật khẩu qua email | `/forgot-password` |
@@ -1323,7 +1355,7 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET /xxx/new
 - **Phía server:** DataAnnotations trên ViewModel (`[Required]`, `[StringLength]`, `[EmailAddress]`, `[Range]`, `[RegularExpression]`) + attribute tự viết (`[DateRange]`); file ảnh kiểm tra bằng `ImageValidator` trong service; controller luôn kiểm tra `ModelState.IsValid`.
 - **Phía client:** jQuery Validation Unobtrusive (có sẵn) hiện lỗi ngay khi nhập; **không thay** cho kiểm tra phía server.
 - Thông báo lỗi **tiếng Anh**, ghi trực tiếp trong attribute (`ErrorMessage = "Please enter a title"`). Khi làm tính năng tiếng Việt (M19) mới chuyển sang file `.resx`.
-- Luật liên quan nhiều bảng (hạn nộp, 1 bài/cuộc thi, chỉ trao giải cho BEST…) kiểm tra trong **Service**.
+- Luật liên quan nhiều bảng (hạn nộp, 1 bài/cuộc thi, trao giải theo xếp hạng điểm…) kiểm tra trong **Service**.
 
 ### 9.6. Logging
 - Dùng `ILogger<T>` inject vào Service/Controller; Serilog ghi ra `logs/ifa-<ngày>.log` (giữ 7 ngày).
@@ -1437,9 +1469,9 @@ Quy tắc: `git pull origin develop` mỗi sáng trước khi code; **không** c
 
 - Ngày tháng trong seed tính **tương đối theo ngày chạy** (`DateTimeHelper.Today.AddDays(-5)`…) để cuộc thi “đang diễn ra / sắp diễn ra” luôn đúng khi demo.
 - `DbSeeder` chép ảnh mẫu từ `database/seed-images/` vào `uploads/submissions/...` nếu chưa có; đường dẫn trong dữ liệu phải khớp tên file.
-- Chi tiết số lượng và tài khoản: **PLAN/04 mục 4** (15 tài khoản, 7 cuộc thi, 27 bài nộp…).
+- Chi tiết số lượng và tài khoản: **PLAN/04 mục 4** (16 tài khoản, 7 cuộc thi, 27 bài nộp…).
 
-**Nội dung dữ liệu mẫu:** số lượng và tài khoản theo **docs/plan/04 mục 4** (15 tài khoản, 7 cuộc thi, 27 bài nộp, đánh giá đủ 6 xếp loại, giải đã trao, 2 triển lãm / 8 tranh, 3 khách mua). Không ghi số liệu ở đây để tránh lệch giữa hai tài liệu.
+**Nội dung dữ liệu mẫu:** số lượng và tài khoản theo **docs/plan/04 mục 4** (16 tài khoản, 7 cuộc thi, 27 bài nộp, đánh giá đủ 6 xếp loại, giải đã trao, 2 triển lãm / 8 tranh, 3 khách mua). Không ghi số liệu ở đây để tránh lệch giữa hai tài liệu.
 
 
 **Reset dữ liệu dev:**
