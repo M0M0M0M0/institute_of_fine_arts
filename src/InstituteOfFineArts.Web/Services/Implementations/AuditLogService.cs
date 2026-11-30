@@ -232,7 +232,7 @@ public class AuditLogService : IAuditLogService
 
             // A refused sign-in has no user yet: link it to the account that was tried, so it shows in its login history
             long? targetAccountId = entry.TargetAccountId;
-            if (accountId == null && targetAccountId == null && entry.Action == LoginFailedAction && !string.IsNullOrWhiteSpace(username))
+            if (accountId == null && targetAccountId == null && entry.Action is LoginFailedAction or LoginBlockedAction && !string.IsNullOrWhiteSpace(username))
             {
                 var tried = username.Trim();
                 targetAccountId = await db.Accounts.Where(a => a.Username == tried).Select(a => (long?)a.Id).FirstOrDefaultAsync();

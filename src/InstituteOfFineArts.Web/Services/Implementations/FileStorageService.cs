@@ -135,7 +135,7 @@ public class FileStorageService : IFileStorageService
         return fullPath;
     }
 
-    /// <summary>Runs the JPEG checks and turns a failure into a BusinessException on the given field.</summary>
+    /// <summary>Runs the image checks and turns a failure into a BusinessException on the given field.</summary>
     private async Task<ImageCheckResult> ValidateAsync(IFormFile file, string field)
     {
         var check = await ImageValidator.ValidateAsync(file, _options.MaxFileSizeBytes);

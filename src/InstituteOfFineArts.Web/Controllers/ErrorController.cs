@@ -17,7 +17,7 @@ namespace InstituteOfFineArts.Web.Controllers;
 public class ErrorController : Controller
 {
     /// <summary>Message for uploads larger than the limit (docs/plan/02 section 9.4).</summary>
-    public const string TooLargeMessage = "The file is too large. Images must be 5 MB or smaller.";
+    public const string TooLargeMessage = "The file is too large. Images must be 10 MB or smaller.";
 
     /// <summary>Logs unexpected exceptions with their stack trace.</summary>
     private readonly ILogger<ErrorController> _logger;

@@ -1,3 +1,6 @@
+﻿@*
+    FAQ (/faq): competitions, grading, awards and exhibitions. Static content, FE101 design.
+*@
 @{
     ViewData["Title"] = "Frequently Asked Questions";
 }
@@ -5,52 +8,89 @@
 <div class="container my-5" style="max-width: 800px;">
     <div class="text-center mb-5">
         <h1 class="art-title display-5 mb-3">Frequently Asked Questions</h1>
-        <p class="text-muted">Find answers to common questions about buying original art.</p>
+        <p class="text-muted">Answers about our competitions, the grading and the exhibitions.</p>
     </div>
 
     <div class="accordion accordion-flush" id="faqAccordion">
-        
-        <!-- Question 1 -->
         <div class="accordion-item border-bottom">
-            <h2 class="accordion-header" id="faq-headingOne">
-                <button class="accordion-button collapsed shadow-none bg-transparent fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq-collapseOne">
-                    What is original art?
+            <h2 class="accordion-header" id="faq-heading-1">
+                <button class="accordion-button collapsed shadow-none bg-transparent fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq-collapse-1" aria-expanded="false" aria-controls="faq-collapse-1">
+                    Who can take part in a competition?
                 </button>
             </h2>
-            <div id="faq-collapseOne" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
-                <div class="accordion-body text-muted small lh-lg">
-                    Original art creates a connection between the artist and the collector. Every painting, sculpture, and fine art piece is hand-crafted. We exclusively offer original artworks and do not sell reproductions or prints. Each piece is signed by the artist and comes with a Certificate of Authenticity.
-                </div>
+            <div id="faq-collapse-1" class="accordion-collapse collapse" aria-labelledby="faq-heading-1" data-bs-parent="#faqAccordion">
+                <div class="accordion-body text-muted small lh-lg">Students of the institute who are currently studying. The administrator creates the student accounts; there is no public registration.</div>
             </div>
         </div>
-
-        <!-- Question 2 -->
         <div class="accordion-item border-bottom">
-            <h2 class="accordion-header" id="faq-headingTwo">
-                <button class="accordion-button collapsed shadow-none bg-transparent fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq-collapseTwo">
-                    Do I need to frame my original art?
+            <h2 class="accordion-header" id="faq-heading-2">
+                <button class="accordion-button collapsed shadow-none bg-transparent fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq-collapse-2" aria-expanded="false" aria-controls="faq-collapse-2">
+                    How do I submit an entry?
                 </button>
             </h2>
-            <div id="faq-collapseTwo" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
-                <div class="accordion-body text-muted small lh-lg">
-                    Whether an artwork needs a frame depends on the medium. Oil and acrylic paintings on stretched canvas are often ready to hang. Works on paper, such as watercolor paintings, need framing for protection. Each artwork description lists whether the piece is ready to hang or requires a frame.
-                </div>
+            <div id="faq-collapse-2" class="accordion-collapse collapse" aria-labelledby="faq-heading-2" data-bs-parent="#faqAccordion">
+                <div class="accordion-body text-muted small lh-lg">Sign in, open a competition that is accepting entries and choose “Submit your entry”. Upload one to five pictures of the same artwork (JPG, PNG or WebP, up to 10 MB each) with a title, a description and a poem, quotation or story.</div>
             </div>
         </div>
-
-        <!-- Question 3 -->
         <div class="accordion-item border-bottom">
-            <h2 class="accordion-header" id="faq-headingThree">
-                <button class="accordion-button collapsed shadow-none bg-transparent fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq-collapseThree">
-                    How much should I spend on my first piece?
+            <h2 class="accordion-header" id="faq-heading-3">
+                <button class="accordion-button collapsed shadow-none bg-transparent fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq-collapse-3" aria-expanded="false" aria-controls="faq-collapse-3">
+                    Can I change my entry after submitting it?
                 </button>
             </h2>
-            <div id="faq-collapseThree" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
-                <div class="accordion-body text-muted small lh-lg">
-                    The price depends on the size, medium, and the artist's career stage. Small paintings typically range from $300 to $1,500. Large statement pieces generally sell for $1,500 to $5,000. Our curation team works directly with artists to establish fair and consistent pricing.
-                </div>
+            <div id="faq-collapse-3" class="accordion-collapse collapse" aria-labelledby="faq-heading-3" data-bs-parent="#faqAccordion">
+                <div class="accordion-body text-muted small lh-lg">Yes, until the deadline: 23:59:59 on the last day of the competition. You can edit the texts, add or remove pictures, or delete the entry. After the deadline it is locked.</div>
             </div>
         </div>
-
+        <div class="accordion-item border-bottom">
+            <h2 class="accordion-header" id="faq-heading-4">
+                <button class="accordion-button collapsed shadow-none bg-transparent fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq-collapse-4" aria-expanded="false" aria-controls="faq-collapse-4">
+                    How are the entries graded?
+                </button>
+            </h2>
+            <div id="faq-collapse-4" class="accordion-collapse collapse" aria-labelledby="faq-heading-4" data-bs-parent="#faqAccordion">
+                <div class="accordion-body text-muted small lh-lg">A jury of teachers gives each entry a score from 0 to 100 for every criterion of the competition. The result is the average of the jury, and the rating (BEST, BETTER, GOOD, MODERATE, NORMAL) follows from it.</div>
+            </div>
+        </div>
+        <div class="accordion-item border-bottom">
+            <h2 class="accordion-header" id="faq-heading-5">
+                <button class="accordion-button collapsed shadow-none bg-transparent fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq-collapse-5" aria-expanded="false" aria-controls="faq-collapse-5">
+                    Who gets an award?
+                </button>
+            </h2>
+            <div id="faq-collapse-5" class="accordion-collapse collapse" aria-labelledby="faq-heading-5" data-bs-parent="#faqAccordion">
+                <div class="accordion-body text-muted small lh-lg">The awards are given automatically from the ranking when the results are published. Entries with equal scores share an award, and each winner receives the full prize.</div>
+            </div>
+        </div>
+        <div class="accordion-item border-bottom">
+            <h2 class="accordion-header" id="faq-heading-6">
+                <button class="accordion-button collapsed shadow-none bg-transparent fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq-collapse-6" aria-expanded="false" aria-controls="faq-collapse-6">
+                    When can I see my result?
+                </button>
+            </h2>
+            <div id="faq-collapse-6" class="accordion-collapse collapse" aria-labelledby="faq-heading-6" data-bs-parent="#faqAccordion">
+                <div class="accordion-body text-muted small lh-lg">When the staff publish the results. You then see your whole score sheet with the comments of each judge; other students never see your scores.</div>
+            </div>
+        </div>
+        <div class="accordion-item border-bottom">
+            <h2 class="accordion-header" id="faq-heading-7">
+                <button class="accordion-button collapsed shadow-none bg-transparent fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq-collapse-7" aria-expanded="false" aria-controls="faq-collapse-7">
+                    How do paintings get to an exhibition?
+                </button>
+            </h2>
+            <div id="faq-collapse-7" class="accordion-collapse collapse" aria-labelledby="faq-heading-7" data-bs-parent="#faqAccordion">
+                <div class="accordion-body text-muted small lh-lg">Paintings rated BEST or BETTER can be proposed for an upcoming exhibition by the student, with an asking price, or sent by the staff. Paintings are sold at the exhibition only, not on this website, and the student receives the whole sale price.</div>
+            </div>
+        </div>
+        <div class="accordion-item border-bottom">
+            <h2 class="accordion-header" id="faq-heading-8">
+                <button class="accordion-button collapsed shadow-none bg-transparent fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq-collapse-8" aria-expanded="false" aria-controls="faq-collapse-8">
+                    I forgot my password. What can I do?
+                </button>
+            </h2>
+            <div id="faq-collapse-8" class="accordion-collapse collapse" aria-labelledby="faq-heading-8" data-bs-parent="#faqAccordion">
+                <div class="accordion-body text-muted small lh-lg">Use “Forgot password” on the log in page: we send a link to your e-mail address that works for 30 minutes.</div>
+            </div>
+        </div>
     </div>
 </div>

@@ -3,6 +3,7 @@ using InstituteOfFineArts.Web.Exceptions;
 using InstituteOfFineArts.Web.Helpers;
 using InstituteOfFineArts.Web.Models.Entities;
 using InstituteOfFineArts.Web.Models.Enums;
+using InstituteOfFineArts.Web.Services.Implementations;
 using InstituteOfFineArts.Web.ViewModels.Public;
 using Microsoft.EntityFrameworkCore;
 
@@ -230,11 +231,16 @@ public static class PublicAndSubmissionQueries
                 ?? throw new NotFoundException($"Submission {id} was not found.");
         var status = CompetitionStatusResolver.Resolve(s.Competition);
         var graded = status == CompetitionStatus.GRADED;
+        // The comments are the judges' own (a disqualified entry keeps its reason)
+        var comments = graded && s.Evaluation is { Rating: not Rating.DISQUALIFIED }
+            ? (await JudgeComments.LoadAsync(db, [s.Id])).GetValueOrDefault(s.Id)
+            : null;
         return new SubmissionDetailDto(s.Id, s.CompetitionId, s.Competition.Title, status, s.Title, RichText.ToHtml(s.Description) ?? "", s.TextType,
             RichText.ToHtml(s.TextContent) ?? "", true, s.OriginalFileName, s.SubmittedAt, s.UpdatedAt, status == CompetitionStatus.ONGOING,
             graded && s.Evaluation is { } e
-                ? new SubmissionEvaluationDto(e.Rating, RichText.ToHtml(e.PositivePoints), RichText.ToHtml(e.NegativePoints),
-                    RichText.ToHtml(e.ImprovementAreas), e.EvaluatedAt,
+                ? new SubmissionEvaluationDto(e.Rating, RichText.ToHtml(comments != null ? comments.Positive : e.PositivePoints),
+                    RichText.ToHtml(comments != null ? comments.Negative : e.NegativePoints),
+                    RichText.ToHtml(comments != null ? comments.Improvement : e.ImprovementAreas), e.EvaluatedAt,
                     e.TotalScore is { } total ? Math.Round(total, 2, MidpointRounding.AwayFromZero) : null)
                 : null,
             graded && s.AwardIssued is { } a

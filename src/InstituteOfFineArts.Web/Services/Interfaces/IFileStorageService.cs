@@ -22,7 +22,7 @@ public interface IFileStorageService
 {
     /// <summary>
     /// Validates and saves a submission image to submissions/{competitionId}/{guid}.jpg and creates its thumbnail.
-    /// Throws BusinessException (on <paramref name="field"/>) when the file is not an acceptable JPEG.
+    /// Throws BusinessException (on <paramref name="field"/>) when the file is not an acceptable image.
     /// </summary>
     /// <param name="file">Uploaded file</param>
     /// <param name="competitionId">Competition id, used as sub folder</param>
@@ -31,7 +31,7 @@ public interface IFileStorageService
 
     /// <summary>
     /// Validates and saves a competition cover image to competitions/{competitionId}/cover-{guid}.jpg.
-    /// Returns the relative path. Throws BusinessException when the file is not an acceptable JPEG.
+    /// Returns the relative path. Throws BusinessException when the file is not an acceptable image.
     /// </summary>
     /// <param name="file">Uploaded file</param>
     /// <param name="competitionId">Competition id</param>

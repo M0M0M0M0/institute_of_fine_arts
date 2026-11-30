@@ -161,33 +161,6 @@ public class AwardIssuedServiceTests
         Assert.Empty(db.AwardsIssued);
     }
 
-    /// <summary>UC-06 2a/2b, US-11 AC2: the form offers only awards with slots and BEST entries without an award.</summary>
-    [Fact]
-    public async Task GetForCreate_OnlyFreeAwardsAndEligibleEntries()
-    {
-        var d = Seed();
-        using var db = d.Db;
-        Issue(db, d.First, d.Entries["best1"]);
-        AddCompetition(db, "Colors of Autumn", CompetitionStatus.ONGOING);
-        var graded = AddCompetition(db, "Hometown Landscapes", CompetitionStatus.GRADED);
-
-        var form = await Service(db).GetForCreateAsync(d.Competition.Id);
-
-        Assert.Equal(new[] { "Honorable Mention" }, form.Awards.Select(a => a.Name));
-        Assert.Equal(2, form.Awards[0].SlotsLeft);
-        Assert.Equal(new[] { d.Entries["best2"].Id, d.Entries["best3"].Id }, form.Submissions.Select(s => s.Id));
-        Assert.Equal(Today, form.IssuedDate);
-        Assert.Equal(CompetitionStatus.CLOSED, form.CompetitionStatus);
-        // Only CLOSED / GRADED competitions are offered
-        Assert.Equal(new[] { d.Competition.Id, graded.Id }.Order(), form.Competitions.Select(c => c.Id).Order());
-
-        // Without a competition: just the list; unknown competition → not found
-        var empty = await Service(db).GetForCreateAsync(null);
-        Assert.Empty(empty.Awards);
-        Assert.Null(empty.CompetitionStatus);
-        await Assert.ThrowsAsync<NotFoundException>(() => Service(db).GetForCreateAsync(999));
-    }
-
     // ------------------------------------------------------------------ Edit
 
     /// <summary>F-M08-02 (11/2026): only the date and the remarks of a given award change.</summary>
@@ -298,7 +271,6 @@ public class AwardIssuedServiceTests
         var competitionId = await service.RevokeAsync(issued.Id, "Entry found to be copied", _staffId);
         Assert.Equal(d.Competition.Id, competitionId);
         Assert.Equal(0, await db.AwardsIssued.CountAsync());
-        Assert.Contains((await service.GetForCreateAsync(d.Competition.Id)).Awards, a => a.Id == d.First.Id);
     }
 
     /// <summary>BR-33 / BA-07: the reason of a revoked award is kept in the activity log, not only in the log file.</summary>

@@ -72,6 +72,10 @@ public static class ExhibitionEntryRules
     /// <summary>Reason stored on the entries withdrawn because the painting was sold at another exhibition.</summary>
     public static string SoldElsewhereReason(string name) => Fit($"Sold at the exhibition \"{name}\".");
 
+    /// <summary>Reason stored on the entries withdrawn because the published results were changed (BR-40).</summary>
+    public static string RatingChangedReason(string competition)
+        => Fit($"The results of the competition \"{competition}\" were changed and this painting is no longer rated BEST or BETTER.");
+
     /// <summary>Reason stored on the entries of a cancelled exhibition.</summary>
     public static string CancelledReason(string reason) => Fit($"The exhibition was cancelled: {reason}");
 
@@ -164,8 +168,9 @@ public static class ExhibitionEntryRules
     }
 
     /// <summary>
-    /// Checks that the painting can be accepted for <paramref name="exhibition"/> (BR-43): not sold, and not accepted at an
-    /// exhibition held at the same time. Call it under <see cref="SubmissionWriteLock"/>.
+    /// Checks that the painting can be accepted for <paramref name="exhibition"/>: still BEST / BETTER of a competition
+    /// with published results (BR-40: they may have been reopened since the proposal), not sold, and not accepted at an
+    /// exhibition held at the same time (BR-43). Call it under <see cref="SubmissionWriteLock"/>.
     /// </summary>
     /// <param name="db">Database</param>
     /// <param name="submissionId">Painting</param>
@@ -173,6 +178,12 @@ public static class ExhibitionEntryRules
     /// <param name="exhibition">Its exhibition</param>
     public static async Task EnsureCanAcceptAsync(AppDbContext db, long submissionId, long entryId, Exhibition exhibition)
     {
+        if (!await db.Submissions.AnyAsync(s => s.Id == submissionId && s.Competition.Status == CompetitionStatus.GRADED
+                                                && s.Evaluation != null
+                                                && (s.Evaluation.Rating == Rating.BEST || s.Evaluation.Rating == Rating.BETTER)))
+        {
+            throw new BusinessException(NotEligibleMessage);
+        }
         var others = await OtherEntriesAsync(db, submissionId, entryId);
         if (others.Any(e => e.Status == EntryStatus.SOLD))
         {

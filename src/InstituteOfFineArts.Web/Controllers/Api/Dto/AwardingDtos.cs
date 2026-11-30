@@ -38,6 +38,9 @@ public sealed record AwardingDetailDto(
 {
     /// <summary>Entries graded by the whole jury, best first (dense places; disqualified ones last without a place).</summary>
     public List<AwardingRankDto> Ranking { get; init; } = [];
+
+    /// <summary>Remarks on the results (HTML): given when publishing, also kept while reopened.</summary>
+    public string? ResultRemarks { get; init; }
 }
 
 /// <summary>One row of the jury ranking (BR-30, BR-31).</summary>
@@ -71,6 +74,9 @@ public sealed class UpdateAwardRequest
 public sealed class PublishRequest
 {
     public bool ConfirmEmptySlots { get; set; }
+
+    /// <summary>Remarks on the results (rich text); null = not sent, the remarks of an earlier publishing stay; "" = none.</summary>
+    public string? ResultRemarks { get; set; }
 }
 
 /// <summary>Body of POST awards/{id}/revoke.</summary>
@@ -146,6 +152,9 @@ public static class AwardingQueries
         return new AwardingDetailDto(
             competition.Id, competition.Title, status, submissionCount, evaluatedCount, pending,
             slots.Sum(s => s.Remaining), false, !isPublished && pending == 0, blockReason, isPublished,
-            isPublished ? competition.PublishedAt : null, null, slots, HasCover: competition.CoverImagePath != null);
+            isPublished ? competition.PublishedAt : null, null, slots, HasCover: competition.CoverImagePath != null)
+        {
+            ResultRemarks = RichText.ToHtml(competition.ResultRemarks),
+        };
     }
 }

@@ -71,6 +71,17 @@ public class StudentResultService : IStudentResultService
 
         var page = await PagedResult<MyResultItemVm>.CreateAsync(rows, search.Page, pageSize);
 
+        // The comments are the judges' own (published results only; a disqualified entry shows its reason)
+        var shown = page.Items.Where(i => i.Rating is not null and not Rating.DISQUALIFIED).ToList();
+        var comments = await JudgeComments.LoadAsync(_db, shown.Select(i => i.Id).ToList());
+        foreach (var item in shown)
+        {
+            if (comments.TryGetValue(item.Id, out var c))
+            {
+                (item.PositivePoints, item.NegativePoints, item.ImprovementAreas) = (c.Positive, c.Negative, c.Improvement);
+            }
+        }
+
         // Status for today: the stored value may be stale until the nightly job runs (BR-07)
         foreach (var item in page.Items)
         {

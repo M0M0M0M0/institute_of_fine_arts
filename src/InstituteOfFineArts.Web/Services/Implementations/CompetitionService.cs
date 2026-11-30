@@ -183,7 +183,6 @@ public partial class CompetitionService : ICompetitionService
                 : null,
         };
         // Winners come from the jury's scores when the results are published: nobody issues an award by hand
-        vm.CanIssueAwards = false;
 
         // Jury (with how many entries each judge graded) and criteria
         vm.Jury = await _db.CompetitionJudges.AsNoTracking().Where(j => j.CompetitionId == id)

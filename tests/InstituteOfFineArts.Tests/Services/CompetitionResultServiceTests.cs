@@ -148,6 +148,40 @@ public class CompetitionResultServiceTests
         Assert.Equal(["Night 2"], winners["First Prize"]);
         Assert.Equal(["Night 3"], winners["Second Prize"]);
         _notifications.Verify(n => n.ResultsPublishedAsync(c.Id), Times.Once);
+        // Every winner is told about the award
+        foreach (var id in db.AwardsIssued.Select(a => a.Id).ToList())
+        {
+            _notifications.Verify(n => n.AwardIssuedAsync(id), Times.Once);
+        }
+        _notifications.Verify(n => n.AwardIssuedAsync(It.IsAny<long>()), Times.Exactly(2));
+    }
+
+    /// <summary>Remarks: null (not sent, e.g. an older app) keeps those of an earlier publishing, "" clears them.</summary>
+    [Fact]
+    public async Task Publish_Remarks_KeptOrCleared()
+    {
+        using var db = CreateDb();
+        var c = await AddAsync(db, CompetitionStatus.CLOSED, [70m]);
+        c.ResultRemarks = "<p>First time</p>";
+        db.SaveChanges();
+        await Service(db).PublishAsync(c.Id, null, _staffId);
+        Assert.Equal("<p>First time</p>", c.ResultRemarks);
+
+        (c.Status, c.PublishedAt) = (CompetitionStatus.CLOSED, null);
+        db.SaveChanges();
+        await Service(db).PublishAsync(c.Id, "", _staffId);
+        Assert.Null(c.ResultRemarks);
+    }
+
+    /// <summary>BR-28: the stored score shows the same two decimals as the ranking, which rounds the average once (84.99495 → 84.99).</summary>
+    [Fact]
+    public async Task Score_RoundedOnce()
+    {
+        using var db = CreateDb();
+        var c = await AddAsync(db, CompetitionStatus.CLOSED, [84.99495m]);
+        var shown = (await Service(db).GetRankingAsync(c.Id)).Single().Average;
+        Assert.Equal(84.99m, shown);
+        Assert.Equal(shown, Math.Round(db.Evaluations.Single().TotalScore!.Value, 2, MidpointRounding.AwayFromZero));
     }
 
     /// <summary>BR-31: tied entries share the award even beyond its quantity; the next award goes to the next place.</summary>
@@ -301,7 +335,6 @@ public class CompetitionResultServiceTests
         Assert.Equal(3, vm.SubmissionCount);
         Assert.True(vm.CanPublish);
         Assert.NotNull(vm.PublishBlockedReason);
-        Assert.False(vm.CanIssueAwards);
 
         // The last entry graded → publish allowed; after publishing → GRADED, publisher shown, winners listed
         var last = await db.Submissions.SingleAsync(s => s.CompetitionId == c.Id && s.Title == "Night 3");

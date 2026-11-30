@@ -32,27 +32,6 @@ public class AwardIssuedService : IAwardIssuedService
     /// <summary>Message when someone tries to pick a winner by hand: awards come from the scores.</summary>
     public const string AutomaticAwardsMessage = "Awards are given automatically from the jury's scores when the results are published. Only the date and the remarks of a given award can be changed.";
 
-    /// <summary>Message when the award has been given as many times as its quantity (US-11 AC1, TC-M08-04).</summary>
-    public const string NoSlotsMessage = "No award slots left.";
-
-    /// <summary>Message when the entry was not evaluated BEST (BR-30, US-11 AC2).</summary>
-    public const string NotBestMessage = "Only entries evaluated as BEST can receive an award.";
-
-    /// <summary>Message when the entry is DISQUALIFIED (BR-30, TC-M08-03).</summary>
-    public const string DisqualifiedMessage = "A disqualified entry can never receive an award.";
-
-    /// <summary>Message when the entry / student already has an award in this competition (BR-31, US-11 AC3).</summary>
-    public const string AlreadyAwardedMessage = "This student has already received an award in this competition.";
-
-    /// <summary>Message when the chosen award does not belong to the competition.</summary>
-    public const string AwardNotInCompetitionMessage = "Please choose an award of this competition.";
-
-    /// <summary>Message when the chosen entry does not belong to the competition.</summary>
-    public const string SubmissionNotInCompetitionMessage = "Please choose an entry of this competition.";
-
-    /// <summary>Message when the chosen competition does not exist.</summary>
-    public const string UnknownCompetitionMessage = "Please choose a competition.";
-
     /// <summary>Message when the issued date is in the future.</summary>
     public const string FutureDateMessage = "The issued date cannot be in the future.";
 
@@ -158,27 +137,6 @@ public class AwardIssuedService : IAwardIssuedService
     }
 
     /// <inheritdoc />
-    public async Task<AwardIssuedFormVm> GetForCreateAsync(long? competitionId, long? competitionAwardId = null)
-    {
-        var form = new AwardIssuedFormVm
-        {
-            CompetitionId = competitionId,
-            CompetitionAwardId = competitionAwardId,
-            IssuedDate = DateTimeHelper.Today,
-            Competitions = await GetCompetitionOptionsAsync(),
-        };
-        if (competitionId is { } id)
-        {
-            // A competition given in the URL must exist and accept awards (TC-M08-02)
-            var competition = await _db.Competitions.AsNoTracking().FirstOrDefaultAsync(c => c.Id == id)
-                ?? throw new NotFoundException($"Competition {id} was not found.");
-            EnsureAcceptsAwards(competition);
-            await FillCompetitionAsync(form, competition, exceptIssuedId: null);
-        }
-        return form;
-    }
-
-    /// <inheritdoc />
     public async Task<AwardIssuedFormVm> GetForEditAsync(long id)
     {
         var issued = await _db.AwardsIssued.AsNoTracking()
@@ -201,24 +159,8 @@ public class AwardIssuedService : IAwardIssuedService
 
     /// <inheritdoc />
     public async Task FillOptionsAsync(AwardIssuedFormVm form)
-    {
-        if (form.Id != 0)
-        {
-            // Edit: the competition always comes from the stored award, never from the browser
-            var current = await GetForEditAsync(form.Id);
-            CopyDisplay(current, form);
-            return;
-        }
-
-        // Issue: competition list, plus the options of the chosen competition when it accepts awards
-        form.Competitions = await GetCompetitionOptionsAsync();
-        if (form.CompetitionId is { } id
-            && await _db.Competitions.AsNoTracking().FirstOrDefaultAsync(c => c.Id == id) is { } competition
-            && IsOpenForAwards(competition))
-        {
-            await FillCompetitionAsync(form, competition, exceptIssuedId: null);
-        }
-    }
+        // The competition always comes from the stored award, never from the browser
+        => CopyDisplay(await GetForEditAsync(form.Id), form);
 
     /// <inheritdoc />
     public Task<long> CreateAsync(AwardIssuedFormVm form, long staffProfileId)
@@ -341,80 +283,6 @@ public class AwardIssuedService : IAwardIssuedService
            ?? throw new NotFoundException($"Issued award {id} was not found.");
 
     /// <summary>
-    /// Checks every rule of an issue / edit (BR-30..32) against the database and returns the chosen award and entry,
-    /// the date and the trimmed remarks. <paramref name="exceptIssuedId"/> = the award being edited (not counted).
-    /// </summary>
-    private async Task<(CompetitionAward Award, Submission Submission, DateOnly Date, string? Remarks)> ValidateAsync(
-        Competition competition, AwardIssuedFormVm form, long? exceptIssuedId)
-    {
-        // BR-32: only after the deadline (CLOSED) or after publishing (GRADED)
-        EnsureAcceptsAwards(competition);
-
-        // Award: one of this competition
-        if (form.CompetitionAwardId is not { } awardId)
-        {
-            throw new BusinessException(AwardIssuedFormVm.AwardRequiredMessage, nameof(AwardIssuedFormVm.CompetitionAwardId));
-        }
-        var award = await _db.CompetitionAwards.AsNoTracking()
-            .FirstOrDefaultAsync(a => a.Id == awardId && a.CompetitionId == competition.Id)
-            ?? throw new BusinessException(AwardNotInCompetitionMessage, nameof(AwardIssuedFormVm.CompetitionAwardId));
-
-        // BR-31: no more than quantity (the award being edited does not take an extra slot)
-        var issuedCount = await _db.AwardsIssued.CountAsync(i => i.CompetitionAwardId == awardId && i.Id != exceptIssuedId);
-        if (issuedCount >= award.Quantity)
-        {
-            throw new BusinessException(NoSlotsMessage, nameof(AwardIssuedFormVm.CompetitionAwardId));
-        }
-
-        // Entry: one of this competition, with its evaluation
-        if (form.SubmissionId is not { } submissionId)
-        {
-            throw new BusinessException(AwardIssuedFormVm.SubmissionRequiredMessage, nameof(AwardIssuedFormVm.SubmissionId));
-        }
-        var submission = await _db.Submissions.AsNoTracking()
-            .Include(s => s.Evaluation)
-            .FirstOrDefaultAsync(s => s.Id == submissionId && s.CompetitionId == competition.Id)
-            ?? throw new BusinessException(SubmissionNotInCompetitionMessage, nameof(AwardIssuedFormVm.SubmissionId));
-
-        // BR-30: never DISQUALIFIED, only BEST
-        if (submission.Evaluation?.Rating == Rating.DISQUALIFIED)
-        {
-            throw new BusinessException(DisqualifiedMessage, nameof(AwardIssuedFormVm.SubmissionId));
-        }
-        if (submission.Evaluation?.Rating != Rating.BEST)
-        {
-            throw new BusinessException(NotBestMessage, nameof(AwardIssuedFormVm.SubmissionId));
-        }
-
-        // BR-31: one award per entry; one entry per student per competition, so also one award per student
-        var studentAwarded = await _db.AwardsIssued.AnyAsync(i => i.Id != exceptIssuedId
-            && i.CompetitionAward.CompetitionId == competition.Id
-            && (i.SubmissionId == submission.Id || i.Submission.StudentId == submission.StudentId));
-        if (studentAwarded)
-        {
-            throw new BusinessException(AlreadyAwardedMessage, nameof(AwardIssuedFormVm.SubmissionId));
-        }
-
-        // Issued date: after the deadline (entries are evaluated after it) and not in the future
-        if (form.IssuedDate is not { } date)
-        {
-            throw new BusinessException(AwardIssuedFormVm.IssuedDateRequiredMessage, nameof(AwardIssuedFormVm.IssuedDate));
-        }
-        if (date > DateTimeHelper.Today)
-        {
-            throw new BusinessException(FutureDateMessage, nameof(AwardIssuedFormVm.IssuedDate));
-        }
-        if (date <= competition.EndDate)
-        {
-            throw new BusinessException(DateBeforeEndMessage, nameof(AwardIssuedFormVm.IssuedDate));
-        }
-
-        // Remarks: optional, limited length
-        var remarks = RichText.CleanChecked(form.Remarks, AwardIssuedFormVm.MaxRemarksLength, nameof(AwardIssuedFormVm.Remarks), AwardIssuedFormVm.RemarksTooLongMessage);
-        return (award, submission, date, remarks);
-    }
-
-    /// <summary>
     /// Fills the competition data and its options: awards with a slot left and the eligible entries
     /// (BEST, no award yet). The award / entry of <paramref name="exceptIssuedId"/> stays selectable when editing.
     /// </summary>
@@ -454,32 +322,6 @@ public class AwardIssuedService : IAwardIssuedService
         to.Competitions = from.Competitions;
         to.Awards = from.Awards;
         to.Submissions = from.Submissions;
-    }
-
-    /// <summary>Saves; a duplicate entry caught by the unique index (two staff at the same moment) becomes BR-31.</summary>
-    private async Task SaveAsync()
-    {
-        try
-        {
-            await _db.SaveChangesAsync();
-        }
-        catch (DbUpdateException)
-        {
-            throw new BusinessException(AlreadyAwardedMessage, nameof(AwardIssuedFormVm.SubmissionId));
-        }
-    }
-
-    /// <summary>True when the competition is CLOSED or GRADED (BR-32).</summary>
-    private static bool IsOpenForAwards(Competition competition)
-        => CompetitionStatusResolver.Resolve(competition) is CompetitionStatus.CLOSED or CompetitionStatus.GRADED;
-
-    /// <summary>BR-32 / TC-M08-02: refuses awards while the competition is UPCOMING or ONGOING.</summary>
-    private static void EnsureAcceptsAwards(Competition competition)
-    {
-        if (!IsOpenForAwards(competition))
-        {
-            throw new BusinessException(NotClosedMessage);
-        }
     }
 
     /// <summary>Trims text; blank becomes null.</summary>

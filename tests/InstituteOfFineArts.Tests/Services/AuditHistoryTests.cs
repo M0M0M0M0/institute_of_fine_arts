@@ -183,12 +183,14 @@ public class AuditHistoryTests : IDisposable
         await log.LogAsAsync(accountId, "student01", AuditLogService.LoginAction);
         await log.LogAsAsync(null, "student01", AuditLogService.LoginFailedAction, "Invalid username or password");
         await log.LogAsAsync(null, "nobody", AuditLogService.LoginFailedAction, "Invalid username or password");
+        await log.LogAsAsync(null, "student01", AuditLogService.LoginBlockedAction, "Too many attempts");
         await Log(Signed(accountId, "student01", RoleNames.Student)).RecordAsync(new AuditEntry { Action = "Submissions/Edit", Category = AuditCategory.SUBMISSION, Summary = "Edited the entry" });
 
         var logins = await log.GetHistoryAsync(new AuditHistoryQuery { AccountId = accountId, Category = AuditCategory.LOGIN });
         var activity = await log.GetHistoryAsync(new AuditHistoryQuery { ActorAccountId = accountId, ExceptCategory = AuditCategory.LOGIN });
 
-        Assert.Equal(2, logins.TotalCount);
+        Assert.Equal(3, logins.TotalCount);
+        Assert.Contains(logins.Items, r => r.Text == "Sign-in blocked after too many failed attempts");
         Assert.Contains(logins.Items, r => r.Failed && r.Text == "Sign-in refused");
         Assert.Contains(logins.Items, r => r.Text == "Signed in");
         Assert.Equal("Edited the entry", Assert.Single(activity.Items).Text);

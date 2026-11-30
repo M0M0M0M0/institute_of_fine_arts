@@ -19,14 +19,6 @@ public interface IAwardIssuedService
     /// <summary>Competitions for the list filter: every CLOSED or GRADED competition, newest first.</summary>
     Task<IReadOnlyList<CompetitionOptionVm>> GetCompetitionOptionsAsync();
 
-    /// <summary>
-    /// Issue form: the CLOSED / GRADED competitions and, when a competition is given, its awards with slots left
-    /// and its eligible entries. Throws BusinessException when that competition does not accept awards yet.
-    /// </summary>
-    /// <param name="competitionId">Chosen competition (null = choose one first)</param>
-    /// <param name="competitionAwardId">Award to pre-select (optional)</param>
-    Task<AwardIssuedFormVm> GetForCreateAsync(long? competitionId, long? competitionAwardId = null);
-
     /// <summary>Edit form with the current values and the options of the award's competition.</summary>
     /// <param name="id">award_issued.id</param>
     Task<AwardIssuedFormVm> GetForEditAsync(long id);
@@ -35,7 +27,7 @@ public interface IAwardIssuedService
     /// <param name="form">Form posted by the browser</param>
     Task FillOptionsAsync(AwardIssuedFormVm form);
 
-    /// <summary>Issues an award (BR-30, BR-31, BR-32); returns the new award_issued.id.</summary>
+    /// <summary>Always refused: awards come from the ranking when the results are published (BR-30; kept for the app's old endpoint).</summary>
     /// <param name="form">Form data</param>
     /// <param name="staffProfileId">staff_profile.id of the staff member issuing it</param>
     Task<long> CreateAsync(AwardIssuedFormVm form, long staffProfileId);

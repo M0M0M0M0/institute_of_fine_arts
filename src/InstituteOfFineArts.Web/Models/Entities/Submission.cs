@@ -3,7 +3,7 @@ using InstituteOfFineArts.Web.Models.Enums;
 namespace InstituteOfFineArts.Web.Models.Entities;
 
 /// <summary>
-/// A student's competition entry: JPEG image plus accompanying text (table submission).
+/// A student's competition entry: images (JPG, PNG or WebP) plus accompanying text (table submission).
 /// </summary>
 /// <remarks>There is no status column: the displayed status (submitted, waiting for grading, graded, awarded, disqualified) is derived from the competition, evaluation and award.</remarks>
 public class Submission : BaseEntity
@@ -17,7 +17,7 @@ public class Submission : BaseEntity
     /// <summary>Painting title (≤ 150 characters).</summary>
     public string Title { get; set; } = string.Empty;
 
-    /// <summary>Relative path of the JPEG file inside the uploads folder.</summary>
+    /// <summary>Relative path of the cover picture inside the uploads folder.</summary>
     public string ImagePath { get; set; } = string.Empty;
 
     /// <summary>Relative path of the thumbnail.</summary>

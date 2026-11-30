@@ -40,7 +40,7 @@ public class CompetitionResultsController : StaffBaseController
             }
             else
             {
-                var awardCount = await _results.PublishAsync(id, form.ResultRemarks, User.GetProfileId());
+                var awardCount = await _results.PublishAsync(id, form.ResultRemarks ?? string.Empty, User.GetProfileId());
                 TempData["Success"] = "Results published. The competition is now GRADED.";
                 if (awardCount == 0)
                 {

@@ -67,9 +67,6 @@ public class CompetitionDetailsVm
     /// <summary>Delete allowed (no entries, BR-11).</summary>
     public bool CanDelete { get; set; }
 
-    /// <summary>Awards can be issued: CLOSED or GRADED (BR-32) and at least one award has a slot left (task BE1-11).</summary>
-    public bool CanIssueAwards { get; set; }
-
     /// <summary>The publish form is shown: the competition is CLOSED (BR-08, task BE1-11).</summary>
     public bool CanPublish { get; set; }
 

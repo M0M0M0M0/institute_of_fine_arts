@@ -123,7 +123,7 @@ public static partial class DbSeeder
                 new(8, Rating.MODERATE, 22, "Rainy Season", TextType.QUOTATION,
                     "\"Hope is the thing with feathers that perches in the soul.\" – Emily Dickinson",
                     "Digital painting of my street during the rainy season.", "rainy-season.jpg", 20),
-                // Late entry added by staff after the deadline (TC-M07-04) → DISQUALIFIED
+                // Old record dated after the deadline (BR-14: the application itself refuses late entries) → DISQUALIFIED
                 new(9, Rating.DISQUALIFIED, 31, "Sunset Bridge", TextType.POEM,
                     "The bridge holds the sun\nuntil the river lets it go.",
                     "Watercolor of the bridge near my school.", "sunset-bridge.jpg", 9, Late: true),
@@ -338,7 +338,7 @@ public static partial class DbSeeder
             Rating.GOOD => ("Nice idea and honest observation.", "Proportions are uneven in places.", "Practise quick proportion sketches."),
             Rating.MODERATE => ("The theme is understood.", "Colors are flat and the edges are unclear.", "Study light and shadow on simple objects."),
             Rating.NORMAL => ("The work is complete.", "Limited effort on details.", "Spend more time on planning the composition."),
-            _ => ((string?)null, "Submitted after the deadline (late entry added by staff).", (string?)null),
+            _ => ((string?)null, "Submitted after the deadline.", (string?)null),
         };
         return new Evaluation
         {

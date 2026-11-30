@@ -23,11 +23,11 @@ public class ErrorControllerTests
         Assert.False(string.IsNullOrWhiteSpace(vm.Message));
     }
 
-    /// <summary>The 413 page tells the user the 5 MB limit.</summary>
+    /// <summary>The 413 page tells the user the 10 MB limit.</summary>
     [Fact]
     public void Describe_413_MentionsLimit()
     {
-        Assert.Contains("5 MB", ErrorController.Describe(413).Message);
+        Assert.Contains("10 MB", ErrorController.Describe(413).Message);
     }
 
     /// <summary>Kestrel's "request body too large" error is detected.</summary>

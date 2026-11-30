@@ -19,7 +19,7 @@ public interface ISubmissionService
     Task<SubmissionFormVm> GetNewFormAsync(long competitionId, long studentProfileId);
 
     /// <summary>
-    /// Submits an entry: checks the competition and the fields again, stores the JPEG (BR-16..BR-18) and inserts
+    /// Submits an entry: checks the competition and the fields again, stores the pictures (BR-16..BR-18) and inserts
     /// the submission. Returns the new id and an optional image warning.
     /// </summary>
     /// <param name="form">Validated form data (CompetitionId, texts, image)</param>

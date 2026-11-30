@@ -234,7 +234,7 @@ DateTime? _dateOrNull(Object? v) => v == null ? null : DateTime.parse(v as Strin
 
 // ---------------- Hàm thuần: kiểm tra ảnh & nhãn hạn nộp ----------------
 
-/// Dung lượng ảnh tối đa 5 MB (BR-17).
+/// Dung lượng ảnh tối đa 10 MB (BR-17).
 const maxImageBytes = 10 * 1024 * 1024;
 
 /// Most pictures one entry may have (BR-18).
@@ -388,7 +388,7 @@ class SubmissionInput {
 
 /// Thời gian chờ dài hơn cho lời gọi chuyển ảnh (tối đa 5 ảnh × 10 MB) trên đường truyền chậm.
 /// Trên web, Dio đặt xhr.timeout = connectTimeout + receiveTimeout cho CẢ request (gồm lúc tải lên),
-/// nên mặc định 10 + 20 giây sẽ cắt ngang ảnh 5 MB khi mạng dưới ~1,4 Mbps.
+/// nên mặc định 10 + 20 giây sẽ cắt ngang ảnh lớn khi mạng dưới ~1,4 Mbps.
 final _transferOptions = Options(receiveTimeout: const Duration(minutes: 2));
 
 class SubmissionRepository {

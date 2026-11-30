@@ -141,7 +141,9 @@ public static class JuryResults
             {
                 var average = result.Average ?? 0m;
                 evaluation.Rating = GradingMath.RatingOf(average, thresholds);
-                evaluation.TotalScore = Math.Round(average, 4);
+                // Cut, not rounded, to the column's 4 decimals: rounding it to 2 for display then gives the same figure as
+                // the ranking, which rounds the full average once (BR-28)
+                evaluation.TotalScore = decimal.Truncate(average * 10000m) / 10000m;
                 evaluation.NegativePoints = null;
             }
         }

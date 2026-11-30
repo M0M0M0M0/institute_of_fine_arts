@@ -122,8 +122,8 @@ public class CompetitionResultService : ICompetitionResultService
             throw new BusinessException(NoJuryMessage);
         }
 
-        // Remarks: optional, limited length
-        var remarks = RichText.CleanChecked(resultRemarks, PublishResultsVm.MaxRemarksLength, nameof(PublishResultsVm.ResultRemarks), RemarksTooLongMessage);
+        // Remarks: optional, limited length; null = not sent (an older app): the remarks of an earlier publishing stay
+        var remarks = resultRemarks == null ? competition.ResultRemarks : RichText.CleanChecked(resultRemarks, PublishResultsVm.MaxRemarksLength, nameof(PublishResultsVm.ResultRemarks), RemarksTooLongMessage);
 
         // Every result again with today's thresholds, then BR-08: every entry graded by every judge
         await JuryResults.RecomputeAsync(_db, competitionId);
@@ -133,6 +133,16 @@ public class CompetitionResultService : ICompetitionResultService
         {
             throw new BusinessException(NotGradedMessage(notGraded));
         }
+
+        // BR-40 (decided 30/11/2026): published again after a reopening, a painting that is no longer BEST / BETTER leaves
+        // the exhibitions where it has not been sold yet; a sale already made stays
+        var dropped = await _db.ExhibitionEntries
+            .Where(e => e.Submission.CompetitionId == competitionId
+                        && (e.Status == EntryStatus.PENDING || e.Status == EntryStatus.ACCEPTED)
+                        && (e.Submission.Evaluation == null
+                            || (e.Submission.Evaluation.Rating != Rating.BEST && e.Submission.Evaluation.Rating != Rating.BETTER)))
+            .ToListAsync();
+        var withdrawn = ExhibitionEntryRules.Withdraw(dropped, ExhibitionEntryRules.RatingChangedReason(competition.Title));
 
         // Awards from the ranking (anything given by hand before publishing is replaced)
         var ranked = results.Values.Where(r => !r.Disqualified && r.Average != null)
@@ -146,14 +156,12 @@ public class CompetitionResultService : ICompetitionResultService
             await _db.SaveChangesAsync();
         }
         var today = DateTimeHelper.Today;
-        foreach (var w in winners)
+        var issued = winners.Select(w => new AwardIssued
         {
-            _db.AwardsIssued.Add(new AwardIssued
-            {
-                CompetitionAwardId = w.AwardId, SubmissionId = w.SubmissionId, IssuedBy = staffProfileId, IssuedDate = today,
-                Remarks = w.Place == 1 ? null : $"Place {w.Place} in the ranking",
-            });
-        }
+            CompetitionAwardId = w.AwardId, SubmissionId = w.SubmissionId, IssuedBy = staffProfileId, IssuedDate = today,
+            Remarks = w.Place == 1 ? null : $"Place {w.Place} in the ranking",
+        }).ToList();
+        _db.AwardsIssued.AddRange(issued);
 
         // GRADED with who and when
         competition.Status = CompetitionStatus.GRADED;
@@ -168,6 +176,12 @@ public class CompetitionResultService : ICompetitionResultService
 
         // M12: every student who submitted is told (in-app + e-mail; never fails the publish), once committed
         await _notifications.ResultsPublishedAsync(competitionId);
+        // … and every winner about the award, every student whose painting left an exhibition
+        foreach (var award in issued)
+        {
+            await _notifications.AwardIssuedAsync(award.Id);
+        }
+        await _notifications.EntriesWithdrawnAsync(withdrawn);
         return winners.Count;
     }
 

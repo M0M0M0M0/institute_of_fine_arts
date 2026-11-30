@@ -135,7 +135,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // → adding a new service does NOT require editing this file
 builder.Services.AddApplicationServices();
 
-// Upload settings (root folder, 5 MB limit, thumbnail width) used by FileStorageService – task BE1-04
+// Upload settings (root folder, 10 MB limit, thumbnail width) used by FileStorageService – task BE1-04
 builder.Services.Configure<UploadOptions>(builder.Configuration.GetSection(UploadOptions.SectionName));
 
 // E-mail settings (SMTP or .eml pickup folder) used by EmailService – task BE1-OPT

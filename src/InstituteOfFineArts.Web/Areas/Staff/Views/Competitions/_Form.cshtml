@@ -55,8 +55,8 @@
     {
         <div class="artwork-frame cover-preview mb-2"><img src="/files/competitions/@Model.Id/cover" alt="Current cover" /></div>
     }
-    <input asp-for="CoverImage" type="file" accept=".jpg,.jpeg,image/jpeg" class="form-control" />
-    <div class="form-text">Optional. JPEG only, up to 5 MB.</div>
+    <input asp-for="CoverImage" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="form-control" />
+    <div class="form-text">Optional. JPG, PNG or WebP, up to 10 MB.</div>
     <span asp-validation-for="CoverImage" class="text-danger"></span>
     @if (Model.HasCover)
     {

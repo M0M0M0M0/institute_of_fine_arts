@@ -46,7 +46,7 @@ public class CompetitionFormVm : IValidatableObject
     [Display(Name = "End date (submission deadline)")]
     public DateOnly? EndDate { get; set; }
 
-    /// <summary>Optional cover image (JPEG ≤ 5 MB).</summary>
+    /// <summary>Optional cover image (JPG, PNG or WebP ≤ 10 MB).</summary>
     [Display(Name = "Cover image")]
     public IFormFile? CoverImage { get; set; }
 

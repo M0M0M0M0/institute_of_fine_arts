@@ -115,10 +115,21 @@ class _BodyState extends ConsumerState<_Body> {
       'Publish results?',
       'The awards are given from the jury ranking shown on this page (equal scores share an award). '
           'Students and visitors see the results, and grades can no longer be changed.',
-      'Publish',
+      'Continue',
     );
     if (ok != true || !mounted) return;
-    await _run(() => ref.read(awardingRepositoryProvider).publish(_d.id), success: 'Results published.');
+    // Optional remarks on the results, as on the web (kept from an earlier publishing)
+    final remarks = await showDialog<String>(
+      context: context,
+      builder: (context) => _RemarksDialog(
+        title: 'Result remarks (optional)',
+        initial: _d.resultRemarks ?? '',
+        maxLength: 2000,
+        action: 'Publish',
+      ),
+    );
+    if (remarks == null || !mounted) return;
+    await _run(() => ref.read(awardingRepositoryProvider).publish(_d.id, remarks: remarks), success: 'Results published.');
   }
 
   Future<bool?> _confirm(String title, String text, String action) => showDialog<bool>(
@@ -542,12 +553,14 @@ class _ReasonDialogState extends State<_ReasonDialog> {
   }
 }
 
-/// Optional remarks of a given award, with the rich text editor (BR-50). Returns the HTML ("" = none); null = cancelled.
+/// Optional remarks (of a given award, or on the results), with the rich text editor (BR-50). Returns the HTML ("" = none); null = cancelled.
 class _RemarksDialog extends StatefulWidget {
-  const _RemarksDialog({required this.title, required this.initial});
+  const _RemarksDialog({required this.title, required this.initial, this.maxLength = 1000, this.action = 'Save'});
 
   final String title;
   final String initial;
+  final int maxLength;
+  final String action;
 
   @override
   State<_RemarksDialog> createState() => _RemarksDialogState();
@@ -573,7 +586,7 @@ class _RemarksDialogState extends State<_RemarksDialog> {
               label: 'Remarks',
               requiredMessage: '',
               isRequired: false,
-              maxLength: 1000,
+              maxLength: widget.maxLength,
               minHeight: 120,
             ),
           ),
@@ -581,8 +594,8 @@ class _RemarksDialogState extends State<_RemarksDialog> {
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
           FilledButton(
-            onPressed: () => _controller.plainText.length > 1000 ? null : Navigator.pop(context, _controller.html),
-            child: const Text('Save'),
+            onPressed: () => _controller.plainText.length > widget.maxLength ? null : Navigator.pop(context, _controller.html),
+            child: Text(widget.action),
           ),
         ],
       );

@@ -166,6 +166,7 @@ class AwardingDetail {
     required this.publishBlockReason,
     required this.isPublished,
     required this.publishedAt,
+    this.resultRemarks,
     required this.adjustedAt,
     required this.awards,
     this.canMarkDelivered = true,
@@ -200,6 +201,9 @@ class AwardingDetail {
   final bool isPublished;
   final DateTime? publishedAt;
   final DateTime? adjustedAt;
+
+  /// Remarks on the results (HTML), kept when the results are reopened; null = none.
+  final String? resultRemarks;
   final List<AwardSlot> awards;
 
   factory AwardingDetail.fromJson(Map<String, dynamic> json) => AwardingDetail(
@@ -215,6 +219,7 @@ class AwardingDetail {
         publishBlockReason: json['publishBlockReason'] as String?,
         isPublished: json['isPublished'] as bool,
         publishedAt: _dateOrNull(json['publishedAt']),
+        resultRemarks: json['resultRemarks'] as String?,
         adjustedAt: _dateOrNull(json['adjustedAt']),
         awards: (json['awards'] as List).map((e) => AwardSlot.fromJson(e as Map<String, dynamic>)).toList(),
         canMarkDelivered: json['canMarkDelivered'] as bool? ?? true,
@@ -356,10 +361,10 @@ class AwardingRepository {
         return AwardingDetail.fromJson(res.data!);
       });
 
-  /// POST .../competitions/{id}/publish
-  Future<AwardingDetail> publish(int competitionId, {bool confirmEmptySlots = true}) => guardApi(() async {
+  /// POST .../competitions/{id}/publish; [remarks] = HTML, "" = none
+  Future<AwardingDetail> publish(int competitionId, {required String remarks, bool confirmEmptySlots = true}) => guardApi(() async {
         final res = await _dio.post<Map<String, dynamic>>('$_base/competitions/$competitionId/publish',
-            data: {'confirmEmptySlots': confirmEmptySlots});
+            data: {'confirmEmptySlots': confirmEmptySlots, 'resultRemarks': remarks});
         return AwardingDetail.fromJson(res.data!);
       });
 

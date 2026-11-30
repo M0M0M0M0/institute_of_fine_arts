@@ -1,5 +1,5 @@
 ﻿@*
-    Privacy page (/Home/Privacy): template page kept as is. Styled by FE2-08 (read mode).
+    Privacy page (/privacy): what personal data the site keeps, who sees it and for how long. Static content. Styled by FE2-08 (read mode).
 *@
 @{
     ViewData["Title"] = "Privacy Policy";
@@ -7,5 +7,28 @@
 <div class="read">
     <h1>@ViewData["Title"]</h1>
 
-    <p>Use this page to detail your site's privacy policy.</p>
+    <p>This page explains what personal information the Institute of Fine Arts keeps on this website and how it is used.</p>
+
+    <h2>What we keep</h2>
+    <ul>
+        <li><strong>Students, teachers and staff:</strong> name, e-mail, phone, date of birth, address, and study or work details. The administrator enters them; you can correct your phone and address on your profile page.</li>
+        <li><strong>Competition entries:</strong> your pictures, texts, the jury's scores and comments, and awards.</li>
+        <li><strong>Buyers at exhibitions:</strong> name, phone, e-mail and address, recorded by the staff when a painting is sold.</li>
+        <li><strong>Activity log:</strong> who signed in or changed something, and when, with the IP address.</li>
+    </ul>
+
+    <h2>What is public</h2>
+    <p>Only the painting, its title, the student's name and the award of entries rated BEST or awarded in a competition whose results are published. Scores are never public; jury comments on BEST entries are shown to signed-in students without the judges' names.</p>
+
+    <h2>How it is protected</h2>
+    <p>Passwords are stored only as BCrypt hashes. Every page and picture checks who may see it. A locked account, a changed role or a changed password ends every open session at once.</p>
+
+    <h2>Cookies</h2>
+    <p>The site uses one sign-in cookie and one anti-forgery cookie. There is no advertising or tracking. The contact page shows a map from Google Maps.</p>
+
+    <h2>E-mail and notifications</h2>
+    <p>We send notifications about competitions, results, awards and sales. Push notifications of the mobile app are optional and are delivered through Google Firebase when switched on.</p>
+
+    <h2>Questions</h2>
+    <p>To see or correct your data, please use the <a asp-action="Contact">contact page</a>.</p>
 </div>

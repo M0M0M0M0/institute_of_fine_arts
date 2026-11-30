@@ -23,7 +23,7 @@ public interface ICompetitionResultService
     /// the award, each winner gets the full prize, no BEST needed), then sets GRADED with who, when and the remarks.
     /// </summary>
     /// <param name="competitionId">Competition id</param>
-    /// <param name="resultRemarks">General remarks about the results (optional)</param>
+    /// <param name="resultRemarks">General remarks about the results: "" = none, null = keep those of an earlier publishing</param>
     /// <param name="staffProfileId">staff_profile.id of the staff member publishing</param>
     /// <returns>Number of awards given (0 → the page shows a warning)</returns>
     Task<int> PublishAsync(long competitionId, string? resultRemarks, long staffProfileId);

@@ -11,7 +11,7 @@ public class UploadOptions
     /// <summary>Root folder of uploaded files, relative to the content root (or absolute). Kept outside wwwroot.</summary>
     public string RootPath { get; set; } = "uploads";
 
-    /// <summary>Maximum size of one image in bytes (BR-17: 5 MB).</summary>
+    /// <summary>Maximum size of one image in bytes (BR-17: 10 MB).</summary>
     public long MaxFileSizeBytes { get; set; } = 10 * 1024 * 1024;
 
     /// <summary>Pictures of one entry (BR-18, decided 16/11/2026): up to 5 pictures of the same artwork.</summary>

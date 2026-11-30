@@ -317,8 +317,14 @@ public class CompetitionReportService : ICompetitionReportService
 
         // Row numbers and the short comment (cut in memory: SQL would need a CASE per row for the "…")
         Number(rows, (row, no) => row.No = no);
+        var comments = await JudgeComments.LoadAsync(_db, rows.Where(r => r.Rating is not Rating.DISQUALIFIED).Select(r => r.SubmissionId).ToList());
         foreach (var row in rows)
         {
+            // The judges' comments (chair first); results made before juries existed keep their own
+            if (comments.TryGetValue(row.SubmissionId, out var c))
+            {
+                row.CommentSummary = c.FirstPositive;
+            }
             row.CommentSummary = Summarize(RichText.ToPlainText(row.CommentSummary)); // rich text → text only (BR-50)
         }
         vm.Rows = rows;

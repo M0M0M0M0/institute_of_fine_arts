@@ -263,6 +263,7 @@ public class StaffSubmissionService : IStaffSubmissionService
                 vm.Evaluation = null;
             }
         }
+        await FillCommentsAsync([(id, vm.Evaluation)]);
         return vm;
     }
 
@@ -375,7 +376,26 @@ public class StaffSubmissionService : IStaffSubmissionService
             row.Vm.IsLate = CompetitionStatusResolver.IsLateSubmission(row.Vm.SubmittedAt, row.Vm.CompetitionEndDate);
             vm.Entries.Add(row.Vm);
         }
+        await FillCommentsAsync(vm.Entries.Select(e => (e.Id, e.Evaluation)).ToList());
         return vm;
+    }
+
+    /// <summary>Puts the judges' comments into the results shown (a disqualified entry keeps its reason).</summary>
+    private async Task FillCommentsAsync(IReadOnlyCollection<(long Id, EvaluationInfoVm? Evaluation)> entries)
+    {
+        var shown = entries.Where(e => e.Evaluation is { Rating: not Rating.DISQUALIFIED }).ToList();
+        if (shown.Count == 0)
+        {
+            return;
+        }
+        var comments = await JudgeComments.LoadAsync(_db, shown.Select(e => e.Id).ToList());
+        foreach (var (id, evaluation) in shown)
+        {
+            if (comments.TryGetValue(id, out var c))
+            {
+                (evaluation!.PositivePoints, evaluation.NegativePoints, evaluation.ImprovementAreas) = (c.Positive, c.Negative, c.Improvement);
+            }
+        }
     }
 
     /// <summary>Sets the late flag of every row on the page (calculated in memory from the deadline).</summary>

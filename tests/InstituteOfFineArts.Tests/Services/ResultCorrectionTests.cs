@@ -100,6 +100,70 @@ public class ResultCorrectionTests
     private ResultCorrectionService Corrections(AppDbContext db) => new(db, _notifications.Object, NullLogger<ResultCorrectionService>.Instance);
 
     /// <summary>
+    /// BR-40 after a reopening: while the results are not published a proposal cannot be accepted; published again with a
+    /// lower rating, the paintings not sold yet leave their exhibitions and the student is told; a sale stays.
+    /// </summary>
+    [Fact]
+    public async Task Reopen_LowerRating_LeavesExhibitions()
+    {
+        using var db = CreateDb();
+        var (c, s) = await PublishedAsync(db);
+        Exhibition Show(string name, int start) => new()
+        {
+            Name = name, Venue = "Hall", City = "Hanoi", StartDate = Today.AddDays(start), EndDate = Today.AddDays(start + 3), CreatedBy = _staff,
+            Status = ExhibitionStatus.UPCOMING,
+        };
+        var shows = new[] { Show("A", 10), Show("B", 20), Show("C", 30) };
+        db.Exhibitions.AddRange(shows);
+        db.SaveChanges();
+        ExhibitionEntry Entry(int i, EntryStatus status) => new()
+        {
+            ExhibitionId = shows[i].Id, SubmissionId = s.Id, AskingPrice = 200m, Status = status, ProposedBy = _studentAccount,
+        };
+        var entries = new[] { Entry(0, EntryStatus.PENDING), Entry(1, EntryStatus.ACCEPTED), Entry(2, EntryStatus.SOLD) };
+        db.ExhibitionEntries.AddRange(entries);
+        db.SaveChanges();
+
+        await Corrections(db).ReopenAsync(c.Id, "Wrong scores", _staff);
+        var sales = new ExhibitionEntryService(db, NullLogger<ExhibitionEntryService>.Instance, _notifications.Object);
+        var ex = await Assert.ThrowsAsync<BusinessException>(() => sales.AcceptAsync(entries[0].Id, _staff));
+        Assert.Equal(ExhibitionEntryRules.NotEligibleMessage, ex.Message);
+
+        var grading = new EvaluationService(db, NullLogger<EvaluationService>.Instance);
+        var criterion = db.CompetitionCriteria.Single().Id;
+        foreach (var judge in new[] { _judge1, _judge2 })
+        {
+            await grading.SaveAsync(s.Id, judge, new EvaluationFormVm
+            {
+                PositivePoints = "Nice", Scores = [new CriterionScoreVm { CompetitionCriterionId = criterion, Score = 60m }],
+            });
+        }
+        await Results(db).PublishAsync(c.Id, null, _staff);
+
+        Assert.Equal([EntryStatus.WITHDRAWN, EntryStatus.WITHDRAWN, EntryStatus.SOLD], entries.Select(e => e.Status));
+        Assert.Contains("no longer rated BEST or BETTER", entries[0].RejectReason);
+        _notifications.Verify(n => n.EntriesWithdrawnAsync(It.Is<IReadOnlyCollection<long>>(ids => ids.Count == 2)), Times.Once);
+    }
+
+    /// <summary>The comments come from the judges wherever a result is shown: the student's results, the staff page, the history, RPT-06.</summary>
+    [Fact]
+    public async Task Comments_ComeFromTheJudges()
+    {
+        using var db = CreateDb();
+        var (_, s) = await PublishedAsync(db);
+
+        var mine = (await new StudentResultService(db).SearchMyResultsAsync(_studentId, new MyResultSearchVm())).Items.Single();
+        Assert.Contains("Strong composition", mine.PositivePoints);
+        Assert.Contains("Bold colours", mine.PositivePoints);
+        Assert.Contains("Perspective", mine.ImprovementAreas);
+        Assert.True(mine.PositivePoints!.IndexOf("Strong", StringComparison.Ordinal) < mine.PositivePoints.IndexOf("Bold", StringComparison.Ordinal), "chair first");
+
+        var staff = new StaffSubmissionService(db);
+        Assert.Contains("Bold colours", (await staff.GetDetailsAsync(s.Id)).Evaluation!.PositivePoints);
+        Assert.Contains("Bold colours", (await staff.GetStudentHistoryAsync(_studentId)).Entries.Single().Evaluation!.PositivePoints);
+    }
+
+    /// <summary>
     /// A7: disqualified after publishing → DISQUALIFIED with the reason, award revoked (so no longer public), pending
     /// and accepted exhibition proposals rejected, a sale kept, the student told.
     /// </summary>

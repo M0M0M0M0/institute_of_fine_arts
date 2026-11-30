@@ -6,7 +6,7 @@ namespace InstituteOfFineArts.Web.Services.Interfaces;
 public interface IThumbnailService
 {
     /// <summary>
-    /// Reads a JPEG from <paramref name="sourcePath"/> and writes a copy at most <paramref name="width"/> px wide
+    /// Reads an image from <paramref name="sourcePath"/> and writes a copy at most <paramref name="width"/> px wide
     /// to <paramref name="targetPath"/> (aspect ratio kept, EXIF rotation applied). Smaller images are not enlarged.
     /// </summary>
     /// <param name="sourcePath">Absolute path of the original image</param>

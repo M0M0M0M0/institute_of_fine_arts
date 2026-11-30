@@ -16,7 +16,7 @@ namespace InstituteOfFineArts.Web.Controllers.Api;
 
 /// <summary>
 /// The signed-in student's own entries (mobile app): submit, list, details, edit, delete. All writes go through
-/// ISubmissionService, so deadline, one-entry-per-competition and JPEG rules are the web's rules. Other students'
+/// ISubmissionService, so deadline, one-entry-per-competition and image rules are the web's rules. Other students'
 /// entries are 404.
 /// </summary>
 [Route("api")]

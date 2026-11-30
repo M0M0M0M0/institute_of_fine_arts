@@ -90,7 +90,7 @@ class ApiException implements Exception {
       if (data is Map) {
         message = (data['title'] ?? data['detail'])?.toString();
         final errors = data['errors'];
-        // `title` của API đã là tiếng Việt (vd: "Ảnh vượt quá 5 MB" đi kèm `errors` tiếng Anh của framework),
+        // `title` của API là câu lỗi nghiệp vụ (vd: "Images must be 10 MB or smaller"), `errors` là lỗi từng trường của framework,
         // nên chỉ lấy lỗi từng trường khi thiếu title hoặc title là câu mặc định của ASP.NET Core
         final titleText = data['title']?.toString() ?? '';
         final isDefaultTitle = titleText.isEmpty || titleText.startsWith('One or more validation errors');

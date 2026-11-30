@@ -201,7 +201,7 @@ public static partial class DbSeeder
                 var competition = new Competition
                 {
                     Title = spec.Title, Description = spec.Description,
-                    Rules = "One original painting per student. JPEG, up to 5 MB. A short poem, quotation or story must accompany the painting.",
+                    Rules = "One original painting per student, 1 to 5 pictures of it (JPG, PNG or WebP, up to 10 MB each). A short poem, quotation or story must accompany the painting.",
                     StartDate = end.AddDays(-30), EndDate = end, CreatedBy = staffId,
                     Code = NextArchiveCode(codes, end.AddDays(-30).Year),
                 };

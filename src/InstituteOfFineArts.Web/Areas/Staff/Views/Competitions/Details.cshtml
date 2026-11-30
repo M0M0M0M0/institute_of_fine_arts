@@ -105,11 +105,6 @@
     <div class="section-head">
         <h2 id="awards-title">Awards</h2>
         <div class="d-flex flex-wrap gap-2">
-            @if (Model.CanIssueAwards)
-            {
-                @* Issue an award to a BEST entry (F-M08-01, BE1-11) *@
-                <a asp-controller="Awards" asp-action="Create" asp-route-competitionId="@Model.Id" class="btn btn-sm btn-primary"><i class="bi bi-trophy" aria-hidden="true"></i>Issue award</a>
-            }
             @if (Model.CanManageAwards)
             {
                 <a asp-controller="CompetitionAwards" asp-action="Create" asp-route-competitionId="@Model.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i>Add award</a>
@@ -166,10 +161,6 @@
                                         </li>
                                     }
                                 </ul>
-                                @if (Model.CanIssueAwards && a.IssuedCount < a.Quantity)
-                                {
-                                    <a asp-controller="Awards" asp-action="Create" asp-route-competitionId="@Model.Id" asp-route-competitionAwardId="@a.Id" class="btn btn-sm btn-outline-primary">Issue</a>
-                                }
                             </td>
                             @if (Model.CanManageAwards)
                             {
@@ -220,7 +211,7 @@
                   data-confirm-title="Publish results" data-confirm-tone="neutral">
                 <div class="mb-3">
                     <label for="ResultRemarks" class="form-label">Result remarks (optional)</label>
-                    <textarea id="ResultRemarks" name="ResultRemarks" class="form-control" rows="3" maxlength="2000" data-rich-text="2000" data-rich-text-mode="simple"></textarea>
+                    <textarea id="ResultRemarks" name="ResultRemarks" class="form-control" rows="3" maxlength="2000" data-rich-text="2000" data-rich-text-mode="simple">@RichText.ToHtml(Model.ResultRemarks)</textarea>
                 </div>
                 <button type="submit" class="btn btn-primary" disabled="@(Model.PublishBlockedReason != null)"><i class="bi bi-megaphone" aria-hidden="true"></i>Publish results</button>
             </form>

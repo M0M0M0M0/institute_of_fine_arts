@@ -113,7 +113,7 @@ public class AwardingApiController : ApiControllerBase
     [HttpPost("competitions/{id:long}/publish")]
     public async Task<ActionResult<AwardingDetailDto>> Publish(long id, [FromBody] PublishRequest? body)
     {
-        await _results.PublishAsync(id, null, User.GetProfileId());
+        await _results.PublishAsync(id, body?.ResultRemarks, User.GetProfileId());
         return await DetailAsync(id);
     }
 
