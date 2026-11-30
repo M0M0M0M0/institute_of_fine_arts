@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace InstituteOfFineArts.Web.ViewComponents;
 
 /// <summary>
-/// Timeline of a competition (step 7, BR-29): <c>@await Component.InvokeAsync("CompetitionTimeline", new { competitionId })</c>.
+/// Timeline of a competition (BR-29): <c>@await Component.InvokeAsync("CompetitionTimeline", new { competitionId })</c>.
 /// Used on the public competition pages and on the competition pages of every role. Nothing is shown for an unknown id.
 /// </summary>
 public class CompetitionTimelineViewComponent : ViewComponent

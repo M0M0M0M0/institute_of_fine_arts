@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using InstituteOfFineArts.Web.Data;
 using InstituteOfFineArts.Web.Helpers;
+using InstituteOfFineArts.Web.Models.Enums;
 using InstituteOfFineArts.Web.Infrastructure.FileStorage;
 using InstituteOfFineArts.Web.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -94,15 +95,22 @@ public class ImageAccessService : IImageAccessService
            && !(user.Identity?.IsAuthenticated == true && user.IsInRole(RoleNames.Admin));
 
     /// <inheritdoc />
-    public async Task<ImageFile?> GetCompetitionCoverAsync(long competitionId)
+    public async Task<ImageFile?> GetCompetitionCoverAsync(long competitionId, ClaimsPrincipal? user = null)
     {
-        // Competitions are listed publicly, so their cover is public too
-        var path = await _db.Competitions
+        // Competitions are listed publicly, so their cover is public too; one that is not announced yet (BR-29) is only
+        // for the people who work on it, and its cover is not cached as a public file
+        var today = DateTimeHelper.Today;
+        var cover = await _db.Competitions
             .AsNoTracking()
             .Where(c => c.Id == competitionId)
-            .Select(c => c.CoverImagePath)
+            .Select(c => new { Path = c.CoverImagePath, Hidden = c.Milestones.Any(m => m.Type == MilestoneType.ANNOUNCED && m.Date > today) })
             .FirstOrDefaultAsync();
-        return string.IsNullOrEmpty(path) ? null : new ImageFile(path, null, true);
+        if (string.IsNullOrEmpty(cover?.Path))
+        {
+            return null;
+        }
+        var works = user != null && (user.IsInRole(RoleNames.Staff) || user.IsInRole(RoleNames.Admin) || user.IsInRole(RoleNames.Teacher));
+        return cover.Hidden && !works ? null : new ImageFile(cover.Path, null, !cover.Hidden);
     }
 
     /// <summary>Download name: the original name with the extension of the file actually sent.</summary>

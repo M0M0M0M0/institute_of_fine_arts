@@ -125,7 +125,11 @@ class CompetitionDetail {
     required this.deadline,
     required this.awards,
     this.timeline = const [],
+    this.detailsHidden = false,
   });
+
+  /// Announced only: the details, rules and prizes are published on the start date (BR-29).
+  final bool detailsHidden;
 
   /// Timeline: submission period, results and the staff's milestones, in date order (empty from an older API).
   final List<TimelineItem> timeline;
@@ -144,6 +148,7 @@ class CompetitionDetail {
         awards: (json['awards'] as List)
             .map((e) => CompetitionAward.fromJson(e as Map<String, dynamic>))
             .toList(),
+        detailsHidden: (json['detailsHidden'] as bool?) ?? false,
         timeline: ((json['timeline'] as List?) ?? const [])
             .map((e) => TimelineItem.fromJson(e as Map<String, dynamic>))
             .toList(),
@@ -154,7 +159,7 @@ class CompetitionDetail {
 enum TimelineState { past, current, upcoming }
 
 /// One line of a competition's timeline. [isSystem]: a date the system works with (submissions open / close,
-/// results published); otherwise a milestone written by the staff (information only).
+/// grading starts / ends, results); otherwise a date written by the staff (information only).
 class TimelineItem {
   const TimelineItem({
     required this.date,

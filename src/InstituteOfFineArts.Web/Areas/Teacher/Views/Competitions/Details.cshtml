@@ -73,7 +73,7 @@
             @if (Model.PublishedAt is { } published)
             {
                 <dt>Results published</dt>
-                <dd>@published.ToString("dd MMM yyyy HH:mm")@(Model.PublishedByName != null ? $" by {Model.PublishedByName}" : "")</dd>
+                <dd>@published.ToString("dd MMM yyyy HH:mm")@(Model.PublishedByName != null ? $" by {Model.PublishedByName}" : " (automatically)")</dd>
                 <dt>Result remarks</dt>
                 <dd>@RichText.Show(Model.ResultRemarks)</dd>
             }

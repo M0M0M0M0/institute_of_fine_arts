@@ -46,6 +46,9 @@ public class CompetitionDetailsVm
     /// <summary>Name of the staff member who published the results, if published.</summary>
     public string? PublishedByName { get; set; }
 
+    /// <summary>The dates the system acts on (BR-29).</summary>
+    public InstituteOfFineArts.Web.Helpers.CompetitionSchedule? Schedule { get; set; }
+
     /// <summary>General remarks about the results (competition.result_remarks).</summary>
     public string? ResultRemarks { get; set; }
 

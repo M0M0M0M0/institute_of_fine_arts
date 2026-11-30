@@ -281,6 +281,24 @@ void main() {
       expect(find.text('First Prize'), findsOneWidget);
     });
 
+    testWidgets('announced only: the day the details are published (BR-29)', (tester) async {
+      final teaser = CompetitionDetail(
+        summary: _comp(7, 'Spring Colours', CompetitionStatus.upcoming),
+        description: null,
+        conditions: null,
+        deadline: DateTime(2026, 12, 20, 23, 59),
+        awards: const [],
+        detailsHidden: true,
+      );
+      await _pump(tester, const CompetitionDetailScreen(id: 7), overrides: [
+        competitionDetailProvider(7).overrideWith((ref) async => teaser),
+        competitionAwardsProvider(7).overrideWith((ref) async => const []),
+        mySubmissionIdProvider(7).overrideWith((ref) async => null),
+      ]);
+      expect(find.textContaining('are published on', findRichText: true), findsOneWidget);
+      expect(find.text('OVERVIEW'), findsNothing);
+    });
+
     testWidgets('rules from the rich text editor: drawn formatted, no tags shown', (tester) async {
       await _pump(tester, const CompetitionDetailScreen(id: 7), overrides: detailOverrides(CompetitionStatus.ongoing));
       await tester.scrollUntilVisible(find.text('PRIZES'), 300, scrollable: find.byType(Scrollable).first);

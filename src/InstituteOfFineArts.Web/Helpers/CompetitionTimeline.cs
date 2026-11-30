@@ -26,8 +26,8 @@ public record TimelineItem(DateOnly Date, string Title, string? Content, bool Is
 
 /// <summary>
 /// The timeline of a competition (step 7, 11/2026): the system dates – submissions open (start date), submissions
-/// close (end date, 23:59:59), results published (when published) – merged with the milestones written by the staff,
-/// in date order. The "current" item is the last one on or before today.
+/// close (end date, 23:59:59), results published (when published) – merged with the milestones of the staff, in date
+/// order. A planned "Results announcement" is replaced by the real day once the results are published. The "current" item is the last one on or before today.
 /// </summary>
 public static class CompetitionTimeline
 {
@@ -59,7 +59,10 @@ public static class CompetitionTimeline
         {
             rows.Add((DateOnly.FromDateTime(published), int.MaxValue, PublishedTitle, "Ratings, comments and awards are public.", true));
         }
-        rows.AddRange(milestones.Select(m => (m.Date, m.SortOrder, m.Title, m.Content, false)));
+        // "Grading ends" is the end of its day, so other milestones of that day come before it
+        rows.AddRange(milestones.Where(m => m.Type != MilestoneType.RESULTS || publishedAt == null)
+            .Select(m => (m.Date, m.Type == MilestoneType.GRADING_END ? int.MaxValue - 1 : m.SortOrder, m.Title,
+                string.IsNullOrWhiteSpace(m.Content) ? CompetitionSchedule.Effect(m.Type) : m.Content, m.Type != MilestoneType.OTHER)));
 
         var ordered = rows.OrderBy(r => r.Date).ThenBy(r => r.Order).ToList();
         var current = ordered.FindLastIndex(r => r.Date <= today);

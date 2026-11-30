@@ -75,6 +75,9 @@ String? appRouteFor(String? link) {
   }
   final competition = RegExp(r'^/student/competitions/(\d+)$').firstMatch(path);
   if (competition != null) return '/competitions/${competition.group(1)}';
+  // Staff: a competition opens its ranking and awards
+  final staffCompetition = RegExp(r'^/staff/competitions/(\d+)$').firstMatch(path);
+  if (staffCompetition != null) return '/staff/awarding/${staffCompetition.group(1)}';
   const sameInApp = [
     r'^/student/exhibition-entries/\d+$',
     r'^/student/exhibitions/\d+$',

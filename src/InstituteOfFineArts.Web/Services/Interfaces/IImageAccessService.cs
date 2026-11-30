@@ -42,5 +42,5 @@ public interface IImageAccessService
 
     /// <summary>Cover image of a competition (public), or null when there is none.</summary>
     /// <param name="competitionId">Competition id</param>
-    Task<ImageFile?> GetCompetitionCoverAsync(long competitionId);
+    Task<ImageFile?> GetCompetitionCoverAsync(long competitionId, ClaimsPrincipal? user = null);
 }

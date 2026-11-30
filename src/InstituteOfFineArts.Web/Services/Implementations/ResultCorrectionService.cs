@@ -153,6 +153,11 @@ public class ResultCorrectionService : IResultCorrectionService
             .Where(a => a.CompetitionAward.CompetitionId == competitionId).ToListAsync();
         _db.AwardsIssued.RemoveRange(awards);
 
+        // BR-29: otherwise the passed dates would keep the grading closed and publish the same results again at once
+        var dates = await _db.CompetitionMilestones
+            .Where(m => m.CompetitionId == competitionId && (m.Type == MilestoneType.GRADING_END || m.Type == MilestoneType.RESULTS)).ToListAsync();
+        _db.CompetitionMilestones.RemoveRange(dates);
+
         competition.Status = CompetitionStatus.CLOSED;
         competition.PublishedAt = null;
         competition.PublishedBy = null;
@@ -171,6 +176,7 @@ public class ResultCorrectionService : IResultCorrectionService
         [
             $"Results reopened: back to CLOSED. Reason: {why}",
             awards.Count == 0 ? "No award was given." : $"Awards removed: {string.Join(", ", awards.Select(a => a.CompetitionAward.AwardName))}",
+            .. dates.Select(m => $"Milestone removed: {m.Date:dd MMM yyyy} – {m.Title}"),
         ];
     }
 

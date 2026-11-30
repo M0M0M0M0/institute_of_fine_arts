@@ -69,6 +69,11 @@ class _DetailViewState extends ConsumerState<_DetailView> {
 
     // Text blocks (overview, rules) and the practical side (dates, prizes)
     final story = <Widget>[
+      if (d.detailsHidden)
+        _TextBlock(
+          title: 'Coming soon',
+          body: 'The details, rules and prizes are published on ${formatDate(s.startDate)}, when submissions open.',
+        ),
       if ((d.description ?? '').isNotEmpty) _TextBlock(title: 'Overview', body: d.description!),
       if ((d.conditions ?? '').isNotEmpty) _TextBlock(title: 'Rules', body: d.conditions!),
       if (d.timeline.isNotEmpty) _Timeline(items: d.timeline),

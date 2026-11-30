@@ -27,4 +27,12 @@ public interface ICompetitionResultService
     /// <param name="staffProfileId">staff_profile.id of the staff member publishing</param>
     /// <returns>Number of awards given (0 → the page shows a warning)</returns>
     Task<int> PublishAsync(long competitionId, string? resultRemarks, long staffProfileId);
+
+    /// <summary>
+    /// Publishes on the "results" day of the timeline (BR-29): same rules as <see cref="PublishAsync"/>, remarks of an
+    /// earlier publishing kept, no publisher recorded.
+    /// </summary>
+    /// <param name="competitionId">Competition id</param>
+    /// <returns>Number of awards given</returns>
+    Task<int> PublishAutomaticallyAsync(long competitionId);
 }

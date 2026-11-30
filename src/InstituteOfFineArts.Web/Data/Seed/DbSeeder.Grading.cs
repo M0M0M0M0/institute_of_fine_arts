@@ -124,11 +124,14 @@ public static partial class DbSeeder
                 db.CompetitionJudges.Add(new CompetitionJudge { CompetitionId = competition.Id, JudgeId = jury[i], IsChair = i == 0 });
             }
 
-            // ---- timeline milestones (information only, BR-29): announcement, expected results, award ceremony
+            // ---- timeline milestones (BR-29): announced (two weeks before, at the latest today), expected results, award ceremony
             db.CompetitionMilestones.AddRange(
                 new CompetitionMilestone
                 {
-                    CompetitionId = competition.Id, Date = competition.StartDate.AddDays(-14), Title = "Competition announced", SortOrder = 0,
+                    CompetitionId = competition.Id, SortOrder = 0,
+                    // Announced only, details from the start date: shown on one sample (the other upcoming one is fully public)
+                    Type = competition.StartDate <= today || competition.Title == "Family Portrait" ? MilestoneType.ANNOUNCED : MilestoneType.OTHER,
+                    Date = competition.StartDate.AddDays(-14) < today ? competition.StartDate.AddDays(-14) : today, Title = CompetitionSchedule.Label(MilestoneType.ANNOUNCED),
                     Content = "The theme, the rules and the prizes are published on the website and the notice board.",
                 },
                 new CompetitionMilestone

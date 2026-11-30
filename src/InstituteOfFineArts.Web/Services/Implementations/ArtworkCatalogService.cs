@@ -128,12 +128,13 @@ public class ArtworkCatalogService : IArtworkCatalogService
     /// <inheritdoc />
     public async Task<ArtworkListVm> GetCompetitionArtworksAsync(long competitionId, int page, int pageSize = 12)
     {
-        var competition = await _db.Competitions.AsNoTracking().FirstOrDefaultAsync(c => c.Id == competitionId)
+        var today = DateTimeHelper.Today;
+        var competition = await _db.Competitions.AsNoTracking().WhereAnnounced(today).FirstOrDefaultAsync(c => c.Id == competitionId)
             ?? throw new NotFoundException($"Competition {competitionId} was not found.");
         return new ArtworkListVm
         {
             Title = competition.Title,
-            Intro = competition.Description,
+            Intro = (await CompetitionSchedule.LoadAsync(_db, competitionId)).DetailsHidden(competition.StartDate, today) ? null : competition.Description,
             Crumb = "Artworks", CompetitionId = competition.Id,
             Items = await PageAsync(PublicSubmissions().Where(s => s.CompetitionId == competitionId), page, pageSize),
             EmptyMessage = CompetitionStatusResolver.Resolve(competition) == CompetitionStatus.GRADED
@@ -148,12 +149,18 @@ public class ArtworkCatalogService : IArtworkCatalogService
         var today = DateTimeHelper.Today;
         var rows = await _db.Competitions.AsNoTracking()
             .Where(c => c.Status == CompetitionStatus.GRADED || c.EndDate >= today)
-            .Select(c => new { Competition = c, HasCover = c.CoverImagePath != null, Count = c.Submissions.Count })
+            .WhereAnnounced(today)
+            .Select(c => new
+            {
+                Competition = c, HasCover = c.CoverImagePath != null, Count = c.Submissions.Count,
+                // BR-29: announced before submissions open = the description is published on the start date
+                Teaser = c.StartDate > today && c.Milestones.Any(m => m.Type == MilestoneType.ANNOUNCED),
+            })
             .ToListAsync();
 
         // Status from the dates, like every other page (the stored status may lag until the nightly sync)
-        var shown = rows.Select(r => (r.Competition, r.HasCover, r.Count, Status: CompetitionStatusResolver.Resolve(r.Competition, today)))
-            .Select(x => (x.Competition, Vm: new CompetitionShowcaseVm(x.Competition.Id, x.Competition.Title, x.Competition.Description,
+        var shown = rows.Select(r => (r.Competition, r.HasCover, r.Count, r.Teaser, Status: CompetitionStatusResolver.Resolve(r.Competition, today)))
+            .Select(x => (x.Competition, Vm: new CompetitionShowcaseVm(x.Competition.Id, x.Competition.Title, x.Teaser ? null : x.Competition.Description,
                 x.Competition.StartDate, x.Competition.EndDate, x.Status, x.HasCover, x.Count)))
             .ToList();
         var open = shown.Where(x => x.Vm.Status is CompetitionStatus.ONGOING or CompetitionStatus.UPCOMING)
@@ -175,7 +182,7 @@ public class ArtworkCatalogService : IArtworkCatalogService
         }
         var statuses = search.Status is { } only ? [only] : GalleryCompetitionSearchVm.StatusesOf(search.Tab);
 
-        var query = _db.Competitions.AsNoTracking();
+        var query = _db.Competitions.AsNoTracking().WhereAnnounced(today);
         if (!string.IsNullOrWhiteSpace(search.Keyword))
         {
             var keyword = search.Keyword.Trim();
@@ -184,10 +191,14 @@ public class ArtworkCatalogService : IArtworkCatalogService
 
         // A few dozen competitions: status from the dates and the order by status are worked out in memory
         var rows = await query
-            .Select(c => new { Competition = c, HasCover = c.CoverImagePath != null, Count = c.Submissions.Count })
+            .Select(c => new
+            {
+                Competition = c, HasCover = c.CoverImagePath != null, Count = c.Submissions.Count,
+                Teaser = c.StartDate > today && c.Milestones.Any(m => m.Type == MilestoneType.ANNOUNCED),
+            })
             .ToListAsync();
         var listed = rows
-            .Select(r => (r.Competition, Vm: new CompetitionShowcaseVm(r.Competition.Id, r.Competition.Title, r.Competition.Description,
+            .Select(r => (r.Competition, Vm: new CompetitionShowcaseVm(r.Competition.Id, r.Competition.Title, r.Teaser ? null : r.Competition.Description,
                 r.Competition.StartDate, r.Competition.EndDate, CompetitionStatusResolver.Resolve(r.Competition, today), r.HasCover, r.Count)))
             .Where(x => statuses.Contains(x.Vm.Status))
             .OrderBy(x => x.Vm.Status switch

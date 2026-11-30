@@ -61,7 +61,7 @@ public class HomeAndCompetitionsApiController : ApiControllerBase
     [Authorize(Roles = $"{RoleNames.Student},{RoleNames.Staff},{RoleNames.Teacher},{RoleNames.Admin}")]
     public async Task<IActionResult> ResultAdjustment(long id)
     {
-        if (!await _db.Competitions.AnyAsync(c => c.Id == id))
+        if (!await _db.Competitions.WhereAnnounced(DateTimeHelper.Today).AnyAsync(c => c.Id == id))
         {
             throw new NotFoundException($"Competition {id} was not found.");
         }

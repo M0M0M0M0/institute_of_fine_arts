@@ -373,7 +373,7 @@ public class SubmissionService : ISubmissionService
     /// </summary>
     private async Task<Competition> FindOpenCompetitionAsync(long competitionId, long studentProfileId)
     {
-        var competition = await _db.Competitions.AsNoTracking().FirstOrDefaultAsync(c => c.Id == competitionId)
+        var competition = await _db.Competitions.AsNoTracking().WhereAnnounced(DateTimeHelper.Today).FirstOrDefaultAsync(c => c.Id == competitionId)
                           ?? throw new NotFoundException($"Competition {competitionId} was not found.");
         EnsureOpen(competition);
 

@@ -635,6 +635,15 @@ namespace InstituteOfFineArts.Web.Data.Migrations
                         .HasColumnType("nvarchar(100)")
                         .HasColumnName("title");
 
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)")
+                        .HasDefaultValue("OTHER")
+                        .HasColumnName("type");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasPrecision(0)
                         .HasColumnType("datetime2(0)")
@@ -643,10 +652,18 @@ namespace InstituteOfFineArts.Web.Data.Migrations
                     b.HasKey("Id")
                         .HasName("pk_competition_milestone");
 
+                    b.HasIndex("CompetitionId", "Type")
+                        .IsUnique()
+                        .HasDatabaseName("UX_competition_milestone_type")
+                        .HasFilter("[type] <> 'OTHER'");
+
                     b.HasIndex("CompetitionId", "Date", "SortOrder")
                         .HasDatabaseName("IX_competition_milestone_date");
 
-                    b.ToTable("competition_milestone", (string)null);
+                    b.ToTable("competition_milestone", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_competition_milestone_type", "[type] IN ('OTHER','ANNOUNCED','GRADING_START','GRADING_END','RESULTS')");
+                        });
                 });
 
             modelBuilder.Entity("InstituteOfFineArts.Web.Models.Entities.Customer", b =>

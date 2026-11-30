@@ -71,10 +71,17 @@ public partial class CompetitionService : ICompetitionService
     }
 
     /// <inheritdoc />
-    public async Task<PagedResult<CompetitionListItemVm>> SearchAsync(CompetitionSearchVm search, int pageSize = 10)
+    public async Task<PagedResult<CompetitionListItemVm>> SearchAsync(CompetitionSearchVm search, int pageSize = 10, long? judgeId = null)
     {
         var today = DateTimeHelper.Today;
         var query = _db.Competitions.AsNoTracking().AsQueryable();
+
+        // A teacher sees a competition that is not announced yet only when they are on its jury (BR-29)
+        if (judgeId is { } judge)
+        {
+            query = query.Where(c => c.Judges.Any(j => j.JudgeId == judge)
+                                     || !c.Milestones.Any(m => m.Type == MilestoneType.ANNOUNCED && m.Date > today));
+        }
 
         // Keyword: part of the title or the code
         if (!string.IsNullOrWhiteSpace(search.Keyword))
@@ -123,8 +130,14 @@ public partial class CompetitionService : ICompetitionService
     }
 
     /// <inheritdoc />
-    public async Task<CompetitionDetailsVm> GetDetailsAsync(long id)
+    public async Task<CompetitionDetailsVm> GetDetailsAsync(long id, long? judgeId = null)
     {
+        var schedule = await CompetitionSchedule.LoadAsync(_db, id);
+        if (judgeId is { } judge && schedule.IsHidden(DateTimeHelper.Today)
+            && !await _db.CompetitionJudges.AnyAsync(j => j.CompetitionId == id && j.JudgeId == judge))
+        {
+            throw new NotFoundException($"Competition {id} was not found.");
+        }
         var c = await _db.Competitions
             .AsNoTracking()
             .Include(x => x.CreatedByStaff).ThenInclude(s => s.Account)
@@ -194,6 +207,7 @@ public partial class CompetitionService : ICompetitionService
             .OrderBy(c => c.SortOrder).ThenBy(c => c.Id)
             .Select(c => new CriterionRowVm(c.Criterion.Name, c.Criterion.Description, c.WeightPercent))
             .ToListAsync();
+        vm.Schedule = schedule;
         if (status != CompetitionStatus.GRADED && vm.Jury.Count == 0)
         {
             vm.Warnings.Add(NoJuryWarning);
@@ -277,7 +291,7 @@ public partial class CompetitionService : ICompetitionService
             CreatedBy = staffProfileId,
         };
         competition.Status = CompetitionStatusResolver.Resolve(competition);
-        // Timeline milestones typed on the same form (information only)
+        // Timeline milestones typed on the same form (BR-29)
         AddMilestones(competition, form.Milestones);
         // Jury and criteria typed on the same form, checked and inserted with the competition
         await AddJuryAndCriteriaAsync(competition, form);
@@ -312,8 +326,12 @@ public partial class CompetitionService : ICompetitionService
 
         _logger.LogInformation("Competition {Code} created by staff {StaffId}", competition.Code, staffProfileId);
 
-        // M12: every active student hears about the new competition (in-app + e-mail; never fails the save)
-        await _notifications.CompetitionCreatedAsync(competition.Id);
+        // M12: every active student hears about the new competition (in-app + e-mail; never fails the save), unless it is
+        // announced later: then the schedule job tells them on that day (BR-29)
+        if (!CompetitionSchedule.Of(competition.Milestones).IsHidden(DateTimeHelper.Today))
+        {
+            await _notifications.CompetitionCreatedAsync(competition.Id);
+        }
         return competition.Id;
     }
 
@@ -383,7 +401,7 @@ public partial class CompetitionService : ICompetitionService
         // Awards of the form (added, changed, removed): checked first, saved in the same SaveChanges as the competition
         changes.AddRange(await SyncAwardsAsync(c.Id, form.Awards));
 
-        // Timeline milestones (information only, BR-29)
+        // Timeline milestones (BR-29)
         changes.AddRange(await SyncMilestonesAsync(c.Id, form.Milestones, start, end));
 
         // Jury and criteria (criteria locked once grading started)

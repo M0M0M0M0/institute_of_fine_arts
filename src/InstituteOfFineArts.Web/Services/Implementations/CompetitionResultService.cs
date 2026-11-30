@@ -100,7 +100,14 @@ public class CompetitionResultService : ICompetitionResultService
     }
 
     /// <inheritdoc />
-    public async Task<int> PublishAsync(long competitionId, string? resultRemarks, long staffProfileId)
+    public Task<int> PublishAsync(long competitionId, string? resultRemarks, long staffProfileId)
+        => PublishAsync(competitionId, resultRemarks, (long?)staffProfileId);
+
+    /// <inheritdoc />
+    public Task<int> PublishAutomaticallyAsync(long competitionId) => PublishAsync(competitionId, null, (long?)null);
+
+    /// <summary>Publishes; without a staff member (automatic, BR-29) the awards are issued by the competition's creator.</summary>
+    private async Task<int> PublishAsync(long competitionId, string? resultRemarks, long? staffProfileId)
     {
         // B1: everything below in one transaction, the competition locked first (another click or a grade waits)
         await using var transaction = await CompetitionWriteLock.BeginAsync(_db, competitionId);
@@ -158,7 +165,7 @@ public class CompetitionResultService : ICompetitionResultService
         var today = DateTimeHelper.Today;
         var issued = winners.Select(w => new AwardIssued
         {
-            CompetitionAwardId = w.AwardId, SubmissionId = w.SubmissionId, IssuedBy = staffProfileId, IssuedDate = today,
+            CompetitionAwardId = w.AwardId, SubmissionId = w.SubmissionId, IssuedBy = staffProfileId ?? competition.CreatedBy, IssuedDate = today,
             Remarks = w.Place == 1 ? null : $"Place {w.Place} in the ranking",
         }).ToList();
         _db.AwardsIssued.AddRange(issued);
@@ -171,8 +178,8 @@ public class CompetitionResultService : ICompetitionResultService
         await _db.SaveChangesAsync();
         await CompetitionWriteLock.CommitAsync(transaction);
 
-        _logger.LogInformation("Results of competition {Code} published by staff {StaffId} ({AwardCount} award(s) given from the scores)",
-            competition.Code, staffProfileId, winners.Count);
+        _logger.LogInformation("Results of competition {Code} published by {StaffId} ({AwardCount} award(s) given from the scores)",
+            competition.Code, staffProfileId is { } staff ? $"staff {staff}" : "the schedule", winners.Count);
 
         // M12: every student who submitted is told (in-app + e-mail; never fails the publish), once committed
         await _notifications.ResultsPublishedAsync(competitionId);

@@ -32,6 +32,7 @@ public class StudentCompetitionService : IStudentCompetitionService
         // Not graded and the deadline not passed = UPCOMING or ONGOING (same rule as CompetitionStatusResolver, run in SQL)
         var rows = await _db.Competitions.AsNoTracking()
             .Where(c => c.Status != CompetitionStatus.GRADED && c.EndDate >= today)
+            .WhereAnnounced(today)
             .Select(c => new StudentCompetitionListItemVm
             {
                 Id = c.Id,
@@ -41,8 +42,10 @@ public class StudentCompetitionService : IStudentCompetitionService
                 EndDate = c.EndDate,
                 Status = c.Status,
                 HasCover = c.CoverImagePath != null,
-                AwardCount = c.Awards.Count,
-                TopPrize = c.Awards.Select(a => (decimal?)a.PrizeValue).Max() ?? 0m,
+                // The awards are details: shown from the start date when the competition was announced before (BR-29)
+                AwardCount = c.StartDate > today && c.Milestones.Any(m => m.Type == MilestoneType.ANNOUNCED) ? 0 : c.Awards.Count,
+                TopPrize = c.StartDate > today && c.Milestones.Any(m => m.Type == MilestoneType.ANNOUNCED)
+                    ? 0m : c.Awards.Select(a => (decimal?)a.PrizeValue).Max() ?? 0m,
                 HasSubmitted = c.Submissions.Any(s => s.StudentId == studentProfileId),
             })
             .ToListAsync();
@@ -67,9 +70,11 @@ public class StudentCompetitionService : IStudentCompetitionService
     {
         var c = await _db.Competitions.AsNoTracking()
             .Include(x => x.Awards)
+            .WhereAnnounced(DateTimeHelper.Today)
             .FirstOrDefaultAsync(x => x.Id == competitionId)
             ?? throw new NotFoundException($"Competition {competitionId} was not found.");
         var status = CompetitionStatusResolver.Resolve(c);
+        var hidden = (await CompetitionSchedule.LoadAsync(_db, competitionId)).DetailsHidden(c.StartDate, DateTimeHelper.Today);
 
         // The student's own entry (at most one per competition, BR-15)
         var mine = await _db.Submissions.AsNoTracking()
@@ -83,13 +88,14 @@ public class StudentCompetitionService : IStudentCompetitionService
             Id = c.Id,
             Code = c.Code,
             Title = c.Title,
-            Description = c.Description,
-            Rules = c.Rules,
+            DetailsHidden = hidden,
+            Description = hidden ? null : c.Description,
+            Rules = hidden ? null : c.Rules,
             StartDate = c.StartDate,
             EndDate = c.EndDate,
             Status = status,
             HasCover = c.CoverImagePath != null,
-            Awards = c.Awards.OrderBy(a => a.Rank).ThenBy(a => a.AwardName)
+            Awards = hidden ? [] : c.Awards.OrderBy(a => a.Rank).ThenBy(a => a.AwardName)
                 .Select(a => new StudentAwardVm(a.AwardName, a.Rank, a.PrizeValue, a.Quantity, a.PrizeDescription))
                 .ToList(),
             MySubmission = mine,

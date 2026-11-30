@@ -1008,10 +1008,16 @@ h1, .h1, .hero-title, .band-title { letter-spacing: -0.02em; }
 .award-given .bi { margin-right: .2rem; }
 /* Timeline milestones of the competition form (_MilestoneRows.cshtml) */
 .milestone-rows { border: 0; padding: 0; margin-top: 1.5rem; min-width: 0; }
-.milestone-row { display: grid; grid-template-columns: 10.5rem minmax(0, 1fr) 2.5rem; gap: .5rem; align-items: center; padding: .6rem 0; border-top: 1px solid var(--ifa-line); }
+.milestone-row { display: grid; grid-template-columns: 15rem 10.5rem minmax(0, 1fr) 2.5rem; gap: .5rem; align-items: center; padding: .6rem 0; border-top: 1px solid var(--ifa-line); }
 .milestone-row .milestone-content, .milestone-row .milestone-error { grid-column: 1 / -1; }
-.milestone-row.is-removed > input:not([type=hidden]), .milestone-row.is-removed > textarea { opacity: .45; text-decoration: line-through; pointer-events: none; }
-@media (max-width: 575.98px) { .milestone-row { grid-template-columns: minmax(0, 1fr) 2.5rem; } .milestone-row > input[type=date] { grid-column: 1 / -1; } }
+.milestone-fixed .form-text { grid-column: 3 / -1; }
+.milestone-kind { font-weight: 600; }
+.milestone-kind .bi { margin-right: .45rem; color: var(--ifa-muted); }
+.milestone-row.is-removed > input:not([type=hidden]), .milestone-row.is-removed > select, .milestone-row.is-removed > .milestone-what, .milestone-row.is-removed > textarea { opacity: .45; text-decoration: line-through; pointer-events: none; }
+@media (max-width: 767.98px) {
+    .milestone-row { grid-template-columns: minmax(0, 1fr) 2.5rem; }
+    .milestone-row > .form-select, .milestone-row > .milestone-kind, .milestone-row > input[type=date], .milestone-fixed .form-text { grid-column: 1 / -1; }
+}
 /* Timeline of a competition (Views/Shared/Components/CompetitionTimeline) */
 .timeline { list-style: none; margin: 0; padding: 0; position: relative; }
 .timeline::before { content: ""; position: absolute; left: .45rem; top: .4rem; bottom: .4rem; width: 2px; background: var(--ifa-line); }

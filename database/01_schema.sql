@@ -1400,3 +1400,40 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261130104514_MilestoneTypes'
+)
+BEGIN
+    ALTER TABLE [competition_milestone] ADD [type] varchar(20) NOT NULL DEFAULT 'OTHER';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261130104514_MilestoneTypes'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [UX_competition_milestone_type] ON [competition_milestone] ([competition_id], [type]) WHERE [type] <> ''OTHER''');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261130104514_MilestoneTypes'
+)
+BEGIN
+    EXEC(N'ALTER TABLE [competition_milestone] ADD CONSTRAINT [CK_competition_milestone_type] CHECK ([type] IN (''OTHER'',''ANNOUNCED'',''GRADING_START'',''GRADING_END'',''RESULTS''))');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261130104514_MilestoneTypes'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([migration_id], [product_version])
+    VALUES (N'20261130104514_MilestoneTypes', N'10.0.14');
+END;
+
+COMMIT;
+GO
+

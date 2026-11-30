@@ -44,7 +44,7 @@ public class StudentSubmissionsApiController : ApiControllerBase
         var id = await _db.Submissions.AsNoTracking()
             .Where(s => s.CompetitionId == competitionId && s.StudentId == me)
             .Select(s => (long?)s.Id).FirstOrDefaultAsync();
-        if (id == null && !await _db.Competitions.AnyAsync(c => c.Id == competitionId))
+        if (id == null && !await _db.Competitions.WhereAnnounced(DateTimeHelper.Today).AnyAsync(c => c.Id == competitionId))
         {
             throw new NotFoundException($"Competition {competitionId} was not found.");
         }

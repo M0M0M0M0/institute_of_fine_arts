@@ -66,7 +66,7 @@
             @if (Model.PublishedAt is { } published)
             {
                 <dt>Results published</dt>
-                <dd>@published.ToString("dd MMM yyyy HH:mm")@(Model.PublishedByName != null ? $" by {Model.PublishedByName}" : "")</dd>
+                <dd>@published.ToString("dd MMM yyyy HH:mm")@(Model.PublishedByName != null ? $" by {Model.PublishedByName}" : " (automatically)")</dd>
                 <dt>Result remarks</dt>
                 <dd>@RichText.Show(Model.ResultRemarks)</dd>
             }
@@ -97,6 +97,19 @@
 </section>
 
 <section class="section">@await Component.InvokeAsync("CompetitionTimeline", new { competitionId = Model.Id })</section>
+
+@* BR-29: what the timeline makes the system do *@
+@if (Model.Schedule is { } schedule && Model.Status != CompetitionStatus.GRADED)
+{
+    if (schedule.IsHidden(DateTimeHelper.Today))
+    {
+        <div class="alert alert-info"><i class="bi bi-eye-slash" aria-hidden="true"></i><div>Not public yet: students and visitors see this competition from @schedule.Announced!.Value.ToString("dd MMM yyyy").</div></div>
+    }
+    if (schedule.Results is { } results)
+    {
+        <div class="alert alert-info"><i class="bi bi-calendar-check" aria-hidden="true"></i><div>The results are published automatically on @results.ToString("dd MMM yyyy") once the whole jury has graded every entry. You can also publish them earlier.</div></div>
+    }
+}
 
 <partial name="_JuryInfo" model="Model" />
 

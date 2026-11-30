@@ -35,7 +35,9 @@ public class TeacherDashboardService : ITeacherDashboardService
             .WhereStatus(CompetitionStatus.CLOSED, day)
             .Where(c => c.Judges.Any(j => j.JudgeId == judgeId))
             .Select(c => new GradingCompetitionVm(c.Id, c.Code, c.Title, c.EndDate,
-                c.Submissions.Count, c.Submissions.Count(s => s.JudgeEvaluations.Any(e => e.JudgeId == judgeId))))
+                c.Submissions.Count, c.Submissions.Count(s => s.JudgeEvaluations.Any(e => e.JudgeId == judgeId)),
+                c.Milestones.Where(m => m.Type == MilestoneType.GRADING_START).Select(m => (DateOnly?)m.Date).FirstOrDefault(),
+                c.Milestones.Where(m => m.Type == MilestoneType.GRADING_END).Select(m => (DateOnly?)m.Date).FirstOrDefault()))
             .ToListAsync();
 
         var closing = await _db.Competitions.AsNoTracking()

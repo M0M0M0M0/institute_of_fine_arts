@@ -13,7 +13,7 @@
 @if (locked)
 {
     <div class="alert alert-warning"><i class="bi bi-lock" aria-hidden="true"></i><div>
-        Students have already submitted entries. You can only extend the end date and change the description, rules and cover image.</div>
+        Students have already submitted entries. The title and the day submissions open are fixed, and submissions can only close later.</div>
     </div>
 }
 
@@ -23,19 +23,7 @@
     <span asp-validation-for="Title" class="text-danger"></span>
 </div>
 
-<div class="row">
-    <div class="col-md-6 mb-3">
-        <label asp-for="StartDate" class="form-label"></label>
-        <input asp-for="StartDate" type="date" class="form-control" readonly="@locked" />
-        <span asp-validation-for="StartDate" class="text-danger"></span>
-    </div>
-    <div class="col-md-6 mb-3">
-        <label asp-for="EndDate" class="form-label"></label>
-        <input asp-for="EndDate" type="date" class="form-control" />
-        <div class="form-text">Entries are accepted until 23:59:59 on this day.</div>
-        <span asp-validation-for="EndDate" class="text-danger"></span>
-    </div>
-</div>
+<partial name="_MilestoneRows" model="Model" />
 
 <div class="mb-3">
     <label asp-for="Description" class="form-label"></label>
@@ -68,7 +56,5 @@
 </div>
 
 <partial name="_AwardRows" model="Model" />
-
-<partial name="_MilestoneRows" model="Model" />
 
 <partial name="_JuryCriteria" model="Model" />

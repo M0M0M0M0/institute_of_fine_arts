@@ -11,10 +11,10 @@ namespace InstituteOfFineArts.Web.Services.Interfaces;
 public interface ICompetitionService
 {
     /// <summary>Searches competitions by keyword, calculated status and date range, newest start first.</summary>
-    Task<PagedResult<CompetitionListItemVm>> SearchAsync(CompetitionSearchVm search, int pageSize = 10);
+    Task<PagedResult<CompetitionListItemVm>> SearchAsync(CompetitionSearchVm search, int pageSize = 10, long? judgeId = null);
 
     /// <summary>Details with awards, number of entries, status and what staff may do.</summary>
-    Task<CompetitionDetailsVm> GetDetailsAsync(long id);
+    Task<CompetitionDetailsVm> GetDetailsAsync(long id, long? judgeId = null);
 
     /// <summary>Current values for the edit form. Throws BusinessException when results are published (read only).</summary>
     Task<CompetitionFormVm> GetForEditAsync(long id);

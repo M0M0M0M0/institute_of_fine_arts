@@ -154,6 +154,7 @@ void main() {
     expect(appRouteFor('/student/awards'), '/student/entries');
     expect(appRouteFor('/student/competitions/7'), '/competitions/7');
     expect(appRouteFor('/student/exhibition-entries/12'), '/student/exhibition-entries/12');
+    expect(appRouteFor('/staff/competitions/4'), '/staff/awarding/4');
     expect(appRouteFor('/staff/reports/3'), isNull);
     expect(appRouteFor(null), isNull);
   });

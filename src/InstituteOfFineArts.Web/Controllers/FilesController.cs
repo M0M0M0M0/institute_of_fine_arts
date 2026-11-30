@@ -78,7 +78,7 @@ public class FilesController : Controller
     /// <param name="id">Competition id</param>
     [HttpGet("competitions/{id:long}/cover")]
     public async Task<IActionResult> Cover(long id)
-        => await ServeAsync(await _access.GetCompetitionCoverAsync(id));
+        => await ServeAsync(await _access.GetCompetitionCoverAsync(id, User));
 
     /// <summary>
     /// Streams the file (or its watermarked copy, ImageResponse), or 404 when not allowed / not on disk.

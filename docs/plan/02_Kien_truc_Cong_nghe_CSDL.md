@@ -191,7 +191,7 @@ flowchart TB
         FS["FileStorageService<br/>(System.IO – File I/O)"]
         DBC["AppDbContext<br/>(EF Core)"]
         E["Entity / Enum"]
-        BG["Job nền: StatusSync (trạng thái theo ngày),<br/>DeadlineReminder (nhắc hạn nộp),<br/>NotificationDelivery (e-mail, push)"]
+        BG["Job nền: StatusSync (trạng thái theo ngày),<br/>DeadlineReminder (nhắc hạn nộp),<br/>Schedule (mốc timeline: báo, nhắc chấm, tự công bố),<br/>NotificationDelivery (e-mail, push)"]
     end
 
     DB[("SQL Server<br/>IFA_DB")]
@@ -355,7 +355,7 @@ Mã luật lấy **đúng theo tài liệu BA** (`01_Phan_tich_nghiep_vu_BA.md`,
 | BR-03 | 1 Account = 1 role; không tự đổi role; không khóa/xóa ADMIN cuối cùng, không tự xóa mình | `StaffService`, `StudentService` |
 | BR-04, BR-05 | Account đã phát sinh dữ liệu → **không xóa cứng**, chỉ `active = 0`; account bị khóa không đăng nhập được | `StaffService`, `StudentService` + `AuthService` (đăng nhập) |
 | BR-06 | `start_date ≤ end_date`; hạn nộp = **23:59:59 ngày `end_date`** | `CompetitionFormVm.Validate` + `CompetitionService` + CHECK |
-| BR-07 | Trạng thái **UPCOMING / ONGOING / CLOSED tính từ ngày** (không nhập tay); **GRADED** chỉ khi Staff công bố | `CompetitionStatusResolver` (dùng khi đọc) + `StatusSyncBackgroundService` (đồng bộ cột `status`) |
+| BR-07 | Trạng thái **UPCOMING / ONGOING / CLOSED tính từ ngày** (không nhập tay); **GRADED** chỉ khi công bố (Staff, hoặc tự động theo mốc) | `CompetitionStatusResolver` (dùng khi đọc) + `StatusSyncBackgroundService` (đồng bộ cột `status`) |
 | BR-08 | Công bố (→ GRADED) chỉ khi đang CLOSED, **có ban giám khảo** và **mọi bài đã được mọi giám khảo chấm**; tính lại kết quả, tự trao giải | `CompetitionResultService.PublishAsync()` |
 | BR-09 | Nên có ≥ 1 CompetitionAward (chỉ cảnh báo, không chặn); `rank ≥ 1`, `prize_value ≥ 0`, `quantity ≥ 1` | `CompetitionService` + CHECK |
 | BR-10 | Không có bản nháp (hiện công khai ngay khi lưu). Đã có bài: không sửa `start_date` và `title`, chỉ **gia hạn** `end_date`; GRADED: chỉ xem | `CompetitionService` |
@@ -370,7 +370,7 @@ Mã luật lấy **đúng theo tài liệu BA** (`01_Phan_tich_nghiep_vu_BA.md`,
 | BR-23 | Điểm 0–100 (2 số lẻ) cho mọi tiêu chí; tổng = Σ điểm × trọng số / 100 tính lại ở server; loại bài bắt buộc lý do; 1 giám khảo loại → DISQUALIFIED | `EvaluationService`, `GradingMath`, CHECK `judge_score`, `judge_evaluation` |
 | BR-24 | Bảng điểm: chủ bài + giám khảo sau GRADED, Staff / Admin (web) khi bài đã chấm đủ | `EvaluationService.GetScoreSheetAsync()` |
 | BR-25, BR-26 | Ban giám khảo (TEACHER active, 1 trưởng ban); tiêu chí không trùng, trọng số > 0, tổng 100%; khóa tiêu chí khi đã chấm; bỏ giám khảo đã chấm thì giữ `judge_evaluation` nhưng chỉ tính các giám khảo đang trong ban (`JuryResults`), thêm lại thì tính lại; thành viên cũ bị khóa vẫn hợp lệ khi lưu form | `CompetitionService` (Jury) + `JuryResults` + CHECK `competition_criterion.weight_percent` |
-| BR-29 | Mốc timeline chỉ để thông tin (≤ 12 mốc), không đổi trạng thái; khóa khi GRADED | `CompetitionService`, `CompetitionTimeline` |
+| BR-29 | Mốc timeline có loại: ẩn trước ngày công bố, khoảng chấm bài, tự công bố kết quả; thứ tự ngày; ≤ 12 mốc; khóa khi GRADED | `CompetitionSchedule` (`WhereAnnounced`, `GradingBlockedReason`), `CompetitionService`, `EvaluationService`, `ScheduleService` + `ScheduleBackgroundService` (10 phút), `CompetitionTimeline` |
 | BR-50 | Rich text lọc khi lưu, khi hiển thị và khi API trả về; giới hạn tính theo ký tự chữ | `RichText` (HtmlSanitizer) |
 | BR-53, BR-54 | Thông báo: chuông lưu ngay, e-mail và push chạy nền; push tùy chọn, chỉ tài khoản active | `NotificationService`, `NotificationDeliveryBackgroundService`, `PushService` |
 | BR-27, BR-28 | Ngưỡng xếp loại chung (giảm dần, 0–100); so sánh bằng `decimal` đầy đủ, chỉ làm tròn khi hiển thị | `GradingMath`, `GradingCriterionService`, bảng `rating_threshold` |
@@ -434,7 +434,7 @@ institute-of-fine-arts/                         ← thư mục gốc repo
 │       │   │                                      IStaffDashboardService, ITeacherDashboardService, IResultCorrectionService, INotificationService,
 │       │   │                                      IGradingCriterionService, IAuditLogService, IAuditTargetService, IAdminDashboardService, IChartDataService,
 │       │   │                                      IDeadlineReminderService, IEmailService, IPushService, IImageAccessService, IThumbnailService, IWatermarkService,
-│       │   │                                      IPasswordResetService, IReportExportService, IStatusSyncService, IStudentCompetitionService,
+│       │   │                                      IPasswordResetService, IReportExportService, IScheduleService, IStatusSyncService, IStudentCompetitionService,
 │       │   │                                      IStudentExhibitionService, IStudentExhibitionEntryService, IStudentImportService
 │       │   └── Implementations/
 │       ├── Infrastructure/
@@ -442,7 +442,7 @@ institute-of-fine-arts/                         ← thư mục gốc repo
 │       │   ├── Audit/, Filters/                ← AuditEntry, [AuditView], AuditActionFilter (nhật ký)
 │       │   ├── Security/                       ← ClaimsPrincipal extensions (lấy Id người dùng), SessionValidator, LoginRateLimit
 │       │   ├── Api/, Email/, Push/             ← JWT + cấu hình API, SMTP, Firebase (tùy chọn)
-│       │   └── BackgroundJobs/                 ← StatusSync, DeadlineReminder, NotificationDelivery (+ hàng đợi)
+│       │   └── BackgroundJobs/                 ← StatusSync, DeadlineReminder, Schedule, NotificationDelivery (+ hàng đợi)
 │       ├── Helpers/                            ← ImageValidator, GradingMath, DateTimeHelper, CompetitionStatusResolver, RichText, RowVersion, RoleNames…
 │       ├── Validation/                         ← attribute tự viết: [RichTextLength], [StrongPassword]
 │       ├── Exceptions/                         ← BusinessException, NotFoundException, ConcurrencyException
@@ -694,6 +694,7 @@ erDiagram
     competition_milestone {
         bigint id PK
         bigint competition_id FK
+        varchar type
         date date
         nvarchar title
         nvarchar content
@@ -1031,13 +1032,14 @@ Index `IX_submission_image_order` (`submission_id`, `sort_order`).
 
 **`audit_log`** – nhật ký (Entity `AuditLog`): `account_id` (FK SET NULL), `username`, `action`, **`category`** (`LOGIN`,`ACCOUNT`,`COMPETITION`,`SUBMISSION`,`GRADING`,`AWARD`,`EXHIBITION`,`SALE`,`OTHER`), **`summary`** (câu mô tả), `entity`, `entity_id`, **`competition_id`**, **`exhibition_id`**, **`submission_id`**, **`target_account_id`** (không FK – nhật ký còn sau khi xóa đối tượng), `details` (≤ 1000, có "Changes: cũ → mới"), `ip_address`. Index theo (`competition_id`, `created_at`), (`exhibition_id`, …), (`submission_id`, …), (`target_account_id`, …), (`account_id`, …), `IX_audit_log_created_at` (`created_at`), `IX_audit_log_username_action` (`username`, `action`, `created_at` – chặn đăng nhập sai, BR-05).
 
-**`competition_milestone`** – mốc timeline của cuộc thi, chỉ để thông tin (Entity `CompetitionMilestone`, BR-29, migration `CompetitionTimeline`)
+**`competition_milestone`** – mốc timeline của cuộc thi (Entity `CompetitionMilestone`, BR-29, migration `CompetitionTimeline`, `MilestoneTypes`)
 | Cột | Kiểu | Null | Ràng buộc | Ghi chú |
 |---|---|---|---|---|
 | id | BIGINT IDENTITY | ✘ | **PK** | |
 | competition_id | BIGINT | ✘ | **FK → competition(id)** ON DELETE CASCADE | Index `(competition_id, date, sort_order)` |
+| type | VARCHAR(20) | ✘ | CHECK (`OTHER`,`ANNOUNCED`,`GRADING_START`,`GRADING_END`,`RESULTS`), mặc định `OTHER`; UNIQUE `UX_competition_milestone_type (competition_id, type)` với `type <> 'OTHER'` | Loại mốc: hệ thống làm gì vào ngày đó |
 | date | DATE | ✘ | | Ngày của mốc |
-| title | NVARCHAR(100) | ✘ | | Vd "Award ceremony" |
+| title | NVARCHAR(100) | ✘ | | Vd "Award ceremony"; loại khác `OTHER` lấy tên của loại |
 | content | NVARCHAR(1000) | ✔ | | Nội dung, tùy chọn |
 | sort_order | INT | ✘ | | Thứ tự trong cùng ngày |
 | created_at, updated_at | DATETIME2(0) | | | |

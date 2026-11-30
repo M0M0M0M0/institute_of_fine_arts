@@ -37,13 +37,13 @@ public class CompetitionFormVm : IValidatableObject
     /// <summary>First day students can submit.</summary>
     [Required(ErrorMessage = "Please choose the start date")]
     [DataType(DataType.Date)]
-    [Display(Name = "Start date")]
+    [Display(Name = "Submissions open")]
     public DateOnly? StartDate { get; set; }
 
     /// <summary>Last day to submit (deadline 23:59:59 that day, BR-06).</summary>
     [Required(ErrorMessage = "Please choose the end date")]
     [DataType(DataType.Date)]
-    [Display(Name = "End date (submission deadline)")]
+    [Display(Name = "Submissions close")]
     public DateOnly? EndDate { get; set; }
 
     /// <summary>Optional cover image (JPG, PNG or WebP ≤ 10 MB).</summary>
@@ -66,7 +66,7 @@ public class CompetitionFormVm : IValidatableObject
     /// </summary>
     public List<CompetitionAwardRowVm> Awards { get; set; } = new();
 
-    /// <summary>Timeline: dates written by the staff (announcement, expected results, ceremony…). Blank rows are ignored.</summary>
+    /// <summary>Timeline besides the submission dates: typed milestones the system acts on, and other dates (BR-29). Blank rows are ignored.</summary>
     public List<CompetitionMilestoneRowVm> Milestones { get; set; } = new();
 
     /// <summary>Jury: staff_profile.id of the teachers who grade the entries.</summary>

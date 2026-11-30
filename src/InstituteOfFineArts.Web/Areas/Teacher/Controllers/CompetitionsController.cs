@@ -1,4 +1,5 @@
 using InstituteOfFineArts.Web.Exceptions;
+using InstituteOfFineArts.Web.Infrastructure.Security;
 using InstituteOfFineArts.Web.Services.Interfaces;
 using InstituteOfFineArts.Web.ViewModels.Staff.Competitions;
 using Microsoft.AspNetCore.Mvc;
@@ -28,7 +29,7 @@ public class CompetitionsController : TeacherBaseController
     public async Task<IActionResult> Index([FromQuery] CompetitionSearchVm search)
     {
         ViewBag.Search = search;
-        return View(await _competitions.SearchAsync(search));
+        return View(await _competitions.SearchAsync(search, judgeId: User.GetProfileId()));
     }
 
     /// <summary>Details of one competition.</summary>
@@ -38,7 +39,7 @@ public class CompetitionsController : TeacherBaseController
     {
         try
         {
-            return View(await _competitions.GetDetailsAsync(id));
+            return View(await _competitions.GetDetailsAsync(id, User.GetProfileId()));
         }
         catch (NotFoundException)
         {

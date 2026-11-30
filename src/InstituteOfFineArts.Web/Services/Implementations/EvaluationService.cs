@@ -17,7 +17,8 @@ namespace InstituteOfFineArts.Web.Services.Implementations;
 /// <item>A grade is a score 0–100 (2 decimals at most) and an optional comment for every criterion of the
 /// competition, plus general comments (positive points required, BR-23). Or the judge disqualifies the entry with a
 /// reason; an entry submitted after the deadline can only be disqualified (BR-14).</item>
-/// <item>Grades are made while the competition is CLOSED (BR-21) and are read only once it is GRADED.</item>
+/// <item>Grades are made while the competition is CLOSED (BR-21), between "grading starts" and "grading ends" when these
+/// dates are set (BR-29), and are read only once it is GRADED.</item>
 /// <item>After each change the entry's result (table evaluation) is recalculated (JuryResults): it exists once every
 /// judge has graded, with the jury's average and the rating from the thresholds.</item>
 /// <item>Judges grade independently: the page shows who in the jury has graded, never the others' scores; the whole
@@ -120,7 +121,7 @@ public class EvaluationService : IEvaluationService
         page.ReadOnlyReason = !isJudge ? NotJudgeMessage
             : status == CompetitionStatus.GRADED ? GradedReadOnlyMessage
             : criteria.Count == 0 ? NoCriteriaMessage
-            : null;
+            : (await CompetitionSchedule.LoadAsync(_db, data.Competition.Id)).GradingBlockedReason(DateTimeHelper.Today);
         page.CanEvaluate = page.ReadOnlyReason == null;
 
         // The judge's own grade in the form
@@ -146,8 +147,10 @@ public class EvaluationService : IEvaluationService
                     Comment = scores.TryGetValue(c.CompetitionCriterionId, out var t) ? t.Comment : null,
                 }).ToList(),
             };
-            page.CanDelete = isJudge && status == CompetitionStatus.CLOSED;
-            page.DeleteBlockedReason = page.CanDelete ? null : status == CompetitionStatus.GRADED ? GradedReadOnlyMessage : NotJudgeMessage;
+            var closedReason = status == CompetitionStatus.CLOSED
+                ? (await CompetitionSchedule.LoadAsync(_db, data.Competition.Id)).GradingBlockedReason(DateTimeHelper.Today) : null;
+            page.CanDelete = isJudge && status == CompetitionStatus.CLOSED && closedReason == null;
+            page.DeleteBlockedReason = page.CanDelete ? null : status == CompetitionStatus.GRADED ? GradedReadOnlyMessage : closedReason ?? NotJudgeMessage;
         }
         else
         {
@@ -183,8 +186,9 @@ public class EvaluationService : IEvaluationService
             ?? throw new NotFoundException($"Submission {submissionId} was not found.");
 
         // BR-21: only after the deadline and before the results are published
+        // and inside the grading dates of the timeline (BR-29)
         var status = CompetitionStatusResolver.Resolve(submission.Competition);
-        if (EditBlockedReason(status) is { } reason)
+        if ((EditBlockedReason(status) ?? await ScheduleBlockedReasonAsync(competitionId)) is { } reason)
         {
             throw new BusinessException(reason);
         }
@@ -276,7 +280,7 @@ public class EvaluationService : IEvaluationService
             ?? throw new NotFoundException($"Submission {submissionId} was not found.");
         var grade = await _db.JudgeEvaluations.FirstOrDefaultAsync(e => e.SubmissionId == submissionId && e.JudgeId == judgeId)
             ?? throw new BusinessException(NoEvaluationMessage);
-        if (EditBlockedReason(CompetitionStatusResolver.Resolve(submission.Competition)) is { } reason)
+        if ((EditBlockedReason(CompetitionStatusResolver.Resolve(submission.Competition)) ?? await ScheduleBlockedReasonAsync(competitionId)) is { } reason)
         {
             throw new BusinessException(reason);
         }
@@ -287,6 +291,10 @@ public class EvaluationService : IEvaluationService
         await CompetitionWriteLock.CommitAsync(transaction);
         _logger.LogInformation("Grade of submission {SubmissionId} by judge {JudgeId} deleted", submissionId, judgeId);
     }
+
+    /// <summary>Why the jury cannot grade today because of the timeline (BR-29), or null.</summary>
+    private async Task<string?> ScheduleBlockedReasonAsync(long competitionId)
+        => (await CompetitionSchedule.LoadAsync(_db, competitionId)).GradingBlockedReason(DateTimeHelper.Today);
 
     /// <summary>Competition of an entry (to lock it before reading anything else), or 404.</summary>
     private async Task<long> CompetitionIdAsync(long submissionId)

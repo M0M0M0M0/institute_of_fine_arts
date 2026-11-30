@@ -26,6 +26,9 @@ public sealed record CompetitionDetailDto(long Id, string Title, string? Topic, 
 {
     /// <summary>Timeline (step 7): submission period, results and the staff's milestones, in date order.</summary>
     public IReadOnlyList<TimelineItemDto> Timeline { get; init; } = [];
+
+    /// <summary>Announced only: description, conditions and awards are published on the start date (BR-29).</summary>
+    public bool DetailsHidden { get; init; }
 }
 
 /// <summary>One line of a competition's timeline. State: "Past", "Current" or "Upcoming".</summary>
@@ -140,6 +143,7 @@ public static class PublicAndSubmissionQueries
     {
         var today = DateTimeHelper.Today;
         var rows = await db.Competitions.AsNoTracking()
+            .WhereAnnounced(today)
             .OrderByDescending(c => c.StartDate).ThenByDescending(c => c.Id)
             .Select(c => new { c.Id, c.Title, c.StartDate, c.EndDate, c.Status, Count = c.Submissions.Count, HasCover = c.CoverImagePath != null })
             .ToListAsync();
@@ -150,16 +154,18 @@ public static class PublicAndSubmissionQueries
     public static async Task<CompetitionDetailDto> CompetitionAsync(AppDbContext db, long id)
     {
         var today = DateTimeHelper.Today;
-        var c = await db.Competitions.AsNoTracking().Include(x => x.Awards).Include(x => x.Milestones).FirstOrDefaultAsync(x => x.Id == id)
+        var c = await db.Competitions.AsNoTracking().Include(x => x.Awards).Include(x => x.Milestones).WhereAnnounced(today).FirstOrDefaultAsync(x => x.Id == id)
                 ?? throw new NotFoundException($"Competition {id} was not found.");
         var count = await db.Submissions.CountAsync(s => s.CompetitionId == id);
         var s = Summary(c.Id, c.Title, c.StartDate, c.EndDate, c.Status, count, today);
+        var hidden = CompetitionSchedule.Of(c.Milestones).DetailsHidden(c.StartDate, today);
         return new CompetitionDetailDto(s.Id, s.Title, null, s.StartDate, s.EndDate, s.Status, s.DaysLeft, s.DaysUntilStart,
-            s.SubmissionCount, RichText.ToHtml(c.Description), RichText.ToHtml(c.Rules), CompetitionStatusResolver.SubmissionDeadline(c.EndDate),
-            c.Awards.OrderBy(a => a.Rank).ThenBy(a => a.AwardName)
+            s.SubmissionCount, hidden ? null : RichText.ToHtml(c.Description), hidden ? null : RichText.ToHtml(c.Rules), CompetitionStatusResolver.SubmissionDeadline(c.EndDate),
+            (hidden ? [] : c.Awards).OrderBy(a => a.Rank).ThenBy(a => a.AwardName)
                 .Select(a => new CompetitionAwardDto(a.AwardName, a.Rank, a.PrizeValue, a.Quantity, a.PrizeDescription)).ToList(),
             c.CoverImagePath != null)
         {
+            DetailsHidden = hidden,
             Timeline = CompetitionTimeline.Of(c, today)
                 .Select(t => new TimelineItemDto(t.Date, t.Title, t.Content, t.IsSystem, t.State.ToString())).ToList(),
         };
