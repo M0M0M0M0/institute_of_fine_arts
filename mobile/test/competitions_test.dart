@@ -1,7 +1,7 @@
 import 'package:fine_arts_mobile/features/competitions/competitions.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// Kiểm thử parse JSON cuộc thi và countdown label "Starts in X days".
+// Reads the competition JSON and the countdown label "Starts in X days".
 Map<String, dynamic> _json({String status = 'Upcoming', Object? daysUntilStart = 5, bool withField = true}) => {
       'id': 1,
       'title': 'Vẽ mùa xuân',
@@ -34,23 +34,23 @@ void main() {
     expect(d.timeline.first.isSystem, isTrue);
   });
 
-  test('parse daysUntilStart từ JSON', () {
+  test('reads daysUntilStart', () {
     final c = CompetitionSummary.fromJson(_json());
     expect(c.daysUntilStart, 5);
     expect(c.startCountdownLabel, 'Starts in 5 days');
   });
 
-  test('thiếu daysUntilStart thì mặc định 0', () {
+  test('daysUntilStart missing = 0', () {
     final c = CompetitionSummary.fromJson(_json(withField: false));
     expect(c.daysUntilStart, 0);
     expect(c.startCountdownLabel, 'Starts today');
   });
 
-  test('daysUntilStart null cũng mặc định 0', () {
+  test('daysUntilStart null = 0', () {
     expect(CompetitionSummary.fromJson(_json(daysUntilStart: null)).daysUntilStart, 0);
   });
 
-  test('cuộc thi không phải UPCOMING không có nhãn đếm ngược', () {
+  test('no countdown label unless UPCOMING', () {
     expect(CompetitionSummary.fromJson(_json(status: 'Ongoing')).startCountdownLabel, isNull);
   });
 }

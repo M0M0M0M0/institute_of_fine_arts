@@ -58,7 +58,7 @@ public class AwardsController : StaffBaseController
         }
     }
 
-    /// <summary>Saves the changes with the same rules as issuing, then opens the competition details.</summary>
+    /// <summary>Saves the issued date and the remarks (BR-32), then opens the competition details.</summary>
     /// <param name="id">award_issued.id</param>
     /// <param name="form">Form data</param>
     [HttpPost("{id:long}/edit")]
@@ -83,10 +83,10 @@ public class AwardsController : StaffBaseController
             ModelState.AddModelError(ex.Field ?? string.Empty, ex.Message);
         }
 
-        // Show the form again with the display data and options from the database
+        // Show the form again with the display data from the database
         try
         {
-            await _awards.FillOptionsAsync(form);
+            await _awards.FillDisplayAsync(form);
             return View(form);
         }
         catch (NotFoundException)

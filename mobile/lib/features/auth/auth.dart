@@ -7,14 +7,14 @@ import '../../core/token_storage.dart';
 
 // ---------------- Model ----------------
 
-/// Vai trò, khớp enum Role của API (trả về dạng chữ "Student", "Staff", "Teacher"...).
+/// Role, same values as the API enum Role (sent as "Student", "Staff", "Teacher"...).
 /// Staff run the institute (awards, exhibitions) and do not grade; teachers grade.
 enum Role { admin, staff, teacher, student }
 
 Role roleFromJson(String value) =>
     Role.values.firstWhere((r) => r.name.toLowerCase() == value.toLowerCase());
 
-/// Người dùng đang đăng nhập.
+/// The signed-in user.
 class AppUser {
   const AppUser({
     required this.accountId,
@@ -59,7 +59,7 @@ class AppUser {
       );
 }
 
-// ---------------- Repository: gọi API xác thực ----------------
+// ---------------- Repository: authentication calls ----------------
 
 class AuthRepository {
   AuthRepository(this._dio, this._storage);
@@ -67,7 +67,7 @@ class AuthRepository {
   final Dio _dio;
   final TokenStorage _storage;
 
-  /// POST /api/auth/login → lưu token, trả về người dùng.
+  /// POST /api/auth/login: stores the token, returns the user.
   Future<AppUser> login(String username, String password) => guardApi(() async {
         final res = await _dio.post<Map<String, dynamic>>(
           '/api/auth/login',
@@ -81,7 +81,7 @@ class AuthRepository {
   /// True when the last [restore] found a saved session that the server refused (401).
   bool restoreRefused = false;
 
-  /// Khôi phục phiên khi mở app: có token thì gọi /api/auth/me để kiểm tra còn hạn.
+  /// Restores the session when the app opens: with a token, /api/auth/me tells whether it is still valid.
   Future<AppUser?> restore() async {
     restoreRefused = false;
     final token = await _storage.read();
@@ -90,7 +90,7 @@ class AuthRepository {
       final res = await _dio.get<Map<String, dynamic>>('/api/auth/me');
       return AppUser.fromJson(res.data!);
     } on DioException catch (e) {
-      // Token hết hạn / tài khoản bị khóa → xóa token. Lỗi mạng → coi như chưa đăng nhập, giữ token.
+      // Token expired / account locked: delete the token. Network error: treated as signed out, token kept.
       if (e.response?.statusCode == 401) {
         restoreRefused = true;
         await _storage.clear();
@@ -106,9 +106,9 @@ final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => AuthRepository(ref.watch(dioProvider), ref.watch(tokenStorageProvider)),
 );
 
-// ---------------- Controller: trạng thái đăng nhập của toàn app ----------------
+// ---------------- Controller: sign-in state of the whole app ----------------
 
-/// null = chưa đăng nhập. Router lắng nghe provider này để chuyển trang.
+/// null = signed out. The router listens to this provider.
 final authControllerProvider =
     AsyncNotifierProvider<AuthController, AppUser?>(AuthController.new);
 
@@ -146,7 +146,7 @@ class AuthController extends AsyncNotifier<AppUser?> {
   }
 }
 
-/// Lấy người dùng hiện tại (null nếu chưa đăng nhập, đang tải hoặc lỗi).
+/// The current user (null when signed out, loading or failed).
 AppUser? currentUserOf(AsyncValue<AppUser?> auth) => switch (auth) {
       AsyncData(:final value) => value,
       _ => null,

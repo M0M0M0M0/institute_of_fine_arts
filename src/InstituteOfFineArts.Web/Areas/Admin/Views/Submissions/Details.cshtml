@@ -76,7 +76,7 @@
             }
         </dl>
 
-        @* .artwork-text keeps the student's line breaks (pre-line); Razor still encodes the text (no HTML/XSS, TC-M07-06) *@
+        @* .artwork-text keeps the student's line breaks (pre-line); Razor still encodes the text (no HTML/XSS, TC-M07-12) *@
         <h2 class="h3">@Model.TextType</h2>
         @RichText.Show(Model.TextContent, cssClass: "artwork-text")
 

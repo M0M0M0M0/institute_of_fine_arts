@@ -209,7 +209,7 @@ public static partial class DbSeeder
                     continue;
                 }
                 var average = GradingMath.Average(totals[s.Id])!.Value;
-                evaluation.TotalScore = Math.Round(average, 4);
+                evaluation.TotalScore = decimal.Truncate(average * 10000m) / 10000m;   // cut, not rounded (BR-28)
                 evaluation.Rating = GradingMath.RatingOf(average, GradingMath.DefaultThresholds);
             }
             await db.SaveChangesAsync();

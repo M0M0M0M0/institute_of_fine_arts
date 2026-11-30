@@ -11,7 +11,7 @@ namespace InstituteOfFineArts.Tests.Services;
 /// <summary>
 /// StudentResultService (task BE2-08; F-M06-07..09, F-M08-04 pub): own results with evaluation and award only once
 /// GRADED (BR-24, US-10 AC2/AC3), BEST works of every student in GRADED competitions (US-10 AC4, A-13), awards of
-/// GRADED competitions with search (US-11 AC4, TC-M08-05).
+/// GRADED competitions with search (US-11 AC6, TC-M08-07).
 /// </summary>
 public class StudentResultServiceTests
 {
@@ -187,7 +187,7 @@ public class StudentResultServiceTests
         Assert.Equal("Published BEST", Assert.Single(page.Items).Title);
     }
 
-    /// <summary>US-10 AC4, A-13: BEST entries of every student, only of GRADED competitions, with staff comments.</summary>
+    /// <summary>US-10 AC4, A-13: BEST entries of every student, only of GRADED competitions, with the jury's comments.</summary>
     [Fact]
     public async Task Best_OnlyBestOfGraded_WithComments()
     {
@@ -225,7 +225,7 @@ public class StudentResultServiceTests
         Assert.Equal("Fox", Assert.Single(page.Items).Title);
     }
 
-    /// <summary>US-11 AC4, TC-M08-05: awards of GRADED competitions only, with student, award, artwork and remarks.</summary>
+    /// <summary>US-11 AC6, TC-M08-07: awards of GRADED competitions only, with student, award, artwork and remarks.</summary>
     [Fact]
     public async Task Awards_OnlyGraded()
     {

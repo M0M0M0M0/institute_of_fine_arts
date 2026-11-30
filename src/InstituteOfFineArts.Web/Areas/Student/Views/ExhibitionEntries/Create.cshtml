@@ -1,8 +1,8 @@
 @model InstituteOfFineArts.Web.ViewModels.Student.ExhibitionEntries.ProposeEntryFormVm
 @*
     Student – propose a painting to an upcoming exhibition (/student/exhibition-entries/new?exhibitionId={id}, SCR-48/49,
-    F-M09-04, US-13 AC1/AC2): only own BEST/BETTER paintings of graded competitions without an active or sold entry
-    are listed (BR-40, BR-43); asking price > 0 USD (BR-41).
+    F-M09-04, US-13 AC1/AC2): only own BEST/BETTER paintings of graded competitions that are not sold and not
+    accepted for an exhibition held at the same time are listed (BR-40, BR-43); asking price > 0 USD (BR-41).
     Created by BE1 (BE1-12); styled by FE1-08.
 *@
 @{
@@ -33,7 +33,8 @@
         <i class="bi bi-easel2" aria-hidden="true"></i>
         <p>
             You have no painting that can be proposed. Only paintings rated BEST or BETTER in a competition with
-            published results, that are not already in an exhibition and have not been sold, can be sent.
+            published results can be sent, when they have not been sold, not been sent to this exhibition before and are
+            not accepted for an exhibition held at the same time.
         </p>
         <a asp-action="Index" class="btn btn-outline-primary">Back to my exhibition entries</a>
     </div>
@@ -53,7 +54,7 @@ else
                     <option value="@c.Id">@c.Title – @c.CompetitionTitle (@c.Rating)</option>
                 }
             </select>
-            <div class="form-text">Only your paintings rated BEST or BETTER that are not on show or sold are listed.</div>
+            <div class="form-text">Only your paintings rated BEST or BETTER that are not sold and not accepted for an exhibition held at the same time are listed.</div>
             <span asp-validation-for="SubmissionId" class="text-danger"></span>
         </div>
 

@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace InstituteOfFineArts.Web.Areas.Staff.Controllers;
 
 /// <summary>
-/// Staff – the institute team (staff, teachers, administrators), read only (task BE2-13; F-M11-02, SCR-51, TC-M11-01):
+/// Staff – the institute team (staff, teachers, administrators), read only (task BE2-13; F-M11-02, SCR-34, TC-M11-01):
 /// GET /staff/team (list + search) · GET /staff/team/{id} (details). Useful to find the teachers of a jury.
 /// No create / edit / lock / delete actions: those stay in the Admin area (POSTs there return 403 for STAFF).
 /// </summary>

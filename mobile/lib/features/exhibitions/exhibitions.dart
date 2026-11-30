@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api_client.dart';
 
-// ---------------- Enum + nhãn hiển thị ----------------
+// ---------------- Enums and labels ----------------
 
-/// Trạng thái triển lãm, API tính theo ngày + cờ hủy (BR-42, BR-42a).
+/// Exhibition status, calculated by the API from the dates and the cancelled flag (BR-42).
 enum ExhibitionStatus { upcoming, ongoing, finished, cancelled }
 
 ExhibitionStatus exhibitionStatusFromJson(String value) =>
@@ -19,11 +19,11 @@ extension ExhibitionStatusView on ExhibitionStatus {
         ExhibitionStatus.cancelled => 'Cancelled',
       };
 
-  /// Giá trị gửi lên API khi lọc (`status=Upcoming`).
+  /// Value sent to the API when filtering (`status=Upcoming`).
   String get apiValue => name[0].toUpperCase() + name.substring(1);
 }
 
-/// Trạng thái tranh gửi triển lãm (bảng 4.8).
+/// Status of a painting sent to an exhibition (BR-43).
 enum EntryStatus { pending, accepted, rejected, sold, unsold, withdrawn }
 
 EntryStatus entryStatusFromJson(String value) =>
@@ -42,11 +42,11 @@ extension EntryStatusView on EntryStatus {
   String get apiValue => name[0].toUpperCase() + name.substring(1);
 }
 
-/// Nhãn gộp trạng thái + đã trả tiền: SOLD và đã trả = "Đã bán – đã trả tiền" (PAID trong bảng 4.8).
+/// Status and payment in one label: SOLD and paid = "Sold · paid".
 String entryStatusText(EntryStatus status, bool paid) =>
     status == EntryStatus.sold && paid ? 'Sold · paid' : status.label;
 
-// ---------------- Hàm thuần ----------------
+// ---------------- Pure functions ----------------
 
 /// Reads an amount typed by the user in US dollars.
 double? parseMoney(String text) {
@@ -56,21 +56,21 @@ double? parseMoney(String text) {
   return value != null && value > 0 ? value : null;
 }
 
-/// Ngày dạng yyyy-MM-dd để gửi lên API (DateOnly).
+/// Date as yyyy-MM-dd for the API (DateOnly).
 String apiDate(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-/// Đọc DateOnly "yyyy-MM-dd" từ API.
+/// Reads a DateOnly "yyyy-MM-dd" of the API.
 DateTime? _date(Object? v) => v == null ? null : DateTime.parse(v as String);
 
 double? _num(Object? v) => (v as num?)?.toDouble();
 
-/// Kiểm tra giá phía client; server vẫn là nơi quyết định cuối cùng (BR-41).
+/// Checks the price in the app; the server still decides (BR-41).
 String? validatePrice(String text, {String label = 'a price'}) =>
     parseMoney(text) == null ? 'Please enter $label greater than 0' : null;
 
-/// BR-44: bán dưới giá đề xuất thì cần xác nhận của học viên (ngày + hình thức).
-bool needsConsent(double soldPrice, double askingPrice) => soldPrice < askingPrice;
+/// An amount as typed in a money field, cents kept (200 → "200", 180.5 → "180.50").
+String moneyText(double value) => value == value.roundToDouble() ? value.toStringAsFixed(0) : value.toStringAsFixed(2);
 
 // ---------------- Model ----------------
 
@@ -113,7 +113,7 @@ class ExhibitionSummary {
       );
 }
 
-/// Chi tiết triển lãm; các cờ `can*` do server tính, app chỉ hiện/ẩn nút.
+/// Exhibition details; the `can*` flags come from the server, the app only shows or hides buttons.
 class ExhibitionDetail {
   const ExhibitionDetail({
     required this.id,
@@ -183,7 +183,7 @@ class ExhibitionDetail {
       );
 }
 
-/// Dữ liệu form tạo/sửa triển lãm.
+/// Data of the create / edit exhibition form.
 class ExhibitionInput {
   const ExhibitionInput({
     required this.name,
@@ -217,7 +217,7 @@ class ExhibitionInput {
       };
 }
 
-/// Bài đủ điều kiện gửi triển lãm (BEST, cuộc thi đã công bố, chưa có entry hiệu lực).
+/// A painting that may be sent to the exhibition (BEST or BETTER of a published competition – BR-40, BR-43).
 class EligibleSubmission {
   const EligibleSubmission({
     required this.id,
@@ -246,7 +246,7 @@ class EligibleSubmission {
       );
 }
 
-/// Một dòng trong danh sách tranh triển lãm của Staff.
+/// One row of the staff list of paintings sent to exhibitions.
 class EntryListItem {
   const EntryListItem({
     required this.id,
@@ -297,7 +297,7 @@ class EntryListItem {
       );
 }
 
-/// Chi tiết entry cho Staff kèm cờ thao tác theo bảng chuyển trạng thái 4.8.
+/// Details of a painting for staff, with the allowed actions.
 class EntryDetail {
   const EntryDetail({
     required this.id,
@@ -319,21 +319,12 @@ class EntryDetail {
     required this.soldDate,
     required this.customerId,
     required this.customerName,
-    required this.consentDate,
-    required this.consentMethod,
-    required this.consentNote,
     required this.paidToStudent,
     required this.paidAmount,
     required this.paidDate,
-    required this.paymentMethod,
-    required this.paymentReference,
-    required this.payDueDate,
-    required this.overdueDays,
     required this.canReview,
     required this.canSell,
     required this.isLateSale,
-    required this.canAdjustSale,
-    required this.adjustLimitedToPayment,
     required this.canPay,
     required this.rowVersion,
   });
@@ -358,21 +349,12 @@ class EntryDetail {
   final DateTime? soldDate;
   final int? customerId;
   final String? customerName;
-  final DateTime? consentDate;
-  final String? consentMethod;
-  final String? consentNote;
   final bool paidToStudent;
   final double? paidAmount;
   final DateTime? paidDate;
-  final String? paymentMethod;
-  final String? paymentReference;
-  final DateTime? payDueDate;
-  final int overdueDays;
   final bool canReview;
   final bool canSell;
   final bool isLateSale;
-  final bool canAdjustSale;
-  final bool adjustLimitedToPayment;
   final bool canPay;
   final String rowVersion;
 
@@ -395,21 +377,12 @@ class EntryDetail {
         soldDate: _date(json['soldDate']),
         customerId: json['customerId'] as int?,
         customerName: json['customerName'] as String?,
-        consentDate: _date(json['consentDate']),
-        consentMethod: json['consentMethod'] as String?,
-        consentNote: json['consentNote'] as String?,
         paidToStudent: json['paidToStudent'] as bool,
         paidAmount: _num(json['paidAmount']),
         paidDate: _date(json['paidDate']),
-        paymentMethod: json['paymentMethod'] as String?,
-        paymentReference: json['paymentReference'] as String?,
-        payDueDate: _date(json['payDueDate']),
-        overdueDays: json['overdueDays'] as int,
         canReview: json['canReview'] as bool,
         canSell: json['canSell'] as bool,
         isLateSale: json['isLateSale'] as bool,
-        canAdjustSale: json['canAdjustSale'] as bool,
-        adjustLimitedToPayment: json['adjustLimitedToPayment'] as bool,
         canPay: json['canPay'] as bool,
         rowVersion: json['rowVersion'] as String,
         submissionId: json['submissionId'] as int?,
@@ -432,7 +405,7 @@ class Customer {
       );
 }
 
-/// Tranh đã gửi triển lãm của học viên (F-M09-10).
+/// A painting the student sent to an exhibition (F-M09-10).
 class StudentEntry {
   const StudentEntry({
     required this.id,
@@ -481,7 +454,7 @@ class StudentEntry {
   final double? paidAmount;
   final DateTime? paidDate;
 
-  /// Còn PENDING: học viên sửa giá / rút được (BR-46).
+  /// Still PENDING: the student may change the price / withdraw (BR-46).
   final bool canEdit;
   final String rowVersion;
 
@@ -511,7 +484,7 @@ class StudentEntry {
       );
 }
 
-/// Bộ lọc danh sách tranh triển lãm của Staff (F-M09-09). [paid]: null = tất cả.
+/// Filters of the staff list (F-M09-09). [paid]: null = all.
 class EntryFilter {
   const EntryFilter({this.exhibitionId, this.status, this.paid, this.q = ''});
 
@@ -549,7 +522,7 @@ class ExhibitionRepository {
   List<T> _list<T>(Response<List<dynamic>> res, T Function(Map<String, dynamic>) from) =>
       res.data!.map((e) => from(e as Map<String, dynamic>)).toList();
 
-  // ----- Học viên -----
+  // ----- Student -----
 
   /// GET /api/student/exhibitions
   Future<List<ExhibitionSummary>> studentExhibitions() => guardApi(() async =>
@@ -585,18 +558,18 @@ class ExhibitionRepository {
         return StudentEntry.fromJson(res.data!);
       });
 
-  /// PUT /api/student/exhibition-entries/{id}: sửa giá khi còn PENDING (kèm RowVersion).
+  /// PUT /api/student/exhibition-entries/{id}: change the price while PENDING (with the RowVersion).
   Future<StudentEntry> updatePrice(int id, double askingPrice, String rowVersion) => guardApi(() async {
         final res = await _dio.put<Map<String, dynamic>>('/api/student/exhibition-entries/$id',
             data: {'askingPrice': askingPrice, 'rowVersion': rowVersion});
         return StudentEntry.fromJson(res.data!);
       });
 
-  /// DELETE /api/student/exhibition-entries/{id}: rút đề xuất.
+  /// DELETE /api/student/exhibition-entries/{id}: withdraw the proposal.
   Future<void> withdraw(int id) =>
       guardApi(() async => _dio.delete<void>('/api/student/exhibition-entries/$id'));
 
-  // ----- Staff: triển lãm -----
+  // ----- Staff: exhibitions -----
 
   /// GET /api/staff/exhibitions
   Future<List<ExhibitionSummary>> staffExhibitions({String q = '', ExhibitionStatus? status}) => guardApi(() async =>
@@ -635,13 +608,13 @@ class ExhibitionRepository {
         return ExhibitionDetail.fromJson(res.data!);
       });
 
-  /// POST /api/staff/exhibitions/{id}/finish: entry ACCEPTED chưa bán → UNSOLD.
+  /// POST /api/staff/exhibitions/{id}/finish: ACCEPTED and not sold → UNSOLD.
   Future<ExhibitionDetail> finishExhibition(int id) => guardApi(() async {
         final res = await _dio.post<Map<String, dynamic>>('/api/staff/exhibitions/$id/finish');
         return ExhibitionDetail.fromJson(res.data!);
       });
 
-  // ----- Staff: tranh gửi triển lãm -----
+  // ----- Staff: paintings sent to exhibitions -----
 
   /// GET /api/staff/exhibition-entries
   Future<List<EntryListItem>> entries(EntryFilter filter) => guardApi(() async => _list(
@@ -660,7 +633,7 @@ class ExhibitionRepository {
           queryParameters: {if (q.trim().isNotEmpty) 'q': q.trim(), 'exhibitionId': exhibitionId}),
       EligibleSubmission.fromJson));
 
-  /// POST /api/staff/exhibitions/{id}/entries: tạo entry ACCEPTED với giá học viên đã báo.
+  /// POST /api/staff/exhibitions/{id}/entries: creates an ACCEPTED entry with the price the student gave (BR-41).
   Future<EntryDetail> createDirectEntry(int exhibitionId,
           {required int submissionId, required double askingPrice, required String priceSourceNote}) =>
       guardApi(() async {
@@ -669,10 +642,10 @@ class ExhibitionRepository {
         return EntryDetail.fromJson(res.data!);
       });
 
-  /// POST /api/staff/exhibition-entries/{id}/review
-  Future<EntryDetail> review(int id, {required bool accept, String? reason}) => guardApi(() async {
+  /// POST /api/staff/exhibition-entries/{id}/review; the API refuses a missing or outdated [rowVersion] (BR-46, BR-52)
+  Future<EntryDetail> review(int id, {required bool accept, required String rowVersion, String? reason}) => guardApi(() async {
         final res = await _dio.post<Map<String, dynamic>>('/api/staff/exhibition-entries/$id/review',
-            data: {'decision': accept ? 'Accepted' : 'Rejected', 'reason': ?reason});
+            data: {'decision': accept ? 'Accepted' : 'Rejected', 'reason': ?reason, 'rowVersion': rowVersion});
         return EntryDetail.fromJson(res.data!);
       });
 
@@ -682,19 +655,13 @@ class ExhibitionRepository {
         return EntryDetail.fromJson(res.data!);
       });
 
-  /// PUT /api/staff/exhibition-entries/{id}/sale
-  Future<EntryDetail> adjustSale(int id, Map<String, dynamic> body) => guardApi(() async {
-        final res = await _dio.put<Map<String, dynamic>>('/api/staff/exhibition-entries/$id/sale', data: body);
-        return EntryDetail.fromJson(res.data!);
-      });
-
   /// POST /api/staff/exhibition-entries/{id}/pay
   Future<EntryDetail> pay(int id, Map<String, dynamic> body) => guardApi(() async {
         final res = await _dio.post<Map<String, dynamic>>('/api/staff/exhibition-entries/$id/pay', data: body);
         return EntryDetail.fromJson(res.data!);
       });
 
-  // ----- Khách mua -----
+  // ----- Buyers -----
 
   /// GET /api/staff/customers
   Future<List<Customer>> customers(String q) => guardApi(() async => _list(
@@ -706,7 +673,7 @@ class ExhibitionRepository {
 
 final exhibitionRepositoryProvider = Provider<ExhibitionRepository>((ref) => ExhibitionRepository(ref.watch(dioProvider)));
 
-// Học viên
+// Student
 final studentExhibitionsProvider = FutureProvider<List<ExhibitionSummary>>(
   (ref) => ref.watch(exhibitionRepositoryProvider).studentExhibitions(),
 );
@@ -738,8 +705,8 @@ final entryDetailProvider = FutureProvider.family<EntryDetail, int>(
   (ref, id) => ref.watch(exhibitionRepositoryProvider).entry(id),
 );
 
-/// Làm mới mọi dữ liệu triển lãm/tranh gửi triển lãm sau một thao tác ghi (cả phía Staff lẫn học viên).
-/// Dùng [ProviderContainer] để gọi được cả sau khi màn hình đã bị đóng.
+/// Refreshes all exhibition data after a write (staff and student side).
+/// Takes a [ProviderContainer] so it also works after the screen is closed.
 void refreshExhibitionData(ProviderContainer container) {
   container.invalidate(studentExhibitionsProvider);
   container.invalidate(studentExhibitionProvider);
@@ -752,7 +719,7 @@ void refreshExhibitionData(ProviderContainer container) {
   container.invalidate(entryDetailProvider);
 }
 
-/// Xóa dữ liệu triển lãm đang giữ khi đổi tài khoản.
+/// Drops the exhibition data when another account signs in.
 void resetExhibitionData(Ref ref) {
   ref.invalidate(studentExhibitionsProvider);
   ref.invalidate(studentExhibitionProvider);

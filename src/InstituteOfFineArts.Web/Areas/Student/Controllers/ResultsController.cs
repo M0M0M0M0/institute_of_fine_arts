@@ -6,8 +6,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace InstituteOfFineArts.Web.Areas.Student.Controllers;
 
 /// <summary>
-/// Student – results (task BE2-08; F-M06-07..09, F-M08-04 pub; screens SCR-46, SCR-47), read only:
-/// GET /student/results (my results) · GET /student/best (BEST works of every student with staff comments)
+/// Student – results (task BE2-08; F-M06-07..09, F-M08-04 pub; screens SCR-46, SCR-47, SCR-63), read only:
+/// GET /student/results (my results) · GET /student/best (BEST works of every student with the jury's comments)
 /// GET /student/awards (awards issued in GRADED competitions).
 /// </summary>
 [Route("student")]
@@ -37,7 +37,7 @@ public class ResultsController : StudentBaseController
         return View(await _results.SearchMyResultsAsync(me, search));
     }
 
-    /// <summary>BEST entries of GRADED competitions with the staff comments.</summary>
+    /// <summary>BEST entries of GRADED competitions with the jury's comments.</summary>
     /// <param name="search">Filters from the query string</param>
     [HttpGet("best")]
     public async Task<IActionResult> Best([FromQuery] BestWorkSearchVm search)

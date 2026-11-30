@@ -49,10 +49,10 @@ import 'tokens.dart';
 /// - student: `/student` Home, `/student/competitions`, `/student/entries`, `/student/exhibitions`, `/student/account`
 /// - staff:   `/staff` Home, `/staff/grading`, `/staff/awarding`, `/staff/exhibitions`, `/staff/account`
 final routerProvider = Provider<GoRouter>((ref) {
-  // Mỗi khi trạng thái đăng nhập đổi, báo go_router chạy lại redirect
+  // Every sign-in / sign-out makes go_router run its redirect again
   final refresh = ValueNotifier<int>(0);
   ref.listen(authControllerProvider, (prev, next) {
-    // Đổi tài khoản (đăng nhập/đăng xuất) → bỏ dữ liệu cache của tài khoản cũ
+    // Another account (sign-in / sign-out): drop the cached data of the previous one
     if (prev != null && currentUserOf(prev)?.accountId != currentUserOf(next)?.accountId) {
       resetUserScopedData(ref);
       resetGradingData(ref);
@@ -72,7 +72,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: refresh,
     redirect: (context, state) {
       final auth = ref.read(authControllerProvider);
-      // Đang khôi phục phiên lúc mở app → chưa chuyển trang
+      // Restoring the session when the app opens: stay on this page
       if (auth.isLoading && !auth.hasValue && !auth.hasError) return null;
 
       final user = currentUserOf(auth);
@@ -172,14 +172,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       // The old "Results & awards" tab now lives in My entries
       GoRoute(path: '/student/results', redirect: (context, state) => '/student/entries'),
-      // Nộp bài mới cho một cuộc thi (phải đặt trước ':id' để "new" không bị hiểu là id)
+      // New entry for a competition (before ':id', so that "new" is not read as an id)
       GoRoute(
         path: '/student/submissions/new',
         builder: (context, state) => SubmissionFormScreen(
           competitionId: int.parse(state.uri.queryParameters['competitionId'] ?? '0'),
         ),
       ),
-      // Chi tiết và sửa bài của học viên
+      // Details and edit of the student's entry
       GoRoute(
         path: '/student/submissions/:id',
         builder: (context, state) => SubmissionDetailScreen(id: int.parse(state.pathParameters['id']!)),
@@ -242,7 +242,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => GradingDetailScreen(id: int.parse(state.pathParameters['id']!)),
       ),
       // Staff: published results, read only (staff do not grade)
-      // Chấm bài: danh sách bài của cuộc thi và màn chấm một bài (UC-05, SCR-26, SCR-27)
+      // Grading: entries of a competition and the screen that grades one entry (UC-05, M-J2, M-J3)
       GoRoute(
         path: '/staff/competitions/:id/submissions',
         builder: (context, state) => GradingListScreen(competitionId: int.parse(state.pathParameters['id']!)),
@@ -251,12 +251,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/staff/submissions/:id/evaluate',
         builder: (context, state) => GradingDetailScreen(id: int.parse(state.pathParameters['id']!)),
       ),
-      // Xếp hạng, công bố và giải do hệ thống trao (UC-06, BR-30)
+      // Ranking, publishing and the awards given by the system (UC-06, BR-30)
       GoRoute(
         path: '/staff/awarding/:id',
         builder: (context, state) => AwardingDetailScreen(competitionId: int.parse(state.pathParameters['id']!)),
       ),
-      // Triển lãm & bán tranh – học viên (F-M09-03, 04, 10, 12)
+      // Exhibitions and sales – student (F-M09-03, 04, 10, 12)
       GoRoute(
         path: '/student/exhibitions/:id',
         builder: (context, state) => StudentExhibitionDetailScreen(id: int.parse(state.pathParameters['id']!)),
@@ -269,7 +269,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/student/exhibition-entries/:id',
         builder: (context, state) => StudentEntryDetailScreen(id: int.parse(state.pathParameters['id']!)),
       ),
-      // Triển lãm & bán tranh – Staff (UC-07); "new" đặt trước ':id' để không bị hiểu là id
+      // Exhibitions and sales – staff (UC-07); "new" comes before ':id' so that it is not read as an id
       GoRoute(path: '/staff/exhibitions/new', builder: (context, state) => const ExhibitionFormScreen()),
       GoRoute(
         path: '/staff/exhibitions/:id',

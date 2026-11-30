@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'config.dart';
 import 'token_storage.dart';
 
-/// Nơi lưu token, dùng chung toàn app.
+/// Token storage shared by the whole app.
 final tokenStorageProvider = Provider<TokenStorage>((ref) => TokenStorage());
 
 /// Counts the times the server answered 401 to a signed-in request: the session ended on the server (account locked,
@@ -20,7 +20,7 @@ class SessionEndedSignal extends Notifier<int> {
   void signal() => state++;
 }
 
-/// Dio dùng chung: base URL của API + tự gắn header Authorization nếu đã đăng nhập.
+/// Shared Dio: base URL of the API + the Authorization header once signed in.
 final dioProvider = Provider<Dio>((ref) {
   final storage = ref.watch(tokenStorageProvider);
   final dio = Dio(BaseOptions(
@@ -54,10 +54,10 @@ class ApiException implements Exception {
   final String message;
   final int? statusCode;
 
-  /// Các trường mở rộng của ProblemDetails (ví dụ `submissionId` khi 409), không gồm trường chuẩn.
+  /// Extension fields of the ProblemDetails (e.g. `submissionId` on a 409), without the standard ones.
   final Map<String, dynamic> extensions;
 
-  /// Mã bài dự thi đã tồn tại mà API gắn kèm khi trả 409 (BR-15); null nếu không có.
+  /// Id of the existing entry sent by the API with a 409 (BR-15); null when there is none.
   int? get submissionId {
     final v = extensions['submissionId'];
     if (v is num) return v.toInt();
@@ -65,10 +65,10 @@ class ApiException implements Exception {
     return null;
   }
 
-  /// Các khóa chuẩn của ProblemDetails, không coi là "extension".
+  /// Standard ProblemDetails keys, not treated as extensions.
   static const _standardKeys = {'type', 'title', 'status', 'detail', 'instance', 'errors', 'traceId'};
 
-  /// Đọc ProblemDetails mà API trả về: ưu tiên lỗi validate từng trường, sau đó tới "title".
+  /// Reads the ProblemDetails of the API: field errors first, then "title".
   factory ApiException.from(Object error) {
     if (error is ApiException) return error;
     if (error is DioException) {
@@ -78,7 +78,7 @@ class ApiException implements Exception {
       }
       String? message;
       Object? data = response.data;
-      // Khi gọi với ResponseType.bytes, thân lỗi là mảng byte → thử giải mã JSON
+      // With ResponseType.bytes the error body is a byte array: try to decode it as JSON
       if (data is List<int>) {
         try {
           data = jsonDecode(utf8.decode(data));
@@ -90,15 +90,15 @@ class ApiException implements Exception {
       if (data is Map) {
         message = (data['title'] ?? data['detail'])?.toString();
         final errors = data['errors'];
-        // `title` của API là câu lỗi nghiệp vụ (vd: "Images must be 10 MB or smaller"), `errors` là lỗi từng trường của framework,
-        // nên chỉ lấy lỗi từng trường khi thiếu title hoặc title là câu mặc định của ASP.NET Core
+        // The API's `title` is the business message (e.g. "Images must be 10 MB or smaller"), `errors` are the framework's field
+        // errors, so field errors are only used when there is no title or it is the ASP.NET Core default
         final titleText = data['title']?.toString() ?? '';
         final isDefaultTitle = titleText.isEmpty || titleText.startsWith('One or more validation errors');
         if (isDefaultTitle && errors is Map && errors.isNotEmpty) {
           final first = errors.values.first;
           if (first is List && first.isNotEmpty) message = first.first.toString();
         }
-        // Giữ lại các trường mở rộng để màn hình xử lý riêng (vd: submissionId)
+        // Keep the extension fields so that a screen can use them (e.g. submissionId)
         data.forEach((k, v) {
           if (!_standardKeys.contains(k)) extensions[k.toString()] = v;
         });
@@ -113,7 +113,7 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
-/// Bọc một lời gọi API: mọi lỗi đều được đổi thành ApiException.
+/// Wraps an API call: every error becomes an ApiException.
 Future<T> guardApi<T>(Future<T> Function() call) async {
   try {
     return await call();

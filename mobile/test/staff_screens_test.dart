@@ -13,7 +13,6 @@ import 'package:fine_arts_mobile/features/competitions/competitions.dart';
 import 'package:fine_arts_mobile/features/exhibitions/exhibitions.dart';
 import 'package:fine_arts_mobile/features/exhibitions/staff_entry_screen.dart';
 import 'package:fine_arts_mobile/features/exhibitions/staff_exhibition_screens.dart';
-import 'package:fine_arts_mobile/features/grading/evaluation_fields.dart';
 import 'package:fine_arts_mobile/features/grading/grading.dart';
 import 'package:fine_arts_mobile/features/grading/grading_competitions_screen.dart';
 import 'package:fine_arts_mobile/features/grading/grading_detail_screen.dart';
@@ -25,7 +24,6 @@ import 'package:fine_arts_mobile/shared/auth_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
-import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 

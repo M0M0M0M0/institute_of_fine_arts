@@ -12,7 +12,7 @@
     string PageUrl(int p) => $"{Context.Request.Path}?page={p}";
 }
 
-<!-- KHỐI GIỚI THIỆU (Màu kem) -->
+<!-- INTRODUCTION (cream) -->
 <div class="gallery-hero bg-cream py-5 mb-5 text-center">
     <div class="container" style="max-width: 850px;">
         <h1 class="art-title display-5 mb-4">@Model.Title</h1>
@@ -24,7 +24,7 @@
 </div>
 
 <div class="container-fluid px-lg-5 mb-5">
-    <!-- Breadcrumb & số tranh -->
+    <!-- Breadcrumb and number of paintings -->
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb bg-transparent p-0 m-0 small">
@@ -45,7 +45,7 @@
     </div>
 
     <div class="row gx-5">
-        <!-- DANH MỤC BÊN TRÁI (thay cho bộ lọc tĩnh: các danh mục thật của mega menu) -->
+        <!-- CATEGORIES ON THE LEFT (the real categories of the mega menu) -->
         <div class="col-lg-2 d-none d-lg-block">
             <nav class="art-filters small" aria-label="Browse by category">
                 @foreach (var group in Catalog.Categories.GroupBy(c => c.Group))
@@ -72,7 +72,7 @@
             </nav>
         </div>
 
-        <!-- DANH SÁCH TÁC PHẨM (Grid 3 cột) -->
+        <!-- LIST OF ARTWORKS (3-column grid) -->
         <div class="col-lg-10">
             @if (items.TotalCount == 0)
             {
@@ -117,7 +117,7 @@
 
                 @if (items.TotalPages > 1)
                 {
-                    <!-- Phân trang (thay nút "Show next…") -->
+                    <!-- Paging -->
                     <nav class="d-flex justify-content-center align-items-center gap-3 mt-5" aria-label="Pages">
                         @if (items.HasPrevious)
                         {

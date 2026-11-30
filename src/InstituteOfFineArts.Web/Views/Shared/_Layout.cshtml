@@ -48,7 +48,7 @@
         <!-- Top Promo Banner -->
         <div class="promo-ticker-bar bg-dark text-white py-2">
             <div class="ticker-track">
-                <!-- Khối 1: Hiển thị nội dung -->
+                <!-- Block 1: the text -->
                 <div class="ticker-content">
                     <span class="ticker-item">
                         <i class="bi bi-palette2 me-2"></i><strong>Art Competition:</strong> Unleash your creativity in our art competitions!
@@ -69,7 +69,7 @@
                     <span class="ticker-divider">•</span>
                 </div>
 
-                <!-- Khối 2: Bản sao để tạo vòng lặp vô tận liền mạch -->
+                <!-- Block 2: a copy, so the loop has no gap -->
                 <div class="ticker-content" aria-hidden="true">
                     <span class="ticker-item">
                         <i class="bi bi-palette2 me-2"></i><strong>Art Competition:</strong> Unleash your creativity in our art competitions!
@@ -108,7 +108,7 @@
                 </button>
 
                 <div class="navbar-collapse collapse d-lg-inline-flex justify-content-between">
-                    <!-- Menus (Trái) -->
+                    <!-- Menus (left) -->
                     <ul class="navbar-nav mb-2 mb-lg-0">
                         <li class="nav-item">
                             <a class="nav-link text-dark" href="/">@L["Home"]</a>
@@ -152,7 +152,7 @@
                         </li>
                     </ul>
 
-                    <!-- Search Bar (Giữa): searches the public competitions by title or code -->
+                    <!-- Search bar (middle): searches the public competitions by title or code -->
                     <form class="d-flex mx-auto col-lg-5 col-md-7 my-2 my-lg-0" method="get" action="/competitions/search" role="search">
                         <div class="input-group art-search-box">
                             <input class="form-control border-0 shadow-none rounded-0 bg-transparent" type="search" name="Keyword" placeholder="Search competitions..." aria-label="Search competitions">
@@ -162,7 +162,7 @@
                         </div>
                     </form>
 
-                    <!-- Action Icons (Phải) -->
+                    <!-- Action icons (right) -->
                     <ul class="navbar-nav flex-row align-items-center gap-3 ms-lg-3 mt-3 mt-lg-0">
                         @if (signedIn)
                         {
@@ -224,14 +224,14 @@
     <footer class="border-top bg-light text-dark pt-5 pb-3 mt-5 d-print-none">
         <div class="container">
             <div class="row gy-4">
-                <!-- Cột 1: Thông tin -->
+                <!-- Column 1: information -->
                 <div class="col-lg-4 col-md-6">
                     <a href="/" class="d-inline-block mb-3">
                         <img src="~/img/IOFA-footer.png" alt="Institute of Fine Arts Logo" class="footer-logo" asp-append-version="true" />
                     </a>
                     <p class="small text-muted mb-4">Painting and animation courses, student competitions and exhibitions of their best work.</p>
                 </div>
-                <!-- Cột 2: Help -->
+                <!-- Column 2: help -->
                 <div class="col-lg-2 col-md-6">
                     <h6 class="text-uppercase fw-bold mb-3">Help</h6>
                     <ul class="list-unstyled small">
@@ -247,7 +247,7 @@
                         }
                     </ul>
                 </div>
-                <!-- Cột 3: Browse Art -->
+                <!-- Column 3: browse art -->
                 <div class="col-lg-2 col-md-6">
                     <h6 class="text-uppercase fw-bold mb-3">Browse Art</h6>
                     <ul class="list-unstyled small">
@@ -258,7 +258,7 @@
                         <li class="mb-2"><a href="/gallery/competitions" class="text-decoration-none text-muted">@L["Competitions"]</a></li>
                     </ul>
                 </div>
-                <!-- Cột 4: For Artists -->
+                <!-- Column 4: for artists -->
                 <div class="col-lg-4 col-md-6">
                     <h6 class="text-uppercase fw-bold mb-3">For Artists</h6>
                     <p class="small text-muted">The best paintings of our competitions are shown at exhibitions, and the student receives the whole sale price.</p>

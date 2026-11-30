@@ -10,13 +10,13 @@
     ViewData["FullWidth"] = true;
 }
 
-<!-- 1. HERO BANNER CAROUSEL (Tràn viền màn hình) -->
+<!-- 1. HERO BANNER CAROUSEL (full width) -->
 <div id="heroCarousel" class="carousel slide hero-banner-wrapper carousel-fade" data-bs-ride="carousel">
 
-    <!-- Lớp phủ Fade mờ dần ở đáy -->
+    <!-- Fade at the bottom -->
     <div class="hero-fade-bottom"></div>
 
-    <!-- Khung chữ cố định ở giữa -->
+    <!-- Fixed text in the middle -->
     <div class="hero-banner-content text-center static-overlay">
         <div class="text-backdrop p-4">
             <h1 class="display-4 fw-normal art-title mb-3">Institute Of Fine Arts</h1>
@@ -24,7 +24,7 @@
         </div>
     </div>
 
-    <!-- Danh sách ảnh trượt (tự chuyển sau mỗi 3 giây) -->
+    <!-- Slides (a new one every 3 seconds) -->
     <div class="carousel-inner h-100">
         <div class="carousel-item active h-100" data-bs-interval="3000">
             <img src="~/img/banner1.jpg" class="d-block w-100 h-100 hero-banner-img" alt="Artwork 1">
@@ -43,7 +43,7 @@
         </div>
     </div>
 
-    <!-- Nút Next/Prev tối giản -->
+    <!-- Next / Previous buttons -->
     <button class="carousel-control-prev minimal-control" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
         <i class="bi bi-chevron-left"></i>
         <span class="visually-hidden">Previous</span>

@@ -9,8 +9,8 @@ namespace InstituteOfFineArts.Tests.Services;
 
 /// <summary>
 /// StudentExhibitionEntryService (task BE1-12; F-M09-04, 10, 12; US-13 AC1/AC2/AC5/AC6): propose own BEST/BETTER
-/// paintings of GRADED competitions (BR-40) to UPCOMING exhibitions (BR-42) at a price &gt; 0 (BR-41), one active entry
-/// and never after SOLD (BR-43, TC-M09-04), change price / withdraw only while PENDING (BR-46), other students → 404.
+/// paintings of GRADED competitions (BR-40) to UPCOMING exhibitions (BR-42) at a price &gt; 0 (BR-41), never twice
+/// to the same exhibition, at the same time as an accepted one or after SOLD (BR-43, TC-M09-04), change price / withdraw only while PENDING (BR-46), other students → 404.
 /// </summary>
 public class StudentExhibitionEntryServiceTests : IDisposable
 {
@@ -56,8 +56,8 @@ public class StudentExhibitionEntryServiceTests : IDisposable
     }
 
     /// <summary>
-    /// US-13 AC2, BR-40, BR-43: the dropdown lists only own BEST/BETTER paintings of GRADED competitions without an
-    /// active or sold entry and not sent to this exhibition before; GOOD, unpublished, other students' are hidden.
+    /// US-13 AC2, BR-40, BR-43: the dropdown lists only own BEST/BETTER paintings of GRADED competitions, not
+    /// sold, not accepted elsewhere at the same time and not sent to this exhibition before; GOOD, unpublished, other students' are hidden.
     /// </summary>
     [Fact]
     public async Task GetNewForm_ListsOnlyEligible()

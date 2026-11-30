@@ -1,7 +1,7 @@
 @model InstituteOfFineArts.Web.ViewModels.Staff.Submissions.SubmissionDetailsVm
 @using InstituteOfFineArts.Web.Helpers
 @*
-    Teacher – entry details (/teacher/submissions/{id}, SCR-27): painting + download, texts, student, dates,
+    Teacher – entry details (/teacher/submissions/{id}, SCR-53): painting + download, texts, student, dates,
     evaluation and award; link to the grading form while the competition is CLOSED. 404 while it still takes entries.
     The jury's result (rating, comments, reasons) is only shown once published (BR-22): until then the judge only
     sees whether they graded the entry themselves.
@@ -83,7 +83,7 @@
             }
         </dl>
 
-        @* .artwork-text keeps the student's line breaks (pre-line); Razor still encodes the text (no HTML/XSS, TC-M07-06) *@
+        @* .artwork-text keeps the student's line breaks (pre-line); Razor still encodes the text (no HTML/XSS, TC-M07-12) *@
         <h2 class="h3">@Model.TextType</h2>
         @RichText.Show(Model.TextContent, cssClass: "artwork-text")
 

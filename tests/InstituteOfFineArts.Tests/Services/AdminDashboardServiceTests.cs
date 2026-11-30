@@ -19,7 +19,7 @@ public class AdminDashboardServiceTests
     private static readonly DateTime Noon = new(2026, 6, 15, 12, 0, 0);
 
     /// <summary>
-    /// Database with: 3 staff + 1 manager + 2 admins (1 staff and 1 admin locked); 4 students (1 locked);
+    /// Database with: 3 staff + 1 teacher + 2 admins (1 staff and 1 admin locked); 4 students (1 locked);
     /// competitions UPCOMING, ONGOING, 2 × CLOSED (one with a stale stored status) and GRADED;
     /// 6 submissions, 2 of them without evaluation in closed competitions; exhibitions upcoming, ongoing, 2 × finished.
     /// </summary>

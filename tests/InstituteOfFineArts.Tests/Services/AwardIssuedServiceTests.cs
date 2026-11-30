@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using InstituteOfFineArts.Web.Data;
 using InstituteOfFineArts.Web.Exceptions;
 using InstituteOfFineArts.Web.Helpers;
@@ -13,9 +14,8 @@ using Moq;
 namespace InstituteOfFineArts.Tests.Services;
 
 /// <summary>
-/// AwardIssuedService (task BE1-11, F-M08-01..04): issue only in CLOSED / GRADED competitions (BR-32, TC-M08-02),
-/// only to BEST entries and never DISQUALIFIED ones (BR-30, TC-M08-03), no more than quantity and one award per
-/// entry / student (BR-31, US-11 AC1/AC3, TC-M08-04), edit with the same rules, revoke with a reason (BR-33), search.
+/// AwardIssuedService (task BE1-11, F-M08-02..04): never issued by hand (BR-30, TC-M08-05), only the date and the remarks
+/// change (BR-32), revoke with a reason (BR-33, TC-M08-06), search.
 /// </summary>
 public class AwardIssuedServiceTests
 {
@@ -169,19 +169,23 @@ public class AwardIssuedServiceTests
     {
         var d = Seed();
         using var db = d.Db;
-        var issued = Issue(db, d.First, d.Entries["best1"], Today.AddDays(-1), "Old");
+        var issued = Issue(db, d.First, d.Entries["good"], Today.AddDays(-1), "Old");
         var service = Service(db);
 
         var form = await service.GetForEditAsync(issued.Id);
         // Loaded for the rich text editor: older plain text becomes a paragraph (BR-50)
         Assert.Equal("<p>Old</p>", form.Remarks);
+        // The award and the winner are shown, not posted – also for a winner that is not BEST (BR-30)
+        Assert.Equal(("First Prize", "Painting good", "Pham Thi Dung"), (form.AwardName, form.EntryTitle, form.StudentName));
+        Assert.Null(form.SubmissionId);
+        Assert.True(Validator.TryValidateObject(form, new ValidationContext(form), null, validateAllProperties: true));
         form.IssuedDate = Today;
         form.Remarks = "  New remarks  ";
         var competitionId = await service.UpdateAsync(issued.Id, form);
 
         Assert.Equal(d.Competition.Id, competitionId);
         var saved = await db.AwardsIssued.AsNoTracking().SingleAsync();
-        Assert.Equal(d.Entries["best1"].Id, saved.SubmissionId);
+        Assert.Equal(d.Entries["good"].Id, saved.SubmissionId);
         Assert.Equal(d.First.Id, saved.CompetitionAwardId);
         Assert.Equal(Today, saved.IssuedDate);
         Assert.Equal("New remarks", saved.Remarks);
@@ -223,7 +227,7 @@ public class AwardIssuedServiceTests
 
         form.Version = "1";
         await Assert.ThrowsAsync<ConcurrencyException>(() => service.UpdateAsync(issued.Id, form));
-        await service.FillOptionsAsync(form);
+        await service.FillDisplayAsync(form);
         Assert.Equal("1", form.Version);
         Assert.Equal("Old", (await db.AwardsIssued.AsNoTracking().SingleAsync()).Remarks);
 
@@ -245,10 +249,10 @@ public class AwardIssuedServiceTests
         form.CompetitionId = other.Id;
         Assert.Equal(d.Competition.Id, await Service(db).UpdateAsync(issued.Id, form));
 
-        // FillOptionsAsync (edit form shown again) also takes the competition from the database
+        // FillDisplayAsync (edit form shown again) also takes the competition from the database
         form.Id = issued.Id;
         form.CompetitionId = other.Id;
-        await Service(db).FillOptionsAsync(form);
+        await Service(db).FillDisplayAsync(form);
         Assert.Equal(d.Competition.Id, form.CompetitionId);
     }
 

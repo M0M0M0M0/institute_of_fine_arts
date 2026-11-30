@@ -8,10 +8,10 @@ using Microsoft.AspNetCore.Mvc;
 namespace InstituteOfFineArts.Web.Areas.Teacher.Controllers;
 
 /// <summary>
-/// Teacher – evaluate one submission (F-M07-03..05, F-M07-08, SCR-27, task BE1-10), opened from the submission pages:
+/// Teacher – evaluate one submission (F-M07-03..05, F-M07-08, SCR-54, task BE1-10), opened from the submission pages:
 /// GET/POST /teacher/evaluations/{submissionId} (create the first time, edit afterwards – BR-22)
 /// POST /teacher/evaluations/{submissionId}/delete. Only teachers grade: staff, students and other roles get 403
-/// from the area (TC-M07-07). The service refuses an entry whose competition is not CLOSED (BR-21).
+/// from the area (TC-M07-10). The service refuses an entry whose competition is not CLOSED (BR-21).
 /// </summary>
 [Route("teacher/evaluations")]
 public class EvaluationsController : TeacherBaseController

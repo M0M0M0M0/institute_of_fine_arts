@@ -173,7 +173,7 @@ class _HomeBody extends ConsumerWidget {
   }
 }
 
-/// Đường dẫn trang chính theo vai trò. Admin/Manager dùng bản web (app chỉ phục vụ Student + Staff).
+/// Home path of each role. Administrators use the web site (the app serves students, staff and teachers).
 String homePathFor(Role role) => switch (role) {
       Role.student => '/student',
       Role.staff => '/staff',

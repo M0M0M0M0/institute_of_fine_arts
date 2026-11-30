@@ -12,18 +12,14 @@ using Microsoft.EntityFrameworkCore;
 namespace InstituteOfFineArts.Web.Services.Implementations;
 
 /// <summary>
-/// Awards given to submissions (F-M08-01..04, task BE1-11). Any staff member may issue, edit or revoke any award.
-/// Rules: only in a CLOSED or GRADED competition (BR-32); only to an entry of that competition evaluated BEST,
-/// never to a DISQUALIFIED one (BR-30); at most <c>quantity</c> times per defined award and one award per entry,
-/// i.e. one per student per competition (BR-31, unique index UX_award_issued_submission); a revoke needs a reason,
-/// which is logged because the table has no column for it (BR-33).
-/// Decision: issuing, editing and revoking stay allowed after GRADED. BR-32 explicitly allows issuing in a GRADED
-/// competition and the role matrix gives STAFF C/R/U/D on AwardIssued; only the competition, its defined awards
-/// (BR-10) and the evaluations (BR-21) become read only, so the BEST entries that are eligible no longer change.
+/// Awards given to submissions (F-M08-02..04, task BE1-11): list, edit and revoke. Awards are given by the ranking when
+/// the results are published (CompetitionResultService; BR-30, BR-31), never by hand. Any staff member may change the
+/// issued date and the remarks of a given award, also after publishing (BR-32), or revoke it once the results are
+/// published, with a reason that is kept in the activity log because the table has no column for it (BR-33).
 /// </summary>
 public class AwardIssuedService : IAwardIssuedService
 {
-    /// <summary>Message when the competition is UPCOMING / ONGOING (TC-M08-02).</summary>
+    /// <summary>Message when the competition is UPCOMING / ONGOING (awards screen of the app).</summary>
     public const string NotClosedMessage = "Awards can only be issued after the competition has closed.";
 
     /// <summary>BR-33: revoking is for published results only.</summary>
@@ -141,26 +137,44 @@ public class AwardIssuedService : IAwardIssuedService
     {
         var issued = await _db.AwardsIssued.AsNoTracking()
             .Include(a => a.CompetitionAward).ThenInclude(a => a.Competition)
+            .Include(a => a.Submission).ThenInclude(x => x.Student).ThenInclude(x => x.Account)
             .FirstOrDefaultAsync(a => a.Id == id)
             ?? throw new NotFoundException($"Issued award {id} was not found.");
-        var form = new AwardIssuedFormVm
+        return new AwardIssuedFormVm
         {
             Id = issued.Id,
             Version = RowVersion.Of(issued.RowVersion, issued.CreatedAt, issued.UpdatedAt),
             CompetitionId = issued.CompetitionAward.CompetitionId,
-            CompetitionAwardId = issued.CompetitionAwardId,
-            SubmissionId = issued.SubmissionId,
+            CompetitionTitle = issued.CompetitionAward.Competition.Title,
+            CompetitionCode = issued.CompetitionAward.Competition.Code,
+            CompetitionStatus = CompetitionStatusResolver.Resolve(issued.CompetitionAward.Competition),
+            AwardName = issued.CompetitionAward.AwardName,
+            AwardRank = issued.CompetitionAward.Rank,
+            PrizeValue = issued.CompetitionAward.PrizeValue,
+            EntryTitle = issued.Submission.Title,
+            StudentName = issued.Submission.Student.Account.FullName,
+            StudentCode = issued.Submission.Student.StudentCode,
             IssuedDate = issued.IssuedDate,
             Remarks = RichText.ToHtml(issued.Remarks),
         };
-        await FillCompetitionAsync(form, issued.CompetitionAward.Competition, exceptIssuedId: id);
-        return form;
     }
 
     /// <inheritdoc />
-    public async Task FillOptionsAsync(AwardIssuedFormVm form)
-        // The competition always comes from the stored award, never from the browser
-        => CopyDisplay(await GetForEditAsync(form.Id), form);
+    public async Task FillDisplayAsync(AwardIssuedFormVm form)
+    {
+        // Always from the stored award, never from the browser
+        var stored = await GetForEditAsync(form.Id);
+        form.CompetitionId = stored.CompetitionId;
+        form.CompetitionTitle = stored.CompetitionTitle;
+        form.CompetitionCode = stored.CompetitionCode;
+        form.CompetitionStatus = stored.CompetitionStatus;
+        form.AwardName = stored.AwardName;
+        form.AwardRank = stored.AwardRank;
+        form.PrizeValue = stored.PrizeValue;
+        form.EntryTitle = stored.EntryTitle;
+        form.StudentName = stored.StudentName;
+        form.StudentCode = stored.StudentCode;
+    }
 
     /// <inheritdoc />
     public Task<long> CreateAsync(AwardIssuedFormVm form, long staffProfileId)
@@ -204,14 +218,6 @@ public class AwardIssuedService : IAwardIssuedService
         _logger.LogInformation("Issued award {IssuedId} of competition {Code}: date / remarks updated", id, competition.Code);
         return competition.Id;
     }
-
-    /// <summary>
-    /// True when more awards of this kind are issued than its quantity. The slot check in ValidateAsync runs before
-    /// saving, so two staff members giving the last slot at the same moment could both pass it; checking again after
-    /// saving catches that case (in the rare event both requests see the overflow, both are undone and can be retried).
-    /// </summary>
-    private async Task<bool> OverIssuedAsync(CompetitionAward award)
-        => await _db.AwardsIssued.CountAsync(i => i.CompetitionAwardId == award.Id) > award.Quantity;
 
     /// <inheritdoc />
     public async Task<long> RevokeAsync(long id, string? reason, long staffProfileId)
@@ -281,48 +287,6 @@ public class AwardIssuedService : IAwardIssuedService
                .Include(a => a.CompetitionAward).ThenInclude(a => a.Competition)
                .FirstOrDefaultAsync(a => a.Id == id)
            ?? throw new NotFoundException($"Issued award {id} was not found.");
-
-    /// <summary>
-    /// Fills the competition data and its options: awards with a slot left and the eligible entries
-    /// (BEST, no award yet). The award / entry of <paramref name="exceptIssuedId"/> stays selectable when editing.
-    /// </summary>
-    private async Task FillCompetitionAsync(AwardIssuedFormVm form, Competition competition, long? exceptIssuedId)
-    {
-        form.CompetitionId = competition.Id;
-        form.CompetitionTitle = competition.Title;
-        form.CompetitionCode = competition.Code;
-        form.CompetitionStatus = CompetitionStatusResolver.Resolve(competition);
-
-        // Awards: best rank first; full ones are hidden (UC-06 2a)
-        var awards = await _db.CompetitionAwards.AsNoTracking()
-            .Where(a => a.CompetitionId == competition.Id)
-            .OrderBy(a => a.Rank).ThenBy(a => a.AwardName)
-            .Select(a => new AwardOptionVm(a.Id, a.AwardName, a.Rank, a.PrizeValue, a.Quantity,
-                a.IssuedAwards.Count(i => i.Id != exceptIssuedId)))
-            .ToListAsync();
-        form.Awards = awards.Where(a => a.SlotsLeft > 0).ToList();
-
-        // Entries: BEST in this competition and not awarded yet (UC-06 2b), oldest entry first
-        form.Submissions = await _db.Submissions.AsNoTracking()
-            .Where(s => s.CompetitionId == competition.Id
-                && s.Evaluation != null && s.Evaluation.Rating == Rating.BEST
-                && (s.AwardIssued == null || s.AwardIssued.Id == exceptIssuedId))
-            .OrderBy(s => s.SubmittedAt).ThenBy(s => s.Id)
-            .Select(s => new EligibleSubmissionVm(s.Id, s.Title, s.Student.Account.FullName, s.Student.StudentCode))
-            .ToListAsync();
-    }
-
-    /// <summary>Copies the display data and options from the database version of the form.</summary>
-    private static void CopyDisplay(AwardIssuedFormVm from, AwardIssuedFormVm to)
-    {
-        to.CompetitionId = from.CompetitionId;
-        to.CompetitionTitle = from.CompetitionTitle;
-        to.CompetitionCode = from.CompetitionCode;
-        to.CompetitionStatus = from.CompetitionStatus;
-        to.Competitions = from.Competitions;
-        to.Awards = from.Awards;
-        to.Submissions = from.Submissions;
-    }
 
     /// <summary>Trims text; blank becomes null.</summary>
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();

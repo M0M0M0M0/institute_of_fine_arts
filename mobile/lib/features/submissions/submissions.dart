@@ -9,16 +9,16 @@ import '../../core/api_client.dart';
 import '../../shared/auth_image.dart';
 import '../competitions/competitions.dart';
 
-// ---------------- Model (khớp DTO của API) ----------------
+// ---------------- Models (same as the API DTOs) ----------------
 
-/// Xếp loại bài dự thi, API trả dạng chữ "Best", "Better"... (F-M07).
+/// Rating of an entry, sent by the API as "Best", "Better"... (F-M07).
 enum SubmissionRating { best, better, good, moderate, normal, disqualified }
 
 SubmissionRating ratingFromJson(String value) =>
     SubmissionRating.values.firstWhere((r) => r.name.toLowerCase() == value.toLowerCase());
 
 extension SubmissionRatingView on SubmissionRating {
-  /// Nhãn song ngữ (NFR-11).
+  /// Label (English, NFR-11).
   String get label => switch (this) {
         SubmissionRating.best => 'Best',
         SubmissionRating.better => 'Better',
@@ -28,11 +28,11 @@ extension SubmissionRatingView on SubmissionRating {
         SubmissionRating.disqualified => 'Disqualified',
       };
 
-  /// Giá trị gửi lên API khi lọc (`rating=Best`).
+  /// Value sent to the API when filtering (`rating=Best`).
   String get apiValue => name[0].toUpperCase() + name.substring(1);
 }
 
-/// Loại phần chữ đi kèm tranh (BR-19).
+/// Kind of the text of an entry (BR-19).
 enum TextType { poem, quotation, story, other }
 
 TextType textTypeFromJson(String value) =>
@@ -46,11 +46,11 @@ extension TextTypeView on TextType {
         TextType.other => 'Other',
       };
 
-  /// Giá trị gửi lên API (`Poem`, `Quotation`...).
+  /// Value sent to the API (`Poem`, `Quotation`...).
   String get apiValue => name[0].toUpperCase() + name.substring(1);
 }
 
-/// Một dòng trong danh sách "Bài của tôi".
+/// One row of "My entries".
 class SubmissionListItem {
   const SubmissionListItem({
     required this.id,
@@ -91,7 +91,7 @@ class SubmissionListItem {
       );
 }
 
-/// Nhận xét của giáo viên cho một bài (F-M07).
+/// Result and comments of an entry (F-M07).
 class SubmissionEvaluation {
   const SubmissionEvaluation({
     required this.rating,
@@ -116,7 +116,7 @@ class SubmissionEvaluation {
       );
 }
 
-/// Giải đã trao kèm trong chi tiết bài.
+/// Award given to the entry.
 class SubmissionAward {
   const SubmissionAward({required this.awardName, required this.rank});
 
@@ -127,7 +127,7 @@ class SubmissionAward {
       SubmissionAward(awardName: json['awardName'] as String, rank: json['rank'] as int);
 }
 
-/// Chi tiết một bài dự thi.
+/// Details of an entry.
 class SubmissionDetail {
   const SubmissionDetail({
     required this.id,
@@ -185,11 +185,11 @@ class SubmissionDetail {
         submittedAt: DateTime.parse(json['submittedAt'] as String),
         updatedAt: _dateOrNull(json['updatedAt']),
         canEdit: json['canEdit'] as bool,
-        // Chưa chấm thì evaluation = null
+        // Not graded: evaluation = null
         evaluation: json['evaluation'] == null
             ? null
             : SubmissionEvaluation.fromJson(json['evaluation'] as Map<String, dynamic>),
-        // Thiếu `awards` coi như chưa có giải
+        // `awards` missing = no award
         awards: ((json['awards'] as List?) ?? const [])
             .map((e) => SubmissionAward.fromJson(e as Map<String, dynamic>))
             .toList(),
@@ -198,7 +198,7 @@ class SubmissionDetail {
       );
 }
 
-/// Giải đã trao của một cuộc thi (API công khai, chỉ có khi đã công bố kết quả).
+/// Award of a competition (public API, only once the results are published).
 class AwardResult {
   const AwardResult({
     required this.awardName,
@@ -232,9 +232,9 @@ class AwardResult {
 
 DateTime? _dateOrNull(Object? v) => v == null ? null : DateTime.parse(v as String);
 
-// ---------------- Hàm thuần: kiểm tra ảnh & nhãn hạn nộp ----------------
+// ---------------- Pure functions: picture checks and deadline labels ----------------
 
-/// Dung lượng ảnh tối đa 10 MB (BR-17).
+/// Largest picture: 10 MB (BR-17).
 const maxImageBytes = 10 * 1024 * 1024;
 
 /// Most pictures one entry may have (BR-18).
@@ -243,8 +243,8 @@ const maxImagesPerEntry = 5;
 /// Accepted picture extensions (BR-16).
 const imageExtensions = ['jpg', 'jpeg', 'png', 'webp'];
 
-/// Kiểm tra ảnh phía client (BR-16, BR-17): JPG, PNG hoặc WebP, tối đa 10 MB. Trả về thông báo lỗi, hoặc null nếu hợp lệ.
-/// Máy chủ vẫn là nơi quyết định cuối cùng (kiểm tra cả magic bytes).
+/// Checks a picture in the app (BR-16, BR-17): JPG, PNG or WebP, at most 10 MB. Returns the error message, or null when valid.
+/// The server still decides (it also checks the magic bytes).
 String? validateImageFile(String fileName, int sizeBytes) {
   final lower = fileName.toLowerCase();
   if (!imageExtensions.any((e) => lower.endsWith('.$e'))) return 'Only JPG, PNG or WebP pictures are accepted';
@@ -261,10 +261,10 @@ DioMediaType imageMediaType(String fileName) {
   return DioMediaType('image', 'jpeg');
 }
 
-/// Cạnh ngắn tối thiểu khuyến nghị của ảnh (BR-17), đơn vị pixel.
+/// Recommended shortest side of a picture in pixels (BR-17).
 const minRecommendedShortSide = 600;
 
-/// Cảnh báo ảnh nhỏ (BR-17): chỉ nhắc, không chặn nộp. Trả null nếu cạnh ngắn đủ lớn.
+/// Warning for a small picture (BR-17): does not block. Null when the shortest side is large enough.
 String? smallImageWarning(int width, int height) {
   final shortSide = width < height ? width : height;
   if (shortSide >= minRecommendedShortSide) return null;
@@ -272,8 +272,8 @@ String? smallImageWarning(int width, int height) {
       '$minRecommendedShortSide px. You can still submit it.';
 }
 
-/// Nhãn hạn nộp (F-M06-10): cuộc thi đang diễn ra → "Còn X ngày"; đã đóng/chấm → "Đã hết hạn nộp bài".
-/// Cuộc thi chưa bắt đầu thì không có nhãn.
+/// Deadline label (F-M06-10): days left while open, closed once the deadline has passed.
+/// No label for a competition that has not started.
 String? deadlineLabel(CompetitionStatus status, int daysLeft) {
   switch (status) {
     case CompetitionStatus.ongoing:
@@ -286,9 +286,9 @@ String? deadlineLabel(CompetitionStatus status, int daysLeft) {
   }
 }
 
-// ---------------- Bộ lọc danh sách ----------------
+// ---------------- List filter ----------------
 
-/// Điều kiện lọc "Bài của tôi" (F-M06-05).
+/// Filter of "My entries" (F-M06-05).
 class SubmissionFilter {
   const SubmissionFilter({this.competitionId, this.q = '', this.from, this.to, this.rating});
 
@@ -298,10 +298,10 @@ class SubmissionFilter {
   final DateTime? to;
   final SubmissionRating? rating;
 
-  /// Có điều kiện lọc nào đang bật không (để chọn thông báo "không có bài" cho đúng).
+  /// Whether any filter is on (to choose the right empty message).
   bool get isActive => competitionId != null || q.isNotEmpty || from != null || to != null || rating != null;
 
-  /// Tham số query gửi lên API; ngày dạng yyyy-MM-dd.
+  /// Query parameters of the API; dates as yyyy-MM-dd.
   Map<String, dynamic> toQuery() => {
         if (competitionId != null) 'competitionId': competitionId,
         if (q.trim().isNotEmpty) 'q': q.trim(),
@@ -341,10 +341,10 @@ class SubmissionFilter {
 String _ymd(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-/// Chuyển query của bộ lọc thành chuỗi ngày chuẩn (xuất ra để test).
+/// Writes a date for the query (exported for tests).
 String formatQueryDate(DateTime d) => _ymd(d);
 
-// ---------------- Repository: gọi API ----------------
+// ---------------- Repository: API calls ----------------
 
 /// A picture chosen on the device, not uploaded yet.
 class PickedPicture {
@@ -354,7 +354,7 @@ class PickedPicture {
   final Uint8List bytes;
 }
 
-/// Dữ liệu một lần nộp/sửa bài gửi lên server (multipart).
+/// Data of one submit / edit sent to the server (multipart).
 /// Pictures (BR-18): [pictures] are the new ones (submit: 1 to 5, [coverIndex] picks the cover; edit: the ones to add),
 /// [removeImageIds] / [coverImageId] change the current ones. [imageBytes] is the older single picture (on edit it
 /// replaces all the current ones).
@@ -386,9 +386,9 @@ class SubmissionInput {
   final int? coverImageId;
 }
 
-/// Thời gian chờ dài hơn cho lời gọi chuyển ảnh (tối đa 5 ảnh × 10 MB) trên đường truyền chậm.
-/// Trên web, Dio đặt xhr.timeout = connectTimeout + receiveTimeout cho CẢ request (gồm lúc tải lên),
-/// nên mặc định 10 + 20 giây sẽ cắt ngang ảnh lớn khi mạng dưới ~1,4 Mbps.
+/// Longer timeouts for the calls that send pictures (up to 5 pictures × 10 MB) over a slow connection.
+/// On the web Dio sets xhr.timeout = connectTimeout + receiveTimeout for the WHOLE request (upload included),
+/// so the default 10 + 20 seconds would cut a large picture below about 1.4 Mbps.
 final _transferOptions = Options(receiveTimeout: const Duration(minutes: 2));
 
 class SubmissionRepository {
@@ -396,7 +396,7 @@ class SubmissionRepository {
 
   final Dio _dio;
 
-  /// Tạo FormData đúng tên trường theo hợp đồng API; ảnh chỉ đính kèm khi có.
+  /// FormData with the field names of the API; pictures are only added when there are some.
   Future<FormData> _form(SubmissionInput input) async {
     final form = FormData.fromMap({
       'title': input.title,
@@ -423,7 +423,7 @@ class SubmissionRepository {
     return form;
   }
 
-  /// POST /api/competitions/{id}/submissions → 201 chi tiết bài (UC-03).
+  /// POST /api/competitions/{id}/submissions → 201 details of the entry (UC-03).
   Future<SubmissionDetail> create(int competitionId, SubmissionInput input) => guardApi(() async {
         final res = await _dio.post<Map<String, dynamic>>(
           '/api/competitions/$competitionId/submissions',
@@ -433,7 +433,7 @@ class SubmissionRepository {
         return SubmissionDetail.fromJson(res.data!);
       });
 
-  /// PUT /api/submissions/{id} → 200 chi tiết bài (UC-04); ảnh là tùy chọn.
+  /// PUT /api/submissions/{id} → 200 details of the entry (UC-04); pictures are optional.
   Future<SubmissionDetail> update(int id, SubmissionInput input) => guardApi(() async {
         final res = await _dio.put<Map<String, dynamic>>(
           '/api/submissions/$id',
@@ -454,13 +454,13 @@ class SubmissionRepository {
         return SubmissionDetail.fromJson(res.data!);
       });
 
-  /// GET /api/my/submissions với bộ lọc.
+  /// GET /api/my/submissions with the filter.
   Future<List<SubmissionListItem>> mine(SubmissionFilter filter) => guardApi(() async {
         final res = await _dio.get<List<dynamic>>('/api/my/submissions', queryParameters: filter.toQuery());
         return res.data!.map((e) => SubmissionListItem.fromJson(e as Map<String, dynamic>)).toList();
       });
 
-  /// GET /api/submissions/{id}/image → byte JPEG (cần JWT nên không dùng Image.network).
+  /// GET /api/submissions/{id}/image → JPEG bytes (needs the JWT, so Image.network cannot be used).
   Future<Uint8List> imageBytes(int id, {bool download = false}) => guardApi(() async {
         final res = await _dio.get<List<int>>(
           '/api/submissions/$id/image',
@@ -480,13 +480,13 @@ class SubmissionRepository {
         return Uint8List.fromList(res.data!);
       });
 
-  /// GET /api/competitions/{id}/my-submission → id bài đã nộp hoặc null.
+  /// GET /api/competitions/{id}/my-submission → id of the entry, or null.
   Future<int?> mySubmissionId(int competitionId) => guardApi(() async {
         final res = await _dio.get<Map<String, dynamic>>('/api/competitions/$competitionId/my-submission');
         return res.data!['submissionId'] as int?;
       });
 
-  /// GET /api/competitions/{id}/awards (công khai) → giải đã trao.
+  /// GET /api/competitions/{id}/awards (public) → awards given.
   Future<List<AwardResult>> awards(int competitionId) => guardApi(() async {
         final res = await _dio.get<List<dynamic>>('/api/competitions/$competitionId/awards');
         return res.data!.map((e) => AwardResult.fromJson(e as Map<String, dynamic>)).toList();
@@ -498,7 +498,7 @@ class SubmissionRepository {
 final submissionRepositoryProvider =
     Provider<SubmissionRepository>((ref) => SubmissionRepository(ref.watch(dioProvider)));
 
-/// Bộ lọc đang chọn ở tab "Bài của tôi".
+/// Filter chosen on the "My entries" tab.
 class SubmissionFilterNotifier extends Notifier<SubmissionFilter> {
   @override
   SubmissionFilter build() => const SubmissionFilter();
@@ -509,38 +509,38 @@ class SubmissionFilterNotifier extends Notifier<SubmissionFilter> {
 final submissionFilterProvider =
     NotifierProvider<SubmissionFilterNotifier, SubmissionFilter>(SubmissionFilterNotifier.new);
 
-/// Danh sách bài của tôi theo bộ lọc hiện tại.
+/// My entries with the current filter.
 final mySubmissionsProvider = FutureProvider<List<SubmissionListItem>>((ref) {
   final filter = ref.watch(submissionFilterProvider);
   return ref.watch(submissionRepositoryProvider).mine(filter);
 });
 
-/// Toàn bộ bài của tôi, không lọc (dùng cho tab "Kết quả & giải").
+/// All my entries, no filter (results).
 final allMySubmissionsProvider = FutureProvider<List<SubmissionListItem>>(
   (ref) => ref.watch(submissionRepositoryProvider).mine(const SubmissionFilter()),
 );
 
-/// Chi tiết một bài.
+/// Details of one entry.
 final submissionDetailProvider = FutureProvider.family<SubmissionDetail, int>(
   (ref, id) => ref.watch(submissionRepositoryProvider).detail(id),
 );
 
-/// Ảnh của bài, tải bằng Dio (có JWT) và được Riverpod giữ lại để không tải lại mỗi lần mở.
+/// Picture of an entry, loaded with Dio (JWT) and kept by Riverpod so it is not loaded again each time.
 final submissionImageProvider = FutureProvider.family<Uint8List, int>(
   (ref, id) => ref.watch(submissionRepositoryProvider).imageBytes(id),
 );
 
-/// Bài đã nộp của tôi trong một cuộc thi (null nếu chưa nộp).
+/// My entry in a competition (null when none).
 final mySubmissionIdProvider = FutureProvider.family<int?, int>(
   (ref, competitionId) => ref.watch(submissionRepositoryProvider).mySubmissionId(competitionId),
 );
 
-/// Giải đã trao của một cuộc thi.
+/// Awards of a competition.
 final competitionAwardsProvider = FutureProvider.family<List<AwardResult>, int>(
   (ref, competitionId) => ref.watch(submissionRepositoryProvider).awards(competitionId),
 );
 
-/// Danh sách cuộc thi (cho ô chọn cuộc thi ở bộ lọc).
+/// Competitions (for the filter).
 final competitionListProvider = FutureProvider<List<CompetitionSummary>>((ref) {
   final dio = ref.watch(dioProvider);
   return guardApi(() async {
@@ -549,7 +549,7 @@ final competitionListProvider = FutureProvider<List<CompetitionSummary>>((ref) {
   });
 });
 
-/// Làm mới mọi dữ liệu phụ thuộc bài dự thi sau khi nộp/sửa/xóa (danh sách, số bài ở trang chủ...).
+/// Refreshes everything that depends on the entries after a submit / edit / delete (lists, home page…).
 void refreshSubmissionData(WidgetRef ref, {int? submissionId, int? competitionId}) {
   ref.invalidate(mySubmissionsProvider);
   ref.invalidate(allMySubmissionsProvider);
@@ -566,8 +566,8 @@ void refreshSubmissionData(WidgetRef ref, {int? submissionId, int? competitionId
   }
 }
 
-/// Xóa mọi dữ liệu theo tài khoản đang được Riverpod giữ lại (danh sách bài, chi tiết, ảnh, trang chủ...).
-/// Gọi khi người dùng đăng nhập/đăng xuất để tài khoản sau không thấy dữ liệu của tài khoản trước.
+/// Drops the data of the account kept by Riverpod (entries, details, pictures, home page…).
+/// Called on sign-in / sign-out so the next account never sees the data of the previous one.
 void resetUserScopedData(Ref ref) {
   ref.invalidate(homeProvider);
   ref.invalidate(competitionDetailProvider);

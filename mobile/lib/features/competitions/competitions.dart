@@ -4,9 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/tokens.dart';
 import '../../core/api_client.dart';
 
-// ---------------- Model (khớp DTO của API) ----------------
+// ---------------- Models (same as the API DTOs) ----------------
 
-/// Trạng thái cuộc thi do API tính (BR-07).
+/// Competition status calculated by the API (BR-07).
 enum CompetitionStatus { upcoming, ongoing, closed, graded }
 
 CompetitionStatus statusFromJson(String value) =>
@@ -29,7 +29,7 @@ extension CompetitionStatusView on CompetitionStatus {
       };
 }
 
-/// Một dòng cuộc thi trong danh sách.
+/// One competition of a list.
 class CompetitionSummary {
   const CompetitionSummary({
     required this.id,
@@ -52,15 +52,15 @@ class CompetitionSummary {
   final CompetitionStatus status;
   final int daysLeft;
 
-  /// Số ngày còn lại đến ngày bắt đầu (chỉ có nghĩa khi UPCOMING); API cũ không trả thì mặc định 0.
+  /// Days left until the start (only for UPCOMING); 0 when an older API does not send it.
   final int daysUntilStart;
   final int submissionCount;
 
   /// True when the competition has a cover image (`/files/competitions/{id}/cover`); false when the API does not say.
   final bool hasCover;
 
-  /// Nhãn đếm ngược cho cuộc thi sắp diễn ra; null nếu không phải UPCOMING.
-  /// UPCOMING tính theo ngày nên thường >= 1; nếu 0 (lệch múi giờ/dữ liệu) thì hiện "hôm nay".
+  /// Countdown label of an upcoming competition; null when it is not UPCOMING.
+  /// UPCOMING follows the dates, so it is usually >= 1; 0 (time zone / data) is shown as "today".
   String? get startCountdownLabel {
     if (status != CompetitionStatus.upcoming) return null;
     return daysUntilStart <= 0
@@ -84,14 +84,14 @@ class CompetitionSummary {
         endDate: DateTime.parse(json['endDate'] as String),
         status: statusFromJson(json['status'] as String),
         daysLeft: json['daysLeft'] as int,
-        // Trường mới: thiếu thì coi như 0 để app không vỡ khi gặp API cũ
+        // New field: missing = 0, so the app works with an older API
         daysUntilStart: (json['daysUntilStart'] as int?) ?? 0,
         submissionCount: json['submissionCount'] as int,
         hasCover: (json['hasCover'] as bool?) ?? false,
       );
 }
 
-/// Giải thưởng định nghĩa của cuộc thi.
+/// Award defined for the competition.
 class CompetitionAward {
   const CompetitionAward({
     required this.name,
@@ -116,7 +116,7 @@ class CompetitionAward {
       );
 }
 
-/// Chi tiết cuộc thi.
+/// Competition details.
 class CompetitionDetail {
   const CompetitionDetail({
     required this.summary,
@@ -183,7 +183,7 @@ class TimelineItem {
       );
 }
 
-/// Học viên đạt giải hiển thị trên trang chủ.
+/// Award winner shown on the home page.
 class Winner {
   const Winner({
     required this.studentName,
@@ -213,7 +213,7 @@ class Winner {
       );
 }
 
-/// Dữ liệu trang chủ (F-M02-01..04).
+/// Data of the home page (F-M02-01..04).
 class HomeData {
   const HomeData({
     required this.upcoming,
@@ -242,7 +242,7 @@ class HomeData {
   }
 }
 
-// ---------------- Provider: gọi API ----------------
+// ---------------- Providers: API calls ----------------
 
 /// GET /api/home
 final homeProvider = FutureProvider<HomeData>((ref) {

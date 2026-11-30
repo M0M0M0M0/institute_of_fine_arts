@@ -119,21 +119,21 @@ public sealed class SampleDataSeederTests : IAsyncLifetime
         Assert.All(evaluations, e => Assert.Equal(CompetitionStatus.GRADED, e.Submission.Competition.Status));
         Assert.Equal(Enum.GetValues<Rating>().Length, evaluations.Select(e => e.Rating).Distinct().Count());
         var late = evaluations.Single(e => e.Submission.SubmittedAt > e.Submission.Competition.EndDate.ToDateTime(new TimeOnly(23, 59, 59)));
-        Assert.Equal(Rating.DISQUALIFIED, late.Rating);                                                    // TC-M07-04
+        Assert.Equal(Rating.DISQUALIFIED, late.Rating);                                                    // TC-M07-05
         Assert.NotNull(late.NegativePoints);
         Assert.Equal(3, evaluations.Count(e => e.Rating == Rating.BEST && e.Submission.Competition.Title == "Hometown Landscapes"));
     }
 
-    /// <summary>4 awards given, only to BEST entries, within quantity; Hometown still has an open BEST + Third Prize (TC-M08-01).</summary>
+    /// <summary>Before the jury grading: 4 sample awards, within quantity, of their own competition (the ranking replaces them afterwards, BR-30).</summary>
     [Fact]
-    public async Task Awards_OnlyBest()
+    public async Task Awards_BeforeGrading()
     {
         var issued = await Db.AwardsIssued.Include(a => a.Submission).ThenInclude(s => s.Evaluation)
             .Include(a => a.CompetitionAward).ThenInclude(a => a.Competition).ToListAsync();
         Assert.Equal(4, issued.Count);
-        Assert.All(issued, a => Assert.Equal(Rating.BEST, a.Submission.Evaluation!.Rating));               // BR-30
+        Assert.All(issued, a => Assert.Equal(Rating.BEST, a.Submission.Evaluation!.Rating));
         Assert.All(issued, a => Assert.Equal(a.CompetitionAward.CompetitionId, a.Submission.CompetitionId));
-        Assert.All(issued.GroupBy(a => a.CompetitionAwardId), g => Assert.True(g.Count() <= g.First().CompetitionAward.Quantity)); // BR-31
+        Assert.All(issued.GroupBy(a => a.CompetitionAwardId), g => Assert.True(g.Count() <= g.First().CompetitionAward.Quantity)); // quantity
         Assert.DoesNotContain(issued, a => a.CompetitionAward.AwardName == "Third Prize" && a.CompetitionAward.Competition.Title == "Hometown Landscapes");
     }
 
@@ -158,7 +158,7 @@ public sealed class SampleDataSeederTests : IAsyncLifetime
         Assert.Equal(new[] { ExhibitionStatus.FINISHED, ExhibitionStatus.UPCOMING },
             (await Db.Exhibitions.OrderBy(x => x.StartDate).ToListAsync()).Select(x => x.Status));
 
-        // BR-43: at most one active (PENDING/ACCEPTED) entry per submission
+        // The sample keeps at most one PENDING/ACCEPTED entry per painting (BR-43 allows more at different times)
         Assert.All(entries.Where(e => e.Status is EntryStatus.PENDING or EntryStatus.ACCEPTED).GroupBy(e => e.SubmissionId), g => Assert.Single(g));
     }
 }

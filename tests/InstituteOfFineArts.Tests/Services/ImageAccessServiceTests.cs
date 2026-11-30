@@ -121,7 +121,7 @@ public class ImageAccessServiceTests
         Assert.True((await service.GetSubmissionImageAsync(publicId, UserWith(RoleNames.Student), false, false))!.Watermark);
     }
 
-    /// <summary>F-M13-02 turned on: owner, staff, manager and admin still get the original, downloads included.</summary>
+    /// <summary>F-M13-02 turned on: owner, staff and admin still get the original, downloads included.</summary>
     [Fact]
     public async Task Watermark_NotForOwnerStaffAdmin()
     {

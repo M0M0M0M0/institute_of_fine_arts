@@ -6,7 +6,7 @@ import 'package:fine_arts_mobile/features/competitions/competitions.dart';
 import 'package:fine_arts_mobile/features/submissions/submissions.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// Kiểm thử parse JSON bài dự thi theo hợp đồng API, lỗi 409 và các hàm thuần.
+// Reads the entry JSON of the API contract, 409 errors and the pure functions.
 
 Map<String, dynamic> _listItem({Object? rating = 'Best', bool canEdit = true}) => {
       'id': 7,
@@ -45,7 +45,7 @@ DioException _dioError(int status, Object data) => DioException(
 
 void main() {
   group('SubmissionListItem', () {
-    test('parse đầy đủ có xếp loại', () {
+    test('reads everything with a rating', () {
       final s = SubmissionListItem.fromJson(_listItem());
       expect(s.id, 7);
       expect(s.competitionStatus, CompetitionStatus.graded);
@@ -54,7 +54,7 @@ void main() {
       expect(s.submittedAt, DateTime(2026, 3, 1, 9, 30));
     });
 
-    test('rating null và canEdit false', () {
+    test('rating null and canEdit false', () {
       final s = SubmissionListItem.fromJson(_listItem(rating: null, canEdit: false));
       expect(s.rating, isNull);
       expect(s.canEdit, isFalse);
@@ -62,7 +62,7 @@ void main() {
   });
 
   group('SubmissionDetail', () {
-    test('chưa chấm: evaluation null, awards rỗng', () {
+    test('not graded: evaluation null, awards empty', () {
       final d = SubmissionDetail.fromJson(_detail());
       expect(d.evaluation, isNull);
       expect(d.awards, isEmpty);
@@ -70,7 +70,7 @@ void main() {
       expect(d.updatedAt, DateTime(2026, 3, 2, 10));
     });
 
-    test('đã chấm có nhận xét (một số trường null) và giải', () {
+    test('graded with comments (some fields null) and an award', () {
       final d = SubmissionDetail.fromJson(_detail(
         evaluation: {
           'rating': 'Disqualified',
@@ -90,13 +90,13 @@ void main() {
       expect(d.awards.single.rank, 1);
     });
 
-    test('thiếu trường awards vẫn parse được', () {
+    test('awards missing is accepted', () {
       final json = _detail()..remove('awards');
       expect(SubmissionDetail.fromJson(json).awards, isEmpty);
     });
   });
 
-  test('AwardResult parse (prizeValue số thực hoặc nguyên)', () {
+  test('AwardResult (prizeValue decimal or integer)', () {
     final a = AwardResult.fromJson({
       'awardName': 'Giải nhất',
       'rank': 1,
@@ -108,8 +108,8 @@ void main() {
     expect(a.prizeValue, 2000000);
   });
 
-  group('Nhãn và giá trị API', () {
-    test('nhãn xếp loại song ngữ', () {
+  group('Labels and API values', () {
+    test('rating labels', () {
       expect(SubmissionRating.best.label, 'Best');
       expect(SubmissionRating.better.label, 'Better');
       expect(SubmissionRating.good.label, 'Good');
@@ -118,7 +118,7 @@ void main() {
       expect(SubmissionRating.disqualified.label, 'Disqualified');
     });
 
-    test('apiValue viết hoa chữ đầu', () {
+    test('apiValue starts with a capital letter', () {
       expect(SubmissionRating.disqualified.apiValue, 'Disqualified');
       expect(TextType.quotation.apiValue, 'Quotation');
       expect(TextType.story.label, 'Story');
@@ -126,19 +126,19 @@ void main() {
   });
 
   group('validateImageFile', () {
-    test('chấp nhận jpg/jpeg/png/webp không phân biệt hoa thường', () {
+    test('accepts jpg/jpeg/png/webp in any case', () {
       expect(validateImageFile('a.jpg', 100), isNull);
       expect(validateImageFile('A.JPEG', 100), isNull);
       expect(validateImageFile('a.PNG', 100), isNull);
       expect(validateImageFile('a.webp', 100), isNull);
     });
 
-    test('từ chối định dạng khác', () {
+    test('refuses other formats', () {
       expect(validateImageFile('a.gif', 100), 'Only JPG, PNG or WebP pictures are accepted');
       expect(validateImageFile('jpg', 100), 'Only JPG, PNG or WebP pictures are accepted');
     });
 
-    test('giới hạn 10 MB: đúng 10 MB được, hơn 1 byte thì không', () {
+    test('10 MB limit: exactly 10 MB is fine, one byte more is not', () {
       expect(maxImageBytes, 10 * 1024 * 1024);
       expect(validateImageFile('a.jpg', maxImageBytes), isNull);
       expect(validateImageFile('a.jpg', maxImageBytes + 1), 'The image is larger than 10 MB');
@@ -150,41 +150,41 @@ void main() {
       expect(imageMediaType('a.jpg').toString(), 'image/jpeg');
     });
 
-    test('từ chối file rỗng', () {
+    test('refuses an empty file', () {
       expect(validateImageFile('a.jpg', 0), 'The image file is empty, please choose another');
     });
   });
 
   group('smallImageWarning (BR-17)', () {
-    test('cạnh ngắn từ 600 px trở lên thì không cảnh báo', () {
+    test('no warning when the shortest side is 600 px or more', () {
       expect(smallImageWarning(600, 600), isNull);
       expect(smallImageWarning(4000, 600), isNull);
     });
 
-    test('cạnh ngắn dưới 600 px thì cảnh báo, không phụ thuộc chiều ngang/dọc', () {
+    test('warning below 600 px, whatever the orientation', () {
       expect(smallImageWarning(599, 2000), contains('599×2000'));
       expect(smallImageWarning(2000, 599), contains('2000×599'));
     });
   });
 
   group('deadlineLabel', () {
-    test('đang diễn ra', () {
+    test('open', () {
       expect(deadlineLabel(CompetitionStatus.ongoing, 3), '3 days left');
       expect(deadlineLabel(CompetitionStatus.ongoing, 0), 'Last day to submit');
     });
 
-    test('đã đóng hoặc đã công bố', () {
+    test('closed or published', () {
       expect(deadlineLabel(CompetitionStatus.closed, 0), 'Submissions closed');
       expect(deadlineLabel(CompetitionStatus.graded, 0), 'Submissions closed');
     });
 
-    test('sắp diễn ra không có nhãn', () {
+    test('no label when upcoming', () {
       expect(deadlineLabel(CompetitionStatus.upcoming, 10), isNull);
     });
   });
 
   group('SubmissionFilter', () {
-    test('query chỉ gồm điều kiện đang bật, ngày yyyy-MM-dd', () {
+    test('the query only has the filters that are on, dates yyyy-MM-dd', () {
       final f = SubmissionFilter(
         competitionId: 2,
         q: ' hoa ',
@@ -203,7 +203,7 @@ void main() {
       expect(const SubmissionFilter().isActive, isFalse);
     });
 
-    test('so sánh bằng giá trị và copyWith xóa được trường', () {
+    test('compared by value, copyWith can clear a field', () {
       const a = SubmissionFilter(competitionId: 1);
       expect(a, const SubmissionFilter(competitionId: 1));
       expect(a.copyWith(competitionId: () => null), const SubmissionFilter());
@@ -211,7 +211,7 @@ void main() {
   });
 
   group('ApiException extensions', () {
-    test('409 có submissionId', () {
+    test('409 with submissionId', () {
       final e = ApiException.from(_dioError(409, {
         'title': 'Bạn đã nộp bài cho cuộc thi này',
         'status': 409,
@@ -223,11 +223,11 @@ void main() {
       expect(e.extensions.containsKey('title'), isFalse);
     });
 
-    test('submissionId dạng chuỗi vẫn đọc được', () {
+    test('submissionId as text is read too', () {
       expect(ApiException.from(_dioError(409, {'title': 'x', 'submissionId': '5'})).submissionId, 5);
     });
 
-    test('lỗi không có extension: submissionId null, hành vi cũ giữ nguyên', () {
+    test('error without extensions: submissionId null, same behaviour as before', () {
       final e = ApiException.from(_dioError(400, {
         'title': 'One or more validation errors occurred.',
         'errors': {
@@ -239,7 +239,7 @@ void main() {
       expect(e.extensions, isEmpty);
     });
 
-    test('thân lỗi dạng byte (ResponseType.bytes) vẫn đọc được ProblemDetails', () {
+    test('a byte error body (ResponseType.bytes) is read as ProblemDetails', () {
       final body = utf8.encode('{"title":"Không tìm thấy ảnh","status":404}');
       final e = ApiException.from(_dioError(404, body));
       expect(e.message, 'Không tìm thấy ảnh');

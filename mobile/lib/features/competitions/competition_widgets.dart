@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 export '../../shared/competition_card.dart';
 export '../../shared/status_chip.dart' show StatusChip;
 
-/// Tiêu đề một nhóm nội dung.
+/// Title of a group of content.
 class SectionTitle extends StatelessWidget {
   const SectionTitle(this.text, {super.key});
 

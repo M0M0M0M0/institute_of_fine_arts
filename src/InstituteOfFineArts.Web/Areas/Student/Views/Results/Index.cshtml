@@ -1,10 +1,10 @@
 @model InstituteOfFineArts.Web.ViewModels.Common.PagedResult<InstituteOfFineArts.Web.ViewModels.Student.Results.MyResultItemVm>
 @using InstituteOfFineArts.Web.Helpers
 @*
-    Student – my results (/student/results, F-M06-07, US-10 AC2/AC3): every own entry with rating, strengths,
+    Student – my results (/student/results, SCR-63, F-M06-07, US-10 AC2/AC3): every own entry with rating, strengths,
     weaknesses, areas of improvement and award once the competition is GRADED; "Awaiting results" before (BR-24).
     Created by BE2 (BE2-08); styled by FE2-06 as a ledger: one <tbody class="card mb-3"> per entry (the class is kept
-    because the e2e script splits the page on it), the staff comments in a full-width second row.
+    because the e2e script splits the page on it), the jury's comments in a full-width second row.
 *@
 @using InstituteOfFineArts.Web.Services.Implementations
 @{
@@ -19,7 +19,7 @@
 <div class="page-head">
     <div>
         <h1>My Results</h1>
-        <p class="page-sub">Ratings, awards and the staff comments on your entries, once the results are published.</p>
+        <p class="page-sub">Ratings, awards and the jury's comments on your entries, once the results are published.</p>
     </div>
     <div class="page-actions">
         <div class="seg" role="group" aria-label="Results">

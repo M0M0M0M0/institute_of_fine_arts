@@ -44,7 +44,7 @@ public static class CompetitionStatusResolver
 
     /// <summary>
     /// True when an entry was submitted after the deadline, i.e. on or after 00:00 of the day after the end date
-    /// (BR-14, TC-M07-04). Used by the staff submission pages and the evaluation rules.
+    /// (BR-14, TC-M07-05). Used by the staff submission pages and the evaluation rules.
     /// </summary>
     /// <param name="submittedAt">Submission time (institute time zone)</param>
     /// <param name="endDate">Last day of the competition</param>

@@ -10,7 +10,7 @@
 }
 
 <div class="container px-lg-5 my-5 pb-5">
-    <!-- Nút quay lại -->
+    <!-- Back button -->
     <div class="mb-4">
         <a href="/gallery/competitions/@Model.CompetitionId/artworks" class="text-dark text-decoration-none small fw-bold">
             <i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Back to @Model.CompetitionTitle
@@ -18,7 +18,7 @@
     </div>
 
     <div class="row gx-lg-5 align-items-center">
-        <!-- CỘT TRÁI: ẢNH LỚN -->
+        <!-- LEFT COLUMN: LARGE PICTURE -->
         <div class="col-lg-7 mb-5 mb-lg-0 text-center" data-entry-images>
             @{ var firstPicture = Model.ImageIds.Count > 0 ? $"/files/submission-images/{Model.ImageIds[0]}" : $"/files/submissions/{Model.SubmissionId}"; }
             <img src="@firstPicture" alt="@Model.Title – @Model.StudentName" data-entry-main class="img-fluid shadow-sm border" style="max-height: 80vh; object-fit: contain; background-color: #faf9f6;" />
@@ -40,7 +40,7 @@
             }
         </div>
 
-        <!-- CỘT PHẢI: THÔNG TIN CHI TIẾT -->
+        <!-- RIGHT COLUMN: DETAILS -->
         <div class="col-lg-5">
             <span class="badge bg-dark fw-normal px-2 py-1 mb-3 text-uppercase" style="letter-spacing: 1px; font-size: 0.7rem;">
                 @(Model.AwardName ?? (Model.IsBest ? "Rated best" : "Competition entry"))
@@ -48,7 +48,7 @@
             <h1 class="art-title display-5 mb-2">@Model.Title</h1>
             <p class="text-muted fs-5 mb-4">by <span class="text-dark fw-bold">@Model.StudentName</span></p>
 
-            <!-- Thuộc tính tranh -->
+            <!-- Facts about the painting -->
             <ul class="list-unstyled mb-4 small lh-lg border-top pt-4">
                 <li class="d-flex mb-2">
                     <span class="text-muted" style="width: 120px;">Competition:</span>

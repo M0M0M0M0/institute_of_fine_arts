@@ -5,7 +5,7 @@ import '../../app/tokens.dart';
 import '../../core/format.dart';
 import 'awarding.dart';
 
-/// Label "Result adjusted on …" (BR-34) hiện cho nhân viên và học viên.
+/// Label "Result adjusted on …" for staff and students.
 class AdjustedLabel extends StatelessWidget {
   const AdjustedLabel(this.adjustedAt, {super.key});
 
@@ -33,8 +33,8 @@ class AdjustedLabel extends StatelessWidget {
   }
 }
 
-/// Hỏi API xem cuộc thi đã công bố có được điều chỉnh không; có thì hiện nhãn, không thì không hiện gì.
-/// Lỗi hoặc đang tải cũng không hiện (nhãn chỉ là thông tin phụ, không được làm hỏng màn kết quả).
+/// Asks the API whether the published results were adjusted; shows the label only then.
+/// Nothing is shown while loading or on an error (it is extra information).
 class AdjustedBadge extends ConsumerWidget {
   const AdjustedBadge({super.key, required this.competitionId});
 

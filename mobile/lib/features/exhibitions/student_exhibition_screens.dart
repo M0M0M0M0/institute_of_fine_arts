@@ -168,7 +168,7 @@ class _MyEntriesList extends ConsumerWidget {
         child: items.isEmpty
             ? _emptyList(
                 'No proposals yet',
-                message: 'Entries rated Best can be proposed from an exhibition page.',
+                message: 'Entries rated Best or Better can be proposed from an exhibition page.',
                 icon: Icons.image_outlined,
               )
             : ListView.separated(
@@ -287,7 +287,7 @@ class StudentExhibitionDetailScreen extends ConsumerWidget {
 
 // ===================== Propose a work =====================
 
-/// Pick an eligible BEST entry and enter the minimum price -> entry PENDING (F-M09-04, BR-40, BR-41).
+/// Pick an eligible BEST or BETTER entry and enter the asking price -> entry PENDING (F-M09-04, BR-40, BR-41).
 class ProposeEntryScreen extends ConsumerStatefulWidget {
   const ProposeEntryScreen({super.key, required this.exhibitionId});
 
@@ -329,7 +329,7 @@ class _ProposeEntryScreenState extends ConsumerState<ProposeEntryScreen> {
             askingPrice: parseMoney(_price.text)!,
           );
       if (!mounted) return;
-      _toast('Proposal sent. A teacher will review it.');
+      _toast('Proposal sent. The staff will review it.');
       context.pushReplacement('/student/exhibition-entries/${entry.id}');
       refreshExhibitionData(container);
     } catch (e) {
@@ -355,7 +355,7 @@ class _ProposeEntryScreenState extends ConsumerState<ProposeEntryScreen> {
           padding: readingPadding(context, top: AppSpacing.gutter, bottom: AppSpacing.gutter),
           children: [
             Text('Choose an entry', style: text.titleMedium),
-            Text('Only entries rated Best in a published competition can be proposed.', style: text.bodySmall),
+            Text('Only entries rated Best or Better in a published competition can be proposed.', style: text.bodySmall),
             const SizedBox(height: AppSpacing.sm),
             if (items.isEmpty)
               const NoticeCard(
@@ -388,9 +388,9 @@ class _ProposeEntryScreenState extends ConsumerState<ProposeEntryScreen> {
                 ),
               ),
             const SizedBox(height: AppSpacing.md),
-            MoneyField(controller: _price, label: 'Asking price (the minimum you accept)'),
+            MoneyField(controller: _price, label: 'Asking price'),
             const SizedBox(height: AppSpacing.xs),
-            Text('If the work sells below this price, staff need your consent.', style: text.bodySmall),
+            Text('You decide the price. The whole sale price is paid to you.', style: text.bodySmall),
             const SizedBox(height: AppSpacing.md),
             FilledButton.icon(
               onPressed: (_busy || items.isEmpty) ? null : _submit,
@@ -440,7 +440,7 @@ class _EntryBody extends ConsumerStatefulWidget {
 
 class _EntryBodyState extends ConsumerState<_EntryBody> {
   late final TextEditingController _price =
-      TextEditingController(text: widget.entry.askingPrice.round().toString());
+      TextEditingController(text: moneyText(widget.entry.askingPrice));
   bool _busy = false;
 
   StudentEntry get _e => widget.entry;
@@ -560,7 +560,7 @@ class _EntryBodyState extends ConsumerState<_EntryBody> {
             (e.status == EntryStatus.rejected || e.status == EntryStatus.withdrawn || e.status == EntryStatus.unsold))
           NoticeCard(text: e.statusReason!, error: e.status != EntryStatus.unsold),
         if (e.status == EntryStatus.pending)
-          const NoticeCard(text: 'Waiting for a teacher to review. You can change the price or withdraw.'),
+          const NoticeCard(text: 'Waiting for the staff to review. You can change the price or withdraw.'),
         if (e.canEdit) ...[
           const Divider(height: 24),
           MoneyField(controller: _price, label: 'Asking price', enabled: !_busy),

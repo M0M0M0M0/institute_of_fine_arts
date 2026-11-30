@@ -32,8 +32,9 @@
     <div class="empty">
         <i class="bi bi-easel2" aria-hidden="true"></i>
         <p>
-            No painting can be sent: only paintings rated BEST or BETTER in a competition with published results,
-            without an active entry and never sold, are listed.
+            No painting can be sent: only paintings rated BEST or BETTER in a competition with published results are
+            listed, when they have not been sold, not been sent to this exhibition before and are not accepted for an
+            exhibition held at the same time.
         </p>
         <a asp-action="Index" asp-route-exhibitionId="@Model.ExhibitionId" class="btn btn-outline-primary">Back to the entries</a>
     </div>
@@ -62,7 +63,7 @@ else
                 <span class="input-group-text">$</span>
                 <input asp-for="AskingPrice" type="number" min="0.01" step="0.01" class="form-control" aria-describedby="price-hint" />
             </div>
-            <div class="form-text" id="price-hint">The price is decided by the student (BR-41); enter the price they gave you.</div>
+            <div class="form-text" id="price-hint">The price is decided by the student; enter the price they gave you.</div>
             <span asp-validation-for="AskingPrice" class="text-danger"></span>
         </div>
 

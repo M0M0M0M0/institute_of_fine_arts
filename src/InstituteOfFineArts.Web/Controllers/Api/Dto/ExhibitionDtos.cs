@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore;
 namespace InstituteOfFineArts.Web.Controllers.Api.Dto;
 
 // JSON shapes of the exhibition endpoints (the keys are the ones read by mobile/lib/features/exhibitions/exhibitions.dart).
-// The mobile app knows more than this system keeps (consent and payment details, due dates, adjusting a sale): those
-// fields are null / false and the matching endpoints answer NotSupported. CANCELLED exhibitions and WITHDRAWN entries
+// Consent and payment details, due dates and adjusting a sale are not kept by this system: those fields are only sent
+// (null / false) for older builds of the app, and the matching endpoints answer NotSupported. CANCELLED exhibitions and WITHDRAWN entries
 // exist since review B14 (29/11/2026).
 
 /// <summary>ExhibitionSummary.fromJson.</summary>

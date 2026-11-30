@@ -5,7 +5,7 @@ using InstituteOfFineArts.Web.ViewModels.Staff.Submissions;
 namespace InstituteOfFineArts.Web.Services.Interfaces;
 
 /// <summary>
-/// Awards given to submissions, managed by staff (F-M08-01..04, task BE1-11): issue, edit, revoke, search.
+/// Awards given to submissions, managed by staff (F-M08-02..04, task BE1-11): edit, revoke, search (given by the ranking, BR-30).
 /// Business rule violations throw BusinessException (with the form field when there is one);
 /// unknown ids in the URL throw NotFoundException.
 /// </summary>
@@ -19,20 +19,20 @@ public interface IAwardIssuedService
     /// <summary>Competitions for the list filter: every CLOSED or GRADED competition, newest first.</summary>
     Task<IReadOnlyList<CompetitionOptionVm>> GetCompetitionOptionsAsync();
 
-    /// <summary>Edit form with the current values and the options of the award's competition.</summary>
+    /// <summary>Edit form with the current values.</summary>
     /// <param name="id">award_issued.id</param>
     Task<AwardIssuedFormVm> GetForEditAsync(long id);
 
-    /// <summary>Fills the display data and options of a form shown again after an error (typed values are kept).</summary>
+    /// <summary>Fills the display data of a form shown again after an error (typed values are kept).</summary>
     /// <param name="form">Form posted by the browser</param>
-    Task FillOptionsAsync(AwardIssuedFormVm form);
+    Task FillDisplayAsync(AwardIssuedFormVm form);
 
     /// <summary>Always refused: awards come from the ranking when the results are published (BR-30; kept for the app's old endpoint).</summary>
     /// <param name="form">Form data</param>
     /// <param name="staffProfileId">staff_profile.id of the staff member issuing it</param>
     Task<long> CreateAsync(AwardIssuedFormVm form, long staffProfileId);
 
-    /// <summary>Changes the entry, award, date or remarks of an issued award with the same rules.</summary>
+    /// <summary>Changes the date and the remarks of a given award (BR-32); another award or winner is refused.</summary>
     /// <param name="id">award_issued.id</param>
     /// <param name="form">Form data</param>
     /// <returns>Competition id of the award (to go back to its page)</returns>

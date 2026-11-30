@@ -209,7 +209,7 @@ public class IssuedAwardItemVm
     /// <summary>Date the award was issued.</summary>
     public DateOnly IssuedDate { get; set; }
 
-    /// <summary>Remarks of staff about the award (TC-M08-05).</summary>
+    /// <summary>Remarks of staff about the award (TC-M08-07).</summary>
     public string? Remarks { get; set; }
 }
 

@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace InstituteOfFineArts.Tests.Services;
 
 /// <summary>
-/// StaffDashboardService (task BE2-13; F-M11-01, US-15 AC3): students, staff, competitions by calculated status,
+/// StaffDashboardService (task BE2-13; F-M11-01, US-15 AC1): students, staff, competitions by calculated status,
 /// submissions, awards issued, paintings sold and total sales on a database with known data.
 /// </summary>
 public class StaffDashboardServiceTests
@@ -16,7 +16,7 @@ public class StaffDashboardServiceTests
     private static readonly DateOnly Today = new(2026, 6, 15);
 
     /// <summary>
-    /// Database with: 2 staff + 1 manager + 1 admin; 4 students (1 locked); competitions UPCOMING, ONGOING,
+    /// Database with: 2 staff + 1 teacher + 1 admin; 4 students (1 locked); competitions UPCOMING, ONGOING,
     /// 2 × CLOSED (one with a stale stored status) and GRADED; 5 submissions (3 evaluated); 2 awards issued
     /// ($500 + $300); exhibition entries SOLD × 2 (one paid), ACCEPTED, UNSOLD and PENDING.
     /// </summary>
@@ -128,7 +128,7 @@ public class StaffDashboardServiceTests
         Assert.Equal(4, vm.StaffTotal);
     }
 
-    /// <summary>US-15 AC3 / BR-07: competitions by calculated status (a stale UPCOMING that has ended counts as CLOSED).</summary>
+    /// <summary>US-15 AC1 / BR-07: competitions by calculated status (a stale UPCOMING that has ended counts as CLOSED).</summary>
     [Fact]
     public async Task Get_CompetitionsByCalculatedStatus()
     {
@@ -143,7 +143,7 @@ public class StaffDashboardServiceTests
         Assert.Equal(5, vm.CompetitionsTotal);
     }
 
-    /// <summary>US-15 AC3: submissions total and evaluated.</summary>
+    /// <summary>US-15 AC1: submissions total and evaluated.</summary>
     [Fact]
     public async Task Get_SubmissionCounts()
     {
@@ -155,7 +155,7 @@ public class StaffDashboardServiceTests
         Assert.Equal(3, vm.SubmissionsEvaluated);
     }
 
-    /// <summary>US-15 AC3: awards issued and their total prize value.</summary>
+    /// <summary>US-15 AC1: awards issued and their total prize value.</summary>
     [Fact]
     public async Task Get_AwardsIssued()
     {
@@ -167,7 +167,7 @@ public class StaffDashboardServiceTests
         Assert.Equal(800m, vm.AwardsPrizeTotal);
     }
 
-    /// <summary>US-15 AC3 / BR-45: only SOLD entries count as paintings sold; total sales and the amount paid to students.</summary>
+    /// <summary>US-15 AC1 / BR-45: only SOLD entries count as paintings sold; total sales and the amount paid to students.</summary>
     [Fact]
     public async Task Get_Sales_SoldEntriesOnly()
     {

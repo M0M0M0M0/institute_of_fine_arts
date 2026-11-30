@@ -8,7 +8,6 @@ import '../../core/async_view.dart';
 import '../../core/format.dart';
 import '../../core/rich_text.dart';
 import '../../shared/shared.dart';
-import '../grading/grading.dart';
 import 'awarding.dart';
 import 'awarding_widgets.dart';
 

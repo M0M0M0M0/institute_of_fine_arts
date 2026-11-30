@@ -426,7 +426,7 @@ class _StaffExhibitionDetailScreenState extends ConsumerState<StaffExhibitionDet
       ) ??
       false;
 
-  // Cancelling needs a reason (BR-42a)
+  // Cancelling needs a reason (BR-42)
   Future<void> _cancel() async {
     final reason = await askReason(context,
         title: 'Cancel exhibition',
@@ -754,7 +754,7 @@ class _DirectEntryScreenState extends ConsumerState<DirectEntryScreen> {
           TextField(
             controller: _search,
             decoration: const InputDecoration(
-                hintText: 'Search BEST entries by student or title', prefixIcon: Icon(Icons.search)),
+                hintText: 'Search by student or title', prefixIcon: Icon(Icons.search)),
             onSubmitted: (v) => setState(() {
               _q = v.trim();
               _submissionId = null;
@@ -770,7 +770,7 @@ class _DirectEntryScreenState extends ConsumerState<DirectEntryScreen> {
                 return const Padding(padding: EdgeInsets.all(AppSpacing.md), child: Center(child: CircularProgressIndicator()));
               }
               final items = snap.data!;
-              if (items.isEmpty) return const NoticeCard(text: 'No eligible BEST entries found.');
+              if (items.isEmpty) return const NoticeCard(text: 'No painting that can be sent was found (rated Best or Better, not sold, not accepted elsewhere at the same time).');
               return RadioGroup<int>(
                 groupValue: _submissionId,
                 onChanged: (v) => setState(() => _submissionId = v),
@@ -798,7 +798,7 @@ class _DirectEntryScreenState extends ConsumerState<DirectEntryScreen> {
             },
           ),
           const SizedBox(height: AppSpacing.md),
-          MoneyField(controller: _price, label: 'Price reported by the student (minimum price)'),
+          MoneyField(controller: _price, label: 'Price reported by the student'),
           const SizedBox(height: AppSpacing.md),
           TextField(
             controller: _note,

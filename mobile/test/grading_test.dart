@@ -56,18 +56,18 @@ void main() {
     });
   });
 
-  test('progressLabel dạng x/y', () {
+  test('progressLabel is x/y', () {
     expect(progressLabel(18, 25), '18/25');
   });
 
   group('GradingFilter', () {
-    test('toQuery chỉ gửi điều kiện đang bật, xếp loại dạng chữ hoa đầu', () {
+    test('toQuery only sends the filters that are on, ratings with a capital letter', () {
       expect(const GradingFilter().toQuery(), isEmpty);
       final q = const GradingFilter(graded: false, rating: SubmissionRating.best, q: ' Lan ').toQuery();
       expect(q, {'graded': false, 'rating': 'Best', 'q': 'Lan'});
     });
 
-    test('so sánh theo giá trị để dùng làm khóa provider', () {
+    test('compared by value (provider key)', () {
       expect(const GradingFilter(graded: true, q: 'a'), const GradingFilter(graded: true, q: 'a'));
       expect(const GradingFilter(graded: true).hashCode, const GradingFilter(graded: true).hashCode);
       expect(const GradingFilter(graded: true), isNot(const GradingFilter(graded: false)));
@@ -106,7 +106,7 @@ void main() {
     });
   });
 
-  group('parse JSON từ API', () {
+  group('reads the JSON of the API', () {
     test('GradingDetail: criteria, jury, own grade, result, pictures', () {
       final d = GradingDetail.fromJson({
         'id': 7,

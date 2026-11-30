@@ -17,7 +17,7 @@ public class AccountReportServiceTests : IDisposable
     private readonly AppDbContext _db = new(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
 
     /// <summary>
-    /// 1 admin, 1 manager, 2 staff (one locked); students: Painting/P1 STUDYING ×2 (one locked), Painting/P1 GRADUATED,
+    /// 1 admin, 1 teacher, 2 staff (one locked); students: Painting/P1 STUDYING ×2 (one locked), Painting/P1 GRADUATED,
     /// Painting/no class SUSPENDED, Animation/A1 STUDYING.
     /// </summary>
     public AccountReportServiceTests()

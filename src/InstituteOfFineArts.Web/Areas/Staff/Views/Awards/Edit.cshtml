@@ -1,7 +1,7 @@
 @model InstituteOfFineArts.Web.ViewModels.Staff.Awards.AwardIssuedFormVm
 @*
-    Staff – edit or revoke an issued award (/staff/awards/{id}/edit, SCR-28, F-M08-02/03): change the entry, award,
-    date or remarks with the same rules as issuing; revoking needs a reason, which is logged (BR-33).
+    Staff – edit or revoke an issued award (/staff/awards/{id}/edit, SCR-28, F-M08-02/03): change the date or the
+    remarks (the award and its winner come from the scores, BR-32); revoking needs a reason, which is logged (BR-33).
     Created by BE1 (BE1-11); styled by FE1-07.
 *@
 @{
@@ -45,7 +45,7 @@
         <div class="mb-3">
             <label for="Reason" class="form-label">Reason</label>
             <textarea name="Reason" id="Reason" class="form-control" rows="2" maxlength="500" required></textarea>
-            <div class="form-text">Required. The reason is recorded in the system log.</div>
+            <div class="form-text">Required. The reason is recorded in the activity log.</div>
         </div>
         <button type="submit" class="btn btn-outline-danger"><i class="bi bi-x-circle" aria-hidden="true"></i>Revoke award</button>
     </form>

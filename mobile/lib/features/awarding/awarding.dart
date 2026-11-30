@@ -6,15 +6,15 @@ import '../competitions/competitions.dart';
 import '../grading/grading.dart';
 import '../submissions/submissions.dart';
 
-// ---------------- Model (khớp DTO của API trao giải: AwardingDtos.cs) ----------------
+// ---------------- Models (same as the API DTOs: AwardingDtos.cs) ----------------
 
-/// Trạng thái một giải đã trao (BR-33: thu hồi sau công bố = revoked, không xóa).
+/// Status of a given award.
 enum IssuedStatus { active, revoked }
 
 IssuedStatus issuedStatusFromJson(String value) =>
     IssuedStatus.values.firstWhere((s) => s.name.toLowerCase() == value.toLowerCase());
 
-/// Cuộc thi trong tab "Trao giải": đã hết hạn nộp hoặc đã công bố.
+/// A competition on the awards tab: past its deadline or published.
 class AwardingCompetition {
   const AwardingCompetition({
     required this.id,
@@ -37,7 +37,7 @@ class AwardingCompetition {
   final int submissionCount;
   final int evaluatedCount;
 
-  /// Tổng số suất giải định nghĩa và số suất đã trao (đang hiệu lực).
+  /// Number of award slots and how many have been given.
   final int totalSlots;
   final int issuedSlots;
   final DateTime? adjustedAt;
@@ -56,7 +56,7 @@ class AwardingCompetition {
       );
 }
 
-/// Một giải đã trao; [rowVersion] gửi lại khi sửa/xóa/thu hồi/phát thưởng (BR-52).
+/// A given award; [rowVersion] is sent back when editing / deleting / revoking (BR-52).
 class IssuedAward {
   const IssuedAward({
     required this.id,
@@ -114,7 +114,7 @@ class IssuedAward {
       );
 }
 
-/// Giải định nghĩa kèm số suất đã trao / còn trống và các giải đã trao.
+/// A defined award with its slots (given / free) and the awards given.
 class AwardSlot {
   const AwardSlot({
     required this.id,
@@ -151,7 +151,7 @@ class AwardSlot {
       );
 }
 
-/// Chi tiết trao giải của một cuộc thi kèm checklist công bố (BR-32).
+/// Awards of one competition with the publish checklist (BR-08, BR-32).
 class AwardingDetail {
   const AwardingDetail({
     required this.id,
@@ -183,20 +183,20 @@ class AwardingDetail {
   final int submissionCount;
   final int evaluatedCount;
 
-  /// Số bài chưa chấm; phải bằng 0 mới công bố được (BR-08).
+  /// Entries not graded yet; must be 0 to publish (BR-08).
   final int pendingEvaluations;
 
-  /// Tổng số suất giải chưa trao; phải được Staff xác nhận "để trống" khi công bố (BR-32).
+  /// Award slots that stay empty.
   final int emptySlots;
   final bool canAward;
   final bool canPublish;
 
-  /// Hệ thống có hỗ trợ đánh dấu đã phát thưởng / điều chỉnh đánh giá sau công bố không.
-  /// API cũ không gửi hai trường này → mặc định true (giữ nguyên hành vi trước đây).
+  /// Whether the system supports marking an award as delivered / adjusting an evaluation after publishing.
+  /// An older API does not send these two fields: true by default.
   final bool canMarkDelivered;
   final bool canAdjustEvaluation;
 
-  /// Lý do chưa công bố được (vd "Còn 2 bài chưa chấm"); null khi được phép.
+  /// Why the results cannot be published (e.g. "2 submissions have not been graded…"); null when they can.
   final String? publishBlockReason;
   final bool isPublished;
   final DateTime? publishedAt;
@@ -259,7 +259,7 @@ class AwardingRank {
       );
 }
 
-/// Bài đủ điều kiện nhận giải (BR-30).
+/// An entry that may receive an award (BR-30).
 class AwardCandidate {
   const AwardCandidate({
     required this.submissionId,
@@ -290,15 +290,15 @@ class AwardCandidate {
 
 DateTime? _dateOrNull(Object? value) => value == null ? null : DateTime.parse(value as String);
 
-// ---------------- Hàm thuần ----------------
+// ---------------- Pure functions ----------------
 
-/// Nhãn tiến độ trao giải dạng "đã trao x/y suất".
+/// Progress of the awards, "x/y".
 String slotsLabel(int issued, int total) => '$issued/$total';
 
-/// Kiểm tra lý do bắt buộc khi điều chỉnh sau công bố (BR-34); null nếu hợp lệ. Server vẫn là nơi quyết định cuối.
+/// Checks a required reason; null when valid. The server still decides.
 String? validateReason(String reason) => reason.trim().isEmpty ? 'Please enter a reason' : null;
 
-/// Thông báo nhắc xác nhận để trống khi công bố (UC-06 bước 5).
+/// Message asking to confirm the slots that stay empty when publishing.
 String emptySlotsMessage(int emptySlots) => '$emptySlots award ${emptySlots == 1 ? 'slot is' : 'slots are'} still empty. Tick the box to confirm leaving ${emptySlots == 1 ? 'it' : 'them'} empty.';
 
 // ---------------- Repository ----------------
@@ -328,7 +328,7 @@ class AwardingRepository {
         return res.data!.map((e) => AwardCandidate.fromJson(e as Map<String, dynamic>)).toList();
       });
 
-  /// POST .../awards: trao giải; [reason] bắt buộc khi cuộc thi đã công bố (trao bổ sung).
+  /// POST .../awards: refused by the API (awards come from the ranking, BR-30).
   Future<AwardingDetail> issue(int competitionId,
           {required int awardId, required int submissionId, String? remarks, String? reason}) =>
       guardApi(() async {
@@ -341,7 +341,7 @@ class AwardingRepository {
         return AwardingDetail.fromJson(res.data!);
       });
 
-  /// PUT .../awards/{id}: đổi bài/giải/ghi chú khi chưa công bố.
+  /// PUT .../awards/{id}: the remarks of a given award (BR-32).
   Future<AwardingDetail> update(IssuedAward award,
           {required int awardId, required int submissionId, String? remarks}) =>
       guardApi(() async {
@@ -354,7 +354,7 @@ class AwardingRepository {
         return AwardingDetail.fromJson(res.data!);
       });
 
-  /// DELETE .../awards/{id}?rowVersion=...: xóa giải khi chưa công bố.
+  /// DELETE .../awards/{id}?rowVersion=...: removes an award before publishing.
   Future<AwardingDetail> delete(IssuedAward award) => guardApi(() async {
         final res = await _dio.delete<Map<String, dynamic>>('$_base/awards/${award.id}',
             queryParameters: {'rowVersion': award.rowVersion});
@@ -368,21 +368,21 @@ class AwardingRepository {
         return AwardingDetail.fromJson(res.data!);
       });
 
-  /// POST .../awards/{id}/revoke: thu hồi giải sau công bố, bắt buộc lý do.
+  /// POST .../awards/{id}/revoke: revokes an award after publishing, reason required (BR-33).
   Future<AwardingDetail> revoke(IssuedAward award, String reason) => guardApi(() async {
         final res = await _dio.post<Map<String, dynamic>>('$_base/awards/${award.id}/revoke',
             data: {'reason': reason, 'rowVersion': award.rowVersion});
         return AwardingDetail.fromJson(res.data!);
       });
 
-  /// PUT .../awards/{id}/delivery: đánh dấu đã/chưa phát thưởng.
+  /// PUT .../awards/{id}/delivery: not supported by the API (F-M08-05 is not part of this release).
   Future<AwardingDetail> setDelivery(IssuedAward award, bool delivered) => guardApi(() async {
         final res = await _dio.put<Map<String, dynamic>>('$_base/awards/${award.id}/delivery',
             data: {'delivered': delivered, 'rowVersion': award.rowVersion});
         return AwardingDetail.fromJson(res.data!);
       });
 
-  /// GET /api/competitions/{id}/result-adjustment: ngày điều chỉnh kết quả (null nếu chưa điều chỉnh).
+  /// GET /api/competitions/{id}/result-adjustment: always empty in this system.
   Future<DateTime?> resultAdjustedAt(int competitionId) => guardApi(() async {
         final res = await _dio.get<Map<String, dynamic>>('/api/competitions/$competitionId/result-adjustment');
         return _dateOrNull(res.data!['adjustedAt']);
@@ -393,29 +393,29 @@ class AwardingRepository {
 
 final awardingRepositoryProvider = Provider<AwardingRepository>((ref) => AwardingRepository(ref.watch(dioProvider)));
 
-/// Cuộc thi CLOSED/GRADED trong tab "Trao giải".
+/// CLOSED / GRADED competitions of the awards tab.
 final awardingCompetitionsProvider = FutureProvider<List<AwardingCompetition>>(
   (ref) => ref.watch(awardingRepositoryProvider).competitions(),
 );
 
-/// Chi tiết trao giải + checklist của một cuộc thi.
+/// Awards and checklist of one competition.
 final awardingDetailProvider = FutureProvider.family<AwardingDetail, int>(
   (ref, id) => ref.watch(awardingRepositoryProvider).detail(id),
 );
 
-/// Bài đủ điều kiện nhận giải của một cuộc thi (autoDispose: luôn lấy danh sách mới khi mở lại hộp chọn).
+/// Entries that may receive an award (autoDispose: always a fresh list).
 final awardCandidatesProvider = FutureProvider.autoDispose.family<List<AwardCandidate>, int>(
   (ref, id) => ref.watch(awardingRepositoryProvider).candidates(id),
 );
 
-/// Ngày điều chỉnh kết quả sau công bố, học viên dùng để hiện nhãn "Kết quả đã điều chỉnh" (BR-34).
+/// Date the results were adjusted (always null in this system).
 final resultAdjustedAtProvider = FutureProvider.family<DateTime?, int>(
   (ref, competitionId) => ref.watch(awardingRepositoryProvider).resultAdjustedAt(competitionId),
 );
 
-/// Làm mới mọi dữ liệu phụ thuộc trao giải/điều chỉnh: danh sách, chi tiết, ứng viên, giải công khai,
-/// kết quả phía học viên, danh sách chấm bài. Nhận container để dùng được cả khi widget đã bị dispose
-/// (lấy bằng `ProviderScope.containerOf(context)`).
+/// Refreshes everything that depends on the awards: lists, details, candidates, public awards,
+/// the student's results, the grading lists. Takes the container so it also works after the widget is disposed
+/// (`ProviderScope.containerOf(context)`).
 void refreshAwardingData(ProviderContainer c) {
   c.invalidate(awardingCompetitionsProvider);
   c.invalidate(awardingDetailProvider);
@@ -430,7 +430,7 @@ void refreshAwardingData(ProviderContainer c) {
   c.invalidate(submissionDetailProvider);
 }
 
-/// Xóa dữ liệu trao giải đang giữ khi đổi tài khoản.
+/// Drops the awards data when another account signs in.
 void resetAwardingData(Ref ref) {
   ref.invalidate(awardingCompetitionsProvider);
   ref.invalidate(awardingDetailProvider);

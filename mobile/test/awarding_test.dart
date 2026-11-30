@@ -4,22 +4,22 @@ import 'package:fine_arts_mobile/features/submissions/submissions.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('Hàm thuần của trao giải', () {
-    test('validateReason: lý do rỗng hoặc toàn khoảng trắng bị từ chối (BR-34)', () {
+  group('Pure functions of the awards', () {
+    test('validateReason: an empty or blank reason is refused', () {
       expect(validateReason('  '), 'Please enter a reason');
       expect(validateReason('Chấm nhầm'), isNull);
     });
 
-    test('slotsLabel dạng x/y', () {
+    test('slotsLabel is x/y', () {
       expect(slotsLabel(1, 4), '1/4');
     });
 
-    test('emptySlotsMessage nêu số suất còn trống (BR-32)', () {
+    test('emptySlotsMessage tells the number of empty slots', () {
       expect(emptySlotsMessage(3), contains('3 award slots'));
     });
   });
 
-  group('Model khớp JSON của API', () {
+  group('Models match the JSON of the API', () {
     final json = {
       'id': 7,
       'title': 'Sắc màu mùa thu',
@@ -66,7 +66,7 @@ void main() {
       ],
     };
 
-    test('AwardingDetail đọc đủ checklist, giải và giải đã trao', () {
+    test('AwardingDetail reads the checklist, the awards and the awards given', () {
       final d = AwardingDetail.fromJson(json);
       expect(d.status, CompetitionStatus.closed);
       expect(d.pendingEvaluations, 1);
@@ -79,7 +79,7 @@ void main() {
       expect(issued.rowVersion, 'AAAAAAAAB9E=');
     });
 
-    test('giải đã thu hồi không còn isActive', () {
+    test('a revoked award is not active', () {
       final revoked = Map<String, dynamic>.from((json['awards'] as List).first['issued'][0] as Map)
         ..['status'] = 'Revoked'
         ..['revokedReason'] = 'Sao chép';

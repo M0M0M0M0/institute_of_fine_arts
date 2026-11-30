@@ -247,7 +247,7 @@ public static partial class DbSeeder
         await db.SaveChangesAsync();
 
         // ------------------------------------------------------------ (4) issued awards + publish results
-        // Hometown: First and Second given; Third Prize left open to demo issuing an award (TC-M08-01)
+        // First awards of the two published competitions; SeedGradingAsync replaces them by the jury ranking (BR-30)
         IssueAward(db, hometown, "First Prize", created[(hometown, 1)], staff01, -26, "Outstanding use of light and color.");
         IssueAward(db, hometown, "Second Prize", created[(hometown, 2)], staff01, -26, "A calm, well balanced composition.");
         IssueAward(db, wildlife, "First Prize", created[(wildlife, 2)], staff02, -12, "Powerful texture and a strong sense of age.");

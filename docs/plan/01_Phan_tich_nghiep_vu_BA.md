@@ -384,7 +384,7 @@ Ký hiệu: **C** = Create, **R** = Read/xem, **U** = Update, **D** = Delete, **
 | BR-21 | Chỉ chấm được khi cuộc thi **CLOSED** (sau hạn nộp – đúng đề bài "sau hạn nộp mới đánh giá"). Giám khảo sửa/xóa phần chấm của mình khi cuộc thi chưa GRADED. **Chỉ giám khảo của cuộc thi** được chấm (STAFF không chấm). |
 | BR-22 | (cập nhật 11/2026) **Mỗi giám khảo chấm mỗi bài một lần** (`judge_evaluation`, unique bài + giám khảo), chấm độc lập: trong lúc chấm không thấy điểm/nhận xét của giám khảo khác, chỉ thấy ai đã chấm. **Kết quả của bài** (`evaluation`) chỉ có khi **mọi** giám khảo (đang trong ban) đã chấm: điểm = **trung bình điểm tổng** của các giám khảo; xếp loại suy ra theo ngưỡng (BR-27). Kết quả được tính lại mỗi khi phần chấm hoặc ban giám khảo thay đổi: bài chưa đủ người chấm thì mất kết quả cho đến khi đủ; ban không còn ai thì mọi kết quả do ban tính đều bị xóa. Trước khi công bố, giám khảo **không thấy kết quả của ban** (xếp loại, điểm trung bình, lý do loại của người khác) ở cả web và app, và không lọc theo xếp loại; chỉ thấy phần chấm của mình và ai đã chấm. Sau GRADED thì thấy bảng điểm đầy đủ (BR-24). **Xung đột:** nếu phần chấm đã bị đổi ở cửa sổ khác sau khi trang được mở, lần lưu bị từ chối và yêu cầu tải lại. |
 | BR-23 | Giám khảo cho **điểm 0–100 (tối đa 2 số lẻ) cho mọi tiêu chí** của cuộc thi, kèm nhận xét riêng từng tiêu chí (tùy chọn) và nhận xét chung: `positivePoints` bắt buộc, `negativePoints`, `improvementAreas` khuyến nghị. Điểm tổng của giám khảo = Σ(điểm × trọng số)/100, hệ thống tính lại ở server. Hoặc giám khảo **loại bài** (DISQUALIFIED): bắt buộc lý do, không chấm điểm. Chỉ cần **1 giám khảo loại** → kết quả bài là DISQUALIFIED; nhiều giám khảo cùng loại thì lý do của kết quả **gộp lý do của tất cả** (ngăn bằng " \| "). Bài nộp trễ chỉ được loại (BR-14). |
-| BR-24 | Học viên chỉ thấy kết quả của mình **sau khi cuộc thi GRADED**: bảng điểm đầy đủ (điểm từng tiêu chí của từng giám khảo, trung bình, tổng, xếp loại, nhận xét từng giám khảo). Bảng điểm chỉ dành cho chủ bài, giám khảo của cuộc thi (sau GRADED) và STAFF / ADMIN trên web (khi bài đã được chấm đủ; app mobile của Staff chỉ hiện kết quả đã công bố); học viên khác và khách không thấy điểm, kể cả với tranh đã công khai. Ngoại lệ duy nhất: trang Best Works (F-M06-08) cho học viên xem nhận xét chữ của giám khảo về bài BEST, không tên, không điểm (chốt 29/11/2026). |
+| BR-24 | Học viên chỉ thấy kết quả của mình **sau khi cuộc thi GRADED**: bảng điểm đầy đủ (điểm từng tiêu chí của từng giám khảo, trung bình, tổng, xếp loại, nhận xét từng giám khảo). Bảng điểm chỉ dành cho chủ bài, giám khảo của cuộc thi (sau GRADED) và STAFF / ADMIN trên web (khi bài đã được chấm đủ; app mobile của Staff chỉ hiện kết quả đã công bố); học viên khác và khách không thấy điểm, kể cả với tranh đã công khai. Ngoại lệ duy nhất: trang "Best works" (F-M06-08) cho học viên xem nhận xét chữ của giám khảo về bài BEST, không tên, không điểm (chốt 29/11/2026). |
 | BR-27 | **Ngưỡng xếp loại** chung toàn hệ thống, Admin cấu hình (mặc định BEST ≥ 90, BETTER ≥ 80, GOOD ≥ 65, MODERATE ≥ 50, dưới đó NORMAL); mỗi ngưỡng 0–100, giảm dần nghiêm ngặt. Đổi ngưỡng không đổi kết quả của cuộc thi đã GRADED. |
 | BR-28 | **Không làm tròn trước khi so sánh**: điểm trung bình dùng để xếp loại và xếp hạng được tính đủ độ chính xác (`decimal`) từ điểm gốc (`judge_score`), không từ cột đã lưu; chỉ làm tròn 2 chữ số khi hiển thị, theo quy tắc **0,5 làm tròn lên** (`MidpointRounding.AwayFromZero`). Ví dụ: trung bình 89,995 hiển thị 90.00 nhưng xếp loại BETTER (BEST từ 90); hai bài cùng hiển thị 90.00 vẫn có thể khác hạng. `judge_evaluation.total_score` (2 số lẻ) và `evaluation.total_score` (4 số lẻ, **cắt** chứ không làm tròn, để số hiển thị 2 chữ số luôn trùng với bảng xếp hạng) chỉ để hiển thị và báo cáo. |
 
@@ -587,7 +587,7 @@ Trạng thái thanh toán (`paymentStatus`, suy ra): `N/A` (chưa bán) → `UNP
 ### US-02 (F-M02-01..04) – Trang chủ
 *Là khách, tôi muốn xem các cuộc thi và học viên đạt giải để biết hoạt động của học viện.*
 - **AC1:** Given có cuộc thi startDate > hôm nay, When mở trang chủ, Then nó nằm trong mục "Upcoming".
-- **AC2:** Given cuộc thi ONGOING có 12 bài nộp, When mở trang chủ, Then hiển thị cuộc thi đó với "12 bài dự thi".
+- **AC2:** Given cuộc thi ONGOING có 12 bài nộp, When mở trang chủ, Then hiển thị cuộc thi đó với "12 entries".
 - **AC3:** Given cuộc thi GRADED gần nhất có 3 giải đã trao, When mở trang chủ, Then hiển thị 3 học viên + tên giải.
 - **AC4:** Given cuộc thi CLOSED chưa công bố, Then **không** hiển thị kết quả của cuộc thi đó.
 
@@ -713,7 +713,7 @@ Trạng thái thanh toán (`paymentStatus`, suy ra): `N/A` (chưa bán) → `UNP
 | RPT-06 | Hồ sơ thành tích học viên | Học viên (bắt buộc), Khoảng thời gian | Cuộc thi, Tranh, Ngày nộp, Xếp loại, Nhận xét tóm tắt, Giải, Triển lãm/Đã bán | Số cuộc thi tham gia, số BEST, số giải, tổng tiền bán tranh | STAFF |
 | RPT-07 | Thống kê tài khoản | Role, Trạng thái, Lớp/Khóa | Role, Số tài khoản active/inactive; HV theo lớp/khóa | Tổng | ADMIN, STAFF |
 
-> Báo cáo hiển thị dạng bảng HTML có nút "In" (CSS `@media print`). Cả 7 báo cáo xuất được PDF/Excel (M14).
+> Báo cáo hiển thị dạng bảng HTML có nút "Print" (CSS `@media print`), tối đa 1.000 dòng trên trang (tổng vẫn tính trên toàn bộ dữ liệu). Cả 7 báo cáo xuất được PDF/Excel (M14).
 
 ---
 
@@ -806,6 +806,7 @@ Trạng thái thanh toán (`paymentStatus`, suy ra): `N/A` (chưa bán) → `UNP
 | SCR-43 | Form nộp/sửa bài (1–5 ảnh JPG/PNG/WebP, ảnh đại diện, xóa ảnh) | `/student/submissions/new?competitionId=`, `.../{id}/edit` | F-M06-01..03 |
 | SCR-44 | Bài của tôi (danh sách, tìm kiếm, xóa) | `/student/submissions` | F-M06-04, 05 |
 | SCR-45 | Chi tiết bài của tôi + bảng điểm (sau công bố) + các ảnh, tải ảnh | `/student/submissions/{id}` | F-M06-06, 07, F-M07-11 |
+| SCR-63 | Kết quả của tôi (xếp loại, nhận xét, giải mọi bài đã tham gia) | `/student/results` | F-M06-07 |
 | SCR-46 | Bài xuất sắc (BEST) kèm nhận xét của giám khảo (không tên, không điểm – BR-24) | `/student/best` | F-M06-08 |
 | SCR-47 | Giải thưởng đã trao theo cuộc thi | `/student/awards` | F-M06-09, F-M08-04 |
 | SCR-48 | Triển lãm sắp tới & gửi tranh | `/student/exhibitions` | F-M09-02, 03, 04 |

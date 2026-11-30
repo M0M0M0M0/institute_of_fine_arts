@@ -27,7 +27,7 @@ class EntryStatusChip extends StatelessWidget {
   Widget build(BuildContext context) => StatusChip.entry(status, paid: paid);
 }
 
-/// Một dòng "nhãn: giá trị" trong màn chi tiết.
+/// One "label: value" row of a details screen.
 class InfoRow extends StatelessWidget {
   const InfoRow(this.label, this.value, {super.key});
 
@@ -60,7 +60,7 @@ class InfoRow extends StatelessWidget {
   }
 }
 
-/// Hộp thông báo/giải thích (vd lý do bị khóa, lý do từ chối).
+/// Notice box (e.g. why something is locked or was rejected).
 class NoticeCard extends StatelessWidget {
   const NoticeCard({super.key, required this.text, this.icon = Icons.info_outline, this.error = false});
 
@@ -87,7 +87,7 @@ class NoticeCard extends StatelessWidget {
   }
 }
 
-/// Ô tiền: chỉ nhận chữ số, gợi ý hiển thị "x.xxx.xxx ₫" ngay dưới ô (BR-47: VNĐ, không âm).
+/// Money field in US dollars, up to two decimals; the formatted amount is shown below it (BR-47).
 class MoneyField extends StatefulWidget {
   const MoneyField({super.key, required this.controller, required this.label, this.enabled = true});
 
@@ -176,11 +176,11 @@ class DateField extends StatelessWidget {
   }
 }
 
-/// Ngày hôm nay (bỏ phần giờ) để so sánh với ngày của triển lãm.
+/// Today without the time, to compare with the exhibition dates.
 DateTime todayDate() {
   final n = DateTime.now();
   return DateTime(n.year, n.month, n.day);
 }
 
-/// Khoảng ngày triển lãm dạng "dd/MM/yyyy – dd/MM/yyyy".
+/// Exhibition dates, e.g. "01 Dec 2026 – 08 Dec 2026".
 String dateRange(DateTime start, DateTime end) => '${formatDate(start)} – ${formatDate(end)}';

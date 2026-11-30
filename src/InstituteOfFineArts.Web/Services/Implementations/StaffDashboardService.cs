@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace InstituteOfFineArts.Web.Services.Implementations;
 
 /// <summary>
-/// Staff dashboard (/staff; task BE2-13, F-M11-01, US-15 AC3 – the former Manager overview): counts and money totals over the whole database,
+/// Staff dashboard (/staff; task BE2-13, F-M11-01, US-15 AC1 – the former Manager overview): counts and money totals over the whole database,
 /// the work waiting ("Needs attention") and the activity of a chosen period compared with the previous one.
 /// </summary>
 public class StaffDashboardService : IStaffDashboardService

@@ -20,7 +20,7 @@ namespace InstituteOfFineArts.Web.Controllers.Api;
 /// Mobile app, staff side of exhibitions (same role as the web area: STAFF): /api/staff/exhibitions, /exhibition-entries,
 /// /eligible-submissions, /customers. Reads are AsNoTracking queries or service view models; every write goes through
 /// IExhibitionService / IExhibitionEntryService / ICustomerService.
-/// Not supported by this system (flags false, endpoints answer 409): cancelling an exhibition, adjusting a sale.
+/// Not supported by this system (flag false, endpoint answers 409): adjusting a recorded sale (an administrator voids it, BR-43).
 /// </summary>
 [Route("api/staff")]
 [Authorize(Roles = RoleNames.Staff)]
@@ -114,7 +114,7 @@ public class StaffExhibitionsApiController : ApiControllerBase
 
     // ----- Exhibitions -----
 
-    /// <summary>GET /api/staff/exhibitions?q=&amp;status=Upcoming|Ongoing|Finished (Cancelled → empty list).</summary>
+    /// <summary>GET /api/staff/exhibitions?q=&amp;status=Upcoming|Ongoing|Finished|Cancelled (another value → empty list).</summary>
     [HttpGet("exhibitions")]
     public async Task<IActionResult> Exhibitions([FromQuery] string? q, [FromQuery] string? status)
     {
@@ -176,7 +176,7 @@ public class StaffExhibitionsApiController : ApiControllerBase
 
     // ----- Entries -----
 
-    /// <summary>GET /api/staff/exhibition-entries?exhibitionId=&amp;status=&amp;paid=&amp;q= (status Withdrawn → empty list).</summary>
+    /// <summary>GET /api/staff/exhibition-entries?exhibitionId=&amp;status=&amp;paid=&amp;q= (an unknown status → empty list).</summary>
     [HttpGet("exhibition-entries")]
     public async Task<IActionResult> Entries([FromQuery] long? exhibitionId, [FromQuery] string? status, [FromQuery] bool? paid,
         [FromQuery] string? q)

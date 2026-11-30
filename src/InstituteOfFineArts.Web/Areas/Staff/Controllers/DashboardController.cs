@@ -6,7 +6,7 @@ namespace InstituteOfFineArts.Web.Areas.Staff.Controllers;
 
 /// <summary>
 /// Home page of the Staff area (/staff) – where the user lands after logging in. Staff run the institute, so this is
-/// the overview of the former Manager area (task BE2-13; F-M11-01, US-15 AC3, SCR-20): the work waiting ("Needs
+/// the overview of the former Manager area (task BE2-13; F-M11-01, US-15 AC1, SCR-20): the work waiting ("Needs
 /// attention"), key figures with a period filter and the charts.
 /// </summary>
 public class DashboardController : StaffBaseController

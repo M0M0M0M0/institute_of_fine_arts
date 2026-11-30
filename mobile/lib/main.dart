@@ -9,7 +9,7 @@ import 'app/splash_screen.dart';
 import 'app/theme.dart';
 import 'app/wide_canvas.dart';
 
-/// Điểm khởi chạy app. ProviderScope bọc toàn bộ để dùng Riverpod.
+/// Entry point of the app. ProviderScope wraps everything so Riverpod can be used.
 void main() {
   runApp(const ProviderScope(child: FineArtsApp()));
 }

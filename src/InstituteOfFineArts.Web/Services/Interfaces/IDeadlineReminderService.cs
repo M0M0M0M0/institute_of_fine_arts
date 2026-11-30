@@ -1,7 +1,7 @@
 namespace InstituteOfFineArts.Web.Services.Interfaces;
 
 /// <summary>
-/// Deadline reminders (optional feature M12, F-M12-01 "sắp hết hạn"): reminds active students who have not submitted
+/// Deadline reminders (optional feature M12, F-M12-01): reminds active students who have not submitted
 /// to an ONGOING competition that ends tomorrow. Called once a day by the background job; safe to run any number of
 /// times because a student is never reminded twice about the same competition.
 /// </summary>

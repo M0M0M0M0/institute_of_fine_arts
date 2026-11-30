@@ -19,12 +19,12 @@ public interface IStudentResultService
     /// <param name="pageSize">Rows per page</param>
     Task<PagedResult<MyResultItemVm>> SearchMyResultsAsync(long studentProfileId, MyResultSearchVm search, int pageSize = 10);
 
-    /// <summary>BEST entries of all GRADED competitions with the staff comments (F-M06-08, US-10 AC4).</summary>
+    /// <summary>BEST entries of all GRADED competitions with the jury's comments (F-M06-08, US-10 AC4).</summary>
     /// <param name="search">Filters</param>
     /// <param name="pageSize">Rows per page</param>
     Task<PagedResult<BestWorkItemVm>> SearchBestWorksAsync(BestWorkSearchVm search, int pageSize = 10);
 
-    /// <summary>Awards issued in GRADED competitions (F-M06-09, F-M08-04 pub, US-11 AC4).</summary>
+    /// <summary>Awards issued in GRADED competitions (F-M06-09, F-M08-04 pub, US-11 AC6).</summary>
     /// <param name="search">Filters</param>
     /// <param name="pageSize">Rows per page</param>
     Task<PagedResult<IssuedAwardItemVm>> SearchAwardsAsync(IssuedAwardSearchVm search, int pageSize = 10);

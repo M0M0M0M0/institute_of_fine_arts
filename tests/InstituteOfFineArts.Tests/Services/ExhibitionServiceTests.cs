@@ -23,10 +23,10 @@ public class ExhibitionServiceTests
     /// <summary>staff_profile.id of a STAFF creator in the test database.</summary>
     private long _staffId;
 
-    /// <summary>staff_profile.id of a MANAGER creator (managers also have a staff_profile).</summary>
-    private long _managerId;
+    /// <summary>staff_profile.id of a second staff member.</summary>
+    private long _otherStaffId;
 
-    /// <summary>Empty in-memory database with one staff member and one manager.</summary>
+    /// <summary>Empty in-memory database with two staff members.</summary>
     private AppDbContext CreateDb()
     {
         var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
@@ -35,15 +35,15 @@ public class ExhibitionServiceTests
             StaffCode = "NV0003", JoinedDate = new DateOnly(2024, 1, 1),
             Account = new Account { Username = "staff01", FullName = "Le Minh Hoang", Email = "s@ifa.local", Role = Role.STAFF, PasswordHash = "x" },
         };
-        var manager = new StaffProfile
+        var other = new StaffProfile
         {
             StaffCode = "NV0002", JoinedDate = new DateOnly(2024, 1, 1),
-            Account = new Account { Username = "manager01", FullName = "Tran Bich Ngoc", Email = "m@ifa.local", Role = Role.STAFF, PasswordHash = "x" },
+            Account = new Account { Username = "staff02", FullName = "Tran Bich Ngoc", Email = "m@ifa.local", Role = Role.STAFF, PasswordHash = "x" },
         };
-        db.StaffProfiles.AddRange(staff, manager);
+        db.StaffProfiles.AddRange(staff, other);
         db.SaveChanges();
         _staffId = staff.Id;
-        _managerId = manager.Id;
+        _otherStaffId = other.Id;
         return db;
     }
 
@@ -98,15 +98,15 @@ public class ExhibitionServiceTests
         Assert.Equal(_staffId, e.CreatedBy);
     }
 
-    /// <summary>A MANAGER can create too: created_by is the manager's staff_profile id (A-14, US-12 AC1).</summary>
+    /// <summary>Any staff member can create: created_by is their staff_profile id (A-14, US-12 AC1).</summary>
     [Fact]
-    public async Task Create_ByManager_UsesManagerProfile()
+    public async Task Create_ByAnotherStaff_UsesTheirProfile()
     {
         using var db = CreateDb();
-        var id = await Service(db).CreateAsync(Form(startIn: 0), _managerId);
+        var id = await Service(db).CreateAsync(Form(startIn: 0), _otherStaffId);
 
         var e = await db.Exhibitions.SingleAsync(x => x.Id == id);
-        Assert.Equal(_managerId, e.CreatedBy);
+        Assert.Equal(_otherStaffId, e.CreatedBy);
         Assert.Equal(ExhibitionStatus.ONGOING, e.Status);
     }
 

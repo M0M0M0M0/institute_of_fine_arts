@@ -1,33 +1,62 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
 import 'package:fine_arts_mobile/features/exhibitions/exhibitions.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// Keeps the last request and answers with an error, so only what the app sends is checked.
+class _Recorder implements HttpClientAdapter {
+  RequestOptions? last;
+
+  @override
+  void close({bool force = false}) {}
+
+  @override
+  Future<ResponseBody> fetch(RequestOptions o, Stream<Uint8List>? body, Future<void>? cancel) async {
+    last = o;
+    return ResponseBody.fromString(jsonEncode({'title': 'stop', 'status': 409}), 409, headers: {
+      Headers.contentTypeHeader: ['application/json'],
+    });
+  }
+}
+
 void main() {
+  test('accepting and rejecting a proposal send the rowVersion the staff is looking at (BR-46, BR-52)', () async {
+    final recorder = _Recorder();
+    final repository = ExhibitionRepository(Dio(BaseOptions(baseUrl: 'http://localhost'))..httpClientAdapter = recorder);
+    await expectLater(repository.review(7, accept: true, rowVersion: 'v1'), throwsA(anything));
+    expect(recorder.last!.data, {'decision': 'Accepted', 'rowVersion': 'v1'});
+    await expectLater(repository.review(7, accept: false, rowVersion: 'v2', reason: 'Too large'), throwsA(anything));
+    expect(recorder.last!.data, {'decision': 'Rejected', 'reason': 'Too large', 'rowVersion': 'v2'});
+  });
+
   group('parseMoney', () {
     test('reads US dollars: separators and the \$ sign are ignored, cents kept', () {
       expect(parseMoney('2,000'), 2000);
       expect(parseMoney(' \$1,500.50'), 1500.5);
     });
 
-    test('rỗng hoặc 0 → null (giá phải > 0, BR-41)', () {
+    test('empty or 0 → null (the price must be > 0, BR-41)', () {
       expect(parseMoney(''), isNull);
       expect(parseMoney('0'), isNull);
       expect(parseMoney('abc'), isNull);
     });
   });
 
-  test('validatePrice báo lỗi khi giá không hợp lệ', () {
+  test('validatePrice reports an invalid price', () {
     expect(validatePrice('', label: 'an asking price'), 'Please enter an asking price greater than 0');
     expect(validatePrice('2000000'), isNull);
   });
 
-  test('apiDate dạng yyyy-MM-dd', () {
+  test('apiDate is yyyy-MM-dd', () {
     expect(apiDate(DateTime(2026, 7, 5)), '2026-07-05');
   });
 
-  test('needsConsent: chỉ khi bán thấp hơn giá đề xuất (BR-44)', () {
-    expect(needsConsent(1500000, 2000000), isTrue);
-    expect(needsConsent(2000000, 2000000), isFalse);
-    expect(needsConsent(2500000, 2000000), isFalse);
+  test('moneyText keeps the cents of an amount shown in a money field', () {
+    expect(moneyText(200), '200');
+    expect(moneyText(180.5), '180.50');
+    expect(parseMoney(moneyText(1250.75)), 1250.75);
   });
 
   test('entryStatusText: SOLD + paid = "Sold · paid"', () {
@@ -36,26 +65,26 @@ void main() {
     expect(entryStatusText(EntryStatus.pending, false), 'Pending review');
   });
 
-  test('enum đọc từ API không phân biệt hoa thường', () {
+  test('enums of the API are read in any case', () {
     expect(entryStatusFromJson('Accepted'), EntryStatus.accepted);
     expect(exhibitionStatusFromJson('Cancelled'), ExhibitionStatus.cancelled);
     expect(EntryStatus.unsold.apiValue, 'Unsold');
   });
 
   group('EntryFilter', () {
-    test('toQuery chỉ gửi điều kiện đang bật', () {
+    test('toQuery only sends the filters that are on', () {
       expect(const EntryFilter().toQuery(), isEmpty);
       final q = const EntryFilter(exhibitionId: 3, status: EntryStatus.sold, paid: false, q: ' Lan ').toQuery();
       expect(q, {'exhibitionId': 3, 'status': 'Sold', 'paid': false, 'q': 'Lan'});
     });
 
-    test('so sánh theo giá trị để làm khóa provider', () {
+    test('compared by value (provider key)', () {
       expect(const EntryFilter(status: EntryStatus.sold), const EntryFilter(status: EntryStatus.sold));
       expect(const EntryFilter(status: EntryStatus.sold), isNot(const EntryFilter(status: EntryStatus.pending)));
     });
   });
 
-  test('ExhibitionInput.toJson cắt khoảng trắng, gửi ngày DateOnly và RowVersion khi sửa', () {
+  test('ExhibitionInput.toJson trims, sends DateOnly and the RowVersion when editing', () {
     final json = ExhibitionInput(
       name: ' Triển lãm A ',
       venue: 'Phòng 1',
@@ -71,7 +100,7 @@ void main() {
     expect(json['rowVersion'], 'AAA=');
   });
 
-  test('StudentEntry.fromJson đọc giá, ngày bán và trạng thái trả tiền', () {
+  test('StudentEntry.fromJson reads the prices, the sale date and the payment', () {
     final e = StudentEntry.fromJson({
       'id': 5,
       'exhibitionId': 2,

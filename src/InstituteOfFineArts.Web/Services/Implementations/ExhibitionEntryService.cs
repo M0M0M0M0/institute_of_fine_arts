@@ -195,7 +195,7 @@ public class ExhibitionEntryService : IExhibitionEntryService
         // 1. Exhibition still upcoming (BR-42)
         var exhibition = await ExhibitionEntryRules.FindUpcomingExhibitionAsync(_db, form.ExhibitionId);
 
-        // 2. Painting: exists, BEST/BETTER of a GRADED competition, no active or sold entry (BR-40, BR-43)
+        // 2. Painting: exists, BEST/BETTER of a GRADED competition, not sold, not accepted elsewhere at the same time (BR-40, BR-43)
         if (form.SubmissionId is not { } submissionId)
         {
             throw new BusinessException("Please choose a painting", nameof(EntryCreateFormVm.SubmissionId));

@@ -12,9 +12,9 @@ import '../submissions/submissions.dart';
 String gradingBase(BuildContext context) =>
     GoRouterState.of(context).matchedLocation.startsWith('/teacher') ? '/teacher' : '/staff';
 
-// ---------------- Model (khớp DTO của API chấm bài) ----------------
+// ---------------- Models (same as the API DTOs of grading) ----------------
 
-/// Cuộc thi trong màn "Chấm bài" kèm tiến độ chấm.
+/// A competition of the grading screen with its progress.
 class GradingCompetition {
   const GradingCompetition({
     required this.id,
@@ -46,7 +46,7 @@ class GradingCompetition {
       );
 }
 
-/// Một dòng trong danh sách bài cần chấm; [rating] null = chưa chấm.
+/// One entry to grade; [rating] null = not graded.
 class GradingItem {
   const GradingItem({
     required this.id,
@@ -85,7 +85,7 @@ class GradingItem {
       );
 }
 
-/// Danh sách bài của một cuộc thi; [total]/[evaluated] là tiến độ cả cuộc thi, không phụ thuộc bộ lọc.
+/// Entries of a competition; [total] / [evaluated] are the progress of the whole competition, not of the filter.
 class GradingList {
   const GradingList({
     required this.competitionId,
@@ -273,7 +273,7 @@ class StaffEvaluation {
       );
 }
 
-/// Chi tiết bài để chấm.
+/// An entry to grade.
 class GradingDetail {
   const GradingDetail({
     required this.id,
@@ -334,11 +334,11 @@ class GradingDetail {
   final bool canEvaluate;
   final bool canDeleteEvaluation;
 
-  /// Lý do không được chấm/sửa (vd "Chưa hết hạn nộp"); null khi được phép.
+  /// Why it cannot be graded / changed (e.g. the deadline has not passed); null when it can.
   final String? lockReason;
   final StaffEvaluation? evaluation;
 
-  /// Bài chưa chấm kế tiếp để chuyển sang sau khi lưu (UC-05 bước 5); null nếu đã chấm hết.
+  /// Next entry to grade after saving (UC-05); null when all are graded.
   final int? nextUnevaluatedId;
   final int total;
   final int evaluated;
@@ -402,7 +402,7 @@ class EvaluationInput {
       };
 }
 
-// ---------------- Hàm thuần ----------------
+// ---------------- Pure functions ----------------
 
 /// Parses a score typed by the judge: 0–100 with at most 2 decimals (comma or dot); null when invalid or empty.
 double? parseScore(String text) {
@@ -466,10 +466,10 @@ String textTypeName(TextType type) => switch (type) {
       TextType.other => 'Other',
     };
 
-/// Tiến độ dạng "x/y" (UC-05 bước 5).
+/// Progress "x/y" (UC-05).
 String progressLabel(int evaluated, int total) => '$evaluated/$total';
 
-/// Bộ lọc danh sách bài cần chấm. [graded]: null = tất cả, false = chưa chấm, true = đã chấm.
+/// Filters of the entries to grade. [graded]: null = all, false = not graded, true = graded.
 class GradingFilter {
   const GradingFilter({this.graded, this.rating, this.q = ''});
 
@@ -519,7 +519,7 @@ class GradingRepository {
         return GradingDetail.fromJson(res.data!);
       });
 
-  /// PUT /api/staff/submissions/{id}/evaluation → chi tiết mới (tạo hoặc sửa).
+  /// PUT /api/staff/submissions/{id}/evaluation: the new details (created or changed).
   Future<GradingDetail> save(int id, EvaluationInput input) => guardApi(() async {
         final res = await _dio.put<Map<String, dynamic>>('/api/staff/submissions/$id/evaluation', data: input.toJson());
         return GradingDetail.fromJson(res.data!);
@@ -535,29 +535,29 @@ class GradingRepository {
 
 final gradingRepositoryProvider = Provider<GradingRepository>((ref) => GradingRepository(ref.watch(dioProvider)));
 
-/// Cuộc thi + tiến độ chấm.
+/// Competitions and grading progress.
 final gradingCompetitionsProvider = FutureProvider<List<GradingCompetition>>(
   (ref) => ref.watch(gradingRepositoryProvider).competitions(),
 );
 
-/// Danh sách bài theo cuộc thi và bộ lọc (record có so sánh theo giá trị nên làm khóa family được).
+/// Entries by competition and filter (a record compares by value, so it can be the family key).
 final gradingListProvider = FutureProvider.family<GradingList, ({int competitionId, GradingFilter filter})>(
   (ref, key) => ref.watch(gradingRepositoryProvider).list(key.competitionId, key.filter),
 );
 
-/// Chi tiết một bài để chấm.
+/// One entry to grade.
 final gradingDetailProvider = FutureProvider.family<GradingDetail, int>(
   (ref, id) => ref.watch(gradingRepositoryProvider).detail(id),
 );
 
-/// Làm mới dữ liệu chấm bài sau khi lưu/xóa đánh giá.
+/// Refreshes the grading data after a grade is saved / deleted.
 void refreshGradingData(WidgetRef ref, {int? submissionId}) {
   ref.invalidate(gradingCompetitionsProvider);
   ref.invalidate(gradingListProvider);
   if (submissionId != null) ref.invalidate(gradingDetailProvider(submissionId));
 }
 
-/// Xóa dữ liệu chấm bài đang giữ khi đổi tài khoản.
+/// Drops the grading data when another account signs in.
 void resetGradingData(Ref ref) {
   ref.invalidate(gradingCompetitionsProvider);
   ref.invalidate(gradingListProvider);

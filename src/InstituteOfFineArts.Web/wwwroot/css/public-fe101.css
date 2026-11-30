@@ -37,7 +37,7 @@ body {
   min-height: 100vh;
 }
 
-/* Đảm bảo nội dung chính giãn nở để đẩy Footer xuống đáy trang */
+/* The main content grows, so the footer stays at the bottom */
 main[role="main"] {
   flex: 1 0 auto;
 }
@@ -59,7 +59,7 @@ a {
   }
 
 /* ==========================================================================
-   3. FORMS & INPUT FOCUS (Ghi đè viền xanh mặc định)
+   3. FORMS & INPUT FOCUS (replaces the default blue outline)
    ========================================================================== */
 .btn:focus,
 .btn:active:focus,
@@ -95,16 +95,16 @@ a {
   letter-spacing: 0.3px;
 }
 
-/* Tùy chỉnh kích thước Logo Navbar */
+/* Logo of the navbar */
 .navbar-logo {
-  height: 80px; /* Bạn có thể tăng giảm từ 32px - 45px tùy tỷ lệ ảnh */
-  width: 120px; /* Tự co giãn theo chiều dài để không bị méo tỉ lệ */
+  height: 80px; /* height of the logo */
+  width: 120px; /* width of the logo, proportions kept */
   object-fit: contain;
   transition: opacity 0.2s ease;
 }
 
 }
-/* Giao diện phẳng cho Dropdown */
+/* Flat dropdown */
 .dropdown-menu {
   border: 1px solid var(--art-border);
   border-radius: 0;
@@ -122,7 +122,7 @@ a {
   }
 
 /* ==========================================================================
-   5. BUTTONS (Phong cách tối giản)
+   5. BUTTONS (minimal)
    ========================================================================== */
 .btn {
   border-radius: 0;
@@ -155,7 +155,7 @@ a {
   }
 
 /* ==========================================================================
-   6. ARTWORK CARD (Dành cho danh sách tranh giống UGallery)
+   6. ARTWORK CARD (list of artworks)
    ========================================================================== */
 .artwork-card {
   border: none;
@@ -230,9 +230,9 @@ footer {
       color: var(--art-primary);
       text-decoration: underline;
     }
-/* Kích thước logo ở Footer */
+/* Logo of the footer */
 .footer-logo {
-  height: 100px; /* Điều chỉnh chiều cao cho phù hợp với thiết kế của bạn */
+  height: 100px; /* height of the logo */
   width: auto;
   object-fit: contain;
 }
@@ -259,7 +259,7 @@ footer {
   object-position: center;
 }
 
-/* Khung chữ đứng im ở giữa */
+/* Fixed text in the middle */
 .static-overlay {
   position: absolute;
   top: 50%;
@@ -281,7 +281,7 @@ footer {
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
 }
 
-/* Lớp Fade hòa vào màu trắng của trang */
+/* Fade into the white of the page */
 .hero-fade-bottom {
   position: absolute;
   bottom: 0;
@@ -293,7 +293,7 @@ footer {
   pointer-events: none;
 }
 
-/* Nút điều hướng tối giản */
+/* Minimal navigation buttons */
 .minimal-control {
   width: 6%;
   opacity: 0;
@@ -327,7 +327,7 @@ footer {
   transform: scale(1.1);
 }
 /* ==========================================================================
-   PROMO TICKER (Tự chạy chữ như thời sự)
+   PROMO TICKER (scrolling text)
    ========================================================================== */
 .promo-ticker-bar {
   overflow: hidden;
@@ -343,10 +343,10 @@ footer {
 .ticker-track {
   display: flex;
   width: max-content;
-  animation: tickerSlide 30s linear infinite; /* Điều chỉnh tốc độ tại đây */
+  animation: tickerSlide 30s linear infinite; /* speed */
 }
 
-/* Tự động tạm dừng chạy khi người dùng rê chuột vào để kịp đọc */
+/* Paused under the pointer, so it can be read */
 .promo-ticker-bar:hover .ticker-track {
   animation-play-state: paused;
   cursor: default;
@@ -366,7 +366,7 @@ footer {
   padding: 0 0.5rem;
 }
 
-/* Keyframes di chuyển từ 0 sang -50% (vừa hết khối 1 thì khối 2 lập tức nối tiếp) */
+/* From 0 to -50%: the copy follows the first block without a gap */
 @keyframes tickerSlide {
   0% {
     transform: translateX(0);
@@ -377,40 +377,40 @@ footer {
   }
 }
 
-/* Container bao trọn cột ảnh */
+/* Container of the picture column */
 .auth-image-col {
   position: relative;
   overflow: hidden;
-  height: 100vh; /* Giữ ảnh luôn kín chiều dọc màn hình */
+  height: 100vh; /* full height of the screen */
 }
 
-/* Ảnh tượng David: Ghim góc nhìn sang bên trái */
+/* David: kept on the left */
 .auth-bg-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: left center; /* Giữ tượng David luôn ở bên trái, nhường chỗ bên phải cho hiệu ứng mờ */
+  object-position: left center; /* the statue stays on the left, the fade on the right */
   display: block;
 }
 
-/* Hiệu ứng Fade loang rộng */
+/* Wide fade */
 .auth-fade-right {
   position: absolute;
   top: 0;
   right: 0;
-  width: 60%; /* Kéo dải mờ chiếm 60% bề ngang cột ảnh */
+  width: 60%; /* 60% of the picture column */
   height: 100%;
-  z-index: 2; /* Đảm bảo lớp phủ luôn nổi lên trên ảnh */
+  z-index: 2; /* above the picture */
   pointer-events: none;
-  background: linear-gradient( to right, rgba(255, 255, 255, 0) 0%, /* Bắt đầu trong suốt từ phía sau tượng */
-  rgba(255, 255, 255, 0.2) 25%, /* Mờ nhẹ */
-  rgba(255, 255, 255, 0.65) 60%, /* Trắng dần */
-  rgba(255, 255, 255, 0.95) 85%, /* Gần như trắng đục */
-  #ffffff 100% /* Trắng hoàn toàn khi chạm mép form */
+  background: linear-gradient( to right, rgba(255, 255, 255, 0) 0%, /* transparent behind the statue */
+  rgba(255, 255, 255, 0.2) 25%, /* light */
+  rgba(255, 255, 255, 0.65) 60%, /* whiter */
+  rgba(255, 255, 255, 0.95) 85%, /* almost white */
+  #ffffff 100% /* white at the edge of the form */
   );
 }
 
-/* Giới hạn độ rộng form cho gọn gàng */
+/* Width of the form */
 .auth-form-container {
   max-width: 420px;
   margin: 0 auto;
@@ -470,7 +470,7 @@ footer {
     transition: color 0.2s ease-in-out;
   }
 
-/* Nút tắt modal (X) */
+/* Close button of the modal (X) */
 #registerModal .btn-close {
   font-size: 0.85rem;
   opacity: 0.6;
@@ -501,27 +501,27 @@ footer {
   }
 
 /* ==========================================================================
-   MEGA MENU: KHẮC PHỤC LỖI HỤT CHUỘT & TỐI ƯU HIỆU ỨNG HOVER
+   MEGA MENU: HOVER WITHOUT GAPS
    ========================================================================== */
 @media (min-width: 992px) {
   .navbar {
     position: relative;
   }
 
-  /* 1. Trạng thái ẩn: Thêm độ trễ 0.15s khi đóng để không bị mất đột ngột */
+  /* 1. Hidden: a 0.15s delay when closing, so it does not vanish at once */
   .dropdown-mega-menu {
     display: block;
     opacity: 0;
     visibility: hidden;
     transform: translateY(10px);
-    /* 0.15s ở cuối là độ trễ (delay) giữ menu mở thêm 1 chút khi chuột lỡ trượt ra ngoài */
+    /* the last 0.15s keeps the menu open a little when the pointer slips out */
     transition: opacity 0.25s ease 0.15s, transform 0.25s ease 0.15s, visibility 0.25s 0.15s;
     position: absolute;
     top: 100%;
     left: 0;
     right: 0;
     width: 100vw;
-    margin-top: 0 !important; /* Xóa khoảng hở mặc định của Bootstrap */
+    margin-top: 0 !important; /* no Bootstrap gap */
     border-radius: 0;
     background-color: #ffffff;
     border-top: 1px solid var(--art-border, #e8e8e8) !important;
@@ -529,11 +529,11 @@ footer {
     pointer-events: none;
   }
 
-    /* 2. CẦU NỐI TÀNG HÌNH: Phủ kín khoảng đệm giữa Navbar và Menu */
+    /* 2. Invisible bridge between the navbar and the menu */
     .dropdown-mega-menu::before {
       content: "";
       position: absolute;
-      top: -30px; /* Vươn ngược lên trên 30px để hứng con trỏ chuột */
+      top: -30px; /* reaches 30px up to catch the pointer */
       left: 0;
       width: 100%;
       height: 30px;
@@ -541,14 +541,14 @@ footer {
       pointer-events: auto;
     }
 
-    /* 3. Trạng thái hiển thị khi Hover: Mở ngay lập tức không trễ (delay 0s) */
+    /* 3. Shown on hover: at once (delay 0s) */
     .navbar .nav-item.dropdown-mega:hover > .dropdown-mega-menu,
     .dropdown-mega-menu:hover {
       opacity: 1;
       visibility: visible;
       transform: translateY(0);
       pointer-events: auto;
-      transition-delay: 0s; /* Khi rê chuột vào thì mở ra ngay lập tức */
+      transition-delay: 0s; /* opens at once */
     }
 }
 
@@ -556,13 +556,13 @@ footer {
    GALLERY LISTING PAGE
    ========================================================================== */
 .bg-cream {
-  background-color: #faf9f6; /* Màu kem nhạt như hình */
+  background-color: #faf9f6; /* light cream */
   border-bottom: 1px solid #f0eee9;
 }
 
-/* Tùy chỉnh Accordion cho bộ lọc bên trái (Đổi icon mũi tên thành dấu cộng) */
+/* Accordion of the left filter (plus sign instead of the arrow) */
 .art-filters .accordion-button::after {
-  display: none; /* Ẩn mũi tên mặc định */
+  display: none; /* no default arrow */
 }
 
 .art-filters .accordion-button {
@@ -575,7 +575,7 @@ footer {
     font-weight: bold;
   }
 
-/* Thẻ tác phẩm (Giữ tỷ lệ ảnh vuông hoặc theo ảnh gốc) */
+/* Artwork card */
 .artwork-card {
   transition: opacity 0.3s ease;
 }
@@ -586,16 +586,16 @@ footer {
 
   .artwork-card img {
     width: 100%;
-    height: 380px; /* Cố định chiều cao hoặc dùng object-fit */
+    height: 380px; /* fixed height */
     object-fit: cover;
     background-color: #f8f9fa;
   }
 
-/* Nút Back to top căn giữa chuẩn */
+/* Back to top button */
 .back-to-top-btn {
   width: 48px;
   height: 48px;
-  padding: 0 !important; /* Ghi đè padding của .btn để icon không bị đẩy lệch */
+  padding: 0 !important; /* replaces the padding of .btn, so the icon stays centred */
   display: none;
   align-items: center;
   justify-content: center;
@@ -609,19 +609,19 @@ footer {
     opacity: 1;
     transform: translateY(-2px);
   }
-/* Khung tìm kiếm liền mạch */
+/* Search box */
 .art-search-box {
   border: 1px solid #d4d4d4;
   background-color: #ffffff;
   transition: border-color 0.2s ease;
 }
 
-  /* Khi click vào ô tìm kiếm, cả khung ngoài đổi sang viền đen đồng bộ */
+  /* Focused: the whole box gets a black border */
   .art-search-box:focus-within {
     border-color: var(--art-primary, #111111);
   }
 
-  /* Chống nút search bị đổi màu nền khi hover */
+  /* The search button keeps its background on hover */
   .art-search-box .btn:hover {
     background-color: transparent;
     opacity: 0.7;
@@ -641,10 +641,10 @@ footer {
   }
 
 .competition-row:hover .competition-img-wrapper img {
-  transform: scale(1.05); /* Phóng to nhẹ ảnh khi hover vào cả hàng */
+  transform: scale(1.05); /* slightly larger when the row is hovered */
 }
 
-/* Khoảng cách giữa các hàng trên mobile */
+/* Space between the rows on a phone */
 @media (max-width: 991px) {
   .competition-row {
     border-bottom: 1px solid var(--art-border);

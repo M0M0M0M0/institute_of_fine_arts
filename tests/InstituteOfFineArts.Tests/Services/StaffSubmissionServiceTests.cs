@@ -232,7 +232,7 @@ public class StaffSubmissionServiceTests
         Assert.Equal(new[] { "Painting c1" }, Titles(notEvaluated.Items));
     }
 
-    /// <summary>TC-M07-05: rating filter shows only entries with that rating.</summary>
+    /// <summary>TC-M07-11: rating filter shows only entries with that rating.</summary>
     [Fact]
     public async Task Search_ByRating()
     {
@@ -361,7 +361,7 @@ public class StaffSubmissionServiceTests
         Assert.Equal(("Young Artists Exhibition (Hanoi)", EntryStatus.SOLD, 260m), (entry.ExhibitionName, entry.Status, entry.SoldPrice!.Value));
     }
 
-    /// <summary>TC-M07-04: an entry submitted after 23:59:59 of the end date is flagged late.</summary>
+    /// <summary>TC-M07-05: an entry submitted after 23:59:59 of the end date is flagged late.</summary>
     [Fact]
     public async Task Details_LateEntry_Flagged()
     {

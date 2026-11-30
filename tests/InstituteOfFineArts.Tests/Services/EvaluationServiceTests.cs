@@ -258,7 +258,7 @@ public class EvaluationServiceTests
         Assert.Empty(dq.Scores);
     }
 
-    /// <summary>BR-14 / TC-M07-04: a late entry can only be disqualified.</summary>
+    /// <summary>BR-14 / TC-M07-05: a late entry can only be disqualified.</summary>
     [Fact]
     public async Task Save_LateEntryScored_Refused()
     {

@@ -558,7 +558,7 @@ public class CompetitionReportServiceTests
         Assert.Equal(new[] { "HV0001", "HV0002", "HV0003", "HV0004", "HV0005" }, (await service.GetStudentOptionsAsync()).Select(s => s.Code));
     }
 
-    /// <summary>F-M10-08 / role matrix §2.3: RPT-01..06 for STAFF and MANAGER, RPT-07 for ADMIN and MANAGER.</summary>
+    /// <summary>F-M10-08 / role matrix §2.3: every report for STAFF, RPT-07 for ADMIN too, none for TEACHER and STUDENT.</summary>
     [Fact]
     public void Catalog_RolesFollowTheMatrix()
     {

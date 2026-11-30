@@ -23,8 +23,8 @@ public class CompetitionResultsController : StaffBaseController
     }
 
     /// <summary>
-    /// CLOSED → GRADED when every entry is evaluated (BR-08); otherwise the reason, e.g.
-    /// "2 submissions have not been graded yet." (US-10 AC1). POST only, with anti-forgery token.
+    /// CLOSED → GRADED when the whole jury has graded every entry (BR-08); otherwise the reason, e.g.
+    /// "2 submissions have not been graded by the whole jury yet." (US-10 AC1). POST only, with anti-forgery token.
     /// </summary>
     /// <param name="id">Competition id</param>
     /// <param name="form">Optional result remarks</param>

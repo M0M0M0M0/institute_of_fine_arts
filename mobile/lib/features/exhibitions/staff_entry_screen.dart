@@ -10,7 +10,7 @@ import 'exhibition_widgets.dart';
 import 'exhibitions.dart';
 import 'staff_exhibition_screens.dart' show askReason;
 
-/// Chi tiết một tranh gửi triển lãm cho Staff: duyệt, ghi nhận bán, điều chỉnh, trả tiền (UC-07, bảng 4.8).
+/// A painting sent to an exhibition, for staff: review, record the sale, record the payout (UC-07).
 class StaffEntryDetailScreen extends ConsumerWidget {
   const StaffEntryDetailScreen({super.key, required this.id});
 
@@ -46,7 +46,7 @@ class _BodyState extends ConsumerState<_Body> {
 
   void _toast(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
-  // 409 = dữ liệu đã đổi hoặc thao tác trùng (BR-52): báo rõ và tải lại bản mới nhất
+  // 409 = the data changed meanwhile or a double action (BR-52): say so and reload the latest version
   void _handleError(Object e) {
     final err = ApiException.from(e);
     _toast(err.message);
@@ -54,7 +54,7 @@ class _BodyState extends ConsumerState<_Body> {
     setState(() => _busy = false);
   }
 
-  // Chạy một thao tác ghi: khóa nút, báo kết quả, làm mới dữ liệu (form dựng lại theo RowVersion mới)
+  // Runs one write: buttons locked, result shown, data refreshed (the form is rebuilt with the new RowVersion)
   Future<void> _run(Future<void> Function() action, String done) async {
     final container = ProviderScope.containerOf(context);
     setState(() => _busy = true);
@@ -70,32 +70,22 @@ class _BodyState extends ConsumerState<_Body> {
   }
 
   Future<void> _accept() => _run(
-      () => ref.read(exhibitionRepositoryProvider).review(_e.id, accept: true), 'Proposal accepted.');
+      () => ref.read(exhibitionRepositoryProvider).review(_e.id, accept: true, rowVersion: _e.rowVersion), 'Proposal accepted.');
 
   Future<void> _reject() async {
     final reason = await askReason(context, title: 'Reject proposal', label: 'Reason for rejecting *');
     if (reason == null || !mounted) return;
-    await _run(() => ref.read(exhibitionRepositoryProvider).review(_e.id, accept: false, reason: reason), 'Proposal rejected.');
+    await _run(() => ref.read(exhibitionRepositoryProvider).review(_e.id, accept: false, rowVersion: _e.rowVersion, reason: reason), 'Proposal rejected.');
   }
 
   Future<void> _sell() async {
     final body = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (context) => _SaleDialog(entry: _e, adjust: false),
+      builder: (context) => _SaleDialog(entry: _e),
     );
     if (body == null || !mounted) return;
     body['rowVersion'] = _e.rowVersion;
     await _run(() => ref.read(exhibitionRepositoryProvider).sell(_e.id, body), 'Sale recorded.');
-  }
-
-  Future<void> _adjust() async {
-    final body = await showDialog<Map<String, dynamic>>(
-      context: context,
-      builder: (context) => _e.adjustLimitedToPayment ? _PaymentNoteDialog(entry: _e) : _SaleDialog(entry: _e, adjust: true),
-    );
-    if (body == null || !mounted) return;
-    body['rowVersion'] = _e.rowVersion;
-    await _run(() => ref.read(exhibitionRepositoryProvider).adjustSale(_e.id, body), 'Sale adjusted.');
   }
 
   Future<void> _pay() async {
@@ -112,7 +102,6 @@ class _BodyState extends ConsumerState<_Body> {
   Widget build(BuildContext context) {
     final e = _e;
     final textTheme = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
     const sectionPad = EdgeInsets.fromLTRB(0, AppSpacing.lg, 0, AppSpacing.xs);
     return ListView(
       padding: readingPadding(context, top: AppSpacing.gutter, bottom: AppSpacing.gutter),
@@ -172,25 +161,13 @@ class _BodyState extends ConsumerState<_Body> {
           InfoRow('Sold price', formatMoney(e.soldPrice ?? 0)),
           if (e.soldDate != null) InfoRow('Sold on', formatDate(e.soldDate!)),
           InfoRow('Buyer', e.customerName ?? '—'),
-          if (e.consentDate != null)
-            InfoRow('Student consent',
-                '${formatDate(e.consentDate!)} – ${e.consentMethod ?? ''}${e.consentNote != null ? '\n${e.consentNote}' : ''}'),
           const SectionHeader('Payout to the student', padding: sectionPad),
           InfoRow('Amount due', formatMoney(e.soldPrice ?? 0)),
           if (e.paidToStudent) ...[
             InfoRow('Paid', formatMoney(e.paidAmount ?? 0)),
             if (e.paidDate != null) InfoRow('Paid on', formatDate(e.paidDate!)),
-            InfoRow('Method', e.paymentMethod ?? ''),
-            if (e.paymentReference != null) InfoRow('Reference', e.paymentReference!),
-          ] else ...[
-            if (e.payDueDate != null) InfoRow('Due date', formatDate(e.payDueDate!)),
-            if (e.overdueDays > 0)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text('Overdue by ${e.overdueDays} ${e.overdueDays == 1 ? 'day' : 'days'}', style: TextStyle(color: scheme.error, fontWeight: FontWeight.w600)),
-              ),
-            if (e.overdueDays == 0) const InfoRow('Status', 'Not paid yet'),
-          ],
+          ] else
+            const InfoRow('Status', 'Not paid yet'),
         ],
         const SizedBox(height: 16),
         Wrap(spacing: 12, runSpacing: 8, children: [
@@ -206,50 +183,38 @@ class _BodyState extends ConsumerState<_Body> {
             ),
           if (e.canPay)
             FilledButton.icon(onPressed: _busy ? null : _pay, icon: const Icon(Icons.payments), label: const Text('Record payout')),
-          if (e.canAdjustSale)
-            FilledButton.tonalIcon(
-              onPressed: _busy ? null : _adjust,
-              icon: const Icon(Icons.edit_note),
-              label: Text(e.adjustLimitedToPayment ? 'Edit payment details' : 'Adjust sale'),
-            ),
         ]),
       ],
     );
   }
 }
 
-// ===================== Hộp thoại ghi nhận bán / điều chỉnh bán =====================
+// ===================== Sale dialog =====================
 
-const _consentMethods = ['Message', 'Email', 'Signed', 'Other'];
-const _newCustomer = -1; // giá trị đặc biệt trong danh sách khách: tạo khách mới
+const _newCustomer = -1; // special value of the buyer list: create a new customer
 
-/// Ghi nhận bán (adjust = false) hoặc điều chỉnh giao dịch bán chưa trả tiền (adjust = true) (BR-44, BR-49).
+/// Records a sale (BR-44): price, date within the exhibition, buyer. The price may differ from the asking price.
 class _SaleDialog extends ConsumerStatefulWidget {
-  const _SaleDialog({required this.entry, required this.adjust});
+  const _SaleDialog({required this.entry});
 
   final EntryDetail entry;
-  final bool adjust;
 
   @override
   ConsumerState<_SaleDialog> createState() => _SaleDialogState();
 }
 
 class _SaleDialogState extends ConsumerState<_SaleDialog> {
-  late final _price = TextEditingController(text: (e.soldPrice ?? e.askingPrice).round().toString());
+  late final _price = TextEditingController(text: moneyText(e.soldPrice ?? e.askingPrice));
   final _custName = TextEditingController();
   final _custPhone = TextEditingController();
   final _custEmail = TextEditingController();
-  final _consentNote = TextEditingController();
-  final _reason = TextEditingController(); // lý do bán muộn hoặc lý do điều chỉnh
   late DateTime _soldDate = _initialDate();
-  late DateTime? _consentDate = e.consentDate;
-  late String? _consentMethod = e.consentMethod;
   late int? _customerId = e.customerId;
   String? _error;
 
   EntryDetail get e => widget.entry;
 
-  // Ngày bán nằm trong khoảng triển lãm và không ở tương lai (BR-44)
+  // The sale date is within the exhibition and not in the future (BR-44)
   DateTime get _lastDate {
     final today = todayDate();
     return e.exhibitionEndDate.isBefore(today) ? e.exhibitionEndDate : today;
@@ -263,15 +228,10 @@ class _SaleDialogState extends ConsumerState<_SaleDialog> {
 
   @override
   void dispose() {
-    for (final c in [_price, _custName, _custPhone, _custEmail, _consentNote, _reason]) {
+    for (final c in [_price, _custName, _custPhone, _custEmail]) {
       c.dispose();
     }
     super.dispose();
-  }
-
-  bool get _below {
-    final p = parseMoney(_price.text);
-    return p != null && needsConsent(p, e.askingPrice);
   }
 
   void _submit() {
@@ -280,12 +240,6 @@ class _SaleDialogState extends ConsumerState<_SaleDialog> {
     if (_customerId == null) return setState(() => _error = 'Please choose the buyer');
     if (_customerId == _newCustomer && _custName.text.trim().isEmpty) {
       return setState(() => _error = 'Please enter the new customer name');
-    }
-    if (_below && (_consentDate == null || _consentMethod == null)) {
-      return setState(() => _error = 'Below the asking price: student consent (date and method) is required');
-    }
-    if ((widget.adjust || e.isLateSale) && _reason.text.trim().isEmpty) {
-      return setState(() => _error = widget.adjust ? 'Please enter the reason for the adjustment' : 'Late sale: please enter the reason');
     }
     final body = <String, dynamic>{
       'soldPrice': price,
@@ -298,12 +252,6 @@ class _SaleDialogState extends ConsumerState<_SaleDialog> {
         }
       else
         'customerId': _customerId,
-      if (_below) ...{
-        'consentDate': apiDate(_consentDate!),
-        'consentMethod': _consentMethod,
-        'consentNote': _consentNote.text.trim(),
-      },
-      if (widget.adjust) 'reason': _reason.text.trim() else if (e.isLateSale) 'lateReason': _reason.text.trim(),
     };
     Navigator.pop(context, body);
   }
@@ -312,7 +260,7 @@ class _SaleDialogState extends ConsumerState<_SaleDialog> {
   Widget build(BuildContext context) {
     final customers = ref.watch(_customersProvider);
     return ArtDialog(
-      title: Text(widget.adjust ? 'Adjust sale' : (e.isLateSale ? 'Record late sale' : 'Record sale')),
+      title: Text(e.isLateSale ? 'Record late sale' : 'Record sale'),
       content: SizedBox(
         width: 420,
         child: SingleChildScrollView(
@@ -339,7 +287,7 @@ class _SaleDialogState extends ConsumerState<_SaleDialog> {
                     decoration: const InputDecoration(labelText: 'Buyer *'),
                     items: [
                       for (final c in value) DropdownMenuItem(value: c.id, child: Text(c.fullName, overflow: TextOverflow.ellipsis)),
-                      if (!widget.adjust) const DropdownMenuItem(value: _newCustomer, child: Text('+ New customer')),
+                      const DropdownMenuItem(value: _newCustomer, child: Text('+ New customer')),
                     ],
                     onChanged: (v) => setState(() => _customerId = v),
                   ),
@@ -354,37 +302,6 @@ class _SaleDialogState extends ConsumerState<_SaleDialog> {
                 const SizedBox(height: 8),
                 TextField(controller: _custEmail, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'Email')),
               ],
-              if (_below) ...[
-                const Divider(height: 24),
-                Text('Below the asking price: the student must consent (BR-44)',
-                    style: TextStyle(color: Theme.of(context).colorScheme.error)),
-                const SizedBox(height: 8),
-                DateField(
-                  label: 'Student consent date *',
-                  value: _consentDate,
-                  firstDate: DateTime(todayDate().year - 1),
-                  lastDate: todayDate(),
-                  onChanged: (d) => setState(() => _consentDate = d),
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  initialValue: _consentMethod,
-                  decoration: const InputDecoration(labelText: 'Consent method *'),
-                  items: [for (final m in _consentMethods) DropdownMenuItem(value: m, child: Text(m))],
-                  onChanged: (v) => setState(() => _consentMethod = v),
-                ),
-                const SizedBox(height: 8),
-                TextField(controller: _consentNote, maxLength: 1000, decoration: const InputDecoration(labelText: 'Evidence note')),
-              ],
-              if (widget.adjust || e.isLateSale) ...[
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _reason,
-                  maxLength: 1000,
-                  maxLines: 2,
-                  decoration: InputDecoration(labelText: widget.adjust ? 'Reason for the adjustment *' : 'Reason for the late sale *'),
-                ),
-              ],
               if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ],
           ),
@@ -398,80 +315,14 @@ class _SaleDialogState extends ConsumerState<_SaleDialog> {
   }
 }
 
-/// Danh sách khách mua đang dùng cho hộp thoại bán.
+/// Buyers offered in the sale dialog.
 final _customersProvider = FutureProvider.autoDispose<List<Customer>>(
   (ref) => ref.watch(exhibitionRepositoryProvider).customers(''),
 );
 
-/// Giao dịch đã trả tiền: chỉ sửa hình thức/chứng từ trả tiền, bắt buộc lý do (BR-49).
-class _PaymentNoteDialog extends StatefulWidget {
-  const _PaymentNoteDialog({required this.entry});
+// ===================== Payout dialog =====================
 
-  final EntryDetail entry;
-
-  @override
-  State<_PaymentNoteDialog> createState() => _PaymentNoteDialogState();
-}
-
-class _PaymentNoteDialogState extends State<_PaymentNoteDialog> {
-  late final _method = TextEditingController(text: widget.entry.paymentMethod ?? '');
-  late final _reference = TextEditingController(text: widget.entry.paymentReference ?? '');
-  final _reason = TextEditingController();
-  String? _error;
-
-  @override
-  void dispose() {
-    _method.dispose();
-    _reference.dispose();
-    _reason.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    if (_method.text.trim().isEmpty) return setState(() => _error = 'The payment method is required');
-    if (_reason.text.trim().isEmpty) return setState(() => _error = 'Please enter the reason for the adjustment');
-    Navigator.pop(context, {
-      'paymentMethod': _method.text.trim(),
-      'paymentReference': _reference.text.trim(),
-      'reason': _reason.text.trim(),
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ArtDialog(
-      title: const Text('Edit payment details'),
-      content: SizedBox(
-        width: 420,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('Already paid: price, buyer and dates cannot change. Handle any amount difference outside the system and note it.'),
-              const SizedBox(height: 8),
-              TextField(controller: _method, decoration: const InputDecoration(labelText: 'Payment method *')),
-              const SizedBox(height: 8),
-              TextField(controller: _reference, decoration: const InputDecoration(labelText: 'Reference / note')),
-              const SizedBox(height: 8),
-              TextField(controller: _reason, maxLength: 1000, maxLines: 2, decoration: const InputDecoration(labelText: 'Reason for the adjustment *')),
-              if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-            ],
-          ),
-        ),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('CANCEL')),
-        FilledButton(onPressed: _submit, child: const Text('SAVE')),
-      ],
-    );
-  }
-}
-
-// ===================== Hộp thoại ghi nhận trả tiền =====================
-
-const _payMethods = ['Bank transfer', 'Cash', 'Other'];
-
-/// Ghi nhận trả đủ một lần cho học viên: số tiền = giá bán (BR-45).
+/// Records the full payment to the student, once: amount = sold price (BR-45).
 class _PayDialog extends StatefulWidget {
   const _PayDialog({required this.entry});
 
@@ -482,13 +333,11 @@ class _PayDialog extends StatefulWidget {
 }
 
 class _PayDialogState extends State<_PayDialog> {
-  late final _amount = TextEditingController(text: (widget.entry.soldPrice ?? 0).round().toString());
-  final _reference = TextEditingController();
+  late final _amount = TextEditingController(text: moneyText(widget.entry.soldPrice ?? 0));
   late DateTime _date = _clampedToday();
-  String? _method;
   String? _error;
 
-  // Ngày trả mặc định hôm nay nhưng không trước ngày bán
+  // Default today, but never before the sale date
   DateTime _clampedToday() {
     final today = todayDate();
     final sold = widget.entry.soldDate;
@@ -498,7 +347,6 @@ class _PayDialogState extends State<_PayDialog> {
   @override
   void dispose() {
     _amount.dispose();
-    _reference.dispose();
     super.dispose();
   }
 
@@ -506,12 +354,9 @@ class _PayDialogState extends State<_PayDialog> {
     final amount = parseMoney(_amount.text);
     if (amount == null) return setState(() => _error = 'Please enter the amount paid');
     if (amount != widget.entry.soldPrice) return setState(() => _error = 'The amount paid must equal the sold price');
-    if (_method == null) return setState(() => _error = 'Please choose the payment method');
     Navigator.pop(context, {
       'paidAmount': amount,
       'paidDate': apiDate(_date),
-      'paymentMethod': _method,
-      'paymentReference': _reference.text.trim(),
     });
   }
 
@@ -537,15 +382,7 @@ class _PayDialogState extends State<_PayDialog> {
                 lastDate: todayDate().isBefore(sold) ? sold : todayDate(),
                 onChanged: (d) => setState(() => _date = d),
               ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                initialValue: _method,
-                decoration: const InputDecoration(labelText: 'Payment method *'),
-                items: [for (final m in _payMethods) DropdownMenuItem(value: m, child: Text(m))],
-                onChanged: (v) => setState(() => _method = v),
-              ),
               const SizedBox(height: 8),
-              TextField(controller: _reference, maxLength: 100, decoration: const InputDecoration(labelText: 'Reference / note')),
               if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ],
           ),

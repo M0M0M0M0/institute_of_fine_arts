@@ -1,4 +1,3 @@
-import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -14,7 +13,7 @@ import '../competitions/competitions.dart';
 import '../student/dashboard.dart';
 import 'submissions.dart';
 
-/// Form nộp bài mới (có [competitionId]) hoặc sửa bài (có [submissionId]) – UC-03, UC-04.
+/// Form of a new entry (with [competitionId]) or of an edit (with [submissionId]) – UC-03, UC-04.
 class SubmissionFormScreen extends ConsumerWidget {
   const SubmissionFormScreen({super.key, this.competitionId, this.submissionId})
     : assert(competitionId != null || submissionId != null);
@@ -28,7 +27,7 @@ class SubmissionFormScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(leading: const AppBackButton(), leadingWidth: 48, titleSpacing: 0, title: Text(editing ? 'Edit entry' : 'Submit entry')),
       body: editing
-          // Sửa: tải chi tiết bài trước để điền sẵn form
+          // Edit: load the entry first to fill the form
           ? AsyncValueView(
               value: ref.watch(submissionDetailProvider(submissionId!)),
               onRetry: () =>
@@ -46,7 +45,7 @@ class _SubmissionForm extends ConsumerStatefulWidget {
 
   final int competitionId;
 
-  /// Có giá trị khi đang sửa bài.
+  /// Set when editing an entry.
   final SubmissionDetail? initial;
 
   @override
@@ -67,7 +66,7 @@ class _SubmissionFormState extends ConsumerState<_SubmissionForm> {
   final Set<int> _remove = {}; // current picture ids (edit)
   int? _coverImageId; // current picture chosen as the cover (edit)
   String? _imageError;
-  String? _imageWarning; // cảnh báo ảnh nhỏ, không chặn nộp
+  String? _imageWarning; // small picture warning, does not block
   bool _submitting = false;
 
   bool get _editing => widget.initial != null;
@@ -76,7 +75,7 @@ class _SubmissionFormState extends ConsumerState<_SubmissionForm> {
   void initState() {
     super.initState();
     final i = widget.initial;
-    // Điền sẵn khi sửa; nộp mới thì để trống, đồng ý công khai mặc định false
+    // Filled in when editing; empty for a new entry
     _title = TextEditingController(text: i?.title ?? '');
     // Rich text (BR-50): HTML like the web's editor; older entries have plain text, read as paragraphs
     _description = RichTextController(stored: i?.description);
@@ -147,7 +146,7 @@ class _SubmissionFormState extends ConsumerState<_SubmissionForm> {
   void _toast(String text) =>
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
-  // Gửi form: nộp mới = POST, sửa = PUT
+  // Sends the form: new = POST, edit = PUT
   Future<void> _submit() async {
     final formOk = _formKey.currentState!.validate();
     // A new entry needs a picture; show that error together with the field errors
@@ -176,7 +175,7 @@ class _SubmissionFormState extends ConsumerState<_SubmissionForm> {
           ? await repo.update(widget.initial!.id, input)
           : await repo.create(widget.competitionId, input);
       if (!mounted) return;
-      // Làm mới danh sách, chi tiết, số bài ở trang chủ
+      // Refresh the lists, the details and the number of entries on the home page
       refreshSubmissionData(
         ref,
         submissionId: saved.id,
@@ -185,10 +184,10 @@ class _SubmissionFormState extends ConsumerState<_SubmissionForm> {
       ref.invalidate(studentDashboardProvider);
       _toast(_editing ? 'Changes saved.' : 'Entry submitted.');
       if (_editing) {
-        // Quay lại màn chi tiết (đã được làm mới)
+        // Back to the details (refreshed)
         context.pop();
       } else {
-        // Về tab "Bài của tôi" rồi mở chi tiết bài vừa nộp
+        // Open the "My entries" tab, then the entry just submitted
         context.go('/student/entries');
         context.push('/student/submissions/${saved.id}');
       }
@@ -196,7 +195,7 @@ class _SubmissionFormState extends ConsumerState<_SubmissionForm> {
       if (!mounted) return;
       final err = ApiException.from(e);
       setState(() => _submitting = false);
-      // 409: đã có bài trong cuộc thi này (BR-15) → chuyển sang sửa bài đó
+      // 409: there is already an entry in this competition (BR-15): edit that one
       final existing = err.submissionId;
       if (err.statusCode == 409 && existing != null && !_editing) {
         _toast(err.message);

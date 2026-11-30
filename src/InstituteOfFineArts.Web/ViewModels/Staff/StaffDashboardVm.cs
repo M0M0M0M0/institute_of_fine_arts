@@ -17,7 +17,7 @@ public enum DashboardPeriod
 }
 
 /// <summary>
-/// Numbers shown on the staff dashboard (/staff, task BE2-13; F-M11-01, US-15 AC3, SCR-50):
+/// Numbers shown on the staff dashboard (/staff, task BE2-13; F-M11-01, US-15 AC1, SCR-20):
 /// students, staff, competitions by status, submissions, awards issued, paintings sold and total sales.
 /// Every dictionary contains all values of its enum (0 when there is no row), so the view never has to check for missing keys.
 /// <para>
