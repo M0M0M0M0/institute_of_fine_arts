@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/api_client.dart';
 
@@ -67,6 +68,11 @@ String? appRouteFor(String? link) {
   if (link == null || link.isEmpty) return null;
   final path = Uri.tryParse(link)?.path ?? link;
   if (path == '/student/results' || path == '/student/awards') return '/student/entries';
+  if (path == '/student/exhibition-entries') return '/student/exhibitions';
+  if (path == '/teacher/submissions') {
+    final id = int.tryParse(Uri.parse(link).queryParameters['competitionId'] ?? '');
+    return id == null ? '/teacher' : '/teacher/competitions/$id/submissions';
+  }
   final competition = RegExp(r'^/student/competitions/(\d+)$').firstMatch(path);
   if (competition != null) return '/competitions/${competition.group(1)}';
   const sameInApp = [
@@ -78,6 +84,19 @@ String? appRouteFor(String? link) {
     r'^/(student|staff|teacher)$',
   ];
   return sameInApp.any((p) => RegExp(p).hasMatch(path)) ? path : null;
+}
+
+/// Routes of [appRouteFor] that are a tab of the bottom bar.
+const _tabs = {'/student', '/student/entries', '/student/exhibitions', '/staff', '/teacher'};
+
+/// Opens a screen of [appRouteFor]: a tab is switched to, any other screen is pushed on top. A tab must never be
+/// pushed: its shell is already in the stack, and a second one with the same key crashes the navigator.
+void openAppRoute(GoRouter router, String route) {
+  if (_tabs.contains(route)) {
+    router.go(route);
+  } else {
+    router.push(route);
+  }
 }
 
 /// Notifications API (Controllers/Api/NotificationsApiController.cs) and the phone's push registration.

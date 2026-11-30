@@ -3,28 +3,40 @@ import 'package:fine_arts_mobile/app/tokens.dart';
 import 'package:fine_arts_mobile/features/auth/auth.dart';
 import 'package:fine_arts_mobile/features/notifications/notifications.dart';
 import 'package:fine_arts_mobile/features/notifications/notifications_screen.dart';
+import 'package:fine_arts_mobile/app/router.dart';
+import 'package:fine_arts_mobile/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeAuth extends AuthController {
+  _FakeAuth([this.role = Role.student]);
+
+  final Role role;
+
   @override
   Future<AppUser?> build() async =>
-      const AppUser(accountId: 1, username: 'student01', fullName: 'Nguyen Van An', role: Role.student);
+      AppUser(accountId: 1, username: 'user01', fullName: 'Nguyen Van An', role: role);
 }
 
 /// Notifications API stand-in: remembers what was marked as read.
 class _FakeRepo implements NotificationRepository {
+  _FakeRepo([this.link = '/student/results']);
+
+  /// Link of the first notification.
+  final String? link;
   final read = <int>[];
   bool allRead = false;
 
-  final items = [
+  late final items = [
     AppNotification(
       id: 1,
       title: 'Results are published',
       message: 'The results of Spring Landscapes are published.',
-      link: '/student/results',
+      link: link,
       isRead: false,
       createdAt: DateTime(2026, 11, 20, 9, 30),
     ),
@@ -92,7 +104,51 @@ Future<_FakeRepo> _pump(WidgetTester tester) async {
   return repo;
 }
 
+/// The real app (its router and tab shells) with one unread notification that has [link].
+Future<GoRouter> _pumpApp(WidgetTester tester, String? link, {Role role = Role.student}) async {
+  SharedPreferences.setMockInitialValues({});
+  FlutterSecureStorage.setMockInitialValues({});
+  tester.view.physicalSize = const Size(412, 915);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(ProviderScope(
+    overrides: [
+      authControllerProvider.overrideWith(() => _FakeAuth(role)),
+      notificationRepositoryProvider.overrideWithValue(_FakeRepo(link)),
+    ],
+    child: const FineArtsApp(),
+  ));
+  await tester.pumpAndSettle();
+  return ProviderScope.containerOf(tester.element(find.byType(FineArtsApp))).read(routerProvider);
+}
+
+String _location(GoRouter router) => router.routerDelegate.currentConfiguration.last.matchedLocation;
+
 void main() {
+  // The results notification opens a tab of the shell that is already under the list: pushing it made a second shell
+  // with the same key, and the whole app turned into the red error screen
+  for (final (role, link, expected) in [
+    (Role.student, '/student/results', '/student/entries'),
+    (Role.student, '/student/awards', '/student/entries'),
+    (Role.student, '/student/exhibition-entries', '/student/exhibitions'),
+    (Role.student, '/student', '/student'),
+    (Role.student, '/student/exhibition-entries/12', '/student/exhibition-entries/12'),
+    (Role.teacher, '/teacher/submissions?competitionId=3', '/teacher/competitions/3/submissions'),
+  ]) {
+    testWidgets('real app: tapping a notification with $link opens $expected', (tester) async {
+      final router = await _pumpApp(tester, link, role: role);
+      await tester.tap(find.byType(NotificationBell).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Results are published'));
+      // Not pumpAndSettle: a screen still loading keeps its placeholder animation running
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(tester.takeException(), isNull);
+      expect(_location(router), expected);
+    });
+  }
+
   test('website links open the matching app screen, unknown ones none', () {
     expect(appRouteFor('/student/results'), '/student/entries');
     expect(appRouteFor('/student/awards'), '/student/entries');
@@ -130,9 +186,19 @@ void main() {
     expect(find.text('MY ENTRIES'), findsOneWidget);
 
     // Back on the list nothing is unread any more
-    tester.state<NavigatorState>(find.byType(Navigator).last).pop();
+    GoRouter.of(tester.element(find.text('MY ENTRIES'))).push('/notifications');
     await tester.pumpAndSettle();
     expect(find.text('Mark all read'), findsNothing);
+  });
+
+  testWidgets('a push opens a tab or a screen of the real app, whatever is open', (tester) async {
+    final router = await _pumpApp(tester, null);
+    for (final route in ['/student/entries', '/notifications', '/student/exhibitions', '/student/exhibition-entries/12', '/student']) {
+      openAppRoute(router, route);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: route);
+      expect(_location(router), route);
+    }
   });
 
   testWidgets('mark all read clears the badge', (tester) async {

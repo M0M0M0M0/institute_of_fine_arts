@@ -40,7 +40,7 @@ class _FineArtsAppState extends ConsumerState<FineArtsApp> {
   }
 
   /// A tapped push opens its screen, or the notification list when the app has no such screen.
-  void _openPush(String? link) => ref.read(routerProvider).push(appRouteFor(link) ?? '/notifications');
+  void _openPush(String? link) => openAppRoute(ref.read(routerProvider), appRouteFor(link) ?? '/notifications');
 
   @override
   Widget build(BuildContext context) {

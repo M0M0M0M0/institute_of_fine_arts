@@ -48,7 +48,7 @@ class NotificationsScreen extends ConsumerWidget {
       }
       return;
     }
-    if (route != null && context.mounted) context.push(route);
+    if (route != null && context.mounted) openAppRoute(GoRouter.of(context), route);
   }
 
   @override
