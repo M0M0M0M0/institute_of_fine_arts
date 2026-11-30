@@ -195,5 +195,5 @@ public class CompetitionResultService : ICompetitionResultService
     /// <summary>The awards of a competition as slots for <see cref="GradingMath.Awards"/>.</summary>
     private async Task<List<GradingMath.AwardSlot>> AwardSlotsAsync(long competitionId)
         => await _db.CompetitionAwards.AsNoTracking().Where(a => a.CompetitionId == competitionId)
-            .Select(a => new GradingMath.AwardSlot(a.Id, a.Rank, a.Quantity, a.MinScore)).ToListAsync();
+            .Select(a => new GradingMath.AwardSlot(a.Id, a.Rank, a.Quantity)).ToListAsync();
 }

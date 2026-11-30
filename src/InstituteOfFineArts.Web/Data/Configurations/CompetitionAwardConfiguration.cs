@@ -20,7 +20,6 @@ public class CompetitionAwardConfiguration : IEntityTypeConfiguration<Competitio
             t.HasCheckConstraint("CK_competition_award_rank", "[rank_no] >= 1");
             t.HasCheckConstraint("CK_competition_award_prize", "[prize_value] >= 0");
             t.HasCheckConstraint("CK_competition_award_quantity", "[quantity] > 0");
-            t.HasCheckConstraint("CK_competition_award_min_score", "[min_score] IS NULL OR ([min_score] >= 0 AND [min_score] <= 100)");
         });
 
         // Column types; Rank is stored in column rank_no
@@ -28,7 +27,6 @@ public class CompetitionAwardConfiguration : IEntityTypeConfiguration<Competitio
         b.Property(x => x.Rank).HasColumnName("rank_no");
         b.Property(x => x.PrizeValue).HasPrecision(18, 2);
         b.Property(x => x.PrizeDescription).HasMaxLength(500);
-        b.Property(x => x.MinScore).HasPrecision(5, 2);
 
         // No two awards with the same name in one competition
         b.HasIndex(x => new { x.CompetitionId, x.AwardName }).IsUnique().HasDatabaseName("UX_competition_award_name");

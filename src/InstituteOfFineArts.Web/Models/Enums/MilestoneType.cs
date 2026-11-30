@@ -1,9 +1,9 @@
 namespace InstituteOfFineArts.Web.Models.Enums;
 
 /// <summary>
-/// What a milestone of a competition's timeline does (BR-29). Every type except <see cref="OTHER"/> is used at most once
-/// per competition and changes what is allowed on its day. The submission period is not a milestone row: it is the
-/// competition's start date (submissions open) and end date (submissions close).
+/// What a milestone of a competition's timeline does (BR-29). Every type except <see cref="OTHER"/> is a fixed date of the
+/// competition (once each, required on the form) that the system acts on. The submission period is not a milestone row:
+/// it is the competition's start date (submissions open) and end date (submissions close).
 /// </summary>
 public enum MilestoneType
 {

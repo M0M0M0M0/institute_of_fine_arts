@@ -2,7 +2,9 @@ using InstituteOfFineArts.Web.Models.Enums;
 using InstituteOfFineArts.Web.ViewModels.Admin.AuditLog;
 using InstituteOfFineArts.Web.Infrastructure.Audit;
 using InstituteOfFineArts.Web.Exceptions;
+using InstituteOfFineArts.Web.Helpers;
 using InstituteOfFineArts.Web.Infrastructure.Security;
+using InstituteOfFineArts.Web.Services.Implementations;
 using InstituteOfFineArts.Web.Services.Interfaces;
 using InstituteOfFineArts.Web.ViewModels.Staff.Competitions;
 using Microsoft.AspNetCore.Mvc;
@@ -62,7 +64,8 @@ public class CompetitionsController : StaffBaseController
     [RequestSizeLimit(11 * 1024 * 1024)]
     public async Task<IActionResult> Create(CompetitionFormVm form)
     {
-        if (!ModelState.IsValid)
+        CheckPostedChair();
+        if (!ModelState.IsValid || ShareBlankWeights(form))
         {
             await _competitions.FillJuryOptionsAsync(form);
             return View(form);
@@ -165,9 +168,10 @@ public class CompetitionsController : StaffBaseController
     [RequestSizeLimit(11 * 1024 * 1024)]
     public async Task<IActionResult> Edit(long id, CompetitionFormVm form)
     {
+        CheckPostedChair();
         try
         {
-            if (ModelState.IsValid)
+            if (ModelState.IsValid && !ShareBlankWeights(form))
             {
                 // The changed fields go into the competition's history (AuditActionFilter)
                 HttpContext.Items[AuditItems.Changes] = await _competitions.UpdateAsync(id, form);
@@ -208,6 +212,30 @@ public class CompetitionsController : StaffBaseController
             return RedirectToAction(nameof(Details), new { id });
         }
         return View(form);
+    }
+
+    /// <summary>
+    /// Criteria without a percentage do not block the form (BR-26): their shares are filled in and the form is shown again to
+    /// be confirmed. With JavaScript this is asked before the form is sent, so the weights are already there.
+    /// </summary>
+    private bool ShareBlankWeights(CompetitionFormVm form)
+    {
+        if (!CriterionWeights.ShareBlank(form.Criteria))
+        {
+            return false;
+        }
+        ViewBag.WeightsNotice = CriterionWeights.SharedNotice;
+        return true;
+    }
+
+    /// <summary>A chair id that is not a number is refused like any chair who is not on the jury, with the same message.</summary>
+    private void CheckPostedChair()
+    {
+        if (ModelState.TryGetValue(nameof(CompetitionFormVm.ChairId), out var entry) && entry.Errors.Count > 0)
+        {
+            entry.Errors.Clear();
+            ModelState.AddModelError(nameof(CompetitionFormVm.ChairId), CompetitionService.ChairNotOnJuryMessage);
+        }
     }
 
     /// <summary>Deletes a competition without entries (BR-11). POST only, with anti-forgery token.</summary>

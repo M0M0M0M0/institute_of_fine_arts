@@ -193,7 +193,7 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 | TC-M02-02 | Đếm số bài nộp đúng | Seed: "Colors of Autumn" ONGOING có 6 bài | So số hiển thị với `SELECT COUNT(*) FROM Submission WHERE competition_id = …` | | Hai con số bằng nhau | C |
 | TC-M02-03 | Cập nhật số bài sau khi nộp mới | Ghi lại số bài hiện tại | 1. `student07` nộp 1 bài vào cuộc thi ONGOING 2. Đăng xuất, tải lại trang chủ | `ok_small.jpg` | Số bài tăng thêm 1 | T |
 | TC-M02-04 | Danh sách đạt giải cuộc thi trước | Cuộc thi GRADED "Hometown Landscapes" đã trao giải | Xem khối "Awarded" | | Hiện đúng tên học viên, tên giải, tên cuộc thi theo bảng `AwardIssued` | T |
-| TC-M02-05 | Tìm kiếm & xem chi tiết cuộc thi khi chưa đăng nhập | Chưa đăng nhập | 1. Mở `/competitions`, tìm "autumn", lọc trạng thái ONGOING 2. Bấm vào 1 cuộc thi UPCOMING | | Danh sách chỉ hiện cuộc thi đã công bố (tóm tắt), kết quả lọc đúng; trang chi tiết hiện mô tả, thể lệ, ngày bắt đầu/kết thúc, giải thưởng; nút "Submit" yêu cầu đăng nhập | T |
+| TC-M02-05 | Tìm kiếm & xem chi tiết cuộc thi khi chưa đăng nhập | Chưa đăng nhập | 1. Mở `/competitions`, tìm "autumn", lọc trạng thái ONGOING 2. Bấm vào cuộc thi đó 3. Bấm vào 1 cuộc thi UPCOMING | | Danh sách chỉ hiện cuộc thi đã công bố (tóm tắt), kết quả lọc đúng; trang chi tiết cuộc thi đang mở hiện mô tả, thể lệ, ngày bắt đầu/kết thúc, giải thưởng; nút "Submit" yêu cầu đăng nhập; cuộc thi UPCOMING chỉ hiện tên, ngày, timeline và ngày có chi tiết (BR-29) | T |
 | TC-M02-06 | Giao diện điện thoại | Chưa đăng nhập | F12 → Toggle device → iPhone 12 | | Menu thu gọn (hamburger), không tràn ngang, ảnh co giãn | Th |
 
 ### M03 – Admin quản lý nhân viên (6 TC)
@@ -217,11 +217,11 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 | TC-M04-04 | Xóa học viên đã có bài nộp | `student01` có Submission | Xóa → xác nhận | | Chặn xóa hoặc vô hiệu hóa (soft delete); không để lại bài nộp "mồ côi" gây lỗi 500 ở trang staff | C |
 | TC-M04-05 | STAFF chỉ được XEM học viên | Đăng nhập `staff01` | Mở danh sách học viên; thử mở URL `/admin/students/new` | | Xem được thông tin cá nhân & nhập học; không có nút Thêm/Sửa/Xóa; URL admin → 403 | C |
 
-### M05 – Cuộc thi & giải thưởng (15 TC)
+### M05 – Cuộc thi & giải thưởng (17 TC)
 
 | ID | Tiêu đề | Tiền điều kiện | Các bước | Dữ liệu | Kết quả mong đợi | Ưu tiên |
 |---|---|---|---|---|---|---|
-| TC-M05-01 | Tạo cuộc thi hợp lệ kèm giải, ban giám khảo, tiêu chí | Đăng nhập `staff01` | 1. Cuộc thi → New 2. Nhập tên, mô tả, thể lệ, ngày bắt đầu D+3, kết thúc D+20 3. Thêm 3 giải (Nhất/Nhì/Ba) 4. Tích `teacher01`, `teacher02`, chọn trưởng ban 5. Chọn 3 tiêu chí 50% / 30% / 20% 6. Lưu | "Lunar New Year 2027" | Lưu thành công; UPCOMING; 3 giải, 2 giám khảo, 3 tiêu chí hiện ở trang chi tiết; lịch sử cuộc thi có dòng "Created the competition" | C |
+| TC-M05-01 | Tạo cuộc thi hợp lệ kèm giải, ban giám khảo, tiêu chí | Đăng nhập `staff01` | 1. Cuộc thi → New 2. Nhập tên, mô tả, thể lệ và sáu mốc timeline: công bố D, mở nộp D+3, đóng nộp D+20, bắt đầu chấm D+21, kết thúc chấm D+28, công bố kết quả D+30 3. Thêm 3 giải (Nhất/Nhì/Ba) 4. Tích `teacher01`, `teacher02`, chọn trưởng ban 5. Chọn 3 tiêu chí 50% / 30% / 20% 6. Lưu | "Lunar New Year 2027" | Lưu thành công; UPCOMING; 3 giải, 2 giám khảo, 3 tiêu chí, đủ sáu mốc hiện ở trang chi tiết (Staff); lịch sử cuộc thi có dòng "Created the competition" | C |
 | TC-M05-02 | Ngày kết thúc trước ngày bắt đầu | Đăng nhập `staff01` | Nhập start D+10, end D+5 → Lưu | | Báo "End date must be on or after the start date"; không lưu | C |
 | TC-M05-03 | Trạng thái tính đúng theo ngày | Seed đủ 3 loại | Xem danh sách cuộc thi | | UPCOMING / ONGOING / CLOSED / GRADED khớp bảng mục 4.2; cuộc thi có endDate = D vẫn là ONGOING | C |
 | TC-M05-04 | Sửa cuộc thi | Cuộc thi UPCOMING | Sửa thể lệ & thêm 1 giải → Lưu | | Chi tiết hiển thị nội dung mới | T |
@@ -229,11 +229,13 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 | TC-M05-06 | Xóa cuộc thi ĐÃ có bài nộp | "Colors of Autumn" có 6 bài | Xóa → xác nhận | | **Bị chặn**: "A competition with submissions cannot be deleted"; dữ liệu và file ảnh còn nguyên | C |
 | TC-M05-07 | Tìm kiếm cuộc thi theo tên/trạng thái | Seed chuẩn | Lọc trạng thái CLOSED; tìm "autumn" | | Kết quả đúng | T |
 | TC-M05-09 | Tổng trọng số khác 100% / trùng tiêu chí | `staff01`, form cuộc thi | Tiêu chí 40% + 40% + 10%; hoặc chọn 1 tiêu chí 2 lần → Lưu | | "The weights of the criteria must add up to exactly 100 %." / "This criterion is already on the list."; không lưu | C |
-| TC-M05-13 | Timeline – thứ tự và loại mốc | `staff01`, form tạo cuộc thi | 1. Thêm Grading ends = ngày đóng nộp bài → Lưu 2. Thêm Results announcement = ngày Grading ends → Lưu 3. Chọn lại một loại đã dùng 4. Nhập đúng thứ tự → Lưu | Mở D+5, đóng D+10, Grading starts D+11, Grading ends D+13, Results D+15 | 1–2. Báo lỗi tại dòng đó, không lưu 3. Loại đã dùng bị khóa trong danh sách 4. Lưu được; tên mốc tự điền; trang cuộc thi hiện đủ mốc theo thứ tự (BR-29) | C |
+| TC-M05-13 | Timeline – sáu mốc cố định | `staff01`, form tạo cuộc thi | 1. Để trống một mốc → Lưu 2. Bắt đầu chấm = ngày đóng nộp → Lưu 3. Kết thúc chấm trước bắt đầu chấm → Lưu 4. Công bố kết quả = ngày kết thúc chấm → Lưu 5. Nhập đúng thứ tự → Lưu | Công bố D, mở D+5, đóng D+10, chấm D+11 → D+13, kết quả D+15 | Sáu mốc luôn có sẵn, không xóa được. 1–4. Báo lỗi tại dòng đó, không lưu, giữ dữ liệu đã nhập 5. Lưu được; trang cuộc thi hiện đủ mốc theo thứ tự (BR-29) | C |
 | TC-M05-14 | Ngày công bố cuộc thi | Cuộc thi có Competition announced D+2, mở nộp D+5 | 1. Khách, học viên và giáo viên ngoài ban mở trang / API 2. Sửa ngày công bố thành D 3. Sửa lại thành D+3 | | 1. Không có trong danh sách, 404; Staff và giám khảo vẫn thấy 2. Hiện tên, ngày, timeline; mô tả, thể lệ, giải chưa hiện; học viên được báo "New competition" một lần 3. Bị từ chối "The competition is already public…" (BR-29) | C |
-| TC-M05-15 | Khoảng chấm bài và tự công bố | Cuộc thi CLOSED có ban giám khảo | 1. Grading starts = D+1: giám khảo lưu điểm 2. Grading ends hôm qua: giám khảo lưu điểm; Staff lùi ngày 3. Results announcement = D, còn bài chưa chấm, chờ job (10 phút) 4. Chấm xong, chờ job | | 1–2. Bị từ chối "Grading starts on…" / "Grading ended on…"; lùi ngày thì chấm được; giám khảo và Staff nhận thông báo 3. Không công bố, Staff nhận "Results could not be published" một lần 4. Tự công bố, giải được trao, trang ghi "(automatically)" (BR-08, BR-29) | C |
-| TC-M05-12 | Rich text Description / Rules | `staff01`, form sửa cuộc thi "Lunar New Year 2027" | Trong Description: thêm tiêu đề "Theme", 1 chữ đậm, danh sách 2 dòng, 1 link; trong Rules: danh sách đánh số và 1 bảng → Lưu. Mở trang Staff, trang công khai `/gallery/competitions/{id}`, danh sách `/gallery/competitions`, app mobile. Thử gửi thẳng `<script>alert(1)</script>` và `<img src=x onerror=alert(1)>` (sửa ô ẩn bằng DevTools) | | Định dạng hiện đúng trên mọi trang và app; danh sách cuộc thi chỉ hiện chữ thuần, không có thẻ; link mở tab mới; `<script>`, `<img>`, `onerror` bị loại, không có hộp thoại alert; đếm ký tự "n / 4000" dưới ô | T |
-| TC-M05-11 | Timeline cuộc thi | `staff01`, form sửa cuộc thi "Colors of Autumn" | Thêm mốc loại Other "Award ceremony" (ngày sau hạn nộp, nội dung "Main hall, 17:00"); thêm 1 mốc thiếu tiêu đề → Lưu; sửa lại → Lưu; mở trang công khai `/competitions/{id}` và app mobile | | Mốc thiếu tiêu đề bị báo lỗi tại dòng đó; sau khi lưu, timeline hiện theo thứ tự ngày cùng "Submissions open / close", mốc hiện tại có nhãn "Now"; lịch sử cuộc thi ghi "Milestone added: …" | T |
+| TC-M05-15 | Khoảng chấm bài và tự công bố | Cuộc thi CLOSED có ban giám khảo | 1. Grading starts = D+1: giám khảo lưu điểm 2. Đã qua ngày Grading ends (để qua ngày): giám khảo lưu điểm; Staff lùi ngày 3. Results announcement = D, còn bài chưa chấm, chờ job (10 phút) 4. Chấm xong, chờ job | | 1–2. Bị từ chối "Grading starts on…" / "Grading ended on…"; lùi ngày thì chấm được; giám khảo và Staff nhận thông báo 3. Không công bố, Staff nhận "Results could not be published" một lần 4. Tự công bố, giải được trao, trang ghi "(automatically)" (BR-08, BR-29) | C |
+| TC-M05-12 | Rich text Description / Rules | `staff01`, form sửa cuộc thi "Colors of Autumn" (đang mở, chi tiết đã công khai) | Trong Description: thêm tiêu đề "Theme", 1 chữ đậm, danh sách 2 dòng, 1 link; trong Rules: danh sách đánh số và 1 bảng → Lưu. Mở trang Staff, trang công khai `/gallery/competitions/{id}`, danh sách `/gallery/competitions`, app mobile. Thử gửi thẳng `<script>alert(1)</script>` và `<img src=x onerror=alert(1)>` (sửa ô ẩn bằng DevTools) | | Định dạng hiện đúng trên mọi trang và app; danh sách cuộc thi chỉ hiện chữ thuần, không có thẻ; link mở tab mới; `<script>`, `<img>`, `onerror` bị loại, không có hộp thoại alert; đếm ký tự "n / 4000" dưới ô | T |
+| TC-M05-11 | Timeline – mốc tự đặt | `staff01`, form sửa cuộc thi "Colors of Autumn" | 1. Bấm "+" sau "Submissions open", nhập "Workshop" 2. Bấm "Add milestone", nhập "Award ceremony" (ngày sau Results announcement, nội dung "Main hall, 17:00") 3. Thêm 1 mốc thiếu tên → Lưu; sửa lại → Lưu 4. Đổi ngày "Workshop" sang khoảng chấm bài; mở trang công khai `/competitions/{id}` và app mobile | | Mốc tự xếp vào đúng vị trí theo ngày; mốc thiếu tên bị báo lỗi tại dòng đó; sau khi lưu, timeline hiện theo thứ tự ngày cùng sáu mốc cố định, mốc hiện tại có nhãn "Now"; lịch sử cuộc thi ghi "Milestone added: …" (BR-29) | T |
+| TC-M05-16 | Trưởng ban giám khảo | `staff01`, form tạo và sửa cuộc thi | 1. Tích 1 người, không chọn Chair 2. Tích 2 người, chọn Chair trong hai người, lưu; đổi Chair sang người kia 3. Bỏ tích người đang là Chair (còn 1 người) 4. Xem ô Chair của người chưa tích 5. Tắt JavaScript: chọn Chair là người không tích → Lưu 6. Gửi `ChairId` không tồn tại 7. Tích 2 người, không chọn Chair → Lưu (tạo) 8. Sửa: ban 3 người, bỏ tích người đang là Chair, không chọn Chair mới → Lưu; mở cuộc thi cũ có ban 2 người chưa có Chair → Lưu | | 1. Người đó tự là Chair 2. Lưu đúng; đổi Chair có ghi lịch sử 3. Người còn lại tự là Chair 4. Bị khóa; bỏ tích thì bỏ chọn Chair 5–6. Bị từ chối "The chair must be on the jury." ngay dưới bảng Jury, giữ dữ liệu đã nhập, ban cũ không đổi 7–8. Bị từ chối "Please choose the chair of the jury.", giữ dữ liệu đã nhập; chọn Chair rồi lưu thì được (BR-25) | C |
+| TC-M05-17 | Tiêu chí để trống phần trăm | `staff01`, form cuộc thi | 1. Chọn 3 tiêu chí, để trống % → Lưu → "Go back" 2. Lưu lại → "Share and save" 3. Nhập 40% cho một tiêu chí, để trống hai tiêu chí → Lưu 4. Nhập 60% + 40%, thêm tiêu chí thứ ba để trống → Lưu 5. Tắt JavaScript, để trống % → Lưu | | 1. Hộp xác nhận nêu số sẽ chia; quay lại thì chưa lưu 2. Lưu 33.34 / 33.33 / 33.33 (tổng đúng 100) 3. Chia đều phần còn lại: 30 / 30 4. Bị từ chối, không còn phần để chia 5. Form trả về với số đã chia kèm thông báo, bấm lưu lần nữa thì lưu (BR-26) | T |
 | TC-M05-10 | Khóa tiêu chí; bỏ giám khảo đã chấm | Cuộc thi CLOSED, ban `teacher01` + `teacher02` đã chấm xong một bài | 1. Sửa trọng số → Lưu 2. Bỏ `teacher02` khỏi ban → Lưu 3. Thêm lại `teacher02` → Lưu | | 1. Bị từ chối, báo rõ lý do 2. Lưu được; kết quả bài tính lại chỉ từ `teacher01`, phần chấm của `teacher02` ẩn đi 3. Phần chấm cũ của `teacher02` được tính lại, không phải chấm lại (BR-25) | C |
 | TC-M05-08 | XSS trong mô tả cuộc thi | Đăng nhập `staff01` | (a) Mô tả = `<script>alert('XSS')</script>` gửi thẳng (không qua trình soạn thảo); (b) mô tả = `<p>Hi</p><script>alert(1)</script>` → Lưu → mở trang chi tiết (cả khi GUEST) | | Không có hộp thoại alert. (a) hiện nguyên chữ đã mã hóa; (b) thẻ `<script>` bị loại, còn "Hi" (BR-50) | C |
 
@@ -288,7 +290,7 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 | TC-M08-05 | Không trao tay | `staff01` | Mở `/staff/awards/new`; gọi API `POST /api/staff/awarding/competitions/{id}/awards` | | Trang 404; API bị từ chối "Awards are given automatically…" | T |
 | TC-M08-06 | Thu hồi giải khi vi phạm | Giải đã trao (GRADED) | 1. Mở "Edit issued award": sửa ghi chú → Lưu (làm cả với người nhận không phải bài BEST) 2. Thu hồi không nhập lý do 3. Thu hồi có lý do | | 1. Lưu được; giải và bài nhận giải chỉ xem, không chọn lại được (BR-32) 2. Bị từ chối 3. Giải bị xóa, suất để trống, nhật ký cuộc thi có dòng "Revoked … (lý do)" | C |
 | TC-M08-07 | STUDENT xem giải & bảng điểm | Đăng nhập `student05`, bài thuộc cuộc thi GRADED | Bài của tôi → chi tiết; Giải thưởng → chọn cuộc thi | | Thấy bảng điểm (tiêu chí × giám khảo, trung bình, tổng, xếp loại, nhận xét); danh sách người đạt giải; học viên khác mở URL bài này không thấy điểm | T |
-| TC-M08-08 | Điểm sàn của giải | Cuộc thi CLOSED đã chấm xong; giải Nhất có điểm sàn cao hơn điểm bài cao nhất, giải Nhì không có sàn | Xem "Ranking preview" → "Publish results" | Sàn 95, bài cao nhất 92.50 | Suất giải Nhất để trống; bài 92.50 nhận giải Nhì (BR-30) | T |
+| TC-M08-08 | Giải chỉ theo thứ hạng điểm | Cuộc thi CLOSED đã chấm xong; bài cao nhất có điểm thấp (xếp loại NORMAL) | Xem "Ranking preview" → "Publish results" | Bài cao nhất 42.00, bài thứ hai 38.00 | Bài 42.00 nhận giải Nhất, bài 38.00 nhận giải Nhì; xếp loại vẫn NORMAL (BR-30) | T |
 | TC-M08-09 | Loại bài sau công bố | Cuộc thi GRADED, bài đang có giải và có đề xuất triển lãm PENDING | 1. Staff (chi tiết bài) hoặc Admin (Published results) bấm "Disqualify", để trống lý do 2. Nhập lý do | "Copied work" | 1. Bị từ chối 2. Bài DISQUALIFIED, giải bị thu hồi (suất trống), bài rời gallery và trang công khai, đề xuất PENDING bị từ chối, học viên được báo, có nhật ký (BR-32) | C |
 | TC-M08-10 | Admin mở lại kết quả | Cuộc thi GRADED, có một bài BEST đang có đề xuất triển lãm PENDING và một tranh ACCEPTED | 1. `admin01` → Published results → "Reopen results" kèm lý do 2. `teacher01` sửa điểm 3. `staff01` công bố lại | | 1. Cuộc thi về CLOSED, giải bị gỡ, học viên không thấy kết quả, ban giám khảo được báo 2. Sửa được 3. Giải trao lại theo xếp hạng mới; bài đã bị loại sau công bố vẫn DISQUALIFIED; Staff không có nút mở lại (BR-32). Trong lúc mở lại, duyệt đề xuất bị từ chối; bài tụt xuống dưới BETTER thì các entry PENDING/ACCEPTED thành WITHDRAWN, học viên được báo (BR-40) | C |
 
@@ -339,8 +341,8 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 
 | Module | M01 | M02 | M03 | M04 | M05 | M06 | M07 | M08 | M09 | M10 | M11 | **Tổng** |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Số TC | 10 | 6 | 6 | 5 | 15 | 16 | 12 | 10 | 11 | 5 | 12 | **108** |
-| Người chạy chính | QA | QA | QA | QA | QA | QA | QA | QA | QA | QA | QA | QA: 108 (theo 3 vòng – xem Phan_cong_task.xlsx) |
+| Số TC | 10 | 6 | 6 | 5 | 17 | 16 | 12 | 10 | 11 | 5 | 12 | **110** |
+| Người chạy chính | QA | QA | QA | QA | QA | QA | QA | QA | QA | QA | QA | QA: 110 (theo 3 vòng – xem Phan_cong_task.xlsx) |
 
 > Sau khi QA chạy xong một vòng, **người làm chức năng** (BE/FE phụ trách module) chạy lại các TC ưu tiên Cao của module mình để kiểm tra chéo.
 
@@ -378,10 +380,12 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 | 3 | City at Night | D-25 | D-1 | CLOSED | First, Second | 5 | Trưởng ban đã chấm 3/5 bài, chưa bài nào có kết quả – để demo chấm bài |
 | 4 | Colors of Autumn | D-10 | D+10 | ONGOING | First, Second, Third | 6 | Dùng test sửa/xóa bài, xóa cuộc thi bị chặn |
 | 5 | Deadline Today | D-7 | **D** | ONGOING | First | 2 | Test biên nộp đúng ngày end date |
-| 6 | Lunar New Year 2027 | D+5 | D+30 | UPCOMING | First, Second, Third | 0 | |
-| 7 | Family Portrait | D+15 | D+45 | UPCOMING | First | 0 | Test xóa cuộc thi chưa có bài; có mốc Competition announced (D) nên chỉ hiện tên và ngày cho đến ngày mở nộp bài |
+| 6 | Lunar New Year 2027 | D+5 | D+30 | UPCOMING | First, Second, Third | 0 | Đã công bố nên chỉ hiện tên và ngày cho đến ngày mở nộp bài (BR-29) |
+| 7 | Family Portrait | D+15 | D+45 | UPCOMING | First | 0 | Test xóa cuộc thi chưa có bài; đã công bố nên chỉ hiện tên và ngày cho đến ngày mở nộp bài (BR-29) |
 
 **Tổng bài nộp: 27** (thêm 1 bài trễ hạn đã nằm trong cuộc thi #1). Xếp loại phân bố cho cuộc thi #1–#2 (14 bài): BEST 5, BETTER 4, GOOD 2, MODERATE 1, NORMAL 1, DISQUALIFIED 1 – giải trao tự động theo xếp hạng điểm, không cần BEST (BR-30). `student07` không nộp bài nào; `student01` chưa nộp "Colors of Autumn" (để chạy TC-M06-01).
+
+**Timeline:** mọi cuộc thi mẫu có đủ sáu mốc (BR-29): công bố trước ngày mở 14 ngày (muộn nhất là D), bắt đầu chấm ngày sau hạn nộp, kết thúc chấm 30 ngày sau hạn nộp (cuộc thi đã công bố: ngày trước khi công bố), công bố kết quả ngày sau đó, và mốc tự đặt "Award ceremony".
 
 ### 4.3. Triển lãm & bán tranh
 
@@ -445,16 +449,16 @@ Checklist nội dung tối thiểu:
 - [ ] `FileStorageService.SaveSubmissionImageAsync` – từ chối file rỗng / > 10 MB; `SubmissionService` – 1 đến 5 ảnh, ảnh đại diện
 - [ ] `EvaluationService` – chỉ giám khảo, điểm 0–100, đủ tiêu chí, loại bài cần lý do, kết quả khi đủ ban, bảng điểm đúng người xem
 - [ ] `GradingMath` / `CompetitionResultService` – trung bình, ngưỡng, xếp hạng đồng hạng, trao giải (vượt số suất khi đồng điểm), không làm tròn trước khi so
-- [ ] `CompetitionService` – ban giám khảo, tổng trọng số 100%, khóa tiêu chí khi đã chấm
+- [ ] `CompetitionService` – ban giám khảo, trưởng ban phải thuộc ban và bắt buộc khi từ 2 giám khảo, tổng trọng số 100%, khóa tiêu chí khi đã chấm; `CriterionWeights` – chia đều % để trống, tổng đúng 100
 - [ ] `FileStorageService.SaveSubmissionImageAsync` – tên lưu là Guid, đường dẫn chuẩn hóa nằm trong `uploads/`
 - [ ] `FileStorageService.Delete` – xóa file cũ khi thay ảnh
 - [ ] `CompetitionStatusResolver.Resolve` – trả đúng UPCOMING/ONGOING/CLOSED (3 test biên)
 - [ ] `CompetitionService.DeleteAsync` – ném lỗi khi đã có Submission
 - [ ] `CompetitionService.CreateAsync` / `UpdateAsync` – endDate < startDate bị từ chối
 - [ ] `EvaluationService.SaveAsync` – bài nộp trễ chỉ được loại (DISQUALIFIED)
-- [ ] `CompetitionResultService.PublishAsync` / `AwardIssuedService` – trao tự động theo xếp hạng, bài DISQUALIFIED không nhận giải, điểm sàn, trao tay bị từ chối, thu hồi chỉ sau công bố và bắt buộc lý do
+- [ ] `CompetitionResultService.PublishAsync` / `AwardIssuedService` – trao tự động theo xếp hạng, bài DISQUALIFIED không nhận giải, điểm thấp vẫn nhận giải theo thứ hạng, trao tay bị từ chối, thu hồi chỉ sau công bố và bắt buộc lý do
 - [ ] `ExhibitionEntryRules` – nhiều đề xuất cùng lúc, chặn trùng thời gian, duyệt / bán thì rút entry khác; `ExhibitionService.CancelAsync`; `VoidSaleAsync`
-- [ ] `CompetitionSchedule` / `ScheduleService` – thứ tự mốc, ẩn trước ngày công bố, khoảng chấm bài, nhắc, tự công bố, mở lại gỡ mốc
+- [ ] `CompetitionSchedule` / `ScheduleService` – sáu mốc cố định bắt buộc và thứ tự, gợi ý cho cuộc thi cũ, ẩn trước ngày công bố, khoảng chấm bài, nhắc, tự công bố, mở lại gỡ mốc
 - [ ] `NotificationService` – đúng người nhận, đúng kênh, lỗi e-mail / push không làm hỏng thao tác (BR-53)
 - [ ] `ExhibitionEntryService.MarkSoldAsync` – bắt buộc soldPrice > 0 và Customer
 - [ ] `ExhibitionEntryService.MarkPaidAsync` – chặn khi chưa bán
@@ -483,7 +487,7 @@ Checklist nội dung tối thiểu:
 - [ ] Không có mật khẩu cá nhân thật trong code; chỉ tài khoản test
 
 **Chức năng**
-- [ ] 108/108 test case đã chạy; ≥ 95% Pass; 0 bug Critical/High mở
+- [ ] 110/110 test case đã chạy; ≥ 95% Pass; 0 bug Critical/High mở
 - [ ] Đã chạy UAT theo 5 vai trò (ADMIN, STAFF, TEACHER, STUDENT, GUEST)
 - [ ] Regression Selenium chạy lại sau lần sửa cuối
 
@@ -801,7 +805,7 @@ Người A (QA) đóng gói, người B (FE2) kiểm tra **trên máy khác**; s
 | 9 | Trạng thái cuộc thi lưu trong DB hay tính? | BE2 | Cả hai: khi đọc luôn tính lại từ startDate/endDate (`CompetitionStatusResolver`) nên không sai lệch; job chạy nền (`StatusSyncBackgroundService`) đồng bộ cột status mỗi giờ để lọc/báo cáo nhanh; riêng GRADED do Staff công bố. |
 | 10 | Bài nộp trễ xử lý thế nào? | BE1 | Hệ thống **chặn** nộp/sửa/xóa sau 23:59:59 ngày kết thúc (kiểm tra ở server – BR-13, BR-14), nên không có bài trễ. Xếp loại DISQUALIFIED dùng khi bài vi phạm thể lệ (hoặc dữ liệu cũ có ngày nộp sau hạn; ứng dụng không có chức năng nhập bù). |
 | 11 | Quy trình bán tranh & trả tiền học viên? | BE1 / FE1 | ExhibitionEntry: giá học viên → đánh dấu đã bán + giá bán + Customer → đánh dấu đã trả học viên (chỉ khi đã bán). |
-| 12 | Nhóm kiểm thử thế nào? | QA | 108 test case thủ công M01–M11, báo bug bằng GitHub Issues, regression bằng Selenium IDE, unit test xUnit/Moq cho service chính, test cài đặt trên máy sạch. |
+| 12 | Nhóm kiểm thử thế nào? | QA | 110 test case thủ công M01–M11, báo bug bằng GitHub Issues, regression bằng Selenium IDE, unit test xUnit/Moq cho service chính, test cài đặt trên máy sạch. |
 | 13 | Phân công công việc trong nhóm? | QA | Trình bày Task Sheet: BE1 + FE1 phần nghiệp vụ khó (nộp bài, chấm, trao giải, bán tranh), BE2 + FE2 phần quản lý & trang xem (Admin, trang chủ, báo cáo, tổng quan), QA kiểm thử & tài liệu; BE1 review mọi PR. |
 | 14 | Nếu có thêm thời gian sẽ làm gì? | FE2 | Thanh toán online, quên mật khẩu trên app mobile, tùy chọn tắt từng loại thông báo, triển khai lên cloud. (E-mail, push, xuất PDF/Excel đã làm.) |
 | 15 | Chỉ ra đoạn code có comment / giải thích thuật toán X | Người được hỏi | Mở `FileStorageService`/`SubmissionService`, đọc comment; đối chiếu tài liệu Algorithms. |

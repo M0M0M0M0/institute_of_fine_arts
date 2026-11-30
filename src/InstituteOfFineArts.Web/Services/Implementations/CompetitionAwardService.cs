@@ -80,7 +80,6 @@ public class CompetitionAwardService : ICompetitionAwardService
             PrizeValue = award.PrizeValue,
             Quantity = award.Quantity,
             PrizeDescription = award.PrizeDescription,
-            MinScore = award.MinScore,
             IssuedCount = await IssuedCountAsync(award.Id),
         };
     }
@@ -91,7 +90,6 @@ public class CompetitionAwardService : ICompetitionAwardService
         var competition = await FindCompetitionAsync(competitionId);
         EnsureEditable(competition);
         var (name, rank, prize, quantity) = Validate(form);
-        var minScore = ValidateMinScore(form.MinScore);
         await EnsureUniqueNameAsync(competitionId, name, exceptAwardId: null);
 
         // Valid → insert
@@ -103,7 +101,6 @@ public class CompetitionAwardService : ICompetitionAwardService
             PrizeValue = prize,
             Quantity = quantity,
             PrizeDescription = Clean(form.PrizeDescription),
-            MinScore = minScore,
         };
         _db.CompetitionAwards.Add(award);
         await _db.SaveChangesAsync();
@@ -118,7 +115,6 @@ public class CompetitionAwardService : ICompetitionAwardService
         EnsureEditable(competition);
         var award = await FindAwardAsync(competitionId, awardId);
         var (name, rank, prize, quantity) = Validate(form);
-        var minScore = ValidateMinScore(form.MinScore);
         await EnsureUniqueNameAsync(competitionId, name, exceptAwardId: awardId);
 
         // BR-31: the awards already given must still fit in the quantity
@@ -136,7 +132,6 @@ public class CompetitionAwardService : ICompetitionAwardService
         award.PrizeValue = prize;
         award.Quantity = quantity;
         award.PrizeDescription = Clean(form.PrizeDescription);
-        award.MinScore = minScore;
         await _db.SaveChangesAsync();
         _logger.LogInformation("Award {AwardId} of competition {Code} updated", awardId, competition.Code);
     }
@@ -157,22 +152,6 @@ public class CompetitionAwardService : ICompetitionAwardService
         _db.CompetitionAwards.Remove(award);
         await _db.SaveChangesAsync();
         _logger.LogInformation("Award {Name} deleted from competition {Code}", award.AwardName, competition.Code);
-    }
-
-    /// <summary>A minimum score out of range.</summary>
-    public const string MinScoreRangeMessage = "The minimum score must be between 0 and 100, with at most 2 decimals.";
-
-    /// <summary>
-    /// Checks the optional minimum score of an award (review B13): empty = no minimum, otherwise 0–100 with at most 2
-    /// decimals. The error names the field MinScore.
-    /// </summary>
-    internal static decimal? ValidateMinScore(decimal? minScore)
-    {
-        if (minScore is { } m && (m < 0 || m > 100 || decimal.Round(m, 2) != m))
-        {
-            throw new BusinessException(MinScoreRangeMessage, nameof(CompetitionAwardFormVm.MinScore));
-        }
-        return minScore;
     }
 
     /// <summary>Checks the form values again (no caller can skip BR-09) and returns them trimmed / not null.</summary>

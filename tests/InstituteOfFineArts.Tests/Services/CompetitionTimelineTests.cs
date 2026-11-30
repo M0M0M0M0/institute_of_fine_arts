@@ -88,11 +88,11 @@ public class CompetitionTimelineTests
     private static CompetitionService Service(AppDbContext db)
         => new(db, new Mock<IFileStorageService>().Object, NullLogger<CompetitionService>.Instance, new Mock<INotificationService>().Object);
 
-    private static CompetitionFormVm Form(params CompetitionMilestoneRowVm[] milestones) => new()
+    private static CompetitionFormVm Form(params CompetitionMilestoneRowVm[] milestones) => new CompetitionFormVm
     {
         Title = "Lunar New Year 2027", Description = "Paint the festival", Rules = "One entry per student",
         StartDate = Today.AddDays(3), EndDate = Today.AddDays(20), Milestones = milestones.ToList(),
-    };
+    }.WithSchedule();
 
     private static CompetitionMilestoneRowVm Row(int days, string? title, string? content = null, long id = 0)
         => new() { Id = id, Date = Today.AddDays(days), Title = title, Content = content };
@@ -102,13 +102,13 @@ public class CompetitionTimelineTests
     public async Task Create_SavesMilestones()
     {
         using var db = CreateDb();
-        var id = await Service(db).CreateAsync(Form(Row(-7, "  Competition announced  ", " On the website "), new CompetitionMilestoneRowVm(), Row(27, "Award ceremony")), _staffId);
+        var id = await Service(db).CreateAsync(Form(Row(-7, "  Planning  ", " On the website "), new CompetitionMilestoneRowVm(), Row(27, "Award ceremony")), _staffId);
 
-        var saved = await db.CompetitionMilestones.Where(m => m.CompetitionId == id).OrderBy(m => m.Date).ToListAsync();
-        Assert.Equal(["Competition announced", "Award ceremony"], saved.Select(m => m.Title));
+        var saved = await db.CompetitionMilestones.Where(m => m.CompetitionId == id && m.Type == MilestoneType.OTHER).OrderBy(m => m.Date).ToListAsync();
+        Assert.Equal(["Planning", "Award ceremony"], saved.Select(m => m.Title));
         Assert.Equal("On the website", saved[0].Content);
         var c = await db.Competitions.Include(x => x.Milestones).SingleAsync();
-        Assert.Equal(4, CompetitionTimeline.Of(c, Today).Count);
+        Assert.Equal(8, CompetitionTimeline.Of(c, Today).Count);   // the six fixed dates and the two own ones
     }
 
     /// <summary>A row needs a date and a title, and the date must be within a year of the competition.</summary>
@@ -144,12 +144,12 @@ public class CompetitionTimelineTests
     {
         using var db = CreateDb();
         var service = Service(db);
-        var id = await service.CreateAsync(Form(Row(27, "Award ceremony"), Row(-7, "Competition announced")), _staffId);
+        var id = await service.CreateAsync(Form(Row(27, "Award ceremony"), Row(-7, "Planning")), _staffId);
         // Like a new request: nothing already loaded (the teachers' accounts are not in memory)
         db.ChangeTracker.Clear();
 
         var form = await service.GetForEditAsync(id);
-        Assert.Equal(["Competition announced", "Award ceremony"], form.Milestones.Select(m => m.Title));
+        Assert.Equal(["Planning", "Award ceremony"], form.Milestones.Select(m => m.Title));
         form.Milestones[0].Remove = true;
         form.Milestones[1].Date = Today.AddDays(30);
         form.Milestones.Add(Row(25, "Results expected"));
@@ -157,8 +157,8 @@ public class CompetitionTimelineTests
         await db.SaveChangesAsync();
 
         Assert.Equal(["Results expected", "Award ceremony"],
-            await db.CompetitionMilestones.OrderBy(m => m.Date).Select(m => m.Title).ToListAsync());
-        Assert.Contains(changes, c => c.StartsWith("Milestone removed:") && c.Contains("Competition announced"));
+            await db.CompetitionMilestones.Where(m => m.Type == MilestoneType.OTHER).OrderBy(m => m.Date).Select(m => m.Title).ToListAsync());
+        Assert.Contains(changes, c => c.StartsWith("Milestone removed:") && c.Contains("Planning"));
         Assert.Contains(changes, c => c.StartsWith("Milestone changed:") && c.Contains("Award ceremony"));
         Assert.Contains(changes, c => c.StartsWith("Milestone added:") && c.Contains("Results expected"));
     }
@@ -171,7 +171,7 @@ public class CompetitionTimelineTests
         var service = Service(db);
         var other = await service.CreateAsync(Form(Row(5, "Other")), _staffId);
         var id = await service.CreateAsync(Form(), _staffId);
-        var foreign = await db.CompetitionMilestones.SingleAsync(m => m.CompetitionId == other);
+        var foreign = await db.CompetitionMilestones.SingleAsync(m => m.CompetitionId == other && m.Type == MilestoneType.OTHER);
 
         var form = await service.GetForEditAsync(id);
         form.Milestones.Add(Row(5, "Stolen", id: foreign.Id));

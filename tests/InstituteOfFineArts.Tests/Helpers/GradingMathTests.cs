@@ -93,25 +93,13 @@ public class GradingMathTests
         Assert.Equal(2, winners.Count);
     }
 
-    /// <summary>
-    /// B13: entries below an award's minimum do not get it and its slots stay empty; the place is not used up, so a
-    /// lower award without that minimum still takes it. The example of the review: 42, 38, 30 with minimum 60 for every
-    /// award → nobody wins.
-    /// </summary>
+    /// <summary>Only the ranking counts: the highest average wins the first award, however low it is.</summary>
     [Fact]
-    public void Awards_MinimumScore_LeavesSlotsEmpty()
+    public void Awards_LowScores_StillGiven()
     {
-        var winners = GradingMath.Awards(
-            [new(1, 85m), new(2, 72m), new(3, 50m)],
-            [new GradingMath.AwardSlot(10, 1, 1, MinScore: 90m), new GradingMath.AwardSlot(20, 2, 1, MinScore: 70m),
-             new GradingMath.AwardSlot(30, 3, 2, MinScore: 60m)]);
+        var winners = GradingMath.Awards([new(1, 30m), new(2, 42m), new(3, 38m)],
+            [new GradingMath.AwardSlot(10, 1, 1), new GradingMath.AwardSlot(20, 2, 1)]);
 
-        Assert.DoesNotContain(winners, w => w.AwardId == 10);          // nobody reaches 90
-        Assert.Equal([1L], winners.Where(w => w.AwardId == 20).Select(w => w.SubmissionId)); // 85 takes the 2nd award
-        Assert.Equal([2L], winners.Where(w => w.AwardId == 30).Select(w => w.SubmissionId)); // 72; 50 is below 60
-        Assert.Equal(2, winners.Count);
-
-        Assert.Empty(GradingMath.Awards([new(1, 42m), new(2, 38m), new(3, 30m)],
-            [new GradingMath.AwardSlot(10, 1, 1, 60m), new GradingMath.AwardSlot(20, 2, 1, 60m), new GradingMath.AwardSlot(30, 3, 1, 60m)]));
+        Assert.Equal([(10L, 2L), (20L, 3L)], winners.Select(w => (w.AwardId, w.SubmissionId)));
     }
 }

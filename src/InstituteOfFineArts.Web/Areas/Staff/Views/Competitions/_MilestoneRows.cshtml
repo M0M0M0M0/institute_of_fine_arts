@@ -1,102 +1,106 @@
 @model InstituteOfFineArts.Web.ViewModels.Staff.Competitions.CompetitionFormVm
 @*
-    Timeline of the competition create / edit form (BR-29), saved with the competition. "Submissions open" and
-    "Submissions close" are the start and end date of the competition (always there). Every other row has a type: the
-    system acts on "Competition announced", "Grading starts / ends" and "Results announcement" (each at most once), "Other"
-    is information with a free title. Rows use the "Milestones.Index" key so wwwroot/js/milestone-rows.js can add / remove
-    rows without renumbering.
+    Timeline of the competition create / edit form (BR-29), saved with the competition. Six dates are fixed and required, in
+    this order: announced, submissions open, submissions close, grading starts, grading ends, results. Between them (or
+    after them) the staff can add their own milestones with the "+" of a fixed row or "Add milestone"; they are shown at
+    the place of their date. Rows use the "Milestones.Index" key so wwwroot/js/milestone-rows.js can add, move and remove
+    them without renumbering.
 *@
 @using InstituteOfFineArts.Web.Helpers
 @using InstituteOfFineArts.Web.Models.Enums
 @{
     string? RowError(int i, string field)
         => ViewData.ModelState.TryGetValue($"Milestones[{i}].{field}", out var entry) && entry.Errors.Count > 0 ? entry.Errors[0].ErrorMessage : null;
-    var fields = new[] { "Type", "Date", "Title", "Content" };
-    // In the order they happen; OTHER last
-    var types = new[] { MilestoneType.ANNOUNCED, MilestoneType.GRADING_START, MilestoneType.GRADING_END, MilestoneType.RESULTS, MilestoneType.OTHER };
-    var locked = Model.HasSubmissions;
+    var fields = new[] { "Date", "Title", "Content" };
+    // Name of the form field, icon, label, what happens, last moment of the day (own milestones of that day come before it)
+    var fixedRows = new (string Field, string Icon, string Label, string Help, DateOnly? Date, bool EndOfDay)[]
+    {
+        ("AnnouncedDate", "bi-megaphone", "Competition announced", "Shown on the website from this day; before it only the staff and the jury see it.", Model.AnnouncedDate, false),
+        ("StartDate", "bi-unlock", "Submissions open", "From 00:00: the details and rules are public and students can submit.", Model.StartDate, false),
+        ("EndDate", "bi-lock", "Submissions close", "Entries are accepted until 23:59:59 on this day.", Model.EndDate, true),
+        ("GradingStartDate", "bi-pencil-square", "Grading starts", "The jury can grade from this day.", Model.GradingStartDate, false),
+        ("GradingEndDate", "bi-hourglass-bottom", "Grading ends", "The jury can grade until 23:59:59 on this day.", Model.GradingEndDate, true),
+        ("ResultsDate", "bi-trophy", "Results announcement", "Published automatically once the whole jury has graded every entry.", Model.ResultsDate, false),
+    };
+    // Own milestones at the place of their date: after the last fixed row that is before them (-1 = before the first)
+    int PlaceOf(DateOnly? date) => date is { } d
+        ? Array.FindLastIndex(fixedRows, f => f.Date is { } x && (f.EndOfDay ? x < d : x <= d))
+        : fixedRows.Length - 1;
+    var own = Enumerable.Range(0, Model.Milestones.Count).Select(i => (Index: i, Place: PlaceOf(Model.Milestones[i].Date)))
+        .OrderBy(x => Model.Milestones[x.Index].Date).ThenBy(x => x.Index).ToList();
+
+    void OwnRow(int i)
+    {
+        var m = Model.Milestones[i];
+        var key = $"Milestones[{i}]";
+        <div class="milestone-row milestone-own @(m.Remove ? "is-removed" : "")" data-milestone-row>
+            <input type="hidden" name="Milestones.Index" value="@i" />
+            <input type="hidden" name="@(key).Id" value="@m.Id" />
+            @if (m.Id != 0)
+            {
+                <input type="hidden" name="@(key).Remove" value="@(m.Remove ? "true" : "false")" data-milestone-remove-flag />
+            }
+            <input class="form-control" name="@(key).Title" value="@m.Title" maxlength="100" placeholder="e.g. Award ceremony" aria-label="Title of the milestone" />
+            <input class="form-control" name="@(key).Date" value="@m.Date?.ToString("yyyy-MM-dd")" type="date" aria-label="Date of the milestone" />
+            <input class="form-control" name="@(key).Content" value="@m.Content" maxlength="1000" placeholder="What happens that day (optional)" aria-label="Description of the milestone" />
+            <button type="button" class="btn btn-sm btn-link text-danger" data-milestone-remove aria-label="@(m.Remove ? "Keep this milestone" : "Remove this milestone")">
+                <i class="bi @(m.Remove ? "bi-arrow-counterclockwise" : "bi-x-lg")" aria-hidden="true"></i>
+            </button>
+            @foreach (var field in fields)
+            {
+                if (RowError(i, field) is { } error)
+                {
+                    <span class="text-danger small milestone-error">@error</span>
+                }
+            }
+        </div>
+    }
 }
 <fieldset class="milestone-rows mb-3" data-milestone-rows>
     <legend class="form-label fw-semibold mb-1">Timeline</legend>
     <p class="form-text mt-0 mb-2">
-        The system follows these dates by itself: it opens and closes submissions, shows the competition from the day it is
-        announced, lets the jury grade only between "Grading starts" and "Grading ends", and publishes the results on the
-        day of "Results announcement" once the whole jury has graded every entry. Only the two submission dates are
-        required. "Other" dates (award ceremony, workshop…) are information only. A new row left empty is skipped.
+        These six dates are always there, in this order, and the system follows them by itself. Use
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> to add a milestone of your own anywhere between them (workshop, award
+        ceremony…): it is information only and is placed by its date.
     </p>
 
-    <div class="milestone-row milestone-fixed">
-        <span class="milestone-kind"><i class="bi bi-unlock" aria-hidden="true"></i>Submissions open <span class="text-danger" aria-hidden="true">*</span></span>
-        <input asp-for="StartDate" type="date" class="form-control" readonly="@locked" aria-label="Submissions open" />
-        <span class="form-text m-0">From 00:00 on this day students can submit, and the details and rules are public.</span>
-        <span asp-validation-for="StartDate" class="text-danger small milestone-error"></span>
-    </div>
-    <div class="milestone-row milestone-fixed">
-        <span class="milestone-kind"><i class="bi bi-lock" aria-hidden="true"></i>Submissions close <span class="text-danger" aria-hidden="true">*</span></span>
-        <input asp-for="EndDate" type="date" class="form-control" aria-label="Submissions close" />
-        <span class="form-text m-0">Entries are accepted until 23:59:59 on this day.</span>
-        <span asp-validation-for="EndDate" class="text-danger small milestone-error"></span>
-    </div>
-
     <div data-milestone-list>
-        @for (var i = 0; i < Model.Milestones.Count; i++)
+        @foreach (var o in own.Where(x => x.Place < 0))
         {
-            var m = Model.Milestones[i];
-            var key = $"Milestones[{i}]";
-            <div class="milestone-row @(m.Remove ? "is-removed" : "")" data-milestone-row>
-                <input type="hidden" name="Milestones.Index" value="@i" />
-                <input type="hidden" name="@(key).Id" value="@m.Id" />
-                @if (m.Id != 0)
+            OwnRow(o.Index);
+        }
+        @for (var f = 0; f < fixedRows.Length; f++)
+        {
+            var row = fixedRows[f];
+            var locked = row.Field == "StartDate" && Model.HasSubmissions;
+            var error = ViewData.ModelState.TryGetValue(row.Field, out var state) && state.Errors.Count > 0 ? state.Errors[0].ErrorMessage : null;
+            <div class="milestone-row milestone-fixed" data-milestone-fixed data-end-of-day="@(row.EndOfDay ? "true" : "false")">
+                <label class="milestone-kind" for="@row.Field"><i class="bi @row.Icon" aria-hidden="true"></i>@row.Label <span class="text-danger" aria-hidden="true">*</span></label>
+                <input class="form-control @(error != null ? "input-validation-error" : "")" id="@row.Field" name="@row.Field" type="date" value="@row.Date?.ToString("yyyy-MM-dd")" readonly="@locked" required aria-describedby="@(row.Field)-help" />
+                <span class="form-text m-0" id="@(row.Field)-help">@row.Help</span>
+                <button type="button" class="btn btn-sm btn-link" data-milestone-insert title="Add a milestone after this date" aria-label="Add a milestone after “@row.Label”"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+                @if (error != null)
                 {
-                    <input type="hidden" name="@(key).Remove" value="@(m.Remove ? "true" : "false")" data-milestone-remove-flag />
-                }
-                <select class="form-select" name="@(key).Type" aria-label="Kind of milestone" data-milestone-type>
-                    @foreach (var t in types)
-                    {
-                        <option value="@t" selected="@(t == m.Type)" data-effect="@CompetitionSchedule.Effect(t)">@CompetitionSchedule.Label(t)</option>
-                    }
-                </select>
-                <input class="form-control" name="@(key).Date" value="@m.Date?.ToString("yyyy-MM-dd")" type="date" aria-label="Date of the milestone" />
-                <div class="milestone-what">
-                    <input class="form-control" name="@(key).Title" value="@m.Title" maxlength="100" placeholder="e.g. Award ceremony" aria-label="Title of the milestone" data-milestone-title />
-                    <span class="form-text m-0" data-milestone-effect hidden></span>
-                </div>
-                <button type="button" class="btn btn-sm btn-link text-danger" data-milestone-remove aria-label="@(m.Remove ? "Keep this milestone" : "Remove this milestone")">
-                    <i class="bi @(m.Remove ? "bi-arrow-counterclockwise" : "bi-x-lg")" aria-hidden="true"></i>
-                </button>
-                <textarea class="form-control form-control-sm milestone-content" name="@(key).Content" rows="2" maxlength="1000"
-                          placeholder="What happens that day (optional)" aria-label="Description of the milestone">@m.Content</textarea>
-                @foreach (var field in fields)
-                {
-                    if (RowError(i, field) is { } error)
-                    {
-                        <span class="text-danger small milestone-error">@error</span>
-                    }
+                    <span class="text-danger small milestone-error">@error</span>
                 }
             </div>
+            @foreach (var o in own.Where(x => x.Place == f))
+            {
+                OwnRow(o.Index);
+            }
         }
     </div>
     <button type="button" class="btn btn-sm btn-outline-primary mt-1" data-milestone-add><i class="bi bi-plus-lg" aria-hidden="true"></i>Add milestone</button>
 
-    @* Template of a new row: __i__ is replaced by a unique key *@
+    @* Template of a new own milestone: __i__ is replaced by a unique key *@
     <template data-milestone-template>
-        <div class="milestone-row" data-milestone-row>
+        <div class="milestone-row milestone-own" data-milestone-row>
             <input type="hidden" name="Milestones.Index" value="__i__" />
             <input type="hidden" name="Milestones[__i__].Id" value="0" />
-            <select class="form-select" name="Milestones[__i__].Type" aria-label="Kind of milestone" data-milestone-type>
-                @foreach (var t in types)
-                {
-                    <option value="@t" selected="@(t == MilestoneType.OTHER)" data-effect="@CompetitionSchedule.Effect(t)">@CompetitionSchedule.Label(t)</option>
-                }
-            </select>
+            <input class="form-control" name="Milestones[__i__].Title" maxlength="100" placeholder="e.g. Award ceremony" aria-label="Title of the milestone" />
             <input class="form-control" name="Milestones[__i__].Date" type="date" aria-label="Date of the milestone" />
-            <div class="milestone-what">
-                <input class="form-control" name="Milestones[__i__].Title" maxlength="100" placeholder="e.g. Award ceremony" aria-label="Title of the milestone" data-milestone-title />
-                <span class="form-text m-0" data-milestone-effect hidden></span>
-            </div>
+            <input class="form-control" name="Milestones[__i__].Content" maxlength="1000" placeholder="What happens that day (optional)" aria-label="Description of the milestone" />
             <button type="button" class="btn btn-sm btn-link text-danger" data-milestone-remove aria-label="Remove this milestone"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
-            <textarea class="form-control form-control-sm milestone-content" name="Milestones[__i__].Content" rows="2" maxlength="1000"
-                      placeholder="What happens that day (optional)" aria-label="Description of the milestone"></textarea>
         </div>
     </template>
 </fieldset>

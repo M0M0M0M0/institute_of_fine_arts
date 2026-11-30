@@ -50,11 +50,11 @@ public class CompetitionServiceTests
     private CompetitionService Service(AppDbContext db) => new(db, _files.Object, NullLogger<CompetitionService>.Instance, _notifications.Object);
 
     /// <summary>Valid form starting in <paramref name="startIn"/> days and lasting <paramref name="days"/> days.</summary>
-    private static CompetitionFormVm Form(string title = "Lunar New Year 2027", int startIn = 3, int days = 17) => new()
+    private static CompetitionFormVm Form(string title = "Lunar New Year 2027", int startIn = 3, int days = 17) => new CompetitionFormVm
     {
         Title = title, Description = "Paint the festival", Rules = "One entry per student",
         StartDate = Today.AddDays(startIn), EndDate = Today.AddDays(startIn + days),
-    };
+    }.WithSchedule();
 
     /// <summary>Adds a competition directly (for search / edit / delete tests).</summary>
     private Competition Add(AppDbContext db, string title, int startIn, int endIn, CompetitionStatus stored = CompetitionStatus.UPCOMING,
@@ -281,7 +281,7 @@ public class CompetitionServiceTests
         await Service(db).UpdateAsync(c.Id, new CompetitionFormVm
         {
             Title = "Family Portraits", Rules = "New rules", StartDate = Today, EndDate = Today.AddDays(10),
-        });
+        }.WithSchedule());
         var saved = await db.Competitions.SingleAsync(x => x.Id == c.Id);
         Assert.Equal("Family Portraits", saved.Title);
         Assert.Equal("New rules", saved.Rules);
@@ -300,7 +300,7 @@ public class CompetitionServiceTests
         var ex = await Assert.ThrowsAsync<BusinessException>(() => Service(db).UpdateAsync(c.Id, new CompetitionFormVm
         {
             Title = title, StartDate = c.StartDate.AddDays(startShift), EndDate = c.EndDate.AddDays(endShift),
-        }));
+        }.WithSchedule()));
         Assert.Equal(message, ex.Message);
     }
 
@@ -313,7 +313,7 @@ public class CompetitionServiceTests
         await Service(db).UpdateAsync(c.Id, new CompetitionFormVm
         {
             Title = "Wildlife", Description = "Updated", StartDate = c.StartDate, EndDate = c.EndDate.AddDays(7),
-        });
+        }.WithSchedule());
         var saved = await db.Competitions.SingleAsync(x => x.Id == c.Id);
         Assert.Equal(Today.AddDays(17), saved.EndDate);
         Assert.Equal("Updated", saved.Description);
@@ -332,14 +332,14 @@ public class CompetitionServiceTests
         var ex = await Assert.ThrowsAsync<BusinessException>(() => Service(db).UpdateAsync(c.Id, new CompetitionFormVm
         {
             Title = c.Title, StartDate = c.StartDate, EndDate = Today.AddDays(5),
-        }));
+        }.WithSchedule()));
         Assert.Equal(CompetitionService.ExtendAfterGradingMessage, ex.Message);
         Assert.Equal(nameof(CompetitionFormVm.EndDate), ex.Field);
 
         await Service(db).UpdateAsync(c.Id, new CompetitionFormVm
         {
             Title = c.Title, Description = "Updated", StartDate = c.StartDate, EndDate = c.EndDate,
-        });
+        }.WithSchedule());
         var saved = await db.Competitions.AsNoTracking().SingleAsync(x => x.Id == c.Id);
         Assert.Equal(Today.AddDays(-1), saved.EndDate);
         Assert.Equal("Updated", saved.Description);
@@ -352,7 +352,7 @@ public class CompetitionServiceTests
         using var db = CreateDb();
         var c = Add(db, "City at Night", -25, -1, CompetitionStatus.CLOSED, submissions: 2);
 
-        await Service(db).UpdateAsync(c.Id, new CompetitionFormVm { Title = c.Title, StartDate = c.StartDate, EndDate = Today.AddDays(5) });
+        await Service(db).UpdateAsync(c.Id, new CompetitionFormVm { Title = c.Title, StartDate = c.StartDate, EndDate = Today.AddDays(5) }.WithSchedule());
 
         var saved = await db.Competitions.AsNoTracking().SingleAsync(x => x.Id == c.Id);
         Assert.Equal(CompetitionStatus.ONGOING, saved.Status);

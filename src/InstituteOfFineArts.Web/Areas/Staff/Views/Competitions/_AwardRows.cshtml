@@ -9,11 +9,11 @@
 @{
     string? AwardError(int i, string field)
         => ViewData.ModelState.TryGetValue($"Awards[{i}].{field}", out var entry) && entry.Errors.Count > 0 ? entry.Errors[0].ErrorMessage : null;
-    var fields = new[] { "Rank", "AwardName", "PrizeValue", "Quantity", "PrizeDescription", "MinScore" };
+    var fields = new[] { "Rank", "AwardName", "PrizeValue", "Quantity", "PrizeDescription" };
 }
 <fieldset class="award-rows mb-3" data-award-rows>
     <legend class="form-label fw-semibold mb-1">Awards</legend>
-    <p class="form-text mt-0 mb-2">Rank 1 is the highest award. Prize values are in USD. A minimum score (optional) is the lowest jury average that can win the award: below it the slot stays empty. A new row left empty is skipped.</p>
+    <p class="form-text mt-0 mb-2">Rank 1 is the highest award. Prize values are in USD. When the results are published, the entry with the highest jury average wins the rank 1 award, the next ones the following awards. A new row left empty is skipped.</p>
     <div class="award-head" aria-hidden="true">
         <span>Rank</span><span>Award name</span><span>Prize (USD)</span><span>Winners</span><span></span>
     </div>
@@ -43,7 +43,6 @@
                     <button type="button" class="btn btn-sm btn-link text-danger" data-award-remove aria-label="Remove this award"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
                 }
                 <input class="form-control form-control-sm award-desc" name="@(key).PrizeDescription" value="@a.PrizeDescription" maxlength="500" placeholder="Prize description (optional), e.g. Certificate and art supplies" aria-label="Prize description" />
-                <input class="form-control form-control-sm award-min" name="@(key).MinScore" value="@a.MinScore?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" type="number" min="0" max="100" step="0.01" placeholder="Min. score" aria-label="Minimum score to win this award (optional)" />
                 @foreach (var field in fields)
                 {
                     if (AwardError(i, field) is { } error)
@@ -67,7 +66,6 @@
             <input class="form-control" name="Awards[__i__].Quantity" value="1" type="number" min="1" max="1000" step="1" aria-label="Number of winners" />
             <button type="button" class="btn btn-sm btn-link text-danger" data-award-remove aria-label="Remove this award"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
             <input class="form-control form-control-sm award-desc" name="Awards[__i__].PrizeDescription" maxlength="500" placeholder="Prize description (optional)" aria-label="Prize description" />
-            <input class="form-control form-control-sm award-min" name="Awards[__i__].MinScore" type="number" min="0" max="100" step="0.01" placeholder="Min. score" aria-label="Minimum score to win this award (optional)" />
         </div>
     </template>
 </fieldset>

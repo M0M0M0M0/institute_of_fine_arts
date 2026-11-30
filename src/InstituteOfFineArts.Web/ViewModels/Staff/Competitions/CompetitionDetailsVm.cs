@@ -98,9 +98,6 @@ public record AwardRowVm(long Id, string Name, int Rank, decimal PrizeValue, int
 {
     /// <summary>Entries that received this award (task BE1-11).</summary>
     public List<AwardWinnerVm> Winners { get; init; } = new();
-
-    /// <summary>Lowest jury average that can win it, or null (review B13).</summary>
-    public decimal? MinScore { get; init; }
 }
 
 /// <summary>One entry that received an award of the competition.</summary>

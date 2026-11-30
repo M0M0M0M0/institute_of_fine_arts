@@ -9,48 +9,96 @@ using Microsoft.EntityFrameworkCore;
 namespace InstituteOfFineArts.Web.Services.Implementations;
 
 /// <summary>
-/// Timeline of the competition form (BR-29): milestones of the staff, saved with the competition. The submission period is
-/// the start / end date (BR-06, BR-07, BR-10); the typed milestones (announced, grading starts / ends, results) are the
-/// other dates the system acts on (CompetitionSchedule), each at most once and in order; OTHER is information only.
+/// Timeline of the competition form (BR-29), saved with the competition. Six dates are fixed and required, in this order:
+/// announced, submissions open, submissions close (start / end date, BR-06, BR-07, BR-10), grading starts, grading ends,
+/// results – the system acts on them (CompetitionSchedule). Between them the staff may add milestones of their own
+/// (workshop, award ceremony…), which are information only.
 /// </summary>
 public partial class CompetitionService
 {
-    /// <summary>Most milestones a competition may have.</summary>
+    /// <summary>Most own milestones a competition may have.</summary>
     public const int MaxMilestones = 12;
 
-    /// <summary>Errors of a milestone row.</summary>
+    /// <summary>Errors of an own milestone.</summary>
     public const string MilestoneDateRequiredMessage = "Please enter the date of the milestone";
     public const string MilestoneTitleRequiredMessage = "Please enter a title for the milestone";
     public const string MilestoneTitleTooLongMessage = "A milestone title must be at most 100 characters";
     public const string MilestoneContentTooLongMessage = "A milestone description must be at most 1000 characters";
     public const string MilestoneDateRangeMessage = "The date must be within a year before the start or after the end of the competition";
-    public const string TooManyMilestonesMessage = "A competition can have at most 12 milestones";
+    public const string TooManyMilestonesMessage = "A competition can have at most 12 milestones of its own";
 
-    public const string MilestoneTypeMessage = "Please choose the kind of milestone";
-    public const string MilestoneOnceMessage = "This kind of milestone is already on the timeline";
+    /// <summary>Errors of the fixed dates.</summary>
     public const string AnnouncedAfterStartMessage = "The competition must be announced on or before the day submissions open";
     public const string GradingStartMessage = "Grading can only start after submissions close";
-    public const string GradingEndMessage = "Grading must end after submissions close, and not before it starts";
-    public const string ResultsMessage = "The results come after submissions close and after grading ends";
+    public const string GradingEndMessage = "Grading must not end before it starts";
+    public const string ResultsMessage = "The results come after grading ends";
     public const string MilestoneInPastMessage = "This date cannot be in the past";
     public const string AlreadyPublicMessage = "The competition is already public, so its announcement cannot be moved to a later day";
     public const string GradingStartedMessage = "Entries have already been graded, so grading cannot start later";
 
-    /// <summary>A valid milestone row: position in the form, id (0 = new) and the cleaned values.</summary>
-    private sealed record MilestoneRow(int Index, long Id, MilestoneType Type, DateOnly Date, string Title, string? Content);
+    /// <summary>A valid own milestone: position in the form, id (0 = new) and the cleaned values.</summary>
+    private sealed record MilestoneRow(int Index, long Id, DateOnly Date, string Title, string? Content);
 
-    /// <summary>Error key of one field of a milestone row, e.g. "Milestones[1].Date".</summary>
+    /// <summary>A fixed date of the form: its type, value and form field.</summary>
+    private sealed record FixedDate(MilestoneType Type, DateOnly Date, string Field);
+
+    /// <summary>Error key of one field of an own milestone, e.g. "Milestones[1].Date".</summary>
     private static string MilestoneField(int index, string field) => $"{nameof(CompetitionFormVm.Milestones)}[{index}].{field}";
 
-    /// <summary>Milestone rows of the edit form, in date order.</summary>
+    /// <summary>Own milestones of the edit form, in date order.</summary>
     private Task<List<CompetitionMilestoneRowVm>> MilestoneRowsAsync(long competitionId)
         => _db.CompetitionMilestones.AsNoTracking()
-            .Where(m => m.CompetitionId == competitionId)
+            .Where(m => m.CompetitionId == competitionId && m.Type == MilestoneType.OTHER)
             .OrderBy(m => m.Date).ThenBy(m => m.SortOrder).ThenBy(m => m.Id)
-            .Select(m => new CompetitionMilestoneRowVm { Id = m.Id, Type = m.Type, Date = m.Date, Title = m.Title, Content = m.Content })
+            .Select(m => new CompetitionMilestoneRowVm { Id = m.Id, Date = m.Date, Title = m.Title, Content = m.Content })
             .ToListAsync();
 
-    /// <summary>Checks the kept rows (not removed, not blank): date near the competition, title, length, count.</summary>
+    /// <summary>
+    /// Fixed dates of the edit form. A competition made before they were required (or whose results were reopened) lacks
+    /// some: the announcement and the start of grading are suggested as they worked until now, the others stay empty.
+    /// </summary>
+    private async Task FillFixedDatesAsync(CompetitionFormVm form, Competition c)
+    {
+        var schedule = await CompetitionSchedule.LoadAsync(_db, c.Id);
+        var created = DateOnly.FromDateTime(c.CreatedAt);
+        form.AnnouncedDate = schedule.Announced ?? (created < c.StartDate ? created : c.StartDate);
+        form.GradingStartDate = schedule.GradingStart ?? c.EndDate.AddDays(1);
+        form.GradingEndDate = schedule.GradingEnd;
+        form.ResultsDate = schedule.Results;
+    }
+
+    /// <summary>
+    /// The fixed dates of the form: all entered, in order – announced ≤ submissions open ≤ submissions close &lt; grading
+    /// starts ≤ grading ends &lt; results (grading ends at the end of its day, results come at the start of theirs).
+    /// </summary>
+    private static List<FixedDate> CheckFixedDates(CompetitionFormVm form, DateOnly start, DateOnly end)
+    {
+        static DateOnly Required(DateOnly? date, string field, string message) => date ?? throw new BusinessException(message, field);
+        static void Ensure(bool ok, string message, string field)
+        {
+            if (!ok) throw new BusinessException(message, field);
+        }
+        var announced = Required(form.AnnouncedDate, nameof(form.AnnouncedDate), CompetitionFormVm.AnnouncedRequiredMessage);
+        var gradingStart = Required(form.GradingStartDate, nameof(form.GradingStartDate), CompetitionFormVm.GradingStartRequiredMessage);
+        var gradingEnd = Required(form.GradingEndDate, nameof(form.GradingEndDate), CompetitionFormVm.GradingEndRequiredMessage);
+        var results = Required(form.ResultsDate, nameof(form.ResultsDate), CompetitionFormVm.ResultsRequiredMessage);
+
+        Ensure(announced <= start, AnnouncedAfterStartMessage, nameof(form.AnnouncedDate));
+        Ensure(announced >= start.AddYears(-1), MilestoneDateRangeMessage, nameof(form.AnnouncedDate));
+        Ensure(gradingStart > end, GradingStartMessage, nameof(form.GradingStartDate));
+        Ensure(gradingEnd >= gradingStart, GradingEndMessage, nameof(form.GradingEndDate));
+        Ensure(results > gradingEnd, ResultsMessage, nameof(form.ResultsDate));
+        Ensure(results <= end.AddYears(1), MilestoneDateRangeMessage, nameof(form.ResultsDate));
+        return
+        [
+            new(MilestoneType.ANNOUNCED, announced, nameof(form.AnnouncedDate)),
+            new(MilestoneType.GRADING_START, gradingStart, nameof(form.GradingStartDate)),
+            new(MilestoneType.GRADING_END, gradingEnd, nameof(form.GradingEndDate)),
+            new(MilestoneType.RESULTS, results, nameof(form.ResultsDate)),
+        ];
+    }
+
+    /// <summary>Checks the own milestones that are kept (not removed, not blank): date near the competition, title, length, count.</summary>
     private static List<MilestoneRow> CheckMilestoneRows(IReadOnlyList<CompetitionMilestoneRowVm> rows, DateOnly start, DateOnly end)
     {
         var result = new List<MilestoneRow>();
@@ -58,14 +106,6 @@ public partial class CompetitionService
         {
             var row = rows[i];
             if (row.Remove || row.IsBlank) continue;
-            if (!Enum.IsDefined(row.Type))
-            {
-                throw new BusinessException(MilestoneTypeMessage, MilestoneField(i, nameof(CompetitionMilestoneRowVm.Type)));
-            }
-            if (row.Type != MilestoneType.OTHER && result.Any(r => r.Type == row.Type))
-            {
-                throw new BusinessException(MilestoneOnceMessage, MilestoneField(i, nameof(CompetitionMilestoneRowVm.Type)));
-            }
             if (row.Date is not { } date)
             {
                 throw new BusinessException(MilestoneDateRequiredMessage, MilestoneField(i, nameof(CompetitionMilestoneRowVm.Date)));
@@ -74,8 +114,7 @@ public partial class CompetitionService
             {
                 throw new BusinessException(MilestoneDateRangeMessage, MilestoneField(i, nameof(CompetitionMilestoneRowVm.Date)));
             }
-            // Every type except OTHER has its own title
-            var title = row.Type == MilestoneType.OTHER ? Clean(row.Title) : CompetitionSchedule.Label(row.Type);
+            var title = Clean(row.Title);
             if (title == null)
             {
                 throw new BusinessException(MilestoneTitleRequiredMessage, MilestoneField(i, nameof(CompetitionMilestoneRowVm.Title)));
@@ -89,7 +128,7 @@ public partial class CompetitionService
             {
                 throw new BusinessException(MilestoneContentTooLongMessage, MilestoneField(i, nameof(CompetitionMilestoneRowVm.Content)));
             }
-            result.Add(new MilestoneRow(i, row.Id, row.Type, date, title, content));
+            result.Add(new MilestoneRow(i, row.Id, date, title, content));
         }
         if (result.Count > MaxMilestones)
         {
@@ -98,63 +137,72 @@ public partial class CompetitionService
         return result;
     }
 
-    /// <summary>
-    /// The order of the dates the system acts on: announced ≤ submissions open ≤ submissions close &lt; grading starts ≤
-    /// grading ends &lt; results. The error is on the date of the row that breaks it.
-    /// </summary>
-    private static void CheckSchedule(IReadOnlyCollection<MilestoneRow> rows, DateOnly start, DateOnly end)
+    /// <summary>Timeline of a new competition (added to it before its first save).</summary>
+    private static void AddMilestones(Competition competition, CompetitionFormVm form)
     {
-        MilestoneRow? Row(MilestoneType type) => rows.FirstOrDefault(r => r.Type == type);
-        void Ensure(MilestoneRow? row, bool ok, string message)
+        foreach (var f in CheckFixedDates(form, competition.StartDate, competition.EndDate))
         {
-            if (row != null && !ok)
-            {
-                throw new BusinessException(message, MilestoneField(row.Index, nameof(CompetitionMilestoneRowVm.Date)));
-            }
+            EnsureNotPast(f, null);
+            competition.Milestones.Add(new CompetitionMilestone { Type = f.Type, Date = f.Date, Title = CompetitionSchedule.Label(f.Type) });
         }
-        var announced = Row(MilestoneType.ANNOUNCED);
-        var gradingStart = Row(MilestoneType.GRADING_START);
-        var gradingEnd = Row(MilestoneType.GRADING_END);
-        var results = Row(MilestoneType.RESULTS);
-        Ensure(announced, announced?.Date <= start, AnnouncedAfterStartMessage);
-        Ensure(gradingStart, gradingStart?.Date > end, GradingStartMessage);
-        Ensure(gradingEnd, gradingEnd?.Date > end && (gradingStart == null || gradingEnd.Date >= gradingStart.Date), GradingEndMessage);
-        // Results come at the start of their day and grading ends at the end of its day
-        Ensure(results, results?.Date > end && (gradingEnd == null || results.Date > gradingEnd.Date)
-                        && (gradingStart == null || results.Date > gradingStart.Date), ResultsMessage);
+        foreach (var row in CheckMilestoneRows(form.Milestones, competition.StartDate, competition.EndDate))
+        {
+            competition.Milestones.Add(new CompetitionMilestone { Date = row.Date, Title = row.Title, Content = row.Content, SortOrder = row.Index });
+        }
     }
 
     /// <summary>A new or moved "grading ends" / "results" date is today or later: the system acts on it at once.</summary>
-    private static void EnsureNotPast(MilestoneRow row, DateOnly? before)
+    private static void EnsureNotPast(FixedDate f, DateOnly? before)
     {
-        if (row.Type is MilestoneType.GRADING_END or MilestoneType.RESULTS && row.Date != before && row.Date < DateTimeHelper.Today)
+        if (f.Type is MilestoneType.GRADING_END or MilestoneType.RESULTS && f.Date != before && f.Date < DateTimeHelper.Today)
         {
-            throw new BusinessException(MilestoneInPastMessage, MilestoneField(row.Index, nameof(CompetitionMilestoneRowVm.Date)));
-        }
-    }
-
-    /// <summary>Milestones of a new competition (added to it before its first save).</summary>
-    private static void AddMilestones(Competition competition, IReadOnlyList<CompetitionMilestoneRowVm> rows)
-    {
-        var kept = CheckMilestoneRows(rows, competition.StartDate, competition.EndDate);
-        CheckSchedule(kept, competition.StartDate, competition.EndDate);
-        foreach (var row in kept)
-        {
-            EnsureNotPast(row, null);
-            competition.Milestones.Add(new CompetitionMilestone { Type = row.Type, Date = row.Date, Title = row.Title, Content = row.Content, SortOrder = row.Index });
+            throw new BusinessException(MilestoneInPastMessage, f.Field);
         }
     }
 
     /// <summary>
-    /// Applies the milestone rows of the edit form (saved by the caller's SaveChanges): new rows are added, existing
-    /// ones updated, removed ones deleted. Milestones not on the form are left as they are.
+    /// Applies the timeline of the edit form (saved by the caller's SaveChanges): the fixed dates are set, own milestones are
+    /// added, updated and removed. Own milestones not on the form are left as they are.
     /// </summary>
     /// <returns>The changes for the history: "Milestone added: 30 Nov 2026 – Award ceremony"</returns>
-    private async Task<List<string>> SyncMilestonesAsync(long competitionId, IReadOnlyList<CompetitionMilestoneRowVm> rows,
-        DateOnly start, DateOnly end)
+    private async Task<List<string>> SyncMilestonesAsync(long competitionId, CompetitionFormVm form, DateOnly start, DateOnly end)
     {
         var changes = new List<string>();
-        var existing = await _db.CompetitionMilestones.Where(m => m.CompetitionId == competitionId).ToListAsync();
+        var all = await _db.CompetitionMilestones.Where(m => m.CompetitionId == competitionId).ToListAsync();
+        string Label(DateOnly date, string title) => $"{date.ToString(ChangeDate)} – {title}";
+
+        // Fixed dates
+        var today = DateTimeHelper.Today;
+        var hidden = CompetitionSchedule.Of(all).IsHidden(today);
+        foreach (var f in CheckFixedDates(form, start, end))
+        {
+            var stored = all.FirstOrDefault(m => m.Type == f.Type);
+            EnsureNotPast(f, stored?.Date);
+            if (f.Type == MilestoneType.ANNOUNCED && f.Date > today && !hidden)
+            {
+                throw new BusinessException(AlreadyPublicMessage, f.Field);
+            }
+            if (f.Type == MilestoneType.GRADING_START && f.Date > today && f.Date != stored?.Date
+                && await _db.JudgeEvaluations.AnyAsync(e => e.Submission.CompetitionId == competitionId))
+            {
+                throw new BusinessException(GradingStartedMessage, f.Field);
+            }
+            var title = CompetitionSchedule.Label(f.Type);
+            if (stored == null)
+            {
+                _db.CompetitionMilestones.Add(new CompetitionMilestone { CompetitionId = competitionId, Type = f.Type, Date = f.Date, Title = title });
+                changes.Add($"Milestone added: {Label(f.Date, title)}");
+            }
+            else if (stored.Date != f.Date)
+            {
+                changes.Add($"Milestone changed: {Label(stored.Date, title)} → {Label(f.Date, title)}");
+                stored.Date = f.Date;
+            }
+        }
+
+        // Own milestones
+        var rows = form.Milestones;
+        var existing = all.Where(m => m.Type == MilestoneType.OTHER).ToList();
         for (var i = 0; i < rows.Count; i++)
         {
             if (rows[i].Id != 0 && existing.All(m => m.Id != rows[i].Id))
@@ -169,33 +217,6 @@ public partial class CompetitionService
         {
             throw new BusinessException(TooManyMilestonesMessage, MilestoneField(kept[^1].Index, nameof(CompetitionMilestoneRowVm.Title)));
         }
-
-        // The dates as they will be: the rows of the form and the typed milestones that are not on it
-        var typed = kept.Concat(existing.Where(m => rows.All(r => r.Id != m.Id))
-            .Select(m => new MilestoneRow(0, m.Id, m.Type, m.Date, m.Title, m.Content))).Where(r => r.Type != MilestoneType.OTHER).ToList();
-        if (typed.GroupBy(r => r.Type).FirstOrDefault(g => g.Count() > 1) is { } twice)
-        {
-            throw new BusinessException(MilestoneOnceMessage, MilestoneField(twice.First().Index, nameof(CompetitionMilestoneRowVm.Type)));
-        }
-        CheckSchedule(typed, start, end);
-        var today = DateTimeHelper.Today;
-        var before = CompetitionSchedule.Of(existing);
-        foreach (var row in typed)
-        {
-            EnsureNotPast(row, row.Type == MilestoneType.GRADING_END ? before.GradingEnd : before.Results);
-            var field = MilestoneField(row.Index, nameof(CompetitionMilestoneRowVm.Date));
-            if (row.Type == MilestoneType.ANNOUNCED && row.Date > today && !before.IsHidden(today))
-            {
-                throw new BusinessException(AlreadyPublicMessage, field);
-            }
-            if (row.Type == MilestoneType.GRADING_START && row.Date > today && row.Date != before.GradingStart
-                && await _db.JudgeEvaluations.AnyAsync(e => e.Submission.CompetitionId == competitionId))
-            {
-                throw new BusinessException(GradingStartedMessage, field);
-            }
-        }
-
-        string Label(DateOnly date, string title) => $"{date.ToString(ChangeDate)} – {title}";
         foreach (var row in rows.Where(r => r.Remove && r.Id != 0))
         {
             var m = existing.Single(x => x.Id == row.Id);
@@ -208,32 +229,21 @@ public partial class CompetitionService
             {
                 _db.CompetitionMilestones.Add(new CompetitionMilestone
                 {
-                    CompetitionId = competitionId, Type = row.Type, Date = row.Date, Title = row.Title, Content = row.Content, SortOrder = row.Index,
+                    CompetitionId = competitionId, Date = row.Date, Title = row.Title, Content = row.Content, SortOrder = row.Index,
                 });
                 changes.Add($"Milestone added: {Label(row.Date, row.Title)}");
                 continue;
             }
             var m = existing.Single(x => x.Id == row.Id);
-            var was = Label(m.Date, m.Title);
+            var before = Label(m.Date, m.Title);
             var after = Label(row.Date, row.Title);
-            if (was != after)
+            if (before != after)
             {
-                changes.Add($"Milestone changed: {was} → {after}");
+                changes.Add($"Milestone changed: {before} → {after}");
             }
             else if (m.Content != row.Content)
             {
                 changes.Add($"Milestone changed: {after} (description)");
-            }
-            if (m.Type != row.Type)
-            {
-                // Another type = another row: two rows that swap their types must not meet on the unique index (the
-                // deletes of a save run before its inserts)
-                _db.CompetitionMilestones.Remove(m);
-                _db.CompetitionMilestones.Add(new CompetitionMilestone
-                {
-                    CompetitionId = competitionId, Type = row.Type, Date = row.Date, Title = row.Title, Content = row.Content, SortOrder = row.Index,
-                });
-                continue;
             }
             m.Date = row.Date;
             m.Title = row.Title;

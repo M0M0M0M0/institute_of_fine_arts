@@ -108,11 +108,11 @@ public class JuryChangeTests
     };
 
     /// <summary>The edit form of the competition with the given jury (dates unchanged, criteria left as they are).</summary>
-    private static CompetitionFormVm JuryForm(Competition c, params long[] judges) => new()
+    private static CompetitionFormVm JuryForm(Competition c, params long[] judges) => new CompetitionFormVm
     {
         Title = c.Title, StartDate = c.StartDate, EndDate = c.EndDate, JudgeIds = judges.ToList(),
         ChairId = judges.Length > 0 ? judges[0] : null,
-    };
+    }.WithSchedule();
 
     /// <summary>
     /// A2 / B11: removing a judge who graded keeps their grade in the database but takes it out of the result and the

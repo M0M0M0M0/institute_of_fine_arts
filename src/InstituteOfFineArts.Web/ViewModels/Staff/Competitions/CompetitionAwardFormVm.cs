@@ -58,11 +58,6 @@ public class CompetitionAwardFormVm
     [Display(Name = "Prize description")]
     public string? PrizeDescription { get; set; }
 
-    /// <summary>Lowest jury average that can win this award; empty = no minimum (review B13).</summary>
-    [Range(0, 100, ErrorMessage = "The minimum score must be between 0 and 100")]
-    [Display(Name = "Minimum score (optional)")]
-    public decimal? MinScore { get; set; }
-
     /// <summary>Edit only: how many times the award has already been given (display only).</summary>
     public int IssuedCount { get; set; }
 }

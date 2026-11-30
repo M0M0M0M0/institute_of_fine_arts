@@ -40,13 +40,6 @@
 </div>
 
 <div class="mb-3">
-    <label asp-for="MinScore" class="form-label"></label>
-    <input asp-for="MinScore" class="form-control" type="number" min="0" max="100" step="0.01" aria-describedby="min-score-help" />
-    <div class="form-text" id="min-score-help">Lowest jury average that can win this award. Leave empty for no minimum; an entry below it leaves the slot empty.</div>
-    <span asp-validation-for="MinScore" class="text-danger"></span>
-</div>
-
-<div class="mb-3">
     <label asp-for="PrizeDescription" class="form-label"></label>
     <textarea asp-for="PrizeDescription" class="form-control" rows="3" placeholder="e.g. Certificate and art supplies voucher"></textarea>
     <span asp-validation-for="PrizeDescription" class="text-danger"></span>

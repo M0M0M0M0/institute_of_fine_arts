@@ -7,8 +7,8 @@ namespace InstituteOfFineArts.Web.Helpers;
 
 /// <summary>
 /// The dates of a competition the system acts on besides the submission period (BR-29), read from its typed milestones.
-/// A date that is not set changes nothing: the competition is public at once, the jury grades from the day after the
-/// deadline until the results are published, and the staff publish them.
+/// All are required on the form. A competition made before that may lack some, and a date that is missing changes nothing:
+/// it is public, the jury grades from the day after the deadline until the results are published by the staff.
 /// The order is: announced ≤ submissions open ≤ submissions close &lt; grading starts ≤ grading ends &lt; results.
 /// </summary>
 /// <param name="Announced">First day the competition is public</param>

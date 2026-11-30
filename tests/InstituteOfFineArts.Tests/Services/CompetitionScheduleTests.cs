@@ -100,95 +100,105 @@ public class CompetitionScheduleTests : IDisposable
         PositivePoints = "Nice", Scores = [new CriterionScoreVm { CompetitionCriterionId = c.Criteria.Single().Id, Score = 91m }],
     });
 
-    private static CompetitionFormVm Form(int start, int end, params CompetitionMilestoneRowVm[] rows) => new()
+    /// <summary>A form with the fixed dates (days from today).</summary>
+    private static CompetitionFormVm Form(int announced, int start, int end, int gradingStart, int gradingEnd, int results) => new()
     {
-        Title = "Autumn", StartDate = Today.AddDays(start), EndDate = Today.AddDays(end), Milestones = rows.ToList(),
+        Title = "Autumn", AnnouncedDate = Today.AddDays(announced), StartDate = Today.AddDays(start), EndDate = Today.AddDays(end),
+        GradingStartDate = Today.AddDays(gradingStart), GradingEndDate = Today.AddDays(gradingEnd), ResultsDate = Today.AddDays(results),
     };
-
-    private static CompetitionMilestoneRowVm Row(MilestoneType type, int days, long id = 0, string? title = null)
-        => new() { Id = id, Type = type, Date = Today.AddDays(days), Title = title };
 
     // ------------------------------------------------------------------ form
 
-    /// <summary>The whole schedule in order is saved; the title comes from the type, not from the browser.</summary>
+    /// <summary>The six fixed dates and an own milestone anywhere between them are saved and shown in date order.</summary>
     [Fact]
     public async Task Create_WholeSchedule()
     {
-        var id = await Competitions().CreateAsync(Form(5, 10, Row(MilestoneType.ANNOUNCED, 2, title: "Forged"), Row(MilestoneType.GRADING_START, 11),
-            Row(MilestoneType.GRADING_END, 11), Row(MilestoneType.RESULTS, 12), Row(MilestoneType.OTHER, 20, title: "Award ceremony")), _staff.Id);
+        var form = Form(2, 5, 10, 11, 11, 12);
+        form.Milestones = [new() { Date = Today.AddDays(7), Title = "Workshop" }, new() { Date = Today.AddDays(20), Title = "Award ceremony" }];
+        var id = await Competitions().CreateAsync(form, _staff.Id);
 
         var c = await _db.Competitions.Include(x => x.Milestones).SingleAsync(x => x.Id == id);
         Assert.Equal(new CompetitionSchedule(Today.AddDays(2), Today.AddDays(11), Today.AddDays(11), Today.AddDays(12)), CompetitionSchedule.Of(c.Milestones));
-        Assert.Equal(["Competition announced", CompetitionTimeline.OpenTitle, CompetitionTimeline.CloseTitle, "Grading starts", "Grading ends",
+        Assert.Equal(["Competition announced", CompetitionTimeline.OpenTitle, "Workshop", CompetitionTimeline.CloseTitle, "Grading starts", "Grading ends",
             "Results announcement", "Award ceremony"], CompetitionTimeline.Of(c, Today).Select(t => t.Title));
         // Announced later: nobody is told yet
         Assert.Empty(_db.Notifications);
     }
 
-    /// <summary>announced ≤ open ≤ close &lt; grading starts ≤ grading ends &lt; results; the error is on the date of the row.</summary>
+    /// <summary>Every fixed date is required.</summary>
     [Theory]
-    [InlineData(MilestoneType.ANNOUNCED, 6, CompetitionService.AnnouncedAfterStartMessage)]
-    [InlineData(MilestoneType.GRADING_START, 10, CompetitionService.GradingStartMessage)]
-    [InlineData(MilestoneType.GRADING_END, 10, CompetitionService.GradingEndMessage)]
-    [InlineData(MilestoneType.RESULTS, 10, CompetitionService.ResultsMessage)]
-    public async Task Create_WrongOrder_Refused(MilestoneType type, int days, string message)
+    [InlineData(nameof(CompetitionFormVm.AnnouncedDate), CompetitionFormVm.AnnouncedRequiredMessage)]
+    [InlineData(nameof(CompetitionFormVm.GradingStartDate), CompetitionFormVm.GradingStartRequiredMessage)]
+    [InlineData(nameof(CompetitionFormVm.GradingEndDate), CompetitionFormVm.GradingEndRequiredMessage)]
+    [InlineData(nameof(CompetitionFormVm.ResultsDate), CompetitionFormVm.ResultsRequiredMessage)]
+    public async Task Create_MissingDate_Refused(string field, string message)
     {
-        var ex = await Assert.ThrowsAsync<BusinessException>(() => Competitions().CreateAsync(Form(5, 10, Row(MilestoneType.OTHER, 1, title: "x"), Row(type, days)), _staff.Id));
-        Assert.Equal((message, "Milestones[1].Date"), (ex.Message, ex.Field));
+        var form = Form(2, 5, 10, 11, 12, 13);
+        typeof(CompetitionFormVm).GetProperty(field)!.SetValue(form, null);
+        var ex = await Assert.ThrowsAsync<BusinessException>(() => Competitions().CreateAsync(form, _staff.Id));
+        Assert.Equal((message, field), (ex.Message, ex.Field));
         Assert.Empty(_db.Competitions);
     }
 
-    /// <summary>Grading ends before it starts, results on the last day of grading, and a type used twice are refused.</summary>
-    [Fact]
-    public async Task Create_WrongPairs_Refused()
+    /// <summary>announced ≤ open ≤ close &lt; grading starts ≤ grading ends &lt; results; the error is on the date that breaks it.</summary>
+    [Theory]
+    [InlineData(6, 11, 12, 13, nameof(CompetitionFormVm.AnnouncedDate), CompetitionService.AnnouncedAfterStartMessage)]
+    [InlineData(2, 10, 12, 13, nameof(CompetitionFormVm.GradingStartDate), CompetitionService.GradingStartMessage)]
+    [InlineData(2, 12, 11, 13, nameof(CompetitionFormVm.GradingEndDate), CompetitionService.GradingEndMessage)]
+    [InlineData(2, 11, 12, 12, nameof(CompetitionFormVm.ResultsDate), CompetitionService.ResultsMessage)]
+    public async Task Create_WrongOrder_Refused(int announced, int gradingStart, int gradingEnd, int results, string field, string message)
     {
-        async Task<string> Refused(params CompetitionMilestoneRowVm[] rows)
-            => (await Assert.ThrowsAsync<BusinessException>(() => Competitions().CreateAsync(Form(5, 10, rows), _staff.Id))).Message;
-
-        Assert.Equal(CompetitionService.GradingEndMessage, await Refused(Row(MilestoneType.GRADING_START, 14), Row(MilestoneType.GRADING_END, 13)));
-        Assert.Equal(CompetitionService.ResultsMessage, await Refused(Row(MilestoneType.GRADING_END, 14), Row(MilestoneType.RESULTS, 14)));
-        Assert.Equal(CompetitionService.MilestoneOnceMessage, await Refused(Row(MilestoneType.RESULTS, 14), Row(MilestoneType.RESULTS, 15)));
-        Assert.Equal(CompetitionService.MilestoneTypeMessage, await Refused(Row((MilestoneType)99, 14)));
+        var ex = await Assert.ThrowsAsync<BusinessException>(
+            () => Competitions().CreateAsync(Form(announced, 5, 10, gradingStart, gradingEnd, results), _staff.Id));
+        Assert.Equal((message, field), (ex.Message, ex.Field));
+        Assert.Empty(_db.Competitions);
     }
 
-    /// <summary>Edit: a public competition cannot be hidden again, a passed day cannot be chosen, and a moved end date must keep the order.</summary>
+    /// <summary>Edit: a public competition cannot be hidden again, a passed day cannot be chosen, and a moved deadline must keep the order.</summary>
     [Fact]
     public async Task Update_Rules()
     {
-        async Task<string> Refused(Competition c, params CompetitionMilestoneRowVm[] rows)
-            => (await Assert.ThrowsAsync<BusinessException>(() => Competitions().UpdateAsync(c.Id,
-                Form(c.StartDate.DayNumber - Today.DayNumber, c.EndDate.DayNumber - Today.DayNumber, rows)))).Message;
+        async Task<string> Refused(Competition c, CompetitionFormVm form)
+            => (await Assert.ThrowsAsync<BusinessException>(() => Competitions().UpdateAsync(c.Id, form))).Message;
 
         var open = Add(5, 10);
-        Assert.Equal(CompetitionService.AlreadyPublicMessage, await Refused(open, Row(MilestoneType.ANNOUNCED, 3)));
+        Assert.Equal(CompetitionService.AlreadyPublicMessage, await Refused(open, Form(3, 5, 10, 11, 12, 13)));
         _db.ChangeTracker.Clear();
 
         var closed = Add(-20, -5);
-        Assert.Equal(CompetitionService.MilestoneInPastMessage, await Refused(closed, Row(MilestoneType.GRADING_END, -1)));
-        Assert.Equal(CompetitionService.MilestoneInPastMessage, await Refused(closed, Row(MilestoneType.RESULTS, -1)));
+        Assert.Equal(CompetitionService.MilestoneInPastMessage, await Refused(closed, Form(-20, -20, -5, -4, -1, 3)));
+        Assert.Equal(CompetitionService.MilestoneInPastMessage, await Refused(closed, Form(-20, -20, -5, -4, -3, -2)));
         _db.ChangeTracker.Clear();
 
-        // The dates not on the form count too: the deadline cannot be moved past the results
-        var running = Add(-2, 3, (MilestoneType.RESULTS, 6));
-        var ex = await Assert.ThrowsAsync<BusinessException>(() => Competitions().UpdateAsync(running.Id, Form(-2, 8)));
-        Assert.Equal(CompetitionService.ResultsMessage, ex.Message);
+        var running = Add(-2, 3);
+        Assert.Equal(CompetitionService.GradingStartMessage, await Refused(running, Form(-2, -2, 8, 4, 12, 13)));
+    }
+
+    /// <summary>A competition made before the dates were required: the form suggests how it worked until now.</summary>
+    [Fact]
+    public async Task Edit_OlderCompetition_Suggestions()
+    {
+        var c = Add(-20, -5);
+        var form = await Competitions().GetForEditAsync(c.Id);
+        Assert.Equal((DateOnly.FromDateTime(c.CreatedAt), c.EndDate.AddDays(1), null, null),
+            (form.AnnouncedDate, form.GradingStartDate, form.GradingEndDate, form.ResultsDate));
     }
 
     /// <summary>Once an entry is graded, grading cannot be moved to a later start; its end can be moved later.</summary>
     [Fact]
     public async Task Update_AfterFirstGrade()
     {
-        var c = Add(-20, -5, (MilestoneType.GRADING_END, 0));
+        var c = Add(-20, -5, (MilestoneType.GRADING_START, -4), (MilestoneType.GRADING_END, 0));
         await GradeAsync(c);
-        var end = c.Milestones.Single();
 
-        var ex = await Assert.ThrowsAsync<BusinessException>(() => Competitions().UpdateAsync(c.Id,
-            Form(-20, -5, Row(MilestoneType.GRADING_END, 9, end.Id), Row(MilestoneType.GRADING_START, 2))));
+        var ex = await Assert.ThrowsAsync<BusinessException>(() => Competitions().UpdateAsync(c.Id, Form(-25, -20, -5, 2, 9, 10)));
         Assert.Equal(CompetitionService.GradingStartedMessage, ex.Message);
 
         _db.ChangeTracker.Clear();
-        var changes = await Competitions().UpdateAsync(c.Id, Form(-20, -5, Row(MilestoneType.GRADING_END, 4, end.Id)));
+        var changes = await Competitions().UpdateAsync(c.Id, Form(-25, -20, -5, -4, 4, 5));
         Assert.Contains(changes, x => x.StartsWith("Milestone changed:") && x.EndsWith("Grading ends"));
+        Assert.Contains(changes, x => x.StartsWith("Milestone added:") && x.EndsWith("Results announcement"));
+        Assert.DoesNotContain(changes, x => x.Contains("Grading starts"));
         Assert.Equal(Today.AddDays(4), (await CompetitionSchedule.LoadAsync(_db, c.Id)).GradingEnd);
     }
 

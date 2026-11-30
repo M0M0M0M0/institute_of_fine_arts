@@ -124,24 +124,23 @@ public static partial class DbSeeder
                 db.CompetitionJudges.Add(new CompetitionJudge { CompetitionId = competition.Id, JudgeId = jury[i], IsChair = i == 0 });
             }
 
-            // ---- timeline milestones (BR-29): announced (two weeks before, at the latest today), expected results, award ceremony
+            // ---- timeline (BR-29): the fixed dates – announced two weeks before (at the latest today), graded for a month or
+            // until the results were published – and the award ceremony as a milestone of the staff
+            var published = competition.PublishedAt is { } at ? DateOnly.FromDateTime(at) : (DateOnly?)null;
+            var gradingStart = competition.EndDate.AddDays(1);
+            var gradingEnd = published?.AddDays(-1) ?? competition.EndDate.AddDays(30);
+            gradingEnd = gradingEnd < gradingStart ? gradingStart : gradingEnd;
+            var announced = competition.StartDate.AddDays(-14);
+            CompetitionMilestone Fixed(MilestoneType type, DateOnly date)
+                => new() { CompetitionId = competition.Id, Type = type, Date = date, Title = CompetitionSchedule.Label(type) };
             db.CompetitionMilestones.AddRange(
+                Fixed(MilestoneType.ANNOUNCED, announced < today ? announced : today),
+                Fixed(MilestoneType.GRADING_START, gradingStart),
+                Fixed(MilestoneType.GRADING_END, gradingEnd),
+                Fixed(MilestoneType.RESULTS, gradingEnd.AddDays(1)),
                 new CompetitionMilestone
                 {
-                    CompetitionId = competition.Id, SortOrder = 0,
-                    // Announced only, details from the start date: shown on one sample (the other upcoming one is fully public)
-                    Type = competition.StartDate <= today || competition.Title == "Family Portrait" ? MilestoneType.ANNOUNCED : MilestoneType.OTHER,
-                    Date = competition.StartDate.AddDays(-14) < today ? competition.StartDate.AddDays(-14) : today, Title = CompetitionSchedule.Label(MilestoneType.ANNOUNCED),
-                    Content = "The theme, the rules and the prizes are published on the website and the notice board.",
-                },
-                new CompetitionMilestone
-                {
-                    CompetitionId = competition.Id, Date = competition.EndDate.AddDays(7), Title = "Results expected", SortOrder = 0,
-                    Content = "The jury aims to publish the results about a week after the deadline.",
-                },
-                new CompetitionMilestone
-                {
-                    CompetitionId = competition.Id, Date = competition.EndDate.AddDays(14), Title = "Award ceremony", SortOrder = 0,
+                    CompetitionId = competition.Id, Date = gradingEnd.AddDays(8), Title = "Award ceremony",
                     Content = "Main hall of the institute, 17:00. Winners and their families are invited.",
                 });
 

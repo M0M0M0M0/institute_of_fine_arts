@@ -23,12 +23,6 @@ public class CompetitionAward : BaseEntity
     /// <summary>Number of slots for this award.</summary>
     public int Quantity { get; set; } = 1;
 
-    /// <summary>
-    /// Lowest jury average (0–100, 2 decimals) an entry needs to win this award; null = no minimum. An entry below it
-    /// does not get this award and the slot stays empty (review B13, decided 29/11/2026).
-    /// </summary>
-    public decimal? MinScore { get; set; }
-
     /// <summary>Competition.</summary>
     public Competition Competition { get; set; } = null!;
 

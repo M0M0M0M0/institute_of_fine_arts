@@ -42,11 +42,11 @@ public class CompetitionFormAwardsTests
     private static CompetitionAwardRowVm Row(string? name, decimal? prize, int rank = 1, int quantity = 1, long id = 0, bool remove = false)
         => new() { Id = id, AwardName = name, PrizeValue = prize, Rank = rank, Quantity = quantity, Remove = remove };
 
-    private static CompetitionFormVm Form(params CompetitionAwardRowVm[] awards) => new()
+    private static CompetitionFormVm Form(params CompetitionAwardRowVm[] awards) => new CompetitionFormVm
     {
         Title = "Lunar New Year 2027", Description = "Paint the festival",
         StartDate = Today.AddDays(3), EndDate = Today.AddDays(20), Awards = awards.ToList(),
-    };
+    }.WithSchedule();
 
     // ------------------------------------------------------------------ Create
 

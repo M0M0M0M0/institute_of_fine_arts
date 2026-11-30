@@ -34,6 +34,18 @@ public class CompetitionFormVm : IValidatableObject
     [Display(Name = "Rules & conditions")]
     public string? Rules { get; set; }
 
+    /// <summary>Messages when a fixed date of the timeline is missing (BR-29).</summary>
+    public const string AnnouncedRequiredMessage = "Please choose the day the competition is announced";
+    public const string GradingStartRequiredMessage = "Please choose the day grading starts";
+    public const string GradingEndRequiredMessage = "Please choose the day grading ends";
+    public const string ResultsRequiredMessage = "Please choose the day the results are announced";
+
+    /// <summary>First day the competition is public (BR-29).</summary>
+    [Required(ErrorMessage = AnnouncedRequiredMessage)]
+    [DataType(DataType.Date)]
+    [Display(Name = "Competition announced")]
+    public DateOnly? AnnouncedDate { get; set; }
+
     /// <summary>First day students can submit.</summary>
     [Required(ErrorMessage = "Please choose the start date")]
     [DataType(DataType.Date)]
@@ -45,6 +57,24 @@ public class CompetitionFormVm : IValidatableObject
     [DataType(DataType.Date)]
     [Display(Name = "Submissions close")]
     public DateOnly? EndDate { get; set; }
+
+    /// <summary>First day the jury can grade (BR-29).</summary>
+    [Required(ErrorMessage = GradingStartRequiredMessage)]
+    [DataType(DataType.Date)]
+    [Display(Name = "Grading starts")]
+    public DateOnly? GradingStartDate { get; set; }
+
+    /// <summary>Last day the jury can grade, until 23:59:59 (BR-29).</summary>
+    [Required(ErrorMessage = GradingEndRequiredMessage)]
+    [DataType(DataType.Date)]
+    [Display(Name = "Grading ends")]
+    public DateOnly? GradingEndDate { get; set; }
+
+    /// <summary>Day the results are published automatically (BR-29).</summary>
+    [Required(ErrorMessage = ResultsRequiredMessage)]
+    [DataType(DataType.Date)]
+    [Display(Name = "Results announcement")]
+    public DateOnly? ResultsDate { get; set; }
 
     /// <summary>Optional cover image (JPG, PNG or WebP ≤ 10 MB).</summary>
     [Display(Name = "Cover image")]
@@ -66,13 +96,13 @@ public class CompetitionFormVm : IValidatableObject
     /// </summary>
     public List<CompetitionAwardRowVm> Awards { get; set; } = new();
 
-    /// <summary>Timeline besides the submission dates: typed milestones the system acts on, and other dates (BR-29). Blank rows are ignored.</summary>
+    /// <summary>The staff's own milestones, anywhere on the timeline (information only, BR-29). Blank rows are ignored.</summary>
     public List<CompetitionMilestoneRowVm> Milestones { get; set; } = new();
 
     /// <summary>Jury: staff_profile.id of the teachers who grade the entries.</summary>
     public List<long> JudgeIds { get; set; } = new();
 
-    /// <summary>Chair of the jury (one of <see cref="JudgeIds"/>; the only member is the chair).</summary>
+    /// <summary>Chair of the jury (one of <see cref="JudgeIds"/>; the only member is the chair, two or more need one).</summary>
     public long? ChairId { get; set; }
 
     /// <summary>Grading criteria with their weights (adding up to 100 %), in display order. Blank rows are ignored.</summary>

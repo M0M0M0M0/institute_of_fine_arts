@@ -16,7 +16,7 @@ namespace InstituteOfFineArts.Tests.Services;
 /// <summary>
 /// After publishing (review 26/11/2026, cluster 4, decided 29/11/2026): disqualifying an entry found to break the rules
 /// (A7: DISQUALIFIED, award revoked, out of the public pages and exhibitions, student told, kept after a reopening),
-/// the administrator reopening the results (A7), awards with a minimum score (B13) and the jury's anonymous comments on
+/// the administrator reopening the results (A7) and the jury's anonymous comments on
 /// "Best Works" (A8).
 /// </summary>
 public class ResultCorrectionTests
@@ -55,9 +55,9 @@ public class ResultCorrectionTests
 
     /// <summary>
     /// A competition graded by judge1 (chair) and judge2 and then published: one entry with 95 / 90 → BEST, First
-    /// Prize. Optionally the First Prize needs <paramref name="minScore"/>.
+    /// Prize.
     /// </summary>
-    private async Task<(Competition Competition, Submission Entry)> PublishedAsync(AppDbContext db, decimal? minScore = null)
+    private async Task<(Competition Competition, Submission Entry)> PublishedAsync(AppDbContext db)
     {
         var c = new Competition
         {
@@ -74,7 +74,7 @@ public class ResultCorrectionTests
         db.SaveChanges();
         var cc = new CompetitionCriterion { CompetitionId = c.Id, CriterionId = criterion.Id, WeightPercent = 100m };
         db.CompetitionCriteria.Add(cc);
-        db.CompetitionAwards.Add(new CompetitionAward { CompetitionId = c.Id, AwardName = "First Prize", Rank = 1, PrizeValue = 500m, Quantity = 1, MinScore = minScore });
+        db.CompetitionAwards.Add(new CompetitionAward { CompetitionId = c.Id, AwardName = "First Prize", Rank = 1, PrizeValue = 500m, Quantity = 1 });
         var s = new Submission
         {
             CompetitionId = c.Id, StudentId = _studentId, Title = "Neon Street", ImagePath = "p.jpg", OriginalFileName = "p.jpg",
@@ -240,17 +240,6 @@ public class ResultCorrectionTests
         var twice = await Assert.ThrowsAsync<BusinessException>(() => Corrections(db).ReopenAsync(c.Id, "Again", _staff));
         Assert.Equal(ResultCorrectionService.ReopenNotPublishedMessage, twice.Message);
         await Assert.ThrowsAsync<NotFoundException>(() => Corrections(db).ReopenAsync(999, "x", _staff));
-    }
-
-    /// <summary>B13: an award whose minimum is not reached stays empty when publishing.</summary>
-    [Fact]
-    public async Task Publish_MinimumScoreNotReached_AwardStaysEmpty()
-    {
-        using var db = CreateDb();
-        await PublishedAsync(db, minScore: 95m); // average 92.5
-
-        Assert.Empty(db.AwardsIssued);
-        Assert.Equal(Rating.BEST, (await db.Evaluations.SingleAsync()).Rating);
     }
 
     /// <summary>

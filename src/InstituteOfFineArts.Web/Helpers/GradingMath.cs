@@ -84,8 +84,7 @@ public static class GradingMath
     /// <param name="AwardId">competition_award.id</param>
     /// <param name="Rank">1 = highest award</param>
     /// <param name="Quantity">Number of winners planned</param>
-    /// <param name="MinScore">Lowest average that can win it (null = no minimum, review B13)</param>
-    public sealed record AwardSlot(long AwardId, int Rank, int Quantity, decimal? MinScore = null);
+    public sealed record AwardSlot(long AwardId, int Rank, int Quantity);
 
     /// <summary>One winner.</summary>
     /// <param name="AwardId">competition_award.id</param>
@@ -103,9 +102,8 @@ public static class GradingMath
 
     /// <summary>
     /// Hands out the awards: awards by rank (then id); each takes whole places from the top until it has at least its
-    /// quantity of winners or the places run out. Entries left after the last award win nothing.
-    /// An award with a minimum score stops at the first place below it (that award keeps empty slots); the place is
-    /// not used up, so a lower award without that minimum may still take it (review B13).
+    /// quantity of winners or the places run out. Entries left after the last award win nothing. Only the ranking counts:
+    /// the highest average wins the first award whatever its rating (the thresholds only give the rating).
     /// </summary>
     public static IReadOnlyList<Winner> Awards(IEnumerable<Ranked> entries, IEnumerable<AwardSlot> awards)
     {
@@ -115,8 +113,7 @@ public static class GradingMath
         foreach (var award in awards.OrderBy(a => a.Rank).ThenBy(a => a.AwardId))
         {
             var given = 0;
-            while (given < award.Quantity && next < places.Count
-                   && (award.MinScore is not { } min || places[next].Entries[0].Average >= min))
+            while (given < award.Quantity && next < places.Count)
             {
                 var (place, group) = places[next++];
                 winners.AddRange(group.Select(e => new Winner(award.AwardId, e.SubmissionId, place)));

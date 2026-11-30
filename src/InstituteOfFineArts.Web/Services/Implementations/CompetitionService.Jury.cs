@@ -9,7 +9,8 @@ namespace InstituteOfFineArts.Web.Services.Implementations;
 /// <summary>
 /// Jury and grading criteria entered on the competition create / edit form (TODO steps 4–5).
 /// <list type="bullet">
-/// <item>Jury: active TEACHER accounts, at most one chair (the only member is the chair). Members already on the jury
+/// <item>Jury: active TEACHER accounts. A jury has exactly one chair, who is one of them: a single member is the chair, two
+/// or more need the chair to be chosen, and a chair who is not on the jury is refused. Members already on the jury
 /// stay valid even when their account was locked meanwhile, so the form can still be saved. Adding a judge while
 /// grading makes the entries incomplete again until the new judge grades them.</item>
 /// <item>A judge can be removed at any time before publishing, also after grading (they left, were locked…). Their
@@ -29,6 +30,9 @@ public partial class CompetitionService
     /// <summary>A weight is missing or out of range.</summary>
     public const string WeightRangeMessage = "Each weight must be more than 0 and at most 100, with at most 2 decimals.";
 
+    /// <summary>A weight is empty and the other weights leave nothing to share (CriterionWeights).</summary>
+    public const string NoWeightLeftMessage = "Please enter a weight for this criterion, or lower the others so that some of the 100 % is left for it.";
+
     /// <summary>A criterion was chosen twice.</summary>
     public const string CriterionTwiceMessage = "This criterion is already on the list.";
 
@@ -37,6 +41,12 @@ public partial class CompetitionService
 
     /// <summary>A chosen judge is not an active teacher.</summary>
     public const string NotTeacherMessage = "Only active teacher accounts can be on the jury.";
+
+    /// <summary>The chosen chair is not one of the judges.</summary>
+    public const string ChairNotOnJuryMessage = "The chair must be on the jury.";
+
+    /// <summary>Two or more judges and no chair chosen.</summary>
+    public const string ChairRequiredMessage = "Please choose the chair of the jury.";
 
     /// <inheritdoc />
     public async Task FillJuryOptionsAsync(CompetitionFormVm form)
@@ -87,9 +97,17 @@ public partial class CompetitionService
                 throw new BusinessException(NotTeacherMessage, nameof(CompetitionFormVm.JudgeIds));
             }
         }
-        // The chair is one of the members; a single member is the chair
-        long? chair = form.ChairId is { } c && judges.Contains(c) ? c : judges.Count == 1 ? judges[0] : null;
-        return (judges, chair);
+        // BR-25: the chair is one of the members, never silently replaced or dropped; a single member is the chair
+        if (form.ChairId is { } chosen && !judges.Contains(chosen))
+        {
+            throw new BusinessException(ChairNotOnJuryMessage, nameof(CompetitionFormVm.ChairId));
+        }
+        // Two or more judges: the chair must be chosen (also for an older jury saved without one)
+        if (form.ChairId == null && judges.Count > 1)
+        {
+            throw new BusinessException(ChairRequiredMessage, nameof(CompetitionFormVm.ChairId));
+        }
+        return (judges, form.ChairId ?? (judges.Count == 1 ? judges[0] : null));
     }
 
     /// <summary>Checks the criteria rows of the form (blank rows skipped); returns (criterion, weight) in form order.</summary>
@@ -112,6 +130,10 @@ public partial class CompetitionService
             if (!seen.Add(row.CriterionId))
             {
                 throw new BusinessException(CriterionTwiceMessage, field + "." + nameof(CompetitionCriterionRowVm.CriterionId));
+            }
+            if (row.Weight == null)
+            {
+                throw new BusinessException(NoWeightLeftMessage, field + "." + nameof(CompetitionCriterionRowVm.Weight));
             }
             if (row.Weight is not { } weight || weight <= 0 || weight > 100 || decimal.Round(weight, 2) != weight)
             {

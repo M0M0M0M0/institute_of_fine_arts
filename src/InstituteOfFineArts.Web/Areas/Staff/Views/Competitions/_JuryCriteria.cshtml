@@ -1,7 +1,9 @@
 @model InstituteOfFineArts.Web.ViewModels.Staff.Competitions.CompetitionFormVm
 @*
     Jury and grading criteria of the competition create / edit form (TODO steps 4–5), saved with the competition.
-    - Jury: tick the teachers who grade; one of them is the chair (radio). A judge who already graded cannot be unticked.
+    - Jury: tick the teachers who grade; one of them is the chair (radio; wwwroot/js/jury-rows.js locks it for the others,
+      CompetitionService refuses a chair off the jury and two or more judges without a chair). A judge who already graded can be unticked before publishing: the
+      grades are kept but no longer count (BR-25).
     - Criteria: one row per criterion of the library with its weight; the weights must add up to 100 % (the total is
       shown live by wwwroot/js/criteria-rows.js and checked again by CompetitionService). Locked once grading started.
     - Rows use the "Criteria[i]" index; the script renumbers them when a row is added or removed.
@@ -11,13 +13,14 @@
         => ViewData.ModelState.TryGetValue(key, out var entry) && entry.Errors.Count > 0 ? entry.Errors[0].ErrorMessage : null;
     var selected = Model.JudgeIds.ToHashSet();
     var criteriaError = Error("Criteria");
-    var juryError = Error("JudgeIds");
+    var juryError = Error("JudgeIds") ?? Error("ChairId");
 }
 
 <fieldset class="mb-4" aria-describedby="jury-help">
     <legend class="form-label fw-semibold mb-1">Jury</legend>
     <p class="form-text mt-0 mb-2" id="jury-help">
         The teachers who grade the entries. Each judge grades every entry on their own; the result is the average of the jury.
+        One of them is the chair: a single judge is the chair, with two or more please choose one.
         Only the jury sees the entries, and only after the deadline.
     </p>
     @if (Model.JudgeOptions.Count == 0)
@@ -27,13 +30,13 @@
     else
     {
         <div class="table-responsive">
-            <table class="table table-sm align-middle jury-table">
+            <table class="table table-sm align-middle jury-table" data-jury>
                 <thead><tr><th scope="col">On the jury</th><th scope="col">Teacher</th><th scope="col">Chair</th></tr></thead>
                 <tbody>
                     @foreach (var t in Model.JudgeOptions)
                     {
                         var on = selected.Contains(t.StaffId);
-                        <tr>
+                        <tr data-jury-row>
                             <td>
                                 <input class="form-check-input" type="checkbox" name="JudgeIds" value="@t.StaffId" id="judge-@t.StaffId" checked="@on" />
                             </td>
@@ -60,18 +63,22 @@
     }
     @if (juryError != null)
     {
-        <span class="text-danger small">@juryError</span>
+        <span class="text-danger small" role="alert" data-jury-error>@juryError</span>
     }
 </fieldset>
 
-<fieldset class="mb-4" data-criteria-rows aria-describedby="criteria-help">
+<fieldset class="mb-4" data-criteria-rows data-locked="@(Model.CriteriaLocked ? "true" : "false")" aria-describedby="criteria-help">
     <legend class="form-label fw-semibold mb-1">Grading criteria</legend>
     <p class="form-text mt-0 mb-2" id="criteria-help">
-        Each judge scores every criterion from 0 to 100; the entry's score is the weighted total. The weights must add up to 100 %.
+        Each judge scores every criterion from 0 to 100; the entry's score is the weighted total. The weights must add up to 100 %; leave a weight empty to share the rest equally.
     </p>
     @if (Model.CriteriaLocked)
     {
         <div class="alert alert-info py-2"><i class="bi bi-lock me-1" aria-hidden="true"></i>Entries have already been graded, so the criteria and weights can no longer change.</div>
+    }
+    @if (ViewBag.WeightsNotice is string notice)
+    {
+        <div class="alert alert-warning py-2" role="alert"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>@notice</div>
     }
     <div data-criteria-list>
         @for (var i = 0; i < Model.Criteria.Count; i++)

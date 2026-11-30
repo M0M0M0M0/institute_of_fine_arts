@@ -141,7 +141,7 @@
             <table class="table align-middle">
                 <thead>
                     <tr>
-                        <th class="text-end">Rank</th><th>Award</th><th class="text-end">Prize</th><th class="text-end">Quantity</th><th class="text-end">Min. score</th><th class="text-end">Given</th><th>Description</th><th>Winners</th>
+                        <th class="text-end">Rank</th><th>Award</th><th class="text-end">Prize</th><th class="text-end">Quantity</th><th class="text-end">Given</th><th>Description</th><th>Winners</th>
                         @if (Model.CanManageAwards)
                         {
                             <th><span class="visually-hidden">Actions</span></th>
@@ -156,7 +156,6 @@
                             <td class="row-title">@a.Name</td>
                             <td class="text-end">@a.PrizeValue.ToString("$#,##0.00")</td>
                             <td class="text-end">@a.Quantity</td>
-                            <td class="text-end num">@(a.MinScore is { } min ? min.ToString("0.##") : "–")</td>
                             <td class="text-end">@a.IssuedCount</td>
                             <td>@a.Description</td>
                             <td>

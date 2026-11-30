@@ -1000,8 +1000,7 @@ h1, .h1, .hero-title, .band-title { letter-spacing: -0.02em; }
 .award-head, .award-row { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) 8rem 5.5rem 4rem; gap: .5rem; align-items: center; }
 .award-head { font-size: .8125rem; color: var(--ifa-muted); padding: 0 0 .25rem; }
 .award-row { padding: .6rem 0; border-top: 1px solid var(--ifa-line); }
-.award-row .award-desc { grid-column: 2 / 4; }
-.award-row .award-min { grid-column: 4 / -1; }
+.award-row .award-desc { grid-column: 2 / -1; }
 .award-row .award-error { grid-column: 2 / -1; }
 .award-row.is-removed > input:not([type=hidden]) { opacity: .45; text-decoration: line-through; pointer-events: none; }
 .award-given { font-size: .75rem; color: var(--ifa-gilt-text); white-space: nowrap; }
@@ -1009,14 +1008,15 @@ h1, .h1, .hero-title, .band-title { letter-spacing: -0.02em; }
 /* Timeline milestones of the competition form (_MilestoneRows.cshtml) */
 .milestone-rows { border: 0; padding: 0; margin-top: 1.5rem; min-width: 0; }
 .milestone-row { display: grid; grid-template-columns: 15rem 10.5rem minmax(0, 1fr) 2.5rem; gap: .5rem; align-items: center; padding: .6rem 0; border-top: 1px solid var(--ifa-line); }
-.milestone-row .milestone-content, .milestone-row .milestone-error { grid-column: 1 / -1; }
-.milestone-fixed .form-text { grid-column: 3 / -1; }
-.milestone-kind { font-weight: 600; }
+.milestone-row .milestone-error { grid-column: 1 / -1; }
+.milestone-own { padding-left: 1.35rem; grid-template-columns: 13.65rem 10.5rem minmax(0, 1fr) 2.5rem; border-top-style: dashed; }
+.milestone-kind { font-weight: 600; margin: 0; }
 .milestone-kind .bi { margin-right: .45rem; color: var(--ifa-muted); }
-.milestone-row.is-removed > input:not([type=hidden]), .milestone-row.is-removed > select, .milestone-row.is-removed > .milestone-what, .milestone-row.is-removed > textarea { opacity: .45; text-decoration: line-through; pointer-events: none; }
+.milestone-row.is-removed > input:not([type=hidden]) { opacity: .45; text-decoration: line-through; pointer-events: none; }
 @media (max-width: 767.98px) {
-    .milestone-row { grid-template-columns: minmax(0, 1fr) 2.5rem; }
-    .milestone-row > .form-select, .milestone-row > .milestone-kind, .milestone-row > input[type=date], .milestone-fixed .form-text { grid-column: 1 / -1; }
+    .milestone-row, .milestone-own { grid-template-columns: minmax(0, 1fr) 2.5rem; }
+    .milestone-row > .milestone-kind, .milestone-row > input, .milestone-fixed .form-text { grid-column: 1; }
+    .milestone-row > .btn { grid-column: 2; grid-row: 1; }
 }
 /* Timeline of a competition (Views/Shared/Components/CompetitionTimeline) */
 .timeline { list-style: none; margin: 0; padding: 0; position: relative; }
@@ -1034,7 +1034,6 @@ h1, .h1, .hero-title, .band-title { letter-spacing: -0.02em; }
 @media (max-width: 575.98px) {
     .award-head { display: none; }
     .award-row { grid-template-columns: 4rem minmax(0, 1fr) 4rem; }
-    .award-row .award-desc, .award-row .award-min { grid-column: 2 / -1; }
 }
 
 /* ---------- History of an object (Views/Shared/_History.cshtml, audit_log) ---------- */

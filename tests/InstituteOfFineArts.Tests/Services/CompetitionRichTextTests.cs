@@ -39,11 +39,11 @@ public class CompetitionRichTextTests
     private static CompetitionService Service(AppDbContext db)
         => new(db, new Mock<IFileStorageService>().Object, NullLogger<CompetitionService>.Instance, new Mock<INotificationService>().Object);
 
-    private static CompetitionFormVm Form(string? description, string? rules = null) => new()
+    private static CompetitionFormVm Form(string? description, string? rules = null) => new CompetitionFormVm
     {
         Title = "Lunar New Year 2027", Description = description, Rules = rules,
         StartDate = Today.AddDays(3), EndDate = Today.AddDays(20),
-    };
+    }.WithSchedule();
 
     /// <summary>The posted HTML is saved without what is not allowed; an empty editor saves nothing.</summary>
     [Fact]

@@ -369,8 +369,8 @@ Mã luật lấy **đúng theo tài liệu BA** (`01_Phan_tich_nghiep_vu_BA.md`,
 | BR-22 | **Mỗi giám khảo chấm mỗi bài 1 lần**; kết quả (`evaluation`) chỉ có khi mọi giám khảo đã chấm = trung bình điểm tổng | UNIQUE `judge_evaluation(submission_id, judge_id)`, UNIQUE `evaluation.submission_id`; `JuryResults` |
 | BR-23 | Điểm 0–100 (2 số lẻ) cho mọi tiêu chí; tổng = Σ điểm × trọng số / 100 tính lại ở server; loại bài bắt buộc lý do; 1 giám khảo loại → DISQUALIFIED | `EvaluationService`, `GradingMath`, CHECK `judge_score`, `judge_evaluation` |
 | BR-24 | Bảng điểm: chủ bài + giám khảo sau GRADED, Staff / Admin (web) khi bài đã chấm đủ | `EvaluationService.GetScoreSheetAsync()` |
-| BR-25, BR-26 | Ban giám khảo (TEACHER active, 1 trưởng ban); tiêu chí không trùng, trọng số > 0, tổng 100%; khóa tiêu chí khi đã chấm; bỏ giám khảo đã chấm thì giữ `judge_evaluation` nhưng chỉ tính các giám khảo đang trong ban (`JuryResults`), thêm lại thì tính lại; thành viên cũ bị khóa vẫn hợp lệ khi lưu form | `CompetitionService` (Jury) + `JuryResults` + CHECK `competition_criterion.weight_percent` |
-| BR-29 | Mốc timeline có loại: ẩn trước ngày công bố, khoảng chấm bài, tự công bố kết quả; thứ tự ngày; ≤ 12 mốc; khóa khi GRADED | `CompetitionSchedule` (`WhereAnnounced`, `GradingBlockedReason`), `CompetitionService`, `EvaluationService`, `ScheduleService` + `ScheduleBackgroundService` (10 phút), `CompetitionTimeline` |
+| BR-25, BR-26 | Ban giám khảo (TEACHER active, đúng 1 trưởng ban, phải thuộc ban); tiêu chí không trùng, trọng số > 0, tổng 100%, để trống thì chia đều phần còn lại sau khi xác nhận (`CriterionWeights`); khóa tiêu chí khi đã chấm; bỏ giám khảo đã chấm thì giữ `judge_evaluation` nhưng chỉ tính các giám khảo đang trong ban (`JuryResults`), thêm lại thì tính lại; thành viên cũ bị khóa vẫn hợp lệ khi lưu form | `CompetitionService` (Jury) + `jury-rows.js`, `criteria-rows.js` + `JuryResults` + CHECK `competition_criterion.weight_percent` |
+| BR-29 | Sáu mốc cố định bắt buộc, theo thứ tự (ẩn trước ngày công bố, khoảng nộp, khoảng chấm bài, tự công bố kết quả); mốc tự đặt ≤ 12, chỉ để thông tin; khóa khi GRADED | `CompetitionSchedule` (`WhereAnnounced`, `GradingBlockedReason`), `CompetitionService`, `EvaluationService`, `ScheduleService` + `ScheduleBackgroundService` (10 phút), `CompetitionTimeline` |
 | BR-50 | Rich text lọc khi lưu, khi hiển thị và khi API trả về; giới hạn tính theo ký tự chữ | `RichText` (HtmlSanitizer) |
 | BR-53, BR-54 | Thông báo: chuông lưu ngay, e-mail và push chạy nền; push tùy chọn, chỉ tài khoản active | `NotificationService`, `NotificationDeliveryBackgroundService`, `PushService` |
 | BR-27, BR-28 | Ngưỡng xếp loại chung (giảm dần, 0–100); so sánh bằng `decimal` đầy đủ, chỉ làm tròn khi hiển thị | `GradingMath`, `GradingCriterionService`, bảng `rating_threshold` |
@@ -563,7 +563,6 @@ erDiagram
         decimal prize_value
         nvarchar prize_description
         int quantity
-        decimal min_score
     }
     submission {
         bigint id PK
@@ -822,7 +821,6 @@ Index: `IX_competition_status_dates (status, start_date, end_date)`.
 | prize_value | DECIMAL(18,2) | ✘ | CHECK (≥ 0) | **Giá trị giải (yêu cầu tài chính)** |
 | prize_description | NVARCHAR(500) | ✔ | | Hiện vật, giấy khen… |
 | quantity | INT | ✘ | CHECK (> 0) | Số suất |
-| min_score | DECIMAL(5,2) | ✔ | CHECK (NULL hoặc 0–100) | Điểm trung bình tối thiểu để nhận giải; NULL = không có sàn (BR-30, migration `AwardMinScore`) |
 | created_at / updated_at | DATETIME2(0) | | | |
 
 #### 6.2.6. `submission` – Bài dự thi (Entity `Submission`)
@@ -1037,9 +1035,9 @@ Index `IX_submission_image_order` (`submission_id`, `sort_order`).
 |---|---|---|---|---|
 | id | BIGINT IDENTITY | ✘ | **PK** | |
 | competition_id | BIGINT | ✘ | **FK → competition(id)** ON DELETE CASCADE | Index `(competition_id, date, sort_order)` |
-| type | VARCHAR(20) | ✘ | CHECK (`OTHER`,`ANNOUNCED`,`GRADING_START`,`GRADING_END`,`RESULTS`), mặc định `OTHER`; UNIQUE `UX_competition_milestone_type (competition_id, type)` với `type <> 'OTHER'` | Loại mốc: hệ thống làm gì vào ngày đó |
+| type | VARCHAR(20) | ✘ | CHECK (`OTHER`,`ANNOUNCED`,`GRADING_START`,`GRADING_END`,`RESULTS`), mặc định `OTHER`; UNIQUE `UX_competition_milestone_type (competition_id, type)` với `type <> 'OTHER'` | Mốc cố định nào (hệ thống làm gì vào ngày đó); `OTHER` = mốc tự đặt |
 | date | DATE | ✘ | | Ngày của mốc |
-| title | NVARCHAR(100) | ✘ | | Vd "Award ceremony"; loại khác `OTHER` lấy tên của loại |
+| title | NVARCHAR(100) | ✘ | | Vd "Award ceremony"; mốc cố định lấy tên cố định |
 | content | NVARCHAR(1000) | ✔ | | Nội dung, tùy chọn |
 | sort_order | INT | ✘ | | Thứ tự trong cùng ngày |
 | created_at, updated_at | DATETIME2(0) | | | |

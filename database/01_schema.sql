@@ -1437,3 +1437,38 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261130110023_RemoveAwardMinScore'
+)
+BEGIN
+    ALTER TABLE [competition_award] DROP CONSTRAINT [CK_competition_award_min_score];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261130110023_RemoveAwardMinScore'
+)
+BEGIN
+    DECLARE @var3 nvarchar(max);
+    SELECT @var3 = QUOTENAME([d].[name])
+    FROM [sys].[default_constraints] [d]
+    INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+    WHERE ([d].[parent_object_id] = OBJECT_ID(N'[competition_award]') AND [c].[name] = N'min_score');
+    IF @var3 IS NOT NULL EXEC(N'ALTER TABLE [competition_award] DROP CONSTRAINT ' + @var3 + ';');
+    ALTER TABLE [competition_award] DROP COLUMN [min_score];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261130110023_RemoveAwardMinScore'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([migration_id], [product_version])
+    VALUES (N'20261130110023_RemoveAwardMinScore', N'10.0.14');
+END;
+
+COMMIT;
+GO
+
