@@ -500,7 +500,7 @@ Trạng thái thanh toán (`paymentStatus`, suy ra): `N/A` (chưa bán) → `UNP
 |---|---|
 | Actor | ADMIN, STAFF, TEACHER, STUDENT |
 | Tiền điều kiện | Có Account, `active = true` |
-| Luồng chính | 1. Người dùng mở `/login`. 2. Nhập username, mật khẩu. 3. Hệ thống so khớp BCrypt. 4. Tạo session, ghi nhật ký đăng nhập, chuyển về dashboard theo role (`/admin`, `/staff`, `/teacher`, `/student`). |
+| Luồng chính | 1. Người dùng mở `/login`. 2. Nhập username, mật khẩu. 3. Hệ thống so khớp BCrypt. 4. Tạo session, ghi nhật ký đăng nhập, chuyển về dashboard theo role (`/admin`, `/staff`, `/teacher`, học viên về trang cuộc thi `/student/competitions`). |
 | Luồng phụ / ngoại lệ | 3a. Sai thông tin → "Invalid username or password." (không nói rõ sai trường nào); lần đăng nhập sai được ghi vào lịch sử đăng nhập của tài khoản có username đó. 3b. Tài khoản bị khóa → "Your account has been locked. Please contact the administrator.". 3c. Sai mật khẩu 5 lần trong 15 phút → tạm chặn tên đăng nhập đó 15 phút (BR-05). 1a. Đã đăng nhập mà vào `/login` → chuyển về dashboard. |
 | Hậu điều kiện | Session có role; menu hiển thị theo role. |
 
@@ -582,7 +582,7 @@ Trạng thái thanh toán (`paymentStatus`, suy ra): `N/A` (chưa bán) → `UNP
 
 ### US-01 (F-M01-01, F-M01-03) – Đăng nhập & phân quyền
 *Là người dùng, tôi muốn đăng nhập để dùng đúng chức năng của vai trò mình.*
-- **AC1:** Given tài khoản hợp lệ, active, When đăng nhập đúng mật khẩu, Then vào dashboard đúng role (`/admin`, `/staff`, `/teacher`, `/student`).
+- **AC1:** Given tài khoản hợp lệ, active, When đăng nhập đúng mật khẩu, Then vào trang đúng role: dashboard `/admin`, `/staff`, `/teacher`; học viên vào trang cuộc thi `/student/competitions` (dashboard `/student` ở menu).
 - **AC2:** Given sai mật khẩu, When đăng nhập, Then hiện thông báo lỗi chung và vẫn ở trang login.
 - **AC3:** Given tài khoản bị khóa, When đăng nhập, Then bị từ chối với thông báo "account locked".
 - **AC4:** Given đăng nhập role STUDENT, When truy cập `/admin/**`, Then nhận trang 403.

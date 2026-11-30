@@ -166,7 +166,7 @@ public class AuthServiceTests
     [InlineData("ADMIN", "/admin")]
     [InlineData("TEACHER", "/teacher")]
     [InlineData("STAFF", "/staff")]
-    [InlineData("STUDENT", "/student")]
+    [InlineData("STUDENT", "/student/competitions")]
     public void GetHomePath_ByRole(string role, string expected)
     {
         using var db = CreateDbWithAccounts();

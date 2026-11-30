@@ -46,7 +46,7 @@ public interface IAuthService
 
     /// <summary>
     /// Home page path of each role after login
-    /// (ADMIN → /admin, STAFF → /staff, TEACHER → /teacher, STUDENT → /student).
+    /// (ADMIN → /admin, STAFF → /staff, TEACHER → /teacher, STUDENT → /student/competitions).
     /// </summary>
     /// <param name="user">Signed-in user</param>
     string GetHomePath(ClaimsPrincipal user);

@@ -129,7 +129,8 @@ public class AuthService : IAuthService
         if (user.IsInRole(RoleNames.Admin)) return "/admin";
         if (user.IsInRole(RoleNames.Teacher)) return "/teacher";
         if (user.IsInRole(RoleNames.Staff)) return "/staff";
-        if (user.IsInRole(RoleNames.Student)) return "/student";
+        // Students start with the competitions they can enter; the dashboard stays in the menu
+        if (user.IsInRole(RoleNames.Student)) return "/student/competitions";
         return "/";
     }
 }

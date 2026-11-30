@@ -174,7 +174,7 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 
 | ID | Tiêu đề | Tiền điều kiện | Các bước | Dữ liệu | Kết quả mong đợi | Ưu tiên |
 |---|---|---|---|---|---|---|
-| TC-M01-01 | Đăng nhập đúng – STUDENT | Chưa đăng nhập | 1. Mở `/login` 2. Nhập user/pass 3. Bấm Đăng nhập | `student01` / mật khẩu đúng | Chuyển tới trang của học viên; header hiện tên học viên & nút Đăng xuất | C |
+| TC-M01-01 | Đăng nhập đúng – STUDENT | Chưa đăng nhập | 1. Mở `/login` 2. Nhập user/pass 3. Bấm Đăng nhập | `student01` / mật khẩu đúng | Chuyển tới trang cuộc thi của học viên (`/student/competitions`); header hiện tên học viên & nút Đăng xuất | C |
 | TC-M01-02 | Đăng nhập đúng – mỗi vai trò chuyển đúng trang | Chưa đăng nhập | Lặp TC-M01-01 với từng tài khoản | `admin01`, `staff01`, `teacher01` | ADMIN → `/admin`; STAFF → `/staff`; TEACHER → `/teacher`; `manager01` không còn tồn tại | C |
 | TC-M01-03 | Sai mật khẩu | Chưa đăng nhập | Nhập user đúng, mật khẩu sai | `student01` / `sai123` | Ở lại `/login`, hiện "Invalid username or password." (không nói rõ sai cái nào) | C |
 | TC-M01-04 | Tài khoản không tồn tại | Chưa đăng nhập | Nhập user lạ | `khongton tai` / bất kỳ | Thông báo lỗi giống TC-M01-03 | T |
