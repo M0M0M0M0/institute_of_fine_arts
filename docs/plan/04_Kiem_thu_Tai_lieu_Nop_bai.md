@@ -243,7 +243,7 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 
 | ID | Tiêu đề | Tiền điều kiện | Các bước | Dữ liệu | Kết quả mong đợi | Ưu tiên |
 |---|---|---|---|---|---|---|
-| TC-M06-01 | Nộp bài hợp lệ nhiều ảnh | `student01`; "Colors of Autumn" ONGOING; chưa nộp | 1. Cuộc thi → Nộp bài 2. Chọn 3 ảnh, chọn ảnh thứ 2 làm ảnh đại diện 3. Nhập thơ/trích dẫn/câu chuyện + mô tả 4. Nộp | `ok_small.jpg`, `ok.png`, `ok.webp`, thơ 4 câu | Thành công; bài có trong "My entries" với ảnh đại diện đúng; 3 file mới trong `uploads/` với **tên do hệ thống sinh** (Guid, đúng đuôi) + 3 thumbnail `.jpg` | C |
+| TC-M06-01 | Nộp bài hợp lệ nhiều ảnh | `student01`; "Colors of Autumn" ONGOING; chưa nộp | 1. Cuộc thi → Nộp bài 2. Chọn 2 ảnh, chọn ảnh thứ 2 làm ảnh đại diện; bấm chọn file lần nữa, thêm ảnh thứ 3; thử Remove một ảnh rồi thêm lại 3. Nhập thơ/trích dẫn/câu chuyện + mô tả 4. Nộp | `ok_small.jpg`, `ok.png`, `ok.webp`, thơ 4 câu | Thành công; bài có trong "My entries" với ảnh đại diện đúng; 3 file mới trong `uploads/` với **tên do hệ thống sinh** (Guid, đúng đuôi) + 3 thumbnail `.jpg` | C |
 | TC-M06-02 | JPEG phần mở rộng viết hoa | Như trên (cuộc thi ONGOING khác) | Nộp | `ok_upper.JPEG` | Được chấp nhận | T |
 | TC-M06-03 | File GIF bị từ chối | Như TC-M06-01 | Nộp | `image.gif` | "Only JPG, PNG or WebP images are allowed."; không lưu bài, không có file mới | C |
 | TC-M06-04 | File giả (đổi đuôi) | Như trên | Nộp | `fake_jpg.jpg`, `fake.png` | Bị từ chối "The file is not a valid JPG, PNG or WebP image." (magic bytes không khớp đuôi) | C |

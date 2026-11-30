@@ -43,8 +43,8 @@
         <input asp-for="Images" type="file" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="form-control"
                data-upload-multi="image-list" data-cover-name="CoverIndex" data-max-files="@UploadOptions.MaxImagesPerSubmission" />
         <div class="form-text">
-            Choose all pictures at once: the same artwork from another angle, in another light, a close-up. JPG, PNG or WebP,
-            up to 10 MB each. At least 600 px on the shortest side is recommended. Pick the cover below.
+            Up to @UploadOptions.MaxImagesPerSubmission pictures of the same artwork: another angle, another light, a close-up. Choose several at once or add
+            them one by one. JPG, PNG or WebP, up to 10 MB each. At least 600 px on the shortest side is recommended. Pick the cover below.
         </div>
         <span asp-validation-for="Images" class="text-danger d-block"></span>
 

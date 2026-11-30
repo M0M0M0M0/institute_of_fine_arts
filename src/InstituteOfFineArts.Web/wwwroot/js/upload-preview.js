@@ -4,7 +4,8 @@
 //    [data-preview-warn]) with its size and pixel dimensions.
 // 1b. Several pictures (BR-18): <input type="file" multiple data-upload-multi="list-id" [data-cover-name="CoverIndex"]
 //    [data-max-files="5"]> lists every chosen file in <ul id="list-id"> (thumbnail, size, pixels, warnings) and, with
-//    data-cover-name, a "Cover" radio posting the file's index. On the edit form, ticking "Remove" on a current picture
+//    data-cover-name, a "Cover" radio posting the file's index. Choosing again adds to the pictures already chosen (the
+//    browser alone would replace them); "Remove" takes one out. On the edit form, ticking "Remove" on a current picture
 //    frees a place for a new one.
 //    Warnings (over 10 MB, not JPG / PNG / WebP, small image, too many pictures) only inform: nothing is blocked here,
 //    the server still decides.
@@ -78,6 +79,28 @@
         const coverName = input.dataset.coverName || null;
         const form = input.form;
         let urls = [];
+        let chosen = [];        // the pictures chosen so far, in order (always what the input holds)
+        let cover = null;       // the one ticked as cover (the first one by default)
+
+        // Same picture chosen twice
+        function same(a, b) { return a.name === b.name && a.size === b.size && a.lastModified === b.lastModified; }
+
+        // Puts the chosen pictures in the input, so exactly these are posted
+        function keep(files) {
+            chosen = files;
+            const data = new DataTransfer();
+            chosen.forEach(function (f) { data.items.add(f); });
+            input.files = data.files;
+        }
+
+        // Adds the pictures picked just now; closing the dialog without a choice keeps the earlier ones
+        function add() {
+            const picked = Array.from(input.files || []).filter(function (f) {
+                return !chosen.some(function (c) { return same(c, f); });
+            });
+            keep(chosen.concat(picked));
+            render();
+        }
 
         // Places left: data-max-files, plus current pictures ticked "Remove" on the edit form
         function placesLeft() {
@@ -90,7 +113,8 @@
             urls.forEach(function (u) { URL.revokeObjectURL(u); });
             urls = [];
             list.replaceChildren();
-            const files = Array.from(input.files || []);
+            const files = chosen;
+            if (!files.includes(cover)) { cover = files[0] || null; }
             const old = form ? form.querySelector("[data-upload-summary]") : null;
             if (old) { old.remove(); }
             if (files.length === 0) { list.hidden = true; return; }
@@ -117,9 +141,9 @@
                 note.hidden = warnings.length === 0;
                 info.append(note);
 
+                const choices = document.createElement("div");
+                choices.className = "upload-choices";
                 if (coverName) {
-                    const choices = document.createElement("div");
-                    choices.className = "upload-choices";
                     const label = document.createElement("label");
                     label.className = "form-check-label";
                     const radio = document.createElement("input");
@@ -127,11 +151,23 @@
                     radio.className = "form-check-input me-1";
                     radio.name = coverName;
                     radio.value = String(i);
-                    radio.checked = i === 0;
+                    radio.checked = file === cover;
+                    radio.addEventListener("change", function () { cover = file; });
                     label.append(radio, document.createTextNode("Cover"));
                     choices.append(label);
-                    info.append(choices);
                 }
+                const remove = document.createElement("button");
+                remove.type = "button";
+                remove.className = "btn btn-sm btn-link text-danger p-0";
+                remove.textContent = "Remove";
+                remove.setAttribute("aria-label", "Remove " + file.name);
+                remove.addEventListener("click", function () {
+                    keep(chosen.filter(function (f) { return f !== file; }));
+                    render();
+                    input.focus();
+                });
+                choices.append(remove);
+                info.append(choices);
 
                 if (file.type.startsWith("image/")) {
                     const img = document.createElement("img");
@@ -166,7 +202,7 @@
             }
         }
 
-        input.addEventListener("change", render);
+        input.addEventListener("change", add);
         if (form) {
             form.querySelectorAll("[data-remove-image]").forEach(function (box) {
                 box.addEventListener("change", function () {
