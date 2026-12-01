@@ -892,11 +892,8 @@ Trạng thái thanh toán (`paymentStatus`, suy ra): `N/A` (chưa bán) → `UNP
 | Q8 | Is there a required maximum file size / minimum resolution for the JPEG files? | A-06 |
 | Q9 | We will build the project with ASP.NET Core MVC (.NET 10) and SQL Server 2022, which are newer than the versions listed in the specification. Is that acceptable? | A-22 |
 | Q10 | Should "postings marked as best" visible to a student include other students' postings, or only their own? | A-13 |
-| Q11 | The statement has a Manager module. We gave all of its functions (viewing students, staff, competitions, awards, submissions, remarks and exhibitions, and managing upcoming exhibitions) to the Staff role and dropped the separate Manager login. Is that acceptable, or must "Manager" stay a separate login? | A-23 |
-| Q12 | In the statement the staff evaluate the paintings. We added a Teacher role: a jury of teachers grades by weighted criteria, and the staff run the competition without grading. Is that acceptable? | A-23, BR-21, BR-25 |
-| Q13 | In the statement the staff choose who gets an award. Our system gives the awards automatically from the jury's average scores when the results are published (staff can only revoke one, with a reason). Is that acceptable, or must the staff be able to choose the winners? | BR-30, BR-33 |
 
-> **Chưa gửi:** Q11–Q13 (soạn 30/11/2026) hỏi về các thay đổi so với đề bài. Cần gửi và lưu câu trả lời vào bảng trên trước khi nộp; nếu không được chấp nhận thì phải giải thích ở phần bảo vệ bằng bảng truy vết mục 12.
+> Nhóm đã tự chốt (01/12/2026), không hỏi thêm: gộp Manager vào STAFF, thêm TEACHER chấm bài (A-23), trao giải tự động theo điểm (BR-30, BR-33). Khác biệt so với đề bài được truy vết ở mục 12.
 
 ---
 

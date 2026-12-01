@@ -495,7 +495,7 @@ Tiêu đề: DOUBT: [Batch_Group] Institute of Fine Arts – Làm rõ quyền qu
 Kính gửi Nhóm eProjects,
 Trong đề bài, cả Staff và Manager đều có chức năng "quản lý thông tin triển lãm sắp tổ chức".
 Nhóm hiểu là: Staff và Manager đều được thêm/sửa/xóa triển lãm; chỉ Staff được gửi tranh đến triển lãm.
-(Cập nhật 11/2026: nhóm đã gộp Manager vào Staff, nên câu hỏi này chỉ còn giá trị lịch sử; câu hỏi cần gửi bây giờ là Q11–Q13 ở docs/plan/01 mục 10.2.)
+(Cập nhật 11/2026: nhóm đã gộp Manager vào Staff, nên câu hỏi này chỉ còn giá trị lịch sử.)
 Xin xác nhận cách hiểu này có đúng không?
 Trân trọng, [Họ tên] – nhóm [Group]
 ```
