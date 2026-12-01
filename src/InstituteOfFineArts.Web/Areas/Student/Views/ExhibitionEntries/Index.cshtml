@@ -26,6 +26,25 @@
 
 <partial name="_Alerts" />
 
+@* Open invitations (BR-51) *@
+@if (ViewBag.Invitations is List<InstituteOfFineArts.Web.ViewModels.Invitations.InvitationVm> { Count: > 0 } invitations)
+{
+    <section class="section mt-0" aria-labelledby="invitations-heading">
+        <div class="section-head"><h2 id="invitations-heading">Invitations</h2></div>
+        @foreach (var i in invitations)
+        {
+            <div class="alert alert-info">
+                <i class="bi bi-envelope" aria-hidden="true"></i>
+                <div>
+                    The institute would like to show <strong>@i.Title</strong> at <strong>@i.ExhibitionName</strong>
+                    (@i.StartDate.ToString("dd MMM yyyy") – @i.EndDate.ToString("dd MMM yyyy")).
+                    <a href="/student/invitations/@i.Id">Answer by @i.RespondBy.ToString("dd MMM yyyy")</a>
+                </div>
+            </div>
+        }
+    </section>
+}
+
 <form method="get" asp-action="Index" class="filters">
     <div class="filter">
         <label class="form-label" for="ExhibitionId">Exhibition</label>

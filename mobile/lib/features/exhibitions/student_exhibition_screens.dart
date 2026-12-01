@@ -9,6 +9,7 @@ import '../../core/format.dart';
 import '../../shared/shared.dart';
 import 'exhibition_widgets.dart';
 import 'exhibitions.dart';
+import 'invitation_screens.dart';
 
 enum _ExhibitionTab { exhibitions, proposals }
 
@@ -157,15 +158,18 @@ class _MyEntriesList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final list = ref.watch(myEntriesProvider);
+    // Open invitations come first (BR-51); without them the list is as before
+    final invitations = (ref.watch(myInvitationsProvider).value ?? const <Invitation>[]).where((i) => i.isOpen).toList();
     return AsyncValueView(
       value: list,
       onRetry: () => ref.invalidate(myEntriesProvider),
       data: (items) => RefreshIndicator(
         onRefresh: () async {
+          ref.invalidate(myInvitationsProvider);
           ref.invalidate(myEntriesProvider);
           await ref.read(myEntriesProvider.future);
         },
-        child: items.isEmpty
+        child: items.isEmpty && invitations.isEmpty
             ? _emptyList(
                 'No proposals yet',
                 message: 'Entries rated Best or Better can be proposed from an exhibition page.',
@@ -174,9 +178,11 @@ class _MyEntriesList extends ConsumerWidget {
             : ListView.separated(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: EdgeInsets.all(AppLayout.gutterFor(MediaQuery.sizeOf(context).width)),
-                itemCount: items.length,
-                separatorBuilder: (_, _) => const Divider(height: 1),
-                itemBuilder: (context, i) => _EntryRow(entry: items[i]),
+                itemCount: invitations.length + items.length,
+                separatorBuilder: (_, i) => i < invitations.length ? const SizedBox(height: AppSpacing.xs) : const Divider(height: 1),
+                itemBuilder: (context, i) => i < invitations.length
+                    ? InvitationCard(invitation: invitations[i])
+                    : _EntryRow(entry: items[i - invitations.length]),
               ),
       ),
     );

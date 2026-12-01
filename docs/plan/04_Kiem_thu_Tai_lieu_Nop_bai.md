@@ -309,6 +309,8 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 | TC-M09-09 | Xóa entry / hủy giao dịch bán | (a) entry SOLD đã trả; (b) entry SOLD chưa trả; (c) entry ACCEPTED của triển lãm chưa bắt đầu | (a) Staff xóa; Admin "Void a sale" (b) Admin "Void a sale" có lý do (c) Staff xóa, có lý do | | (a) Cả hai bị chặn (b) Entry về ACCEPTED hoặc UNSOLD, học viên được báo, có nhật ký (c) Xóa được, học viên được báo kèm lý do | T |
 | TC-M09-10 | Hủy triển lãm | Triển lãm chưa bắt đầu, có tranh PENDING, ACCEPTED, REJECTED; một triển lãm đang diễn ra | 1. Hủy không có lý do 2. Hủy có lý do 3. Sửa triển lãm vừa hủy 4. Hủy triển lãm đang diễn ra | | 1. Bị từ chối 2. CANCELLED; tranh PENDING/ACCEPTED thành WITHDRAWN, REJECTED giữ nguyên, học viên được báo 3. Bị từ chối 4. Bị từ chối (BR-42) | C |
 | TC-M09-11 | Không ghi đè thay đổi của người khác | Entry PENDING; một triển lãm UPCOMING; hai trình duyệt | (a) `staff01` mở trang entry; `student01` đổi giá; `staff01` bấm Accept (b) Hai Staff cùng mở form sửa triển lãm, cả hai bấm Lưu (c) Hai Staff cùng sửa ghi chú một giải đã trao | | Người thao tác sau trên trang cũ bị từ chối "Someone else changed this record at the same moment. Reload the page and try again."; dữ liệu của người trước còn nguyên; tải lại rồi làm lại thì được (BR-46, BR-52) | C |
+| TC-M09-12 | Mời học viên vào triển lãm | `staff02`, triển lãm "Saigon Spring Exhibition"; tranh BEST/BETTER chưa gửi | 1. Không chọn tranh → gửi 2. Hạn trả lời = ngày bắt đầu → gửi 3. Chọn 2 tranh, nhập lời nhắn → gửi 4. Mở lại form 5. Thu hồi một lời mời | | 1–2. Báo lỗi, giữ dữ liệu đã nhập 3. Hai học viên nhận thông báo và e-mail; lời mời hiện trên trang triển lãm "Waiting for an answer" 4. Hai tranh không còn trong danh sách 5. "Withdrawn", học viên được báo; làm lại trên app (BR-51) | C |
+| TC-M09-13 | Học viên trả lời lời mời | `student03` có lời mời tranh "Morning Mist Over the Hills" | 1. Mở từ thông báo (web, app) 2. Đồng ý không nhập giá 3. Đồng ý giá $220 4. Mở lại lời mời 5. Học viên khác mở địa chỉ đó; lời mời khác: từ chối kèm lý do; lời mời quá hạn | | 2. Báo lỗi giá 3. Tranh vào triển lãm ACCEPTED giá $220, Staff đã mời được báo 4. Chỉ xem 5. 404; Staff thấy "Declined" và lý do; quá hạn không trả lời được (BR-51) | C |
 
 ### M10 – Báo cáo (5 TC)
 
@@ -342,8 +344,8 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 
 | Module | M01 | M02 | M03 | M04 | M05 | M06 | M07 | M08 | M09 | M10 | M11 | **Tổng** |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Số TC | 10 | 6 | 6 | 5 | 17 | 16 | 12 | 10 | 11 | 5 | 13 | **111** |
-| Người chạy chính | QA | QA | QA | QA | QA | QA | QA | QA | QA | QA | QA | QA: 111 (theo 3 vòng – xem Phan_cong_task.xlsx) |
+| Số TC | 10 | 6 | 6 | 5 | 17 | 16 | 12 | 10 | 13 | 5 | 13 | **113** |
+| Người chạy chính | QA | QA | QA | QA | QA | QA | QA | QA | QA | QA | QA | QA: 113 (theo 3 vòng – xem Phan_cong_task.xlsx) |
 
 > Sau khi QA chạy xong một vòng, **người làm chức năng** (BE/FE phụ trách module) chạy lại các TC ưu tiên Cao của module mình để kiểm tra chéo.
 
@@ -397,7 +399,7 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 | Open Air Art Week (Da Nang) | D+12 → D+16 (**đã hủy**) | 2 (WITHDRAWN) | 0 | 0 |
 | **Customer** | 3 khách hàng (tên/SĐT/email giả, VD `khachhang1@example.com`) | | | |
 
-> Chi tiết: triển lãm Hanoi gồm 5 tranh BEST/BETTER của cuộc thi #1 (3 SOLD – tranh của `student01` chưa trả tiền, 2 UNSOLD); triển lãm Saigon gồm 3 tranh của cuộc thi #2 (2 ACCEPTED, 1 PENDING), mô tả có logo nhà tài trợ; triển lãm Da Nang bị hủy nên 2 tranh của nó (2 tranh UNSOLD ở Hanoi) là WITHDRAWN. Ba bài dự thi có 3 ảnh: bài đầu của cuộc thi #1, #3, #4. Bài BEST của `student01` ở cuộc thi #2 chưa gửi triển lãm nào – dùng cho TC-M09-02.
+> Chi tiết: triển lãm Hanoi gồm 5 tranh BEST/BETTER của cuộc thi #1 (3 SOLD – tranh của `student01` chưa trả tiền, 2 UNSOLD); triển lãm Saigon gồm 3 tranh của cuộc thi #2 (2 ACCEPTED, 1 PENDING), mô tả có logo nhà tài trợ; triển lãm Da Nang bị hủy nên 2 tranh của nó (2 tranh UNSOLD ở Hanoi) là WITHDRAWN. `student03` có lời mời đang chờ cho tranh "Morning Mist Over the Hills" ở triển lãm Saigon (BR-51). Ba bài dự thi có 3 ảnh: bài đầu của cuộc thi #1, #3, #4. Bài BEST của `student01` ở cuộc thi #2 chưa gửi triển lãm nào – dùng cho TC-M09-02.
 
 ### 4.4. Ảnh mẫu & bản quyền
 
@@ -490,7 +492,7 @@ Checklist nội dung tối thiểu:
 - [ ] Không có mật khẩu cá nhân thật trong code; chỉ tài khoản test
 
 **Chức năng**
-- [ ] 111/111 test case đã chạy; ≥ 95% Pass; 0 bug Critical/High mở
+- [ ] 113/113 test case đã chạy; ≥ 95% Pass; 0 bug Critical/High mở
 - [ ] Đã chạy UAT theo 5 vai trò (ADMIN, STAFF, TEACHER, STUDENT, GUEST)
 - [ ] Regression Selenium chạy lại sau lần sửa cuối
 
@@ -533,7 +535,7 @@ Checklist nội dung tối thiểu:
 | 3 | **Problem Definition** | 1. Giới thiệu khách hàng 2. Hiện trạng (quản lý giấy tờ, khó tra cứu) 3. Vấn đề cần giải quyết 4. Giải pháp đề xuất (website) 5. Phạm vi (trong/ngoài phạm vi) 6. Đối tượng người dùng (5 vai trò) | BE2 | BE1 | Day 2 | Day 3 | Word |
 | 4 | **Customer Requirement Specification (CRS)** | 1. Mục đích 2. Mô tả vai trò 3. Yêu cầu chức năng theo module M01–M11, M17, M21 (bảng: mã YC, mô tả, vai trò, ưu tiên) 4. Yêu cầu phi chức năng (bảo mật, hiệu năng, upload JPG/PNG/WebP, 1–5 ảnh mỗi bài, ≤ 10 MB và ≤ 40 megapixel mỗi ảnh, trình duyệt) 5. Yêu cầu tài chính (giá giải, giá học viên, giá bán) 6. Sơ đồ Use Case 7. Ràng buộc & giả định | BE2 | BE1 | Day 3 | Day 4 | Word + draw.io |
 | 5 | **Project Plan** | 1. Mục tiêu 2. Thành viên & vai trò 3. Mốc (Sprint 1–3 xong chức năng Day 17, review & chỉnh sửa Day 18–23, code freeze Day 24, nộp Day 28) 4. Gantt chart 5. Rủi ro & phương án 6. Công cụ & môi trường 7. Lịch status report (Day 7 và Day 25) | QA | BE1 | Day 2 | Day 3 | Word + Excel (Gantt) |
-| 6 | **E-R Diagrams** | 1. ERD mức khái niệm (các thực thể chính) 1b. danh sách đủ **23 bảng** (file 02 mục 6.2) 2. ERD vật lý (bảng, PK/FK, kiểu dữ liệu) 3. Từ điển dữ liệu (bảng: cột, kiểu, null, mô tả) 4. Giải thích quan hệ (1-n, 1-1) | BE2 (vẽ theo schema đã có) | BE1 | Day 4 | Day 6 (cập nhật lại Day 24 nếu đổi) | draw.io + Word |
+| 6 | **E-R Diagrams** | 1. ERD mức khái niệm (các thực thể chính) 1b. danh sách đủ **24 bảng** (file 02 mục 6.2) 2. ERD vật lý (bảng, PK/FK, kiểu dữ liệu) 3. Từ điển dữ liệu (bảng: cột, kiểu, null, mô tả) 4. Giải thích quan hệ (1-n, 1-1) | BE2 (vẽ theo schema đã có) | BE1 | Day 4 | Day 6 (cập nhật lại Day 24 nếu đổi) | draw.io + Word |
 | 7 | **Algorithms** | Xem mục 7: pseudo-code + flowchart 5 thuật toán chính | BE1 (pseudo-code) + QA (vẽ flowchart) | BE1 | Day 13 | Day 16 | draw.io + Word |
 | 8 | **GUI Standards Document** | 1. Bảng màu, font, logo 2. Bố cục chung (header/menu/footer) 3. Quy chuẩn nút (màu theo hành động: Lưu = primary, Xóa = danger) 4. Quy chuẩn form (nhãn, `*`, thông báo lỗi) 5. Bảng/phân trang 6. Thông báo (alert success/error) 7. Responsive Bootstrap 5 | FE1 | FE2 | Day 4 | Day 6 | Word |
 | 9 | **Interface Design Document** | Mỗi màn hình: tên, vai trò truy cập, URL, ảnh chụp/wireframe, mô tả các trường & nút, điều hướng; sơ đồ sitemap theo vai trò | FE2 (QA chụp màn hình) | FE1 | Day 9 (wireframe) | Day 25 (ảnh thật) | Word + draw.io |
@@ -808,7 +810,7 @@ Người A (QA) đóng gói, người B (FE2) kiểm tra **trên máy khác**; s
 | 9 | Trạng thái cuộc thi lưu trong DB hay tính? | BE2 | Cả hai: khi đọc luôn tính lại từ startDate/endDate (`CompetitionStatusResolver`) nên không sai lệch; job chạy nền (`StatusSyncBackgroundService`) đồng bộ cột status mỗi giờ để lọc/báo cáo nhanh; riêng GRADED do Staff công bố. |
 | 10 | Bài nộp trễ xử lý thế nào? | BE1 | Hệ thống **chặn** nộp/sửa/xóa sau 23:59:59 ngày kết thúc (kiểm tra ở server – BR-13, BR-14), nên không có bài trễ. Xếp loại DISQUALIFIED dùng khi bài vi phạm thể lệ (hoặc dữ liệu cũ có ngày nộp sau hạn; ứng dụng không có chức năng nhập bù). |
 | 11 | Quy trình bán tranh & trả tiền học viên? | BE1 / FE1 | ExhibitionEntry: giá học viên → đánh dấu đã bán + giá bán + Customer → đánh dấu đã trả học viên (chỉ khi đã bán). |
-| 12 | Nhóm kiểm thử thế nào? | QA | 111 test case thủ công M01–M11, báo bug bằng GitHub Issues, regression bằng Selenium IDE, unit test xUnit/Moq cho service chính, test cài đặt trên máy sạch. |
+| 12 | Nhóm kiểm thử thế nào? | QA | 113 test case thủ công M01–M11, báo bug bằng GitHub Issues, regression bằng Selenium IDE, unit test xUnit/Moq cho service chính, test cài đặt trên máy sạch. |
 | 13 | Phân công công việc trong nhóm? | QA | Trình bày Task Sheet: BE1 + FE1 phần nghiệp vụ khó (nộp bài, chấm, trao giải, bán tranh), BE2 + FE2 phần quản lý & trang xem (Admin, trang chủ, báo cáo, tổng quan), QA kiểm thử & tài liệu; BE1 review mọi PR. |
 | 14 | Nếu có thêm thời gian sẽ làm gì? | FE2 | Thanh toán online, quên mật khẩu trên app mobile, tùy chọn tắt từng loại thông báo, triển khai lên cloud. (E-mail, push, xuất PDF/Excel đã làm.) |
 | 15 | Chỉ ra đoạn code có comment / giải thích thuật toán X | Người được hỏi | Mở `FileStorageService`/`SubmissionService`, đọc comment; đối chiếu tài liệu Algorithms. |

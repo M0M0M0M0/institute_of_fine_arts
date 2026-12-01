@@ -1472,3 +1472,76 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261201051208_ExhibitionInvitations'
+)
+BEGIN
+    CREATE TABLE [exhibition_invitation] (
+        [id] bigint NOT NULL IDENTITY,
+        [exhibition_id] bigint NOT NULL,
+        [submission_id] bigint NOT NULL,
+        [invited_by] bigint NOT NULL,
+        [message] nvarchar(500) NULL,
+        [respond_by] date NOT NULL,
+        [status] varchar(20) NOT NULL,
+        [responded_at] datetime2 NULL,
+        [decline_reason] nvarchar(300) NULL,
+        [entry_id] bigint NULL,
+        [row_version] rowversion NULL,
+        [created_at] datetime2(0) NOT NULL DEFAULT (SYSDATETIME()),
+        [updated_at] datetime2(0) NULL,
+        CONSTRAINT [pk_exhibition_invitation] PRIMARY KEY ([id]),
+        CONSTRAINT [CK_invitation_status] CHECK ([status] IN ('PENDING','ACCEPTED','DECLINED','WITHDRAWN','EXPIRED')),
+        CONSTRAINT [fk_exhibition_invitation_exhibition_entry_entry_id] FOREIGN KEY ([entry_id]) REFERENCES [exhibition_entry] ([id]) ON DELETE SET NULL,
+        CONSTRAINT [fk_exhibition_invitation_exhibition_exhibition_id] FOREIGN KEY ([exhibition_id]) REFERENCES [exhibition] ([id]) ON DELETE CASCADE,
+        CONSTRAINT [fk_exhibition_invitation_staff_profiles_invited_by] FOREIGN KEY ([invited_by]) REFERENCES [staff_profile] ([id]) ON DELETE NO ACTION,
+        CONSTRAINT [fk_exhibition_invitation_submissions_submission_id] FOREIGN KEY ([submission_id]) REFERENCES [submission] ([id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261201051208_ExhibitionInvitations'
+)
+BEGIN
+    CREATE INDEX [ix_exhibition_invitation_entry_id] ON [exhibition_invitation] ([entry_id]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261201051208_ExhibitionInvitations'
+)
+BEGIN
+    CREATE INDEX [ix_exhibition_invitation_invited_by] ON [exhibition_invitation] ([invited_by]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261201051208_ExhibitionInvitations'
+)
+BEGIN
+    CREATE INDEX [IX_invitation_exhibition_status] ON [exhibition_invitation] ([exhibition_id], [status]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261201051208_ExhibitionInvitations'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [UX_invitation_pending] ON [exhibition_invitation] ([submission_id], [exhibition_id]) WHERE [status] = ''PENDING''');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261201051208_ExhibitionInvitations'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([migration_id], [product_version])
+    VALUES (N'20261201051208_ExhibitionInvitations', N'10.0.14');
+END;
+
+COMMIT;
+GO
+

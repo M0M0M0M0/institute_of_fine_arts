@@ -130,7 +130,7 @@ Cột: `Backlog` → `Ready` → `In Progress` → `In Review (PR)` → `Testing
 | Day 2–3 | Gửi email **DOUBT:** nếu đề còn chỗ mơ hồ ảnh hưởng tới CSDL/luồng nghiệp vụ | BE1 | Email DOUBT |
 | Day 2 | Nháp Problem Definition · nháp Project Plan | BE2 · QA | `docs/documentation/03_…`, `05_…` |
 | Day 3 | Nháp CRS · wireframe các màn hình | BE2 · FE1 + FE2 | `04_…`, `docs/wireframes/` |
-| Day 3 | **Thiết kế CSDL** (ERD, 11 bảng ban đầu; nay 23 bảng) → tầng dữ liệu + migration (BASE-01, BASE-02) | BE1 (BE2 vẽ ERD) | docs/plan/02 mục 6, `database/01_schema.sql` |
+| Day 3 | **Thiết kế CSDL** (ERD, 11 bảng ban đầu; nay 24 bảng) → tầng dữ liệu + migration (BASE-01, BASE-02) | BE1 (BE2 vẽ ERD) | docs/plan/02 mục 6, `database/01_schema.sql` |
 | Day 3–4 | Ảnh mẫu & nguồn ảnh (QA-01) | QA | `database/seed-images/` |
 | Day 4–6 | GUI Standards Document | FE1 (FE2 review) | `08_GUIStandards.docx` |
 

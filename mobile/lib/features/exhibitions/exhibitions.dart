@@ -246,6 +246,88 @@ class EligibleSubmission {
       );
 }
 
+/// Invitation to put a painting in an exhibition (BR-51); the state is worked out by the API.
+enum InvitationState { open, accepted, declined, withdrawn, expired, unavailable }
+
+extension InvitationStateView on InvitationState {
+  String get label => switch (this) {
+        InvitationState.open => 'Waiting for an answer',
+        InvitationState.accepted => 'Accepted',
+        InvitationState.declined => 'Declined',
+        InvitationState.withdrawn => 'Withdrawn',
+        InvitationState.expired => 'Expired',
+        InvitationState.unavailable => 'Painting no longer available',
+      };
+}
+
+class Invitation {
+  const Invitation({
+    required this.id,
+    required this.exhibitionId,
+    required this.exhibitionName,
+    required this.venue,
+    required this.city,
+    required this.startDate,
+    required this.endDate,
+    required this.submissionId,
+    required this.title,
+    required this.hasThumbnail,
+    required this.competitionTitle,
+    required this.studentName,
+    required this.studentCode,
+    required this.message,
+    required this.respondBy,
+    required this.declineReason,
+    required this.entryId,
+    required this.askingPrice,
+    required this.state,
+  });
+
+  final int id;
+  final int exhibitionId;
+  final String exhibitionName;
+  final String venue;
+  final String city;
+  final DateTime startDate;
+  final DateTime endDate;
+  final int submissionId;
+  final String title;
+  final bool hasThumbnail;
+  final String competitionTitle;
+  final String studentName;
+  final String studentCode;
+  final String? message;
+  final DateTime respondBy;
+  final String? declineReason;
+  final int? entryId;
+  final double? askingPrice;
+  final InvitationState state;
+
+  bool get isOpen => state == InvitationState.open;
+
+  factory Invitation.fromJson(Map<String, dynamic> json) => Invitation(
+        id: json['id'] as int,
+        exhibitionId: json['exhibitionId'] as int,
+        exhibitionName: json['exhibitionName'] as String,
+        venue: json['venue'] as String,
+        city: json['city'] as String,
+        startDate: _date(json['startDate'])!,
+        endDate: _date(json['endDate'])!,
+        submissionId: json['submissionId'] as int,
+        title: json['title'] as String,
+        hasThumbnail: json['hasThumbnail'] as bool,
+        competitionTitle: json['competitionTitle'] as String,
+        studentName: json['studentName'] as String,
+        studentCode: json['studentCode'] as String,
+        message: json['message'] as String?,
+        respondBy: _date(json['respondBy'])!,
+        declineReason: json['declineReason'] as String?,
+        entryId: json['entryId'] as int?,
+        askingPrice: _num(json['askingPrice']),
+        state: InvitationState.values.firstWhere((s) => s.name == (json['state'] as String).toLowerCase()),
+      );
+}
+
 /// One row of the staff list of paintings sent to exhibitions.
 class EntryListItem {
   const EntryListItem({
@@ -569,6 +651,50 @@ class ExhibitionRepository {
   Future<void> withdraw(int id) =>
       guardApi(() async => _dio.delete<void>('/api/student/exhibition-entries/$id'));
 
+  // ----- Invitations (BR-51) -----
+
+  /// GET /api/student/invitations: open ones first.
+  Future<List<Invitation>> myInvitations() => guardApi(() async =>
+      _list(await _dio.get<List<dynamic>>('/api/student/invitations'), Invitation.fromJson));
+
+  /// GET /api/student/invitations/{id}
+  Future<Invitation> myInvitation(int id) => guardApi(() async {
+        final res = await _dio.get<Map<String, dynamic>>('/api/student/invitations/$id');
+        return Invitation.fromJson(res.data!);
+      });
+
+  /// POST /api/student/invitations/{id}/accept → id of the new exhibition entry.
+  Future<int> acceptInvitation(int id, double askingPrice) => guardApi(() async {
+        final res = await _dio.post<Map<String, dynamic>>('/api/student/invitations/$id/accept', data: {'askingPrice': askingPrice});
+        return res.data!['entryId'] as int;
+      });
+
+  /// POST /api/student/invitations/{id}/decline
+  Future<void> declineInvitation(int id, String reason) =>
+      guardApi(() async => _dio.post<void>('/api/student/invitations/$id/decline', data: {'reason': reason}));
+
+  /// GET /api/staff/exhibitions/{id}/invitations
+  Future<List<Invitation>> exhibitionInvitations(int exhibitionId) => guardApi(() async =>
+      _list(await _dio.get<List<dynamic>>('/api/staff/exhibitions/$exhibitionId/invitations'), Invitation.fromJson));
+
+  /// GET /api/staff/exhibitions/{id}/invitation-candidates?q=
+  Future<List<EligibleSubmission>> invitationCandidates(int exhibitionId, String q) => guardApi(() async => _list(
+      await _dio.get<List<dynamic>>('/api/staff/exhibitions/$exhibitionId/invitation-candidates',
+          queryParameters: {if (q.trim().isNotEmpty) 'q': q.trim()}),
+      EligibleSubmission.fromJson));
+
+  /// POST /api/staff/exhibitions/{id}/invitations → how many were invited.
+  Future<int> invite(int exhibitionId, {required List<int> submissionIds, required String message, required DateTime respondBy}) =>
+      guardApi(() async {
+        final res = await _dio.post<Map<String, dynamic>>('/api/staff/exhibitions/$exhibitionId/invitations',
+            data: {'submissionIds': submissionIds, 'message': message, 'respondBy': apiDate(respondBy)});
+        return res.data!['invited'] as int;
+      });
+
+  /// POST /api/staff/invitations/{id}/withdraw
+  Future<void> withdrawInvitation(int id) =>
+      guardApi(() async => _dio.post<void>('/api/staff/invitations/$id/withdraw'));
+
   // ----- Staff: exhibitions -----
 
   /// GET /api/staff/exhibitions
@@ -705,6 +831,16 @@ final entryDetailProvider = FutureProvider.family<EntryDetail, int>(
   (ref, id) => ref.watch(exhibitionRepositoryProvider).entry(id),
 );
 
+final myInvitationsProvider = FutureProvider<List<Invitation>>(
+  (ref) => ref.watch(exhibitionRepositoryProvider).myInvitations(),
+);
+final myInvitationProvider = FutureProvider.family<Invitation, int>(
+  (ref, id) => ref.watch(exhibitionRepositoryProvider).myInvitation(id),
+);
+final exhibitionInvitationsProvider = FutureProvider.family<List<Invitation>, int>(
+  (ref, id) => ref.watch(exhibitionRepositoryProvider).exhibitionInvitations(id),
+);
+
 /// Refreshes all exhibition data after a write (staff and student side).
 /// Takes a [ProviderContainer] so it also works after the screen is closed.
 void refreshExhibitionData(ProviderContainer container) {
@@ -717,6 +853,9 @@ void refreshExhibitionData(ProviderContainer container) {
   container.invalidate(staffExhibitionProvider);
   container.invalidate(entriesProvider);
   container.invalidate(entryDetailProvider);
+  container.invalidate(myInvitationsProvider);
+  container.invalidate(myInvitationProvider);
+  container.invalidate(exhibitionInvitationsProvider);
 }
 
 /// Drops the exhibition data when another account signs in.
@@ -730,4 +869,7 @@ void resetExhibitionData(Ref ref) {
   ref.invalidate(staffExhibitionProvider);
   ref.invalidate(entriesProvider);
   ref.invalidate(entryDetailProvider);
+  ref.invalidate(myInvitationsProvider);
+  ref.invalidate(myInvitationProvider);
+  ref.invalidate(exhibitionInvitationsProvider);
 }

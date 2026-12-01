@@ -347,6 +347,33 @@ public class NotificationServiceTests : IDisposable
         Assert.Equal(0, EmailsSent());
     }
 
+    /// <summary>BR-51: the student hears about the invitation (with e-mail), the inviting staff member about the answer.</summary>
+    [Fact]
+    public async Task Invitation_StudentThenStaff()
+    {
+        var s = _data.AddPainting(_data.Student1, Rating.BEST);
+        var i = new ExhibitionInvitation { ExhibitionId = _data.Upcoming.Id, SubmissionId = s.Id, InvitedBy = _data.StaffId, RespondBy = ExhibitionEntryTestData.Today.AddDays(5), Message = "Come" };
+        _data.Db.ExhibitionInvitations.Add(i);
+        _data.Db.SaveChanges();
+
+        await Service().InvitedAsync([i.Id]);
+        await Service().InvitationAnsweredAsync(i.Id);   // still open: nothing
+        i.Status = InvitationStatus.DECLINED;
+        i.DeclineReason = "At home";
+        _data.Db.SaveChanges();
+        await Service().InvitationAnsweredAsync(i.Id);
+
+        var rows = Rows();
+        Assert.Equal(2, rows.Count);
+        Assert.Equal((_data.Student1Account, NotificationService.InvitationLink(i.Id)), (rows[0].AccountId, rows[0].Link));
+        Assert.Contains("Message: Come", rows[0].Message);
+        Assert.Equal((_data.StaffAccountId, NotificationService.InvitationDeclinedTitle), (rows[1].AccountId, rows[1].Title));
+        Assert.Contains("Reason: At home", rows[1].Message);
+        Assert.Equal(1, EmailsSent());
+        Assert.Null(await Service().UnavailableReasonAsync(rows[0].Link, _data.Student1Account));
+        Assert.Equal(NotificationService.InvitationGoneMessage, await Service().UnavailableReasonAsync(NotificationService.InvitationLink(999), _data.Student1Account));
+    }
+
     /// <summary>Unknown ids and database failures in an event are logged, never thrown.</summary>
     [Fact]
     public async Task Events_UnknownOrFailure_NoThrow()

@@ -279,6 +279,7 @@ Ký hiệu: **C** = Create, **R** = Read/xem, **U** = Update, **D** = Delete, **
 | F-M09-11 | Xem danh sách tranh đã đưa đi triển lãm | Kèm chi tiết (trước đây là chức năng của Manager) | STAFF | Must |
 | F-M09-12 | Student rút đề xuất | Xóa entry khi còn PENDING | STUDENT | Should |
 | F-M09-13 | Hủy triển lãm | Chỉ khi triển lãm chưa bắt đầu, bắt buộc lý do; triển lãm thành CANCELLED (chỉ xem); tranh PENDING/ACCEPTED thành WITHDRAWN, học viên được báo (BR-42) | STAFF | Should |
+| F-M09-15 | Mời học viên đưa tranh vào triển lãm (12/2026) | Staff chọn một hay nhiều tranh BEST/BETTER cho triển lãm chưa bắt đầu, kèm lời nhắn và hạn trả lời; học viên đồng ý (nhập giá, tranh được duyệt ngay) hoặc từ chối; Staff thu hồi được lời mời chưa trả lời (BR-51). Web và app | STAFF, STUDENT (own) | Could (đã làm) |
 | F-M09-14 | Hủy giao dịch bán | Bán nhầm hoặc khách trả lại tranh, khi **chưa trả tiền** cho học viên; bắt buộc lý do, ghi nhật ký; tranh về ACCEPTED (triển lãm còn diễn ra) hoặc UNSOLD (đã kết thúc), học viên được báo (BR-43) | ADMIN | Should |
 
 ### M10 – Báo cáo & thống kê
@@ -375,7 +376,7 @@ Ký hiệu: **C** = Create, **R** = Read/xem, **U** = Update, **D** = Delete, **
 | BR-20 | Học viên chỉ xem/sửa/xóa/tải **bài của mình**. STAFF xem & tải mọi bài (cả khi ONGOING). ADMIN xem & tải mọi bài, chỉ đọc (xử lý khiếu nại, sửa sai sau công bố – chốt 29/11/2026), mỗi lượt mở/tải được ghi nhật ký (BR-48). **TEACHER chỉ xem/tải bài của cuộc thi mình là giám khảo và chỉ khi cuộc thi đã qua hạn nộp** (CLOSED/GRADED) – kể cả giám khảo cũng không thấy bài trước hạn (chống lộ bài); ngoài ra trả 404. GUEST/STUDENT khác chỉ thấy bài BEST hoặc bài đạt giải của cuộc thi đã GRADED (không thấy điểm). Download ảnh luôn đi qua controller (kiểm tra quyền), không phơi thư mục `uploads/` trực tiếp. |
 | BR-50 | **Rich text được lọc phía server** (cập nhật 11/2026): các ô chữ dài soạn bằng trình soạn thảo rich text (web: TinyMCE; app: thanh định dạng) và lưu dạng HTML – Description / Rules / nhận xét kết quả của cuộc thi, mô tả và thơ / trích dẫn / câu chuyện của bài dự thi, 3 ô nhận xét của giám khảo, mô tả triển lãm, ghi chú của giải đã trao. Các ô ngắn (tên, lý do loại / thu hồi, nhận xét từng tiêu chí, ghi chú khách hàng, nội dung mốc timeline) vẫn là chữ thường. Giới hạn độ dài của từng ô (BR-19, …) tính theo **số ký tự chữ**, không tính thẻ; khi lưu **và** khi hiển thị, server chỉ giữ các thẻ `p, br, h2–h4, strong/b, em/i, u, s, ul, ol, li, blockquote, a, table, thead, tbody, tr, th, td` và thuộc tính `href, title, colspan, rowspan`; **ảnh** (`img` với `src, alt, width`, ví dụ logo nhà tài trợ) chỉ được giữ trong Description / Rules của cuộc thi và mô tả triển lãm, và chỉ khi là ảnh STAFF tải lên từ trình soạn thảo (`POST /staff/content-images`, JPG / PNG / WebP ≤ 10 MB, xem tại `/files/content/{guid}`) – ảnh của trang khác hay `data:` luôn bị loại; ảnh không còn nội dung nào dùng bị xóa sau 7 ngày (chạy mỗi ngày một lần); app hiện ảnh và giữ ảnh khi sửa triển lãm nhưng không thêm ảnh mới; link chỉ nhận `http`, `https`, `mailto` và luôn mở tab mới (`rel="noopener noreferrer nofollow"`). Mọi thứ khác (`<script>`, `<style>`, `<iframe>`, `<img>` khác, thuộc tính `on…`, `style`, link `javascript:`) bị loại (thư viện HtmlSanitizer, `Helpers/RichText`). Description / Rules tối đa **4000 ký tự chữ** và 20 000 ký tự HTML; các ô khác giữ giới hạn cũ tính theo chữ, HTML tối đa 5 lần cộng 1000; ô chỉ có định dạng mà không có chữ được lưu là rỗng. Nội dung cũ là chữ thường vẫn hiển thị đúng (mỗi dòng trống tách một đoạn) và được mở trong trình soạn thảo dưới dạng đoạn văn; lưu lại mà không sửa thì không ghi "Description changed". Thẻ cuộc thi, gallery, API rút gọn và báo cáo chỉ dùng **chữ thuần** (bỏ thẻ). Chữ có dấu `<` mà không phải thẻ của trình soạn thảo được lưu ở dạng mã hóa (không mất chữ, không thành thẻ). API trả mọi trường rich text qua bộ lọc này. (Rà soát 26/11/2026) |
 
-> Mã BR-34 → BR-39 và BR-51 để trống (chưa dùng). BR-25, BR-26 (ban giám khảo, tiêu chí) và BR-29 (timeline) nằm ở mục 4.2; BR-50 (rich text) nằm ở mục 4.3.
+> Mã BR-34 → BR-39 để trống (chưa dùng). BR-51 (lời mời triển lãm) nằm ở mục 4.6. BR-25, BR-26 (ban giám khảo, tiêu chí) và BR-29 (timeline) nằm ở mục 4.2; BR-50 (rich text) nằm ở mục 4.3.
 
 ### 4.4 Chấm bài (Evaluation)
 
@@ -408,6 +409,7 @@ Ký hiệu: **C** = Create, **R** = Read/xem, **U** = Update, **D** = Delete, **
 | BR-44 | Đánh dấu SOLD bắt buộc: `soldPrice` > 0, `soldDate` (trong khoảng ngày triển lãm, không ở tương lai), Customer. `soldPrice` mặc định = `askingPrice`, có thể khác (ghi lại giá thực tế khách trả). **Bán muộn:** entry UNSOLD (job đã chuyển khi triển lãm kết thúc) vẫn ghi nhận bán được, với `soldDate` trong khoảng ngày triển lãm, trừ khi tranh đã bán ở nơi khác hoặc đang được duyệt ở một triển lãm đã bắt đầu. Đổi ngày triển lãm không được làm `soldDate` rơi ra ngoài khoảng, cũng không được làm tranh đã duyệt ở đây trùng thời gian với một triển lãm khác mà tranh cũng đã được duyệt. |
 | BR-45 | **Toàn bộ tiền bán tranh trả cho học viên** (không trích hoa hồng – giả định A-10). **Trả đủ một lần:** khi trả, `paidAmount` **phải bằng** `soldPrice` (không cho trả thiếu), `paidToStudent = true`, `paidDate` ≥ `soldDate` và không ở tương lai. Chỉ ghi nhận trả tiền khi entry SOLD; đã trả thì không ghi nhận lại (chống bấm lặp). |
 | BR-46 | Học viên sửa giá/rút đề xuất chỉ khi entry còn PENDING. Sau ACCEPTED, mọi thay đổi do STAFF. Staff xóa entry (chỉ trước khi triển lãm bắt đầu) phải ghi lý do, học viên được báo (trừ tranh đã REJECTED: không báo lại). Mọi lần sửa và duyệt đều dựa trên bản đang xem: ai lưu sau trên một bản cũ (ví dụ Staff duyệt khi học viên vừa đổi giá) bị từ chối và phải tải lại (cột `row_version`, BR-52). |
+| BR-51 | **Lời mời triển lãm** (01/12/2026): Staff mời tranh được phép gửi (BR-40, BR-43) của học viên có tài khoản đang hoạt động vào triển lãm **chưa bắt đầu**, tối đa 50 tranh một lần, kèm lời nhắn (≤ 500 ký tự) và hạn trả lời (từ hôm nay đến trước ngày bắt đầu). Mỗi tranh chỉ có một lời mời đang chờ cho một triển lãm; đã từ chối thì không mời lại tranh đó vào triển lãm đó, quá hạn thì mời lại được. Học viên **đồng ý** = nhập giá (BR-41), tranh thành ACCEPTED ngay (đề xuất PENDING trùng thời gian thành WITHDRAWN – BR-43); **từ chối** kèm lý do tùy chọn. Trạng thái: PENDING, ACCEPTED, DECLINED, WITHDRAWN, EXPIRED. Lời mời hết hiệu lực khi quá hạn, triển lãm bắt đầu hoặc bị hủy, tranh đã bán / đã gửi triển lãm này / được duyệt ở nơi trùng lịch / không còn BEST, BETTER – xét lại mỗi lần xem và khi trả lời. |
 | BR-47 | Tiền tệ **USD**, kiểu `DECIMAL(18,2)` (2 chữ số thập phân), không âm; hiển thị dạng `$1,250.00`. |
 
 ### 4.6b Nhật ký hoạt động (cập nhật 11/2026)
@@ -438,6 +440,9 @@ Ký hiệu: **C** = Create, **R** = Read/xem, **U** = Update, **D** = Delete, **
 | Được trao giải | Học viên nhận giải | ✔ | ✔ | ✔ |
 | Đề xuất triển lãm được duyệt / bị từ chối (kèm lý do) | Học viên của tranh | ✔ | – | ✔ |
 | Staff thêm tranh trực tiếp vào triển lãm (kèm giá – BR-41) | Học viên của tranh | ✔ | – | ✔ |
+| Mời tranh vào triển lãm (kèm lời nhắn, hạn trả lời – BR-51) | Học viên của tranh | ✔ | ✔ | ✔ |
+| Học viên đồng ý / từ chối lời mời | Staff đã mời | ✔ | – | ✔ |
+| Lời mời bị thu hồi hoặc triển lãm bị hủy | Học viên của tranh | ✔ | – | ✔ |
 | Tranh bị rút khỏi triển lãm – WITHDRAWN (kèm lý do) | Học viên của tranh | ✔ | – | ✔ |
 | Staff xóa tranh khỏi triển lãm (kèm lý do; tranh REJECTED không báo) | Học viên của tranh | ✔ | – | ✔ |
 | Tranh đã bán | Học viên của tranh | ✔ | ✔ | ✔ |
@@ -784,6 +789,8 @@ Trạng thái thanh toán (`paymentStatus`, suy ra): `N/A` (chưa bán) → `UNP
 | SCR-18 | Thư viện tiêu chí chấm & ngưỡng xếp loại | `/admin/grading`, `/admin/grading/criteria/new`, `.../{id}/edit` | F-M21-02, 03 |
 | SCR-19 | Nhập học viên từ CSV (file mẫu, xem trước, xác nhận) | `/admin/students/import` | F-M04-08 |
 | SCR-60 | Kết quả đã công bố: loại bài, mở lại kết quả (có lý do) | `/admin/results`, `/admin/results/{id}` | BR-32 |
+| SCR-64 | Mời học viên vào triển lãm | `/staff/exhibitions/{id}/invitations/new` | F-M09-15 |
+| SCR-65 | Trả lời lời mời triển lãm | `/student/invitations/{id}` | F-M09-15 |
 | SCR-61 | Hủy giao dịch bán chưa trả học viên | `/admin/sales` | F-M09-14 |
 | SCR-62 | Chi tiết bài dự thi (chỉ đọc, kèm bảng điểm, có ghi nhật ký) | `/admin/submissions/{id}` | F-M06-06, F-M07-11 |
 

@@ -46,6 +46,9 @@ public class AppDbContext : DbContext
     /// <summary>Paintings sent to exhibitions.</summary>
     public DbSet<ExhibitionEntry> ExhibitionEntries => Set<ExhibitionEntry>();
 
+    /// <summary>Invitations to put a painting in an exhibition (BR-51).</summary>
+    public DbSet<ExhibitionInvitation> ExhibitionInvitations => Set<ExhibitionInvitation>();
+
     /// <summary>Painting buyers.</summary>
     public DbSet<Customer> Customers => Set<Customer>();
 

@@ -81,6 +81,7 @@ String? appRouteFor(String? link) {
   const sameInApp = [
     r'^/student/exhibition-entries/\d+$',
     r'^/student/exhibitions/\d+$',
+    r'^/student/invitations/\d+$',
     r'^/student/submissions/\d+$',
     r'^/staff/exhibition-entries/\d+$',
     r'^/staff/exhibitions/\d+$',

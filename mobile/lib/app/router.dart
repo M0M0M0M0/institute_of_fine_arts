@@ -15,6 +15,7 @@ import '../features/gallery/artwork_screen.dart';
 import '../features/gallery/gallery_screen.dart';
 import '../features/guest/guest_shell.dart';
 import '../features/exhibitions/exhibitions.dart';
+import '../features/exhibitions/invitation_screens.dart';
 import '../features/exhibitions/staff_entry_screen.dart';
 import '../features/exhibitions/staff_exhibition_screens.dart';
 import '../features/exhibitions/student_exhibition_screens.dart';
@@ -269,6 +270,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/student/exhibition-entries/:id',
         builder: (context, state) => StudentEntryDetailScreen(id: int.parse(state.pathParameters['id']!)),
       ),
+      GoRoute(
+        path: '/student/invitations/:id',
+        builder: (context, state) => InvitationDetailScreen(id: int.parse(state.pathParameters['id']!)),
+      ),
       // Exhibitions and sales – staff (UC-07); "new" comes before ':id' so that it is not read as an id
       GoRoute(path: '/staff/exhibitions/new', builder: (context, state) => const ExhibitionFormScreen()),
       GoRoute(
@@ -282,6 +287,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/staff/exhibitions/:id/add-entry',
         builder: (context, state) => DirectEntryScreen(exhibitionId: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: '/staff/exhibitions/:id/invite',
+        builder: (context, state) => InviteScreen(exhibitionId: int.parse(state.pathParameters['id']!)),
       ),
       GoRoute(
         path: '/staff/exhibition-entries/:id',

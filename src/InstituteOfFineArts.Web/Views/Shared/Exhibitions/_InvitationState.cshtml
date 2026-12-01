@@ -1,0 +1,15 @@
+@model InstituteOfFineArts.Web.ViewModels.Invitations.InvitationState
+@using InstituteOfFineArts.Web.ViewModels.Invitations
+@* State of an invitation (BR-51) *@
+@{
+    var (text, tag) = Model switch
+    {
+        InvitationState.OPEN => ("Waiting for an answer", "PENDING"),
+        InvitationState.ACCEPTED => ("Accepted", "ACCEPTED"),
+        InvitationState.DECLINED => ("Declined", "REJECTED"),
+        InvitationState.WITHDRAWN => ("Withdrawn", "WITHDRAWN"),
+        InvitationState.EXPIRED => ("Expired", "WITHDRAWN"),
+        _ => ("Painting no longer available", "WITHDRAWN"),
+    };
+}
+<span class="tag tag-@tag">@text</span>

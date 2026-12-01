@@ -67,6 +67,11 @@
     // Current page = the longest menu URL the path starts with ("/staff" must not win over "/staff/awards")
     var path = (Context.Request.Path.Value ?? "/").TrimEnd('/').ToLowerInvariant();
     if (path.Length == 0) { path = "/"; }
+    // An invitation belongs to the student's artworks on show
+    if (path.StartsWith("/student/invitations"))
+    {
+        path = "/student/exhibition-entries";
+    }
     // The grading screen is reached from Entries and lives under /teacher/evaluations: highlight Entries
     if (path.StartsWith("/teacher/evaluations"))
     {

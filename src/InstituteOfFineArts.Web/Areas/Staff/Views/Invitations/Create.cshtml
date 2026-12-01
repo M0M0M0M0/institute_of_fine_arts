@@ -1,0 +1,110 @@
+@model InstituteOfFineArts.Web.ViewModels.Invitations.InviteFormVm
+@*
+    Staff – invite students to put paintings in an upcoming exhibition (/staff/exhibitions/{id}/invitations/new, BR-51):
+    paintings rated BEST or BETTER that can still be shown there, a message and the last day to answer.
+*@
+@{
+    ViewData["Title"] = "Invite students";
+    var url = $"/staff/exhibitions/{Model.ExhibitionId}/invitations/new";
+}
+
+<div class="page-head">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/staff/exhibitions">Exhibitions</a></li>
+                <li class="breadcrumb-item"><a href="/staff/exhibitions/@Model.ExhibitionId">@Model.ExhibitionName</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Invite students</li>
+            </ol>
+        </nav>
+        <h1>Invite students</h1>
+        <p class="page-sub">@Model.ExhibitionName, @Model.StartDate.ToString("dd MMM yyyy") – @Model.EndDate.ToString("dd MMM yyyy")</p>
+    </div>
+</div>
+
+<partial name="_Alerts" />
+
+<form method="get" action="@url" class="filters">
+    <div class="filter">
+        <label class="form-label" for="q">Painting, student or competition</label>
+        <input class="form-control" id="q" name="q" value="@Model.Q" maxlength="100" />
+    </div>
+    <div class="filter-actions">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-search" aria-hidden="true"></i>Search</button>
+        <a href="@url" class="btn btn-link">Clear</a>
+    </div>
+</form>
+
+@if (Model.Candidates.Count == 0)
+{
+    <div class="empty">
+        <i class="bi bi-easel2" aria-hidden="true"></i>
+        <p>
+            No painting found. Only paintings rated BEST or BETTER in a competition with published results can be invited, when they
+            have not been sold or sent to this exhibition, are not accepted for an exhibition held at the same time, and have no
+            open or declined invitation to it.
+        </p>
+        <a href="/staff/exhibitions/@Model.ExhibitionId" class="btn btn-outline-primary">Back to the exhibition</a>
+    </div>
+}
+else
+{
+    <form method="post" action="@url" novalidate asp-antiforgery="true">
+        <input type="hidden" asp-for="Q" />
+        <span asp-validation-for="SubmissionIds" class="text-danger d-block mb-2"></span>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr><th scope="col"><span class="visually-hidden">Invite</span></th><th scope="col">Painting</th><th scope="col">Student</th><th scope="col">Competition</th><th scope="col">Rating</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model.Candidates)
+                    {
+                        <tr>
+                            <td><input type="checkbox" class="form-check-input" id="invite-@c.Id" name="SubmissionIds" value="@c.Id" checked="@Model.SubmissionIds.Contains(c.Id)" /></td>
+                            <td>
+                                <label for="invite-@c.Id" class="d-flex align-items-center gap-2">
+                                    @if (c.HasThumbnail)
+                                    {
+                                        <img src="/files/submissions/@c.Id/thumb" alt="" width="56" height="56" loading="lazy" style="object-fit: cover" />
+                                    }
+                                    <span class="wl-title">@c.Title</span>
+                                </label>
+                            </td>
+                            <td>@c.StudentName <span class="text-muted small">@c.StudentCode</span></td>
+                            <td>@c.CompetitionTitle</td>
+                            <td><span class="tag tag-@c.Rating">@c.Rating</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.HasMore)
+        {
+            <p class="text-muted small">Only the first @Model.Candidates.Count paintings are listed. Search to find the others.</p>
+        }
+
+        <div class="form-sheet mt-3">
+            <div class="mb-3">
+                <label asp-for="Message" class="form-label"></label>
+                <textarea asp-for="Message" class="form-control" rows="3" maxlength="500"></textarea>
+                <span asp-validation-for="Message" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="RespondBy" class="form-label"></label>
+                <input asp-for="RespondBy" type="date" class="form-control" style="max-width: 14rem"
+                       min="@InstituteOfFineArts.Web.Helpers.DateTimeHelper.Today.ToString("yyyy-MM-dd")" max="@Model.StartDate.AddDays(-1).ToString("yyyy-MM-dd")" />
+                <div class="form-text">The last day the students can answer, before the exhibition starts. Each student gives the price when agreeing; the painting is then accepted at once.</div>
+                <span asp-validation-for="RespondBy" class="text-danger"></span>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-send" aria-hidden="true"></i>Send invitations</button>
+                <a href="/staff/exhibitions/@Model.ExhibitionId" class="btn btn-link">Cancel</a>
+            </div>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,98 @@
+@model InstituteOfFineArts.Web.ViewModels.Invitations.InvitationVm
+@*
+    Student – an invitation to put a painting in an exhibition (/student/invitations/{id}, BR-51): agree with a price or
+    decline, while it is open.
+*@
+@using InstituteOfFineArts.Web.ViewModels.Invitations
+@{
+    ViewData["Title"] = "Invitation";
+    var open = Model.State == InvitationState.OPEN;
+    decimal? typed = ViewBag.AskingPrice;
+    var priceError = ViewData.ModelState.TryGetValue("AskingPrice", out var state) && state.Errors.Count > 0 ? state.Errors[0].ErrorMessage : null;
+}
+
+<div class="page-head">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/student/exhibition-entries">My exhibition entries</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Invitation</li>
+            </ol>
+        </nav>
+        <h1>Invitation to an exhibition</h1>
+        <p class="page-sub"><partial name="~/Views/Shared/Exhibitions/_InvitationState.cshtml" model="Model.State" /> <span class="ms-1">@Model.ExhibitionName, @Model.City</span></p>
+    </div>
+</div>
+
+<partial name="_Alerts" />
+
+<div class="row g-4">
+    <div class="col-md-5">
+        @if (Model.HasThumbnail)
+        {
+            <a href="/student/submissions/@Model.SubmissionId"><img src="/files/submissions/@Model.SubmissionId/thumb" alt="@Model.Title" class="img-fluid" /></a>
+        }
+        <p class="mt-2 mb-0"><a href="/student/submissions/@Model.SubmissionId" class="wl-title">@Model.Title</a></p>
+        <p class="text-muted small">@Model.CompetitionTitle</p>
+    </div>
+    <div class="col-md-7">
+        <dl class="details">
+            <dt>Exhibition</dt>
+            <dd><a href="/student/exhibitions/@Model.ExhibitionId">@Model.ExhibitionName</a></dd>
+            <dt>Venue</dt>
+            <dd>@Model.Venue, @Model.City</dd>
+            <dt>Dates</dt>
+            <dd class="num">@Model.StartDate.ToString("dd MMM yyyy") – @Model.EndDate.ToString("dd MMM yyyy")</dd>
+            <dt>Invited by</dt>
+            <dd>@Model.InvitedByName, @Model.CreatedAt.ToString("dd MMM yyyy")</dd>
+            <dt>Answer by</dt>
+            <dd class="num">@Model.RespondBy.ToString("dd MMM yyyy")</dd>
+            @if (Model.Message != null)
+            {
+                <dt>Message</dt>
+                <dd class="pre-line">@Model.Message</dd>
+            }
+            @if (Model.DeclineReason != null)
+            {
+                <dt>Your reason</dt>
+                <dd>@Model.DeclineReason</dd>
+            }
+        </dl>
+
+        @if (Model.EntryId != null)
+        {
+            <p><a href="/student/exhibition-entries/@Model.EntryId" class="btn btn-outline-primary">See the exhibition entry</a></p>
+        }
+        @if (open)
+        {
+            <form asp-action="Accept" asp-route-id="@Model.Id" method="post" novalidate class="form-sheet">
+                <div class="mb-3">
+                    <label for="AskingPrice" class="form-label">Your asking price</label>
+                    <div class="input-group">
+                        <span class="input-group-text">$</span>
+                        <input id="AskingPrice" name="AskingPrice" type="number" min="0.01" step="0.01" inputmode="decimal" class="form-control" value="@typed?.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                        <span class="input-group-text">USD</span>
+                    </div>
+                    <div class="form-text">The price you want for the painting. The whole sale price is paid to you. The painting is in the exhibition as soon as you agree.</div>
+                    @if (priceError != null)
+                    {
+                        <span class="text-danger">@priceError</span>
+                    }
+                </div>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i>Agree</button>
+            </form>
+            <form asp-action="Decline" asp-route-id="@Model.Id" method="post" class="form-sheet mt-4"
+                  data-confirm="Decline this invitation? This cannot be undone." data-confirm-ok="Decline">
+                <div class="mb-3">
+                    <label for="reason" class="form-label">Not this time? Reason (optional)</label>
+                    <textarea id="reason" name="reason" class="form-control" rows="2" maxlength="300"></textarea>
+                </div>
+                <button type="submit" class="btn btn-outline-danger">Decline</button>
+            </form>
+        }
+        else if (Model.State == InvitationState.UNAVAILABLE)
+        {
+            <p class="text-muted">This painting can no longer be shown at this exhibition (it was sold, sent here already or accepted for an exhibition held at the same time).</p>
+        }
+    </div>
+</div>

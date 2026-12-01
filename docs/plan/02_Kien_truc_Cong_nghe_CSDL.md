@@ -489,6 +489,9 @@ erDiagram
     customer ||--o{ exhibition_entry : "mua"
     staff_profile ||--o{ exhibition : "quản lý"
     account ||--o{ exhibition_entry : "đề xuất"
+    exhibition ||--o{ exhibition_invitation : "lời mời"
+    submission ||--o{ exhibition_invitation : "được mời"
+    exhibition_entry |o--o| exhibition_invitation : "từ lời mời"
     competition ||--o{ competition_judge : "ban giám khảo"
     staff_profile ||--o{ competition_judge : "là giám khảo"
     competition ||--|{ competition_criterion : "chấm theo"
@@ -1077,7 +1080,25 @@ Index `IX_notification_account_read` (`account_id`, `is_read`, `created_at`).
 | used_at | DATETIME2 | ✔ | | Đã dùng thì không dùng lại được |
 | created_at, updated_at | DATETIME2(0) | | | |
 
-CSDL hiện có **23 bảng** (gồm `password_reset_token`, `audit_log`, `notification`, `device_token`).
+#### `exhibition_invitation` – Lời mời đưa tranh vào triển lãm (Entity `ExhibitionInvitation`, BR-51, 12/2026)
+| Cột | Kiểu | Null | Ràng buộc | Ghi chú |
+|---|---|---|---|---|
+| id | BIGINT IDENTITY | ✘ | **PK** | |
+| exhibition_id | BIGINT | ✘ | **FK → exhibition(id)** ON DELETE CASCADE | |
+| submission_id | BIGINT | ✘ | **FK → submission(id)** | Tranh được mời |
+| invited_by | BIGINT | ✘ | **FK → staff_profile(id)** | Staff mời |
+| message | NVARCHAR(500) | ✔ | | Lời nhắn |
+| respond_by | DATE | ✘ | | Hạn trả lời |
+| status | VARCHAR(20) | ✘ | CHECK (`PENDING`,`ACCEPTED`,`DECLINED`,`WITHDRAWN`,`EXPIRED`) | |
+| responded_at | DATETIME2 | ✔ | | Lúc học viên trả lời |
+| decline_reason | NVARCHAR(300) | ✔ | | |
+| entry_id | BIGINT | ✔ | **FK → exhibition_entry(id)** ON DELETE SET NULL | Tranh trong triển lãm khi đồng ý |
+| row_version | ROWVERSION | | | |
+| created_at, updated_at | DATETIME2(0) | | | |
+
+Unique có điều kiện `UX_invitation_pending (submission_id, exhibition_id) WHERE status = 'PENDING'`; index `IX_invitation_exhibition_status`.
+
+CSDL hiện có **24 bảng** (gồm `password_reset_token`, `audit_log`, `notification`, `device_token`).
 
 ### 6.3. Trích đoạn script tạo bảng (mẫu – 2 bảng)
 
@@ -1331,6 +1352,7 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET` + `POST
 | GET | `/student/exhibitions`, `/student/exhibitions/{id}` | STUDENT | Triển lãm + tranh của tôi ở triển lãm đó |
 | GET | `/student/exhibition-entries`, `/{id}` | STUDENT | Tất cả tranh đã gửi triển lãm kèm trạng thái |
 | GET/POST | `/student/exhibition-entries/new?exhibitionId=` | STUDENT | Gửi tranh BEST/BETTER (cuộc thi GRADED) + `asking_price` → entry `PENDING` (BR-40..43) |
+| GET | `/student/invitations/{id}`, POST `/accept`, `/decline` | STUDENT (own) | Xem và trả lời lời mời triển lãm (BR-51) |
 | GET/POST | `/student/exhibition-entries/{id}/edit`, POST `/delete` | STUDENT | Sửa giá / rút đề xuất – chỉ khi `PENDING` (BR-46) |
 
 ### M07 – Chấm bài (Teacher – ban giám khảo; Staff chỉ xem) (cập nhật 11/2026)
@@ -1360,6 +1382,7 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET` + `POST
 | GET | `/staff/exhibition-entries?exhibitionId=`, `/{id}` | STAFF | Tranh của triển lãm + giá + trạng thái |
 | GET | `/staff/submissions/by-rating` | STAFF | Tìm bài theo xếp loại bất kỳ (mặc định BEST) của cuộc thi CLOSED hoặc GRADED; chỉ BEST/BETTER của cuộc thi GRADED mới gửi triển lãm được (BR-40) |
 | GET/POST | `/staff/exhibition-entries/new?exhibitionId=` | STAFF | Thêm tranh trực tiếp → `ACCEPTED` (nhập `asking_price` học viên đã báo – BR-41) |
+| GET/POST | `/staff/exhibitions/{id}/invitations/new`, POST `/staff/invitations/{id}/withdraw` | STAFF | Mời học viên vào triển lãm, thu hồi lời mời (BR-51) |
 | POST | `/staff/exhibition-entries/{id}/accept` | STAFF | Duyệt đề xuất PENDING → `ACCEPTED` |
 | POST | `/staff/exhibition-entries/{id}/reject` | STAFF | Từ chối → `REJECTED` + `reject_reason` |
 | POST | `/staff/exhibition-entries/{id}/sold` | STAFF | ACCEPTED → `SOLD`: khách hàng (chọn/tạo mới), `sold_price`, `sold_date` (BR-44) |
@@ -1410,6 +1433,7 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET` + `POST
 | GET/POST | `/api/my/submissions`, `/api/competitions/{id}/my-submission`, `/api/competitions/{id}/submissions` | STUDENT | Bài của tôi; nộp bài |
 | GET/PUT/DELETE | `/api/submissions/{id}` | STUDENT (own) | Chi tiết (kèm bảng điểm sau công bố), sửa, xóa |
 | GET | `/api/student/dashboard`, `/api/student/exhibitions`, `/api/student/exhibitions/{id}`, `/api/student/eligible-submissions` | STUDENT | Tổng quan; triển lãm; tranh đủ điều kiện gửi |
+| GET/POST | `/api/student/invitations`, `/{id}`, POST `/{id}/accept`, `/{id}/decline`; `/api/staff/exhibitions/{id}/invitations`, `/invitation-candidates`, POST `/api/staff/invitations/{id}/withdraw` | STUDENT (own) / STAFF | Lời mời triển lãm (BR-51) |
 | GET/POST/PUT/DELETE | `/api/student/exhibition-entries`, `/api/student/exhibition-entries/{id}` | STUDENT (own) | Đề xuất, sửa giá, rút |
 | GET | `/api/staff/competitions`, `/api/staff/competitions/{id}/submissions`, `/api/staff/submissions/{id}` | TEACHER (cuộc thi mình chấm, sau hạn), STAFF (kết quả đã công bố) | Danh sách và chi tiết bài để chấm |
 | PUT/DELETE | `/api/staff/submissions/{id}/evaluation` | TEACHER | Lưu / xóa phần chấm của mình |
@@ -1524,7 +1548,7 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET` + `POST
 **Lead Backend (1 lần):**
 1. Tạo solution (đã làm sẵn trong repo – xem `README.md`): `dotnet new mvc`, `dotnet new xunit`, `dotnet new sln`.
 2. Thêm các gói NuGet ở mục 2.1.
-3. Tạo `AppDbContext`, các entity (ban đầu 11, nay 23 bảng), cấu hình EF; tạo migration đầu tiên: `dotnet ef migrations add InitialCreate`.
+3. Tạo `AppDbContext`, các entity (ban đầu 11, nay 24 bảng), cấu hình EF; tạo migration đầu tiên: `dotnet ef migrations add InitialCreate`.
 4. Tạo repo GitHub private, push nhánh `main` và `develop`, bật **branch protection** (cấm push thẳng `main`/`develop`, bắt buộc 1 review).
 5. Tạo GitHub Project (Kanban: *Backlog → To do → In progress → Review → Done*) và issue theo module M01–M11.
 
@@ -1712,6 +1736,7 @@ endlocal
 | `Evaluation` | `evaluation` | `Rating`: BEST, BETTER, GOOD, MODERATE, NORMAL, DISQUALIFIED |
 | `AwardIssued` | `award_issued` | – |
 | `Exhibition` | `exhibition` | `ExhibitionStatus`: UPCOMING, ONGOING, FINISHED, CANCELLED |
+| `ExhibitionInvitation` | `exhibition_invitation` | `InvitationStatus`: PENDING, ACCEPTED, DECLINED, WITHDRAWN, EXPIRED |
 | `ExhibitionEntry` | `exhibition_entry` | `EntryStatus`: PENDING, ACCEPTED, REJECTED, SOLD, UNSOLD, WITHDRAWN · `paymentStatus` suy ra: N/A, UNPAID, PAID |
 | `Customer` | `customer` | – |
 | `CompetitionJudge`, `GradingCriterion`, `CompetitionCriterion`, `JudgeEvaluation`, `JudgeScore`, `RatingThreshold` | `competition_judge`, `grading_criterion`, `competition_criterion`, `judge_evaluation`, `judge_score`, `rating_threshold` | `Rating` |

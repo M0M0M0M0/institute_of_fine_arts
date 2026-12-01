@@ -12,6 +12,68 @@
 
 <partial name="~/Views/Shared/Exhibitions/_ExhibitionDetails.cshtml" model="Model" />
 
+@* Invitations to students (BR-51): only an exhibition that has not started *@
+@{
+    var invitations = ViewBag.Invitations as IReadOnlyList<InstituteOfFineArts.Web.ViewModels.Invitations.InvitationVm> ?? [];
+}
+@if (Model.Status == ExhibitionStatus.UPCOMING || invitations.Count > 0)
+{
+    <section class="section" id="invitations" aria-labelledby="invitations-heading">
+        <div class="section-head">
+            <h2 id="invitations-heading">Invitations</h2>
+            @if (Model.Status == ExhibitionStatus.UPCOMING)
+            {
+                <a href="/staff/exhibitions/@Model.Id/invitations/new" class="btn btn-sm btn-outline-primary"><i class="bi bi-envelope-plus" aria-hidden="true"></i>Invite students</a>
+            }
+        </div>
+        @if (invitations.Count == 0)
+        {
+            <p class="text-muted">No student has been invited yet. Invite the students of the best paintings to show them here.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr><th scope="col">Painting</th><th scope="col">Student</th><th scope="col">Answer by</th><th scope="col">Answer</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var i in invitations)
+                        {
+                            <tr>
+                                <td><a href="/staff/submissions/@i.SubmissionId" class="wl-title">@i.Title</a></td>
+                                <td>@i.StudentName <span class="text-muted small">@i.StudentCode</span></td>
+                                <td class="num">@i.RespondBy.ToString("dd MMM yyyy")</td>
+                                <td>
+                                    <partial name="~/Views/Shared/Exhibitions/_InvitationState.cshtml" model="i.State" />
+                                    @if (i.EntryId != null)
+                                    {
+                                        <a href="/staff/exhibition-entries/@i.EntryId" class="small ms-1 num">@i.AskingPrice?.ToString("$#,##0.00")</a>
+                                    }
+                                    @if (i.DeclineReason != null)
+                                    {
+                                        <div class="small text-muted">@i.DeclineReason</div>
+                                    }
+                                </td>
+                                <td class="table-actions">
+                                    @if (i.State is InstituteOfFineArts.Web.ViewModels.Invitations.InvitationState.OPEN)
+                                    {
+                                        <form action="/staff/invitations/@i.Id/withdraw" method="post" class="d-inline" data-confirm="Withdraw this invitation? The student is told." data-confirm-ok="Withdraw">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="exhibitionId" value="@Model.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Withdraw</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}
+
 @* History of this object (audit log): who did what and when *@
 @if (ViewBag.History is InstituteOfFineArts.Web.ViewModels.Admin.AuditLog.HistoryVm history)
 {

@@ -9,6 +9,7 @@ import '../../core/format.dart';
 import '../../shared/shared.dart';
 import 'exhibition_widgets.dart';
 import 'exhibitions.dart';
+import 'invitation_screens.dart';
 
 /// Staff "Exhibitions" tab: exhibitions + submitted artworks (F-M09-01, 02, 09).
 /// [initialView] comes from the Home cards: `pending` (proposals to review) or `unpaid`
@@ -495,6 +496,12 @@ class _StaffExhibitionDetailScreenState extends ConsumerState<StaffExhibitionDet
                   icon: const Icon(Icons.add_photo_alternate),
                   label: const Text('Add artwork'),
                 ),
+              if (e.canSubmitEntries)
+                OutlinedButton.icon(
+                  onPressed: _busy ? null : () => context.push('/staff/exhibitions/${e.id}/invite'),
+                  icon: const Icon(Icons.mail_outline),
+                  label: const Text('Invite students'),
+                ),
               if (e.canEdit)
                 OutlinedButton.icon(
                   onPressed: _busy ? null : () => context.push('/staff/exhibitions/${e.id}/edit'),
@@ -521,6 +528,14 @@ class _StaffExhibitionDetailScreenState extends ConsumerState<StaffExhibitionDet
                   style: TextButton.styleFrom(foregroundColor: AppColors.danger),
                 ),
             ]),
+            ExhibitionInvitations(
+              exhibitionId: e.id,
+              onWithdraw: (i) async {
+                if (!await _confirm('Withdraw this invitation?', '${i.studentName} is told that the invitation was withdrawn.', 'Withdraw')) return;
+                if (!mounted) return;
+                await _run(() => ref.read(exhibitionRepositoryProvider).withdrawInvitation(i.id), 'Invitation withdrawn.');
+              },
+            ),
             const SectionHeader('Submitted artworks', padding: EdgeInsets.fromLTRB(0, AppSpacing.lg, 0, AppSpacing.sm)),
             switch (entries) {
               AsyncValue(:final value?) when showsContent(entries) => value.isEmpty

@@ -1,6 +1,7 @@
 using InstituteOfFineArts.Web.Exceptions;
 using InstituteOfFineArts.Web.Infrastructure.Security;
 using InstituteOfFineArts.Web.Services.Interfaces;
+using InstituteOfFineArts.Web.ViewModels.Invitations;
 using InstituteOfFineArts.Web.ViewModels.Student.ExhibitionEntries;
 using Microsoft.AspNetCore.Mvc;
 
@@ -28,9 +29,10 @@ public class ExhibitionEntriesController : StudentBaseController
     /// <summary>My entries with filters (status, exhibition) and paging (US-13 AC5).</summary>
     /// <param name="search">Filters from the query string</param>
     [HttpGet("")]
-    public async Task<IActionResult> Index([FromQuery] MyEntrySearchVm search)
+    public async Task<IActionResult> Index([FromQuery] MyEntrySearchVm search, [FromServices] IExhibitionInvitationService invitations)
     {
         var me = User.GetProfileId();
+        ViewBag.Invitations = (await invitations.GetMineAsync(me)).Where(i => i.State == InvitationState.OPEN).ToList();
         ViewBag.Search = search;
         ViewBag.Exhibitions = await _entries.GetMyExhibitionsAsync(me);
         return View(await _entries.SearchMineAsync(me, search));

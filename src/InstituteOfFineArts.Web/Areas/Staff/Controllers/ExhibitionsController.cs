@@ -69,11 +69,12 @@ public class ExhibitionsController : StaffBaseController
     /// <summary>Details: information, status and entry counts.</summary>
     /// <param name="id">Exhibition id</param>
     [HttpGet("{id:long}")]
-    public async Task<IActionResult> Details(long id)
+    public async Task<IActionResult> Details(long id, [FromServices] IExhibitionInvitationService invitations)
     {
         try
         {
             var details = await _exhibitions.GetDetailsAsync(id);
+            ViewBag.Invitations = await invitations.GetForExhibitionAsync(id);
             ViewBag.History = new HistoryVm(
                 await _audit.GetHistoryAsync(new AuditHistoryQuery { ExhibitionId = id, PageSize = 8 }),
                 "History", $"/staff/exhibitions/{id}/history");

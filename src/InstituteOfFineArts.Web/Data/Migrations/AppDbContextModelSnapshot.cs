@@ -1084,6 +1084,97 @@ namespace InstituteOfFineArts.Web.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("InstituteOfFineArts.Web.Models.Entities.ExhibitionInvitation", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(0)
+                        .HasColumnType("datetime2(0)")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("SYSDATETIME()");
+
+                    b.Property<string>("DeclineReason")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)")
+                        .HasColumnName("decline_reason");
+
+                    b.Property<long?>("EntryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("entry_id");
+
+                    b.Property<long>("ExhibitionId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("exhibition_id");
+
+                    b.Property<long>("InvitedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("invited_by");
+
+                    b.Property<string>("Message")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("message");
+
+                    b.Property<DateOnly>("RespondBy")
+                        .HasColumnType("date")
+                        .HasColumnName("respond_by");
+
+                    b.Property<DateTime?>("RespondedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("responded_at");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion")
+                        .HasColumnName("row_version");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("status");
+
+                    b.Property<long>("SubmissionId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("submission_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetime2(0)")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_exhibition_invitation");
+
+                    b.HasIndex("EntryId")
+                        .HasDatabaseName("ix_exhibition_invitation_entry_id");
+
+                    b.HasIndex("InvitedBy")
+                        .HasDatabaseName("ix_exhibition_invitation_invited_by");
+
+                    b.HasIndex("ExhibitionId", "Status")
+                        .HasDatabaseName("IX_invitation_exhibition_status");
+
+                    b.HasIndex("SubmissionId", "ExhibitionId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_invitation_pending")
+                        .HasFilter("[status] = 'PENDING'");
+
+                    b.ToTable("exhibition_invitation", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_invitation_status", "[status] IN ('PENDING','ACCEPTED','DECLINED','WITHDRAWN','EXPIRED')");
+                        });
+                });
+
             modelBuilder.Entity("InstituteOfFineArts.Web.Models.Entities.GradingCriterion", b =>
                 {
                     b.Property<long>("Id")
@@ -1980,6 +2071,44 @@ namespace InstituteOfFineArts.Web.Data.Migrations
                     b.Navigation("ProposedByAccount");
 
                     b.Navigation("ReviewedByStaff");
+
+                    b.Navigation("Submission");
+                });
+
+            modelBuilder.Entity("InstituteOfFineArts.Web.Models.Entities.ExhibitionInvitation", b =>
+                {
+                    b.HasOne("InstituteOfFineArts.Web.Models.Entities.ExhibitionEntry", "Entry")
+                        .WithMany()
+                        .HasForeignKey("EntryId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_exhibition_invitation_exhibition_entry_entry_id");
+
+                    b.HasOne("InstituteOfFineArts.Web.Models.Entities.Exhibition", "Exhibition")
+                        .WithMany()
+                        .HasForeignKey("ExhibitionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_exhibition_invitation_exhibition_exhibition_id");
+
+                    b.HasOne("InstituteOfFineArts.Web.Models.Entities.StaffProfile", "InvitedByStaff")
+                        .WithMany()
+                        .HasForeignKey("InvitedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_exhibition_invitation_staff_profiles_invited_by");
+
+                    b.HasOne("InstituteOfFineArts.Web.Models.Entities.Submission", "Submission")
+                        .WithMany()
+                        .HasForeignKey("SubmissionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_exhibition_invitation_submissions_submission_id");
+
+                    b.Navigation("Entry");
+
+                    b.Navigation("Exhibition");
+
+                    b.Navigation("InvitedByStaff");
 
                     b.Navigation("Submission");
                 });

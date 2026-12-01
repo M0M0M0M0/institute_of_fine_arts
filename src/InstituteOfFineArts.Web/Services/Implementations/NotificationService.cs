@@ -49,6 +49,12 @@ public class NotificationService : INotificationService
     /// <summary>Title of event 5a (staff put the painting in an exhibition).</summary>
     public const string EntryAddedTitle = "Painting added to an exhibition";
 
+    /// <summary>Titles of the invitation events (BR-51).</summary>
+    public const string InvitedTitle = "Invitation to an exhibition";
+    public const string InvitationAcceptedTitle = "Invitation accepted";
+    public const string InvitationDeclinedTitle = "Invitation declined";
+    public const string InvitationWithdrawnTitle = "Invitation withdrawn";
+
     /// <summary>Title of event 5 when the proposal is rejected.</summary>
     public const string ProposalRejectedTitle = "Exhibition proposal rejected";
 
@@ -141,6 +147,20 @@ public class NotificationService : INotificationService
     /// <summary>Link of an exhibition entry for its student.</summary>
     /// <param name="entryId">exhibition_entry.id</param>
     public static string EntryLink(long entryId) => $"/student/exhibition-entries/{entryId}";
+
+    /// <summary>Message when the invitation of a notification was deleted with its exhibition.</summary>
+    public const string InvitationGoneMessage = "This invitation is no longer available.";
+
+    /// <summary>Message when the exhibition of a notification was deleted.</summary>
+    public const string ExhibitionGoneMessage = "This exhibition is no longer available.";
+
+    /// <summary>Link of an invitation for its student.</summary>
+    /// <param name="invitationId">exhibition_invitation.id</param>
+    public static string InvitationLink(long invitationId) => $"/student/invitations/{invitationId}";
+
+    /// <summary>Link of an exhibition for staff.</summary>
+    /// <param name="exhibitionId">exhibition.id</param>
+    public static string StaffExhibitionLink(long exhibitionId) => $"/staff/exhibitions/{exhibitionId}";
 
     /// <summary>Formats an amount in USD (BR-47).</summary>
     private static string Money(decimal? amount) => (amount ?? 0m).ToString("$#,##0.00", CultureInfo.InvariantCulture);
@@ -326,13 +346,15 @@ public class NotificationService : INotificationService
             "competitions" => await _db.Competitions.AnyAsync(c => c.Id == id) ? null : CompetitionGoneMessage,
             "submissions?competitionId=" => await _db.CompetitionJudges.AnyAsync(j => j.CompetitionId == id && j.Judge.AccountId == accountId) ? null : CompetitionGoneMessage,
             "exhibition-entries" when role == Role.STUDENT => await _db.ExhibitionEntries.AnyAsync(e => e.Id == id && e.Submission.Student.AccountId == accountId) ? null : EntryGoneMessage,
+            "invitations" when role == Role.STUDENT => await _db.ExhibitionInvitations.AnyAsync(i => i.Id == id && i.Submission.Student.AccountId == accountId) ? null : InvitationGoneMessage,
+            "exhibitions" => await _db.Exhibitions.AnyAsync(e => e.Id == id) ? null : ExhibitionGoneMessage,
             _ => null,
         };
     }
 
     /// <summary>Links of the notifications: area, page and the id of the object (none for a list).</summary>
     private static readonly System.Text.RegularExpressions.Regex LinkPattern = new(
-        @"^/(?<area>student|staff|teacher)/(?:(?<page>competitions|exhibition-entries)/(?<id>\d+)|(?<page>submissions\?competitionId=)(?<id>\d+)|.*)$",
+        @"^/(?<area>student|staff|teacher)/(?:(?<page>competitions|exhibition-entries|invitations|exhibitions)/(?<id>\d+)|(?<page>submissions\?competitionId=)(?<id>\d+)|.*)$",
         System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
     /// <inheritdoc />
@@ -478,6 +500,69 @@ public class NotificationService : INotificationService
             $"The institute added your painting \"{e.SubmissionTitle}\" to the exhibition \"{e.ExhibitionName}\" at the price you quoted: {e.AskingPrice:$#,##0.00}.",
             EntryLink(entryId), sendEmail: false);
     });
+
+    /// <inheritdoc />
+    public async Task InvitedAsync(IReadOnlyCollection<long> invitationIds)
+    {
+        foreach (var id in invitationIds)
+        {
+            await SafeAsync(nameof(InvitedAsync), id, async () =>
+            {
+                if (await InvitationAsync(id) is { } i)
+                {
+                    await NotifyAsync([i.StudentAccount], InvitedTitle,
+                        $"The institute would like to show your painting \"{i.Title}\" at the exhibition \"{i.Exhibition}\" ({Date(i.Start)} – {Date(i.End)}). "
+                        + $"Please answer by {Date(i.RespondBy)}." + (i.Message == null ? "" : $" Message: {i.Message}"),
+                        InvitationLink(id), sendEmail: true);
+                }
+            });
+        }
+    }
+
+    /// <inheritdoc />
+    public Task InvitationAnsweredAsync(long invitationId) => SafeAsync(nameof(InvitationAnsweredAsync), invitationId, async () =>
+    {
+        if (await InvitationAsync(invitationId) is not { Status: InvitationStatus.ACCEPTED or InvitationStatus.DECLINED } i)
+        {
+            return;
+        }
+        var accepted = i.Status == InvitationStatus.ACCEPTED;
+        await NotifyAsync([i.StaffAccount], accepted ? InvitationAcceptedTitle : InvitationDeclinedTitle,
+            accepted
+                ? $"{i.Student} agreed to show \"{i.Title}\" at the exhibition \"{i.Exhibition}\" for {Money(i.Price)}."
+                : $"{i.Student} does not want to show \"{i.Title}\" at the exhibition \"{i.Exhibition}\"." + (i.Reason == null ? "" : $" Reason: {i.Reason}"),
+            StaffExhibitionLink(i.ExhibitionId), sendEmail: false);
+    });
+
+    /// <inheritdoc />
+    public async Task InvitationsWithdrawnAsync(IReadOnlyCollection<long> invitationIds)
+    {
+        foreach (var id in invitationIds)
+        {
+            await SafeAsync(nameof(InvitationsWithdrawnAsync), id, async () =>
+            {
+                if (await InvitationAsync(id) is { Status: InvitationStatus.WITHDRAWN } i)
+                {
+                    await NotifyAsync([i.StudentAccount], InvitationWithdrawnTitle,
+                        $"The invitation to show your painting \"{i.Title}\" at the exhibition \"{i.Exhibition}\" was withdrawn."
+                        + (i.CancelReason == null ? "" : $" The exhibition was cancelled: {i.CancelReason}"),
+                        InvitationLink(id), sendEmail: false);
+                }
+            });
+        }
+    }
+
+    /// <summary>What the invitation messages need.</summary>
+    private Task<InvitationInfo?> InvitationAsync(long id)
+        => _db.ExhibitionInvitations.AsNoTracking().Where(i => i.Id == id)
+            .Select(i => new InvitationInfo(i.Submission.Student.AccountId, i.Submission.Student.Account.FullName, i.InvitedByStaff.AccountId,
+                i.Submission.Title, i.ExhibitionId, i.Exhibition.Name, i.Exhibition.StartDate, i.Exhibition.EndDate, i.Exhibition.CancelReason,
+                i.RespondBy, i.Message, i.Status, i.DeclineReason, i.Entry == null ? null : i.Entry.AskingPrice))
+            .FirstOrDefaultAsync();
+
+    /// <summary>An invitation for the messages.</summary>
+    private sealed record InvitationInfo(long StudentAccount, string Student, long StaffAccount, string Title, long ExhibitionId, string Exhibition,
+        DateOnly Start, DateOnly End, string? CancelReason, DateOnly RespondBy, string? Message, InvitationStatus Status, string? Reason, decimal? Price);
 
     /// <inheritdoc />
     public async Task EntriesWithdrawnAsync(IReadOnlyCollection<long> entryIds)

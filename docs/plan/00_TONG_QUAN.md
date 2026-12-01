@@ -12,9 +12,9 @@
 | File | Nội dung | Ai đọc kỹ nhất |
 |---|---|---|
 | [01_Phan_tich_nghiep_vu_BA.md](01_Phan_tich_nghiep_vu_BA.md) | Phân tích nghiệp vụ: phạm vi, ma trận phân quyền, **danh sách chức năng F-Mxx-yy**, **quy tắc nghiệp vụ BR-xx**, use case, user story, báo cáo RPT-01..07, màn hình SCR-01..62, giả định & câu hỏi DOUBT, bảng truy vết 35 yêu cầu đề bài | Cả nhóm (BE1, BE2 đọc toàn bộ) |
-| [02_Kien_truc_Cong_nghe_CSDL.md](02_Kien_truc_Cong_nghe_CSDL.md) | Lý do chọn công nghệ, tech stack, công nghệ optional (free), kiến trúc, xử lý File I/O, cấu trúc solution, **thiết kế CSDL 23 bảng**, bảo mật, bảng URL, quy ước code, setup môi trường, seed & backup | BE1, BE2, FE1, FE2 |
+| [02_Kien_truc_Cong_nghe_CSDL.md](02_Kien_truc_Cong_nghe_CSDL.md) | Lý do chọn công nghệ, tech stack, công nghệ optional (free), kiến trúc, xử lý File I/O, cấu trúc solution, **thiết kế CSDL 24 bảng**, bảo mật, bảng URL, quy ước code, setup môi trường, seed & backup | BE1, BE2, FE1, FE2 |
 | [03_Ke_hoach_Tien_do_Phan_cong.md](03_Ke_hoach_Tien_do_Phan_cong.md) | Quy trình các giai đoạn, Scrum-lite 3 sprint + giai đoạn review, **lịch theo ngày Day 1–28**, Gantt, phân công từng người, mốc, 2 lần STATUS, rủi ro, Git cho người mới, checklist ngày nộp | Cả nhóm |
-| [04_Kiem_thu_Tai_lieu_Nop_bai.md](04_Kiem_thu_Tai_lieu_Nop_bai.md) | Chiến lược test, hướng dẫn tester mới, **111 test case**, dữ liệu mẫu, Unit Testing / Final Check List, kế hoạch 13 tài liệu bắt buộc, gợi ý Algorithms, đóng gói ZIP, kịch bản demo | QA (và cả nhóm phần tài liệu được giao) |
+| [04_Kiem_thu_Tai_lieu_Nop_bai.md](04_Kiem_thu_Tai_lieu_Nop_bai.md) | Chiến lược test, hướng dẫn tester mới, **113 test case**, dữ liệu mẫu, Unit Testing / Final Check List, kế hoạch 13 tài liệu bắt buộc, gợi ý Algorithms, đóng gói ZIP, kịch bản demo | QA (và cả nhóm phần tài liệu được giao) |
 | [05_Thiet_ke_lai_Mobile.md](05_Thiet_ke_lai_Mobile.md) | Thiết kế app mobile Flutter: vai trò, màn hình, hệ thiết kế, API bổ sung (giá trị cộng thêm, M22) | BE1, FE1 |
 
 ---
@@ -57,7 +57,7 @@ Phần BA (file 01) là **nguồn chuẩn cho quy tắc nghiệp vụ**. Nếu c
 | Chủ đề | Quyết định |
 |---|---|
 | Vai trò | `ADMIN`, `STAFF` (vận hành, gồm phần "Manager" của đề bài; không chấm), `TEACHER` (giám khảo), `STUDENT` (+ `GUEST` chưa đăng nhập). Người làm cả vận hành và chấm dùng 2 tài khoản; mọi thao tác ghi nhật ký (cập nhật 11/2026) |
-| Thực thể / bảng | Account, StaffProfile, StudentProfile, Competition, CompetitionAward, Submission, Evaluation (kết quả của bài), AwardIssued, Exhibition, ExhibitionEntry, Customer + (11/2026) SubmissionImage, CompetitionJudge, GradingCriterion, CompetitionCriterion, JudgeEvaluation, JudgeScore, RatingThreshold, CompetitionMilestone, Notification, DeviceToken, PasswordResetToken, AuditLog (23 bảng) |
+| Thực thể / bảng | Account, StaffProfile, StudentProfile, Competition, CompetitionAward, Submission, Evaluation (kết quả của bài), AwardIssued, Exhibition, ExhibitionEntry, Customer + (11/2026) SubmissionImage, CompetitionJudge, GradingCriterion, CompetitionCriterion, JudgeEvaluation, JudgeScore, RatingThreshold, CompetitionMilestone, Notification, DeviceToken, PasswordResetToken, AuditLog, ExhibitionInvitation (24 bảng) |
 | Trạng thái cuộc thi | `UPCOMING` → `ONGOING` → `CLOSED` được tính theo ngày (hạn nộp là 23:59:59 của endDate). Trạng thái `GRADED` chỉ có khi Staff bấm **công bố kết quả** và mọi bài đã được **cả ban giám khảo** chấm; Admin có thể mở lại kết quả (về `CLOSED`, có lý do) |
 | Nộp bài | Mỗi học viên **1 bài/1 cuộc thi**, **1–5 ảnh** của cùng tác phẩm, **JPG/PNG/WebP** (kiểm tra đuôi file, MIME, magic bytes, giải mã), **tối đa 10 MB/ảnh**. Chỉ được nộp, sửa, xóa khi cuộc thi đang `ONGOING`; quá hạn thì server từ chối |
 | Chấm bài | Chỉ **TEACHER trong ban giám khảo** của cuộc thi, chỉ khi `CLOSED`; điểm 0–100 từng **tiêu chí có trọng số** (tổng 100%) + nhận xét; điểm bài = trung bình ban; giám khảo không thấy điểm nhau trước khi công bố. Teacher chỉ thấy bài sau hạn nộp |

@@ -184,6 +184,13 @@ public sealed class SampleDataSeederTests : IAsyncLifetime
         Assert.Equal(new[] { ExhibitionStatus.FINISHED, ExhibitionStatus.CANCELLED, ExhibitionStatus.UPCOMING },
             (await Db.Exhibitions.OrderBy(x => x.StartDate).ToListAsync()).Select(x => x.Status));
 
+        // One open invitation (BR-51), for a painting that can still be shown there
+        var invitation = Assert.Single(await Db.ExhibitionInvitations.Include(i => i.Exhibition).ToListAsync());
+        Assert.Equal(InvitationStatus.PENDING, invitation.Status);
+        Assert.True(invitation.RespondBy < invitation.Exhibition.StartDate);
+        Assert.DoesNotContain(entries, e => e.SubmissionId == invitation.SubmissionId
+            && (e.Status is EntryStatus.SOLD or EntryStatus.ACCEPTED || e.ExhibitionId == invitation.ExhibitionId));
+
         // The sample keeps at most one PENDING/ACCEPTED entry per painting (BR-43 allows more at different times)
         Assert.All(entries.Where(e => e.Status is EntryStatus.PENDING or EntryStatus.ACCEPTED).GroupBy(e => e.SubmissionId), g => Assert.Single(g));
     }

@@ -323,6 +323,9 @@ public class ExhibitionService : IExhibitionService
             .Where(x => x.ExhibitionId == id && (x.Status == EntryStatus.PENDING || x.Status == EntryStatus.ACCEPTED))
             .ToListAsync();
         var withdrawn = ExhibitionEntryRules.Withdraw(active, ExhibitionEntryRules.CancelledReason(text));
+        // … and nobody can answer an invitation any more (BR-51)
+        var invitations = await _db.ExhibitionInvitations.Where(i => i.ExhibitionId == id && i.Status == InvitationStatus.PENDING).ToListAsync();
+        invitations.ForEach(i => i.Status = InvitationStatus.WITHDRAWN);
         e.CancelledAt = DateTimeHelper.Now;
         e.CancelReason = text;
         e.Status = ExhibitionStatus.CANCELLED;
@@ -332,6 +335,7 @@ public class ExhibitionService : IExhibitionService
         if (_notifications != null)
         {
             await _notifications.EntriesWithdrawnAsync(withdrawn);
+            await _notifications.InvitationsWithdrawnAsync(invitations.Select(i => i.Id).ToList());
         }
         return [$"Cancelled: {text}", $"{withdrawn.Count} pending or accepted painting(s) withdrawn"];
     }

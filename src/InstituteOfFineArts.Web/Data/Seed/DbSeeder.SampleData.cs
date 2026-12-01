@@ -316,6 +316,12 @@ public static partial class DbSeeder
             entry.RejectReason = ExhibitionEntryRules.CancelledReason(danang.CancelReason);
             db.ExhibitionEntries.Add(entry);
         }
+        // student03 is invited to show a painting in Saigon (BR-51)
+        db.ExhibitionInvitations.Add(new ExhibitionInvitation
+        {
+            ExhibitionId = saigon.Id, SubmissionId = created[(hometown, 3)].Id, InvitedBy = staff02, RespondBy = today.AddDays(10),
+            Message = "We would love to show this painting in Saigon. Please tell us your price.",
+        });
         await db.SaveChangesAsync();
     }
 

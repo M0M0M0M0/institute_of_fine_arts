@@ -96,6 +96,18 @@ public interface INotificationService
     /// <param name="entryId">exhibition_entry.id</param>
     Task EntryAddedAsync(long entryId);
 
+    /// <summary>BR-51: staff invited paintings to an exhibition → each student (in-app + e-mail).</summary>
+    /// <param name="invitationIds">exhibition_invitation.id</param>
+    Task InvitedAsync(IReadOnlyCollection<long> invitationIds);
+
+    /// <summary>BR-51: the student agreed or refused → the staff member who invited (in-app).</summary>
+    /// <param name="invitationId">exhibition_invitation.id</param>
+    Task InvitationAnsweredAsync(long invitationId);
+
+    /// <summary>BR-51: invitations taken back (or their exhibition cancelled) → each student (in-app).</summary>
+    /// <param name="invitationIds">exhibition_invitation.id</param>
+    Task InvitationsWithdrawnAsync(IReadOnlyCollection<long> invitationIds);
+
     /// <summary>
     /// Event 5b (review B14): entries became WITHDRAWN (exhibition cancelled, accepted elsewhere at the same time, sold
     /// elsewhere, not reviewed before the start) → each student (in-app), with the reason. Nothing for an empty list.

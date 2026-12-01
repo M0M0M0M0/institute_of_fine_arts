@@ -28,6 +28,7 @@ public class AuditTargetService : IAuditTargetService
         ["exhibitions"] = "Exhibition",
         ["exhibition-entries"] = "ExhibitionEntry",
         ["entries"] = "ExhibitionEntry",
+        ["invitations"] = "ExhibitionInvitation",
         ["customers"] = "Customer",
         ["students"] = "StudentProfile",
         ["staff"] = "StaffProfile",
@@ -44,6 +45,7 @@ public class AuditTargetService : IAuditTargetService
         ["SubmissionImage"] = "a picture of the entry",
         ["Exhibition"] = "the exhibition",
         ["ExhibitionEntry"] = "the artwork",
+        ["ExhibitionInvitation"] = "the exhibition invitation for",
         ["Customer"] = "the customer",
         ["StudentProfile"] = "the student account",
         ["StaffProfile"] = "the staff account",
@@ -59,6 +61,8 @@ public class AuditTargetService : IAuditTargetService
         ["reset-password"] = "Reset the password of",
         ["accept"] = "Accepted",
         ["reject"] = "Rejected",
+        ["decline"] = "Declined",
+        ["withdraw"] = "Withdrew",
         ["review"] = "Reviewed",
         ["sold"] = "Recorded the sale of",
         ["sell"] = "Recorded the sale of",
@@ -214,7 +218,7 @@ public class AuditTargetService : IAuditTargetService
             ("Competition" or "CompetitionAward", _) => AuditCategory.COMPETITION,
             ("AwardIssued", _) => AuditCategory.AWARD,
             ("Submission", _) => AuditCategory.SUBMISSION,
-            ("Exhibition" or "ExhibitionEntry", _) => AuditCategory.EXHIBITION,
+            ("Exhibition" or "ExhibitionEntry" or "ExhibitionInvitation", _) => AuditCategory.EXHIBITION,
             ("Customer", _) => AuditCategory.SALE,
             ("StudentProfile" or "StaffProfile", _) => AuditCategory.ACCOUNT,
             _ => AuditCategory.OTHER,
@@ -237,6 +241,7 @@ public class AuditTargetService : IAuditTargetService
                 "awards" when awarding => $"Gave an award in {obj}",
                 "awards" => $"Added an award to {obj}",
                 "entries" => $"Added an artwork to {obj}",
+                "invitations" => $"Invited students to {obj}",
                 _ => $"Added an item to {obj}",
             };
         }
@@ -338,6 +343,15 @@ public class AuditTargetService : IAuditTargetService
                 {
                     Label = artwork?.Title, ExhibitionId = artwork?.ExhibitionId,
                     SubmissionId = artwork?.SubmissionId, CompetitionId = artwork?.CompetitionId,
+                };
+            case "ExhibitionInvitation":
+                var invitation = await q.ExhibitionInvitations.Where(i => i.Id == id)
+                    .Select(i => new { i.ExhibitionId, i.SubmissionId, i.Submission.CompetitionId, i.Submission.Title })
+                    .FirstOrDefaultAsync();
+                return target with
+                {
+                    Label = invitation?.Title, ExhibitionId = invitation?.ExhibitionId,
+                    SubmissionId = invitation?.SubmissionId, CompetitionId = invitation?.CompetitionId,
                 };
             case "Customer":
                 return target with { Label = await q.Customers.Where(c => c.Id == id).Select(c => c.FullName).FirstOrDefaultAsync() };
