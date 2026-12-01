@@ -2,7 +2,7 @@ namespace InstituteOfFineArts.Web.Services.Interfaces;
 
 /// <summary>
 /// Acts on the typed milestones of the timeline (BR-29): announces competitions, reminds the judges before grading ends,
-/// tells when grading ended unfinished, and publishes the results on their day. Called every few minutes by the background
+/// tells when grading ended unfinished or when equal scores give more awards than planned, and publishes the results on their day. Called every few minutes by the background
 /// job; running it any number of times is safe (nobody is told the same thing twice).
 /// The submission period and the grading dates need no job: they are checked on every request.
 /// </summary>
@@ -16,7 +16,7 @@ public interface IScheduleService
 
 /// <summary>What one run did.</summary>
 /// <param name="Announced">Competitions the students were told about</param>
-/// <param name="Reminders">Notifications sent about grading that ends or ended</param>
+/// <param name="Reminders">Notifications sent about grading that ends or ended, and about equal scores</param>
 /// <param name="Published">Competitions published</param>
 /// <param name="NotReady">Competitions whose results are due but cannot be published yet</param>
 public sealed record ScheduleResult(int Announced, int Reminders, int Published, int NotReady);

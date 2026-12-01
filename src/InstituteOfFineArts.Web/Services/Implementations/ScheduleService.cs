@@ -25,6 +25,12 @@ public class ScheduleService : IScheduleService
     /// <summary>Title of the message to the staff when the results are due but cannot be published.</summary>
     public const string ResultsNotReadyTitle = "Results could not be published";
 
+    /// <summary>Title of the message to the staff when everything is graded and equal scores give more awards than planned.</summary>
+    public const string TiesTitle = "Equal scores: more awards than planned";
+
+    /// <summary>Longest message; the text is compared with the stored one, so it is cut before it is stored.</summary>
+    private const int MaxMessage = 900;
+
     /// <summary>Something that happened longer ago than this is not told any more (e.g. a server that was off).</summary>
     private const int MaxDaysLate = 7;
 
@@ -56,6 +62,8 @@ public class ScheduleService : IScheduleService
         var day = today ?? DateTimeHelper.Today;
         var announced = await AnnounceAsync(day, cancellationToken);
         var reminders = await RemindAsync(day, cancellationToken);
+        // Before publishing, so the staff are told even when the results are due at once
+        reminders += await WarnTiesAsync(day, cancellationToken);
         var (published, notReady) = await PublishAsync(day, cancellationToken);
         if (announced + reminders + published + notReady > 0)
         {
@@ -118,6 +126,41 @@ public class ScheduleService : IScheduleService
                 sent += await NotifyOnceAsync(await StaffAsync(cancellationToken), GradingEndedTitle,
                     $"Grading of the competition \"{title}\" ended on {date} but not every entry is graded. Move \"Grading ends\" to a later day to let the jury finish.",
                     StaffLink(m.CompetitionId), cancellationToken);
+            }
+        }
+        return sent;
+    }
+
+    /// <summary>
+    /// Every entry graded, not published yet: tells the staff once when equal scores give an award to more winners than
+    /// planned (BR-31); told again when the scores or the awards change the numbers.
+    /// </summary>
+    private async Task<int> WarnTiesAsync(DateOnly day, CancellationToken cancellationToken)
+    {
+        var graded = await _db.Competitions.AsNoTracking().Include(c => c.Milestones)
+            .Where(c => c.Status != CompetitionStatus.GRADED && c.EndDate < day && c.Awards.Any()
+                        && c.Submissions.Any() && c.Submissions.All(s => s.Evaluation != null))
+            .ToListAsync(cancellationToken);
+        var sent = 0;
+        foreach (var c in graded)
+        {
+            try
+            {
+                var warnings = await _results.GetTieWarningsAsync(c.Id, await _results.GetRankingAsync(c.Id));
+                if (warnings.Count == 0)
+                {
+                    continue;
+                }
+                var due = CompetitionSchedule.Of(c.Milestones).Results;
+                var message = $"Every entry of the competition \"{c.Title}\" is graded. {string.Join(" ", warnings)} "
+                              + (due is { } date ? $"The results are published automatically on {date.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)}. " : "")
+                              + "You can change the quantity of the award before publishing.";
+                sent += await NotifyOnceAsync(await StaffAsync(cancellationToken), TiesTitle,
+                    message.Length <= MaxMessage ? message : message[..MaxMessage] + "…", StaffLink(c.Id), cancellationToken);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogError(ex, "Ties of competition {Id} could not be checked", c.Id);
             }
         }
         return sent;

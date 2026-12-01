@@ -373,6 +373,43 @@ public class CompetitionScheduleTests : IDisposable
         Assert.Equal(1, (await Schedule.RunAsync()).Published);
     }
 
+    /// <summary>Everything graded and equal scores beyond the quantity: the staff are told once, before publishing.</summary>
+    [Fact]
+    public async Task Ties_StaffToldOnce_BeforePublishing()
+    {
+        // Closed, results in 5 days, two entries with the same score for one First Prize
+        var c = Add(-20, -3, (MilestoneType.GRADING_START, -2), (MilestoneType.GRADING_END, 4), (MilestoneType.RESULTS, 5));
+        var other = new StudentProfile
+        {
+            StudentCode = "HV0099", EnrollmentDate = new DateOnly(2025, 9, 1), CourseName = "Painting",
+            Account = new Account { Username = "student99", FullName = "Other", Email = "o@ifa.local", Role = Role.STUDENT, PasswordHash = "x" },
+        };
+        c.Submissions.Add(new Submission
+        {
+            Student = other, Title = "Rain", ImagePath = "q.jpg", OriginalFileName = "q.jpg", FileSize = 1, TextContent = "x",
+            Description = "x", SubmittedAt = Today.AddDays(-10).ToDateTime(new TimeOnly(9, 0)),
+        });
+        _db.SaveChanges();
+        List<Notification> Told() => _db.Notifications.Where(n => n.Title == ScheduleService.TiesTitle).ToList();
+        Task Grade(string title) => Grading.SaveAsync(c.Submissions.Single(s => s.Title == title).Id, _judge.Id, new EvaluationFormVm
+        {
+            PositivePoints = "Nice", Scores = [new CriterionScoreVm { CompetitionCriterionId = c.Criteria.Single().Id, Score = 91m }],
+        });
+
+        await Grade("Leaves");
+        await Schedule.RunAsync();
+        Assert.Empty(Told());   // not every entry graded yet
+        await Grade("Rain");
+        await Schedule.RunAsync();
+        await Schedule.RunAsync();
+
+        var row = Assert.Single(Told());
+        Assert.Equal(_staff.AccountId, row.AccountId);
+        Assert.Contains("\"First Prize\" goes to 2 winners instead of 1 ($100.00 more in prizes).", row.Message);
+        Assert.Contains("published automatically on", row.Message);
+        Assert.NotEqual(CompetitionStatus.GRADED, c.Status);
+    }
+
     /// <summary>The staff may publish before the planned day.</summary>
     [Fact]
     public async Task Results_StaffMayPublishEarlier()
