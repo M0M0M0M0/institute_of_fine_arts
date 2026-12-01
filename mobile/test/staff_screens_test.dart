@@ -491,6 +491,18 @@ void main() {
       expect(find.text('Delete'), findsOneWidget);
     });
 
+    testWidgets('equal scores beyond the quantity: a warning on the page and in the confirmation', (tester) async {
+      const warning = '2 entries share place 1, so "First Prize" goes to 2 winners instead of 1 (\$250.00 more in prizes).';
+      await _pump(tester, const AwardingDetailScreen(competitionId: 7), [
+        awardingDetailProvider
+            .overrideWith((ref, id) async => AwardingDetail.fromJson({..._awardingDetail(), 'tieWarnings': [warning]})),
+      ]);
+      expect(find.text(warning), findsOneWidget);
+      await tester.tap(find.text('Publish results'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('goes to 2 winners instead of 1'), findsNWidgets(2));
+    });
+
     testWidgets('after publishing: unsupported actions are hidden, revoke stays', (tester) async {
       await _pump(tester, const AwardingDetailScreen(competitionId: 7), [
         awardingDetailProvider

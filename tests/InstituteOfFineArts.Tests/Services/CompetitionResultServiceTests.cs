@@ -198,6 +198,28 @@ public class CompetitionResultServiceTests
         Assert.Equal(["Night 3"], winners["Second Prize"]);
     }
 
+    /// <summary>BR-31: before publishing staff are told which awards go beyond their quantity; afterwards nothing.</summary>
+    [Fact]
+    public async Task TieWarnings_OnlyBeyondQuantity_BeforePublishing()
+    {
+        using var db = CreateDb();
+        async Task<IReadOnlyList<string>> WarningsAsync(Competition c) => await Service(db).GetTieWarningsAsync(c.Id, await Service(db).GetRankingAsync(c.Id));
+
+        var tie = await AddAsync(db, CompetitionStatus.CLOSED, [91m, 91m, 85m, 60m]);
+        Assert.Equal(["2 entries share place 1, so \"First Prize\" goes to 2 winners instead of 1 ($250.00 more in prizes)."], await WarningsAsync(tie));
+
+        // Second prize for two: place 2 alone, then two entries share place 3 → three winners
+        var last = await AddAsync(db, CompetitionStatus.CLOSED, [91m, 85m, 70m, 70m], secondQuantity: 2);
+        Assert.Equal(["2 entries share place 3, so \"Second Prize\" goes to 3 winners instead of 2 ($100.00 more in prizes)."], await WarningsAsync(last));
+
+        // Ties that fit the quantity or win nothing
+        Assert.Empty(await WarningsAsync(await AddAsync(db, CompetitionStatus.CLOSED, [91m, 85m, 85m], secondQuantity: 2)));
+        Assert.Empty(await WarningsAsync(await AddAsync(db, CompetitionStatus.CLOSED, [91m, 85m, 60m, 60m])));
+
+        await Service(db).PublishAsync(tie.Id, null, _staffId);
+        Assert.Empty(await WarningsAsync(tie));
+    }
+
     /// <summary>BR-30: a disqualified entry never wins, whatever the others scored.</summary>
     [Fact]
     public async Task Publish_DisqualifiedNeverWins()

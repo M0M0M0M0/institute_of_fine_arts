@@ -100,6 +100,36 @@ public class CompetitionResultService : ICompetitionResultService
     }
 
     /// <inheritdoc />
+    public async Task<IReadOnlyList<string>> GetTieWarningsAsync(long competitionId, IReadOnlyList<RankingRowVm> ranking)
+    {
+        var competition = await _db.Competitions.AsNoTracking().FirstOrDefaultAsync(c => c.Id == competitionId)
+            ?? throw new NotFoundException($"Competition {competitionId} was not found.");
+        if (CompetitionStatusResolver.Resolve(competition) == CompetitionStatus.GRADED)
+        {
+            return [];
+        }
+        // Award names are unique within a competition
+        var winners = ranking.Where(r => r.AwardName != null).GroupBy(r => r.AwardName!).ToDictionary(g => g.Key, g => g.ToList());
+        var awards = await _db.CompetitionAwards.AsNoTracking().Where(a => a.CompetitionId == competitionId)
+            .OrderBy(a => a.Rank).ThenBy(a => a.Id).ToListAsync();
+        return awards.Where(a => winners.TryGetValue(a.AwardName, out var w) && w.Count > a.Quantity)
+            .Select(a =>
+            {
+                // Only the last place taken can go beyond the quantity
+                var place = winners[a.AwardName].Max(r => r.Place)!.Value;
+                var tied = winners[a.AwardName].Count(r => r.Place == place);
+                var total = winners[a.AwardName].Count;
+                var extra = total - a.Quantity;
+                return TieWarning(a.AwardName, place, tied, total, a.Quantity, extra * a.PrizeValue);
+            }).ToList();
+    }
+
+    /// <summary>"2 entries share place 1, so "First Prize" goes to 2 winners instead of 1 ($250.00 more in prizes)."</summary>
+    public static string TieWarning(string award, int place, int tied, int winners, int quantity, decimal extraPrize)
+        => $"{tied} entries share place {place}, so \"{award}\" goes to {winners} winners instead of {quantity}"
+           + (extraPrize > 0 ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $" (${extraPrize:#,##0.00} more in prizes).") : ".");
+
+    /// <inheritdoc />
     public Task<int> PublishAsync(long competitionId, string? resultRemarks, long staffProfileId)
         => PublishAsync(competitionId, resultRemarks, (long?)staffProfileId);
 

@@ -39,6 +39,9 @@ public sealed record AwardingDetailDto(
     /// <summary>Entries graded by the whole jury, best first (dense places; disqualified ones last without a place).</summary>
     public List<AwardingRankDto> Ranking { get; init; } = [];
 
+    /// <summary>Before publishing: awards that tied entries would give to more winners than planned (BR-31).</summary>
+    public IReadOnlyList<string> TieWarnings { get; init; } = [];
+
     /// <summary>Remarks on the results (HTML): given when publishing, also kept while reopened.</summary>
     public string? ResultRemarks { get; init; }
 }

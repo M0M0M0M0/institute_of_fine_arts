@@ -112,7 +112,8 @@ class _BodyState extends ConsumerState<_Body> {
   Future<void> _publish() async {
     final ok = await _confirm(
       'Publish results?',
-      'The awards are given from the jury ranking shown on this page (equal scores share an award). '
+      '${_d.tieWarnings.map((w) => '$w\n').join()}${_d.tieWarnings.isEmpty ? '' : '\n'}'
+          'The awards are given from the jury ranking shown on this page (equal scores share an award). '
           'Students and visitors see the results, and grades can no longer be changed.',
       'Continue',
     );
@@ -271,6 +272,18 @@ class _Checklist extends StatelessWidget {
                   : '${d.pendingEvaluations} entries still to grade (${d.evaluatedCount}/${d.submissionCount})',
             ),
             line(true, 'The awards are given from the jury ranking when you publish'),
+            for (final warning in d.tieWarnings)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(Icons.warning_amber_rounded, size: 18, color: AppColors.brassText),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(warning)),
+                  ],
+                ),
+              ),
             const SizedBox(height: AppSpacing.sm),
             FilledButton.icon(
               onPressed: (d.canPublish && !busy) ? onPublish : null,

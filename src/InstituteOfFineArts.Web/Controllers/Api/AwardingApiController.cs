@@ -135,6 +135,7 @@ public class AwardingApiController : ApiControllerBase
         return detail with
         {
             Ranking = ranking.Select(r => new AwardingRankDto(r.SubmissionId, r.Title, r.StudentName, r.Average, r.Rating, r.Place, r.AwardName)).ToList(),
+            TieWarnings = await _results.GetTieWarningsAsync(id, ranking),
         };
     }
 

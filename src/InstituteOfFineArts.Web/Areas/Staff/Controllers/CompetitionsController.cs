@@ -97,7 +97,9 @@ public class CompetitionsController : StaffBaseController
             var details = await _competitions.GetDetailsAsync(id);
             if (details.Status is CompetitionStatus.CLOSED or CompetitionStatus.GRADED)
             {
-                ViewBag.Ranking = await _results.GetRankingAsync(id);
+                var ranking = await _results.GetRankingAsync(id);
+                ViewBag.Ranking = ranking;
+                ViewBag.TieWarnings = await _results.GetTieWarningsAsync(id, ranking);
             }
             ViewBag.History = new HistoryVm(
                 await _audit.GetHistoryAsync(new AuditHistoryQuery { CompetitionId = id, PageSize = 8 }),

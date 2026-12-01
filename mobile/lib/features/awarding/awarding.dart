@@ -172,7 +172,11 @@ class AwardingDetail {
     this.canMarkDelivered = true,
     this.canAdjustEvaluation = true,
     this.ranking = const [],
+    this.tieWarnings = const [],
   });
+
+  /// Before publishing: awards that equal scores give to more winners than planned (BR-31); an older API sends none.
+  final List<String> tieWarnings;
 
   /// The jury ranking (BR-30, BR-31): before publishing, the awards publishing would give; afterwards the ones given.
   final List<AwardingRank> ranking;
@@ -225,6 +229,7 @@ class AwardingDetail {
         canMarkDelivered: json['canMarkDelivered'] as bool? ?? true,
         canAdjustEvaluation: json['canAdjustEvaluation'] as bool? ?? true,
         ranking: ((json['ranking'] as List?) ?? const []).map((e) => AwardingRank.fromJson(e as Map<String, dynamic>)).toList(),
+        tieWarnings: ((json['tieWarnings'] as List?) ?? const []).cast<String>(),
       );
 }
 

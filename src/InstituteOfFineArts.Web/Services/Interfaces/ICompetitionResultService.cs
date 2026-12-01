@@ -18,6 +18,14 @@ public interface ICompetitionResultService
     Task<IReadOnlyList<RankingRowVm>> GetRankingAsync(long competitionId);
 
     /// <summary>
+    /// Before publishing: one sentence per award that tied entries would give to more winners than planned (BR-31), with the
+    /// extra prize money. Nothing is blocked. Empty once the results are published.
+    /// </summary>
+    /// <param name="competitionId">Competition id</param>
+    /// <param name="ranking">Its ranking (<see cref="GetRankingAsync"/>)</param>
+    Task<IReadOnlyList<string>> GetTieWarningsAsync(long competitionId, IReadOnlyList<RankingRowVm> ranking);
+
+    /// <summary>
     /// Publishes the results: only when the competition is CLOSED, has a jury and every entry is graded by every judge
     /// (BR-08). Recalculates every result with the current thresholds, gives the awards from the ranking (ties share
     /// the award, each winner gets the full prize, no BEST needed), then sets GRADED with who, when and the remarks.
