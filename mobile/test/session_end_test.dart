@@ -19,6 +19,9 @@ class _FakeRepo implements AuthRepository {
 
   @override
   Future<AppUser> login(String username, String password) => throw UnimplementedError();
+
+  @override
+  Future<String> forgotPassword(String userNameOrEmail) => throw UnimplementedError();
 }
 
 void main() {

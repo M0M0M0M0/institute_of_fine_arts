@@ -8,6 +8,7 @@ import '../features/auth/auth.dart';
 import '../features/awarding/awarding.dart';
 import '../features/awarding/awarding_competitions_screen.dart';
 import '../features/awarding/awarding_detail_screen.dart';
+import '../features/auth/forgot_password_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/competitions/competition_detail_screen.dart';
 import '../features/competitions/competitions_screen.dart';
@@ -141,6 +142,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+      GoRoute(path: '/forgot-password', builder: (context, state) => const ForgotPasswordScreen()),
       // Notifications of any signed-in user (bell in the app bar, or a tapped push)
       GoRoute(path: '/notifications', builder: (context, state) => const NotificationsScreen()),
       // Student shell: Home, Competitions, My entries, Exhibitions, Account

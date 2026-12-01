@@ -166,6 +166,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 : const Text('SIGN IN'),
           ),
           const SizedBox(height: AppSpacing.sm),
+          TextButton(
+            onPressed: loading ? null : () => context.push('/forgot-password'),
+            child: const Text('FORGOT PASSWORD?'),
+          ),
           TextButton(onPressed: () => context.go('/'), child: const Text('CONTINUE AS GUEST')),
         ],
       ),

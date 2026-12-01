@@ -78,6 +78,15 @@ class AuthRepository {
         return AppUser.fromJson(body['user'] as Map<String, dynamic>);
       });
 
+  /// POST /api/auth/forgot-password: the API e-mails a link to the website and answers the same text for any account.
+  Future<String> forgotPassword(String userNameOrEmail) => guardApi(() async {
+        final res = await _dio.post<Map<String, dynamic>>(
+          '/api/auth/forgot-password',
+          data: {'userNameOrEmail': userNameOrEmail},
+        );
+        return res.data!['message'] as String;
+      });
+
   /// True when the last [restore] found a saved session that the server refused (401).
   bool restoreRefused = false;
 

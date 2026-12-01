@@ -89,7 +89,7 @@ Không thêm nghiệp vụ mới: mọi thao tác ghi đi qua API hiện có (PR
 | M-N1 | **Notifications** (`/notifications`, mở từ chuông ở đầu trang) | Danh sách thông báo của mình, chấm báo chưa đọc, "Mark all read"; bấm một dòng thì mở đúng màn hình (bài, kết quả, triển lãm, chấm bài). |
 | – | Push (tùy chọn) | Chỉ khi server cấu hình Firebase (BR-54); bấm push mở cùng màn hình như trên. Đăng xuất thì app hủy token của máy. |
 
-App chưa có màn hình "Quên mật khẩu" (dùng trang web `/forgot-password`).
+Màn hình đăng nhập có "Forgot password?" (12/2026): app gọi `POST /api/auth/forgot-password`, link trong e-mail mở trang web để đặt mật khẩu mới.
 
 ## 5. API bổ sung (không đổi CSDL)
 

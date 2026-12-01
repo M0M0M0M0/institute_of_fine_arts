@@ -89,6 +89,31 @@ public class AuthApiController : ApiControllerBase
         }
     }
 
+    /// <summary>Body of POST /api/auth/forgot-password.</summary>
+    public sealed class ForgotPasswordRequest
+    {
+        [Required(ErrorMessage = "Please enter your username or e-mail.")]
+        [StringLength(100, ErrorMessage = "At most 100 characters.")]
+        public string UserNameOrEmail { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// POST /api/auth/forgot-password: e-mails the reset link (the password is set on the website) and always answers the same
+    /// message, whether or not the account exists (F-M16-01).
+    /// </summary>
+    [HttpPost("forgot-password")]
+    [AllowAnonymous]
+    [EnableRateLimiting(LoginRateLimit.PolicyName)]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordRequest request, [FromServices] IPasswordResetService reset, CancellationToken cancellationToken)
+    {
+        await reset.RequestResetAsync(request.UserNameOrEmail, $"{Request.Scheme}://{Request.Host}{Request.PathBase}", cancellationToken);
+        if (_audit != null)
+        {
+            await _audit.LogAsAsync(null, request.UserNameOrEmail.Trim(), AuditLogService.ForgotPasswordAction, "Mobile app: asked for a password reset link");
+        }
+        return Ok(new { message = PasswordResetService.RequestAcceptedMessage });
+    }
+
     /// <summary>GET /api/auth/me → the user of the token (401 when expired or the account was locked).</summary>
     [HttpGet("me")]
     public async Task<ActionResult<UserDto>> Me()

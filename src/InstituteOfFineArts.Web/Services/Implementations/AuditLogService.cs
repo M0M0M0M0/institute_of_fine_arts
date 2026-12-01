@@ -29,6 +29,9 @@ public class AuditLogService : IAuditLogService
     /// <summary>Action of a log in refused without checking the password, after too many failures (not counted as one).</summary>
     public const string LoginBlockedAction = "LOGIN_BLOCKED";
 
+    /// <summary>Action of a password reset link asked for in the app (the web is logged by AuditActionFilter).</summary>
+    public const string ForgotPasswordAction = "FORGOT_PASSWORD";
+
     /// <summary>Action of a log out.</summary>
     public const string LogoutAction = "LOGOUT";
 
@@ -210,7 +213,8 @@ public class AuditLogService : IAuditLogService
 
     /// <summary>Kind of work of the log in / log out actions written by the account pages.</summary>
     private static AuditCategory CategoryOfAction(string action)
-        => action is LoginAction or LoginFailedAction or LoginBlockedAction or LogoutAction ? AuditCategory.LOGIN : AuditCategory.OTHER;
+        => action is LoginAction or LoginFailedAction or LoginBlockedAction or LogoutAction ? AuditCategory.LOGIN
+            : action == ForgotPasswordAction ? AuditCategory.ACCOUNT : AuditCategory.OTHER;
 
     /// <summary>Sentence of the log in / log out actions.</summary>
     private static string? SummaryOfAction(string action) => action switch
@@ -218,6 +222,7 @@ public class AuditLogService : IAuditLogService
         LoginAction => "Signed in",
         LoginFailedAction => "Sign-in refused",
         LoginBlockedAction => "Sign-in blocked after too many failed attempts",
+        ForgotPasswordAction => "Asked for a password reset link",
         LogoutAction => "Signed out",
         _ => null,
     };

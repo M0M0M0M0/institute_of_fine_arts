@@ -1425,6 +1425,7 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET` + `POST
 | Method | URL | Vai trò | Mô tả |
 |---|---|---|---|
 | POST / GET | `/api/auth/login` / `/api/auth/me` | Guest / đã đăng nhập | Đăng nhập lấy JWT (7 ngày); thông tin tài khoản |
+| POST | `/api/auth/forgot-password` | Guest | Xin link đặt lại mật khẩu từ app, luôn trả cùng một câu (M16) |
 | GET | `/api/home`, `/api/competitions`, `/api/competitions/{id}`, `/api/competitions/{id}/awards` | Tất cả | Trang chủ, cuộc thi, người đạt giải (đã công bố) |
 | GET | `/api/gallery`, `/api/gallery/categories`, `/api/gallery/artworks/{id}` | Tất cả | Kho tranh công khai |
 | GET / POST | `/api/notifications`, `/api/notifications/unread-count` / `/api/notifications/{id}/read`, `/api/notifications/read-all` | Đã đăng nhập | Thông báo của mình; đánh dấu đọc trả thêm `unavailableReason` khi trang đích không còn (BR-53) |
