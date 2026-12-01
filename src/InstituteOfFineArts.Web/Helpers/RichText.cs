@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
+using AngleSharp;
 using Ganss.Xss;
 using Microsoft.AspNetCore.Html;
 
@@ -11,8 +12,11 @@ namespace InstituteOfFineArts.Web.Helpers;
 /// description and poem / story, the judges' comments, an exhibition's description and an award's remarks.
 /// <list type="bullet">
 /// <item>Only a short list of tags is kept (paragraphs, headings, bold / italic / underline / strike, lists, quotes,
-/// links, tables); everything else (scripts, styles, event attributes, images, iframes, <c>javascript:</c> links) is
+/// links, tables); everything else (scripts, styles, event attributes, iframes, <c>javascript:</c> links) is
 /// removed by <see cref="Sanitize"/>, when the text is saved and again when it is shown.</item>
+/// <item>Pictures are kept only in the texts the staff write for everyone (a competition's Description and Rules, an
+/// exhibition's description) and only when they were uploaded here (<see cref="IsContentImage"/>); a picture of another
+/// site or inside the text (<c>data:</c>) is always removed.</item>
 /// <item>Texts written before the editor are plain text: <see cref="ToHtml"/> shows them as paragraphs (a blank line
 /// between two paragraphs, a single line break kept).</item>
 /// <item>Lists, cards, search results, the API's short descriptions and the reports use <see cref="ToPlainText"/>,
@@ -37,9 +41,10 @@ public static partial class RichText
     /// there is no text. Throws on <paramref name="field"/> when the text is missing (<paramref name="requiredMessage"/>
     /// given) or longer than <paramref name="maxText"/> characters (the tags do not count).
     /// </summary>
-    public static string? CleanChecked(string? posted, int maxText, string field, string tooLongMessage, string? requiredMessage = null)
+    public static string? CleanChecked(string? posted, int maxText, string field, string tooLongMessage, string? requiredMessage = null,
+        bool allowImages = false)
     {
-        var html = Clean(posted);
+        var html = Clean(posted, allowImages);
         if (html == null)
         {
             if (requiredMessage != null) throw new Exceptions.BusinessException(requiredMessage, field);
@@ -65,11 +70,14 @@ public static partial class RichText
             AllowedTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
                 "p", "br", "h2", "h3", "h4", "strong", "b", "em", "i", "u", "s", "ul", "ol", "li", "blockquote", "a",
-                "table", "thead", "tbody", "tr", "th", "td",
+                "table", "thead", "tbody", "tr", "th", "td", "img",
             },
-            AllowedAttributes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "href", "title", "colspan", "rowspan" },
+            AllowedAttributes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "href", "title", "colspan", "rowspan", "src", "alt", "width",
+            },
             AllowedSchemes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "http", "https", "mailto" },
-            UriAttributes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "href" },
+            UriAttributes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "href", "src" },
             AllowedCssProperties = new HashSet<string>(StringComparer.OrdinalIgnoreCase),
         });
         // A link opens in a new tab and gives the other site no access back to this page
@@ -83,6 +91,30 @@ public static partial class RichText
         };
         return sanitizer;
     }
+
+    /// <summary>Address of the pictures uploaded from the editor, before their file name.</summary>
+    public const string ContentImageUrl = "/files/content/";
+
+    /// <summary>File name of such a picture: the Guid given when it was stored and its type.</summary>
+    [GeneratedRegex(@"^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\.(jpg|png|webp)$")]
+    private static partial Regex ContentImageName();
+
+    [GeneratedRegex(@"/files/content/([0-9a-f-]{36}\.(?:jpg|png|webp))")]
+    private static partial Regex ContentImageLink();
+
+    [GeneratedRegex(@"^[1-9][0-9]{0,3}$")]
+    private static partial Regex PixelWidth();
+
+    /// <summary>Whether <paramref name="name"/> is the file name of a picture uploaded from the editor.</summary>
+    public static bool IsContentImageName(string? name) => name != null && ContentImageName().IsMatch(name);
+
+    /// <summary>Whether <paramref name="src"/> is the address of a picture uploaded from the editor.</summary>
+    public static bool IsContentImage(string? src)
+        => src != null && src.StartsWith(ContentImageUrl, StringComparison.Ordinal) && IsContentImageName(src[ContentImageUrl.Length..]);
+
+    /// <summary>File names of the uploaded pictures a stored text shows.</summary>
+    public static IEnumerable<string> ContentImages(string? stored)
+        => string.IsNullOrEmpty(stored) ? [] : ContentImageLink().Matches(stored).Select(m => m.Groups[1].Value);
 
     // A tag the editor produces; plain text written before the editor does not contain one
     [GeneratedRegex(@"</?(p|br|div|h[1-6]|strong|b|em|i|u|s|ul|ol|li|blockquote|a|table|tr|td|th)\b[^>]*>", RegexOptions.IgnoreCase)]
@@ -113,16 +145,36 @@ public static partial class RichText
     /// a "&lt;" (review C1): it is then saved as encoded paragraphs, so that nothing typed is lost ("a &lt; b") and nothing
     /// that looks like an unknown tag (<c>&lt;img onerror=…&gt;</c>) is ever stored as markup.
     /// </summary>
-    public static string? Clean(string? posted)
+    /// <param name="posted">What the editor posted</param>
+    /// <param name="allowImages">Keep the pictures uploaded from the editor; a text of only pictures is kept too</param>
+    public static string? Clean(string? posted, bool allowImages = false)
     {
         if (string.IsNullOrWhiteSpace(posted)) return null;
         if (!LooksLikeHtml(posted)) return posted.Contains('<') ? ToHtml(posted) : posted.Trim();
-        var html = Sanitize(posted).Trim();
-        return ToPlainText(html).Length == 0 ? null : html;
+        var html = Sanitize(posted, allowImages).Trim();
+        return ToPlainText(html).Length == 0 && !ContentImages(html).Any() ? null : html;
     }
 
-    /// <summary>Removes everything but the allowed tags and attributes.</summary>
-    public static string Sanitize(string html) => Sanitizer.Sanitize(html);
+    /// <summary>
+    /// Removes everything but the allowed tags and attributes. Pictures: only those uploaded here, and none at all when
+    /// <paramref name="allowImages"/> is false (the texts of students and judges are saved without).
+    /// </summary>
+    public static string Sanitize(string html, bool allowImages = true)
+    {
+        var body = Sanitizer.SanitizeDom(html).Body!;
+        foreach (var img in body.QuerySelectorAll("img"))
+        {
+            if (!allowImages || !IsContentImage(img.GetAttribute("src")))
+            {
+                img.Remove();
+                continue;
+            }
+            // Screen readers and the app need a text, even an empty one; a width only as pixels
+            if (!img.HasAttribute("alt")) img.SetAttribute("alt", "");
+            if (img.GetAttribute("width") is { } width && !PixelWidth().IsMatch(width)) img.RemoveAttribute("width");
+        }
+        return body.ChildNodes.ToHtml(Sanitizer.OutputFormatter);
+    }
 
     /// <summary>
     /// The HTML to show for a stored text: editor HTML sanitized again, older plain text encoded and put into

@@ -1,6 +1,7 @@
 using InstituteOfFineArts.Web.Helpers;
 using InstituteOfFineArts.Web.Models.Entities;
 using InstituteOfFineArts.Web.Models.Enums;
+using InstituteOfFineArts.Web.Services.Implementations;
 using InstituteOfFineArts.Web.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -241,6 +242,22 @@ public static partial class DbSeeder
             }
         }
 
+        // ---- one entry disqualified after the results were published (review A7)
+        var copied = await db.Submissions.Include(s => s.Evaluation).Include(s => s.Competition)
+            .Where(s => s.Title == "Banyan Tree" && s.Competition.Title == "Hometown Landscapes" && s.DisqualifiedReason == null
+                        && s.AwardIssued == null && s.Evaluation != null)
+            .ToListAsync();
+        foreach (var s in copied.Where(s => s.Competition.PublishedAt != null && competitions.Any(c => c.Id == s.CompetitionId)))
+        {
+            s.DisqualifiedReason = "The drawing was traced from a published photo.";
+            s.DisqualifiedAt = s.Competition.PublishedAt!.Value.AddDays(4);
+            s.Evaluation!.Rating = Rating.DISQUALIFIED;
+            s.Evaluation.TotalScore = null;
+            s.Evaluation.NegativePoints = JuryResults.DisqualifiedAfterPublishing(s.DisqualifiedReason);
+            s.Evaluation.EvaluatedAt = s.DisqualifiedAt.Value;
+        }
+        await db.SaveChangesAsync();
+
         // ---- a few sample entries with several pictures (BR-18), so the gallery and the grading page show them
         if (newCompetitionIds == null || newCompetitionIds.Count > 0)
         {
@@ -336,14 +353,15 @@ public static partial class DbSeeder
     }
 
     /// <summary>
-    /// Two sample entries (the BEST one of Hometown Landscapes and the first entry of City at Night) get two more pictures:
+    /// Three sample entries (the first ones of Hometown Landscapes, City at Night and Colors of Autumn) get two more pictures:
     /// copies of other sample paintings, so each entry still owns its files.
     /// </summary>
     private static async Task AddDemoPicturesAsync(AppDbContext db, IServiceProvider services)
     {
         var files = services.GetRequiredService<IFileStorageService>();
         var targets = await db.Submissions
-            .Where(s => (s.Competition.Title == "Hometown Landscapes" || s.Competition.Title == "City at Night") && s.Images.Count() == 1)
+            .Where(s => (s.Competition.Title == "Hometown Landscapes" || s.Competition.Title == "City at Night"
+                         || s.Competition.Title == "Colors of Autumn") && s.Images.Count() == 1)
             .OrderBy(s => s.Competition.Title).ThenBy(s => s.Id)
             .ToListAsync();
         var picked = targets.GroupBy(s => s.CompetitionId).Select(g => g.First()).ToList();

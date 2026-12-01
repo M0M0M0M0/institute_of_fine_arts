@@ -43,6 +43,14 @@ void main() {
       expect(back, contains('<ol><li>first</li><li>second</li></ol>'));
     });
 
+    test('a picture of the web editor survives a round trip, any other picture is dropped', () {
+      const src = '/files/content/0f8fad5b-d9cb-469f-a165-70867728950e.png';
+      const html = '<p>Thanks to <img src="$src" alt="Lotus &amp; Co" width="120"></p><p><img src="$src" alt=""></p>';
+      expect(_roundTrip(html), html);
+      expect(_roundTrip('<p>A<img src="https://evil.example/x.png"></p>'), '<p>A</p>');
+      expect(plainTextOf(html), 'Thanks to');
+    });
+
     test('neighbouring paragraphs stay separate paragraphs', () {
       expect(_roundTrip('<p>One</p><p>Two</p>'), '<p>One</p><p>Two</p>');
     });

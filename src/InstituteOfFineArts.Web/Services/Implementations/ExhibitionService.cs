@@ -403,5 +403,6 @@ public class ExhibitionService : IExhibitionService
 
     /// <summary>The description from the rich text editor (BR-50): sanitized HTML, at most 4000 characters of text.</summary>
     private static string? CleanDescription(string? posted)
-        => RichText.CleanChecked(posted, 4000, nameof(ExhibitionFormVm.Description), "Description must be at most 4000 characters");
+        => RichText.CleanChecked(posted, 4000, nameof(ExhibitionFormVm.Description), "Description must be at most 4000 characters",
+            allowImages: true);
 }

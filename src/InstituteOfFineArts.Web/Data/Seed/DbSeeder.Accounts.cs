@@ -80,7 +80,8 @@ public static partial class DbSeeder
                 EnrollmentDate = today.AddMonths(-(6 + i)),
                 CourseName = course,
                 ClassName = className,
-                EnrollmentStatus = EnrollmentStatus.STUDYING,
+                // student09 is suspended (may not submit, BR-04); student10 left the institute
+                EnrollmentStatus = no == 9 ? EnrollmentStatus.SUSPENDED : no == 10 ? EnrollmentStatus.DROPPED : EnrollmentStatus.STUDYING,
                 Account = new Account
                 {
                     Username = $"student{no:00}",

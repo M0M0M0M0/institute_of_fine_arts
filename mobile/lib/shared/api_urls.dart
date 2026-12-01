@@ -19,6 +19,9 @@ abstract final class ApiUrls {
   /// Full-size public artwork: `/files/submissions/{id}`.
   static String submissionFull(int submissionId) => _join('/files/submissions/$submissionId');
 
+  /// Picture in a description: the address written in the text, `/files/content/{name}`.
+  static String contentImage(String src) => _join(src);
+
   /// Thumbnail or full-size depending on [thumb].
   static String submission(int submissionId, {bool thumb = true}) =>
       thumb ? submissionThumb(submissionId) : submissionFull(submissionId);

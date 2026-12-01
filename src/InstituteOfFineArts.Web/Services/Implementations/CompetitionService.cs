@@ -521,7 +521,7 @@ public partial class CompetitionService : ICompetitionService
     /// </summary>
     private static string? CleanRich(string? posted, string field, string label)
     {
-        var html = RichText.Clean(posted);
+        var html = RichText.Clean(posted, allowImages: true);
         if (RichText.ToPlainText(html).Length > RichText.MaxTextLength)
         {
             throw new BusinessException($"{label} must be at most {RichText.MaxTextLength} characters of text.", field);

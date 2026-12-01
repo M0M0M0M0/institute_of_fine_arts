@@ -237,7 +237,7 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 | TC-M05-16 | Trưởng ban giám khảo | `staff01`, form tạo và sửa cuộc thi | 1. Tích 1 người, không chọn Chair 2. Tích 2 người, chọn Chair trong hai người, lưu; đổi Chair sang người kia 3. Bỏ tích người đang là Chair (còn 1 người) 4. Xem ô Chair của người chưa tích 5. Tắt JavaScript: chọn Chair là người không tích → Lưu 6. Gửi `ChairId` không tồn tại 7. Tích 2 người, không chọn Chair → Lưu (tạo) 8. Sửa: ban 3 người, bỏ tích người đang là Chair, không chọn Chair mới → Lưu; mở cuộc thi cũ có ban 2 người chưa có Chair → Lưu | | 1. Người đó tự là Chair 2. Lưu đúng; đổi Chair có ghi lịch sử 3. Người còn lại tự là Chair 4. Bị khóa; bỏ tích thì bỏ chọn Chair 5–6. Bị từ chối "The chair must be on the jury." ngay dưới bảng Jury, giữ dữ liệu đã nhập, ban cũ không đổi 7–8. Bị từ chối "Please choose the chair of the jury.", giữ dữ liệu đã nhập; chọn Chair rồi lưu thì được (BR-25) | C |
 | TC-M05-17 | Tiêu chí để trống phần trăm | `staff01`, form cuộc thi | 1. Chọn 3 tiêu chí, để trống % → Lưu → "Go back" 2. Lưu lại → "Share and save" 3. Nhập 40% cho một tiêu chí, để trống hai tiêu chí → Lưu 4. Nhập 60% + 40%, thêm tiêu chí thứ ba để trống → Lưu 5. Tắt JavaScript, để trống % → Lưu | | 1. Hộp xác nhận nêu số sẽ chia; quay lại thì chưa lưu 2. Lưu 33.34 / 33.33 / 33.33 (tổng đúng 100) 3. Chia đều phần còn lại: 30 / 30 4. Bị từ chối, không còn phần để chia 5. Form trả về với số đã chia kèm thông báo, bấm lưu lần nữa thì lưu (BR-26) | T |
 | TC-M05-10 | Khóa tiêu chí; bỏ giám khảo đã chấm | Cuộc thi CLOSED, ban `teacher01` + `teacher02` đã chấm xong một bài | 1. Sửa trọng số → Lưu 2. Bỏ `teacher02` khỏi ban → Lưu 3. Thêm lại `teacher02` → Lưu | | 1. Bị từ chối, báo rõ lý do 2. Lưu được; kết quả bài tính lại chỉ từ `teacher01`, phần chấm của `teacher02` ẩn đi 3. Phần chấm cũ của `teacher02` được tính lại, không phải chấm lại (BR-25) | C |
-| TC-M05-08 | XSS trong mô tả cuộc thi | Đăng nhập `staff01` | (a) Mô tả = `<script>alert('XSS')</script>` gửi thẳng (không qua trình soạn thảo); (b) mô tả = `<p>Hi</p><script>alert(1)</script>` → Lưu → mở trang chi tiết (cả khi GUEST) | | Không có hộp thoại alert. (a) hiện nguyên chữ đã mã hóa; (b) thẻ `<script>` bị loại, còn "Hi" (BR-50) | C |
+| TC-M05-08 | XSS trong mô tả cuộc thi | Đăng nhập `staff01` | (a) Mô tả = `<script>alert('XSS')</script>` gửi thẳng (không qua trình soạn thảo); (b) mô tả = `<p>Hi</p><script>alert(1)</script>`; (c) bấm nút ảnh, chọn logo nhà tài trợ; gửi thẳng thêm `<img src="https://x.y/a.png">` → Lưu → mở trang chi tiết (cả khi GUEST) | | Không có hộp thoại alert. (a) hiện nguyên chữ đã mã hóa; (b) thẻ `<script>` bị loại, còn "Hi"; (c) logo hiện, ảnh của trang khác bị loại (BR-50) | C |
 
 ### M06 – Bài nộp (16 TC)
 
@@ -367,7 +367,7 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 | ADMIN | 1 | `admin01` | |
 | STAFF | 2 | `staff01`, `staff02` | Vận hành: tạo cuộc thi, công bố, triển lãm (cập nhật 11/2026) |
 | TEACHER | 3 | `teacher01`, `teacher02`, `teacher03` | Giám khảo; mỗi cuộc thi mẫu có ban 2–3 người, có bài đã chấm theo tiêu chí |
-| STUDENT | 10 | `student01` … `student10` | `student10` bị khóa (active = 0) để test TC-M01-07; `student07` chưa nộp bài nào |
+| STUDENT | 10 | `student01` … `student10` | `student10` bị khóa (active = 0) để test TC-M01-07 và đã thôi học (DROPPED); `student09` đang bảo lưu (SUSPENDED) nên không nộp bài được (BR-04); `student07` chưa nộp bài nào |
 | **Tổng** | **16** | | (+ học viên của dữ liệu lưu trữ) |
 
 ### 4.2. Cuộc thi (ngày tính tương đối so với ngày chạy seed **D**)
@@ -376,15 +376,15 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 
 | # | Tên cuộc thi | startDate | endDate | Trạng thái | Giải thưởng | Bài nộp | Ghi chú |
 |---|---|---|---|---|---|---|---|
-| 1 | Hometown Landscapes | D-60 | D-30 | GRADED | First, Second, Third | 8 | Đã chấm và công bố (có 1 bài nộp trễ → DISQUALIFIED); 3 bài BEST nhận First, Second, Third theo xếp hạng điểm (trao tự động – BR-30) |
+| 1 | Hometown Landscapes | D-60 | D-30 | GRADED | First, Second, Third | 8 | Đã chấm và công bố (có 1 bài nộp trễ → DISQUALIFIED); 3 bài BEST nhận First, Second, Third theo xếp hạng điểm (trao tự động – BR-30); "Banyan Tree" bị loại sau khi công bố |
 | 2 | Wildlife | D-45 | D-15 | GRADED | First, Second, Third, Honorable Mention | 6 | Đã chấm và công bố; đủ 4 hạng giải theo xếp hạng (First, Second: BEST; Third và 1 Honorable Mention: BETTER; 1 Honorable Mention: GOOD) |
 | 3 | City at Night | D-25 | D-1 | CLOSED | First, Second | 5 | Trưởng ban đã chấm 3/5 bài, chưa bài nào có kết quả – để demo chấm bài |
-| 4 | Colors of Autumn | D-10 | D+10 | ONGOING | First, Second, Third | 6 | Dùng test sửa/xóa bài, xóa cuộc thi bị chặn |
+| 4 | Colors of Autumn | D-10 | D+10 | ONGOING | First, Second, Third | 6 | Dùng test sửa/xóa bài, xóa cuộc thi bị chặn; mô tả có logo nhà tài trợ (BR-50) |
 | 5 | Deadline Today | D-7 | **D** | ONGOING | First | 2 | Test biên nộp đúng ngày end date |
 | 6 | Lunar New Year 2027 | D+5 | D+30 | UPCOMING | First, Second, Third | 0 | Đã công bố nên chỉ hiện tên và ngày cho đến ngày mở nộp bài (BR-29) |
 | 7 | Family Portrait | D+15 | D+45 | UPCOMING | First | 0 | Test xóa cuộc thi chưa có bài; đã công bố nên chỉ hiện tên và ngày cho đến ngày mở nộp bài (BR-29) |
 
-**Tổng bài nộp: 27** (thêm 1 bài trễ hạn đã nằm trong cuộc thi #1). Xếp loại phân bố cho cuộc thi #1–#2 (14 bài): BEST 5, BETTER 4, GOOD 2, MODERATE 1, NORMAL 1, DISQUALIFIED 1 – giải trao tự động theo xếp hạng điểm, không cần BEST (BR-30). `student07` không nộp bài nào; `student01` chưa nộp "Colors of Autumn" (để chạy TC-M06-01).
+**Tổng bài nộp: 27** (thêm 1 bài trễ hạn đã nằm trong cuộc thi #1). Xếp loại phân bố cho cuộc thi #1–#2 (14 bài): BEST 5, BETTER 4, GOOD 1, MODERATE 1, NORMAL 1, DISQUALIFIED 2 (1 nộp trễ, 1 bị loại sau công bố) – giải trao tự động theo xếp hạng điểm, không cần BEST (BR-30). `student07` không nộp bài nào; `student01` chưa nộp "Colors of Autumn" (để chạy TC-M06-01).
 
 **Timeline:** mọi cuộc thi mẫu có đủ sáu mốc (BR-29): công bố trước ngày mở 14 ngày (muộn nhất là D), bắt đầu chấm ngày sau hạn nộp, kết thúc chấm 30 ngày sau hạn nộp (cuộc thi đã công bố: ngày trước khi công bố), công bố kết quả ngày sau đó, và mốc tự đặt "Award ceremony".
 
@@ -394,9 +394,10 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 |---|---|---|---|---|
 | Young Artists Exhibition (Hanoi) | D-20 → D-5 (đã diễn ra) | 5 | 3 | 2 (1 chưa trả – test TC-M09-07) |
 | Saigon Spring Exhibition | D+20 → D+27 (sắp tới) | 3 | 0 | 0 |
+| Open Air Art Week (Da Nang) | D+12 → D+16 (**đã hủy**) | 2 (WITHDRAWN) | 0 | 0 |
 | **Customer** | 3 khách hàng (tên/SĐT/email giả, VD `khachhang1@example.com`) | | | |
 
-> Chi tiết: triển lãm Hanoi gồm 5 tranh BEST/BETTER của cuộc thi #1 (3 SOLD – tranh của `student01` chưa trả tiền, 2 UNSOLD); triển lãm Saigon gồm 3 tranh của cuộc thi #2 (2 ACCEPTED, 1 PENDING). Bài BEST của `student01` ở cuộc thi #2 chưa gửi triển lãm nào – dùng cho TC-M09-02.
+> Chi tiết: triển lãm Hanoi gồm 5 tranh BEST/BETTER của cuộc thi #1 (3 SOLD – tranh của `student01` chưa trả tiền, 2 UNSOLD); triển lãm Saigon gồm 3 tranh của cuộc thi #2 (2 ACCEPTED, 1 PENDING), mô tả có logo nhà tài trợ; triển lãm Da Nang bị hủy nên 2 tranh của nó (2 tranh UNSOLD ở Hanoi) là WITHDRAWN. Ba bài dự thi có 3 ảnh: bài đầu của cuộc thi #1, #3, #4. Bài BEST của `student01` ở cuộc thi #2 chưa gửi triển lãm nào – dùng cho TC-M09-02.
 
 ### 4.4. Ảnh mẫu & bản quyền
 
@@ -421,7 +422,8 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 | TEACHER | `teacher01` | `Teacher@123` | Giám khảo: chấm bài theo tiêu chí |
 | TEACHER | `teacher02`, `teacher03` | `Teacher@123` | Giám khảo |
 | STUDENT | `student01` | `Student@123` | Nộp/sửa bài, xem kết quả, tranh triển lãm |
-| STUDENT | `student02` … `student09` | `Student@123` | |
+| STUDENT | `student02` … `student08` | `Student@123` | |
+| STUDENT (bảo lưu) | `student09` | `Student@123` | Đăng nhập được, không nộp bài được (BR-04) |
 | STUDENT (bị khóa) | `student10` | `Student@123` | Test tài khoản bị khóa |
 | SQL Server | Windows Authentication (mặc định trong `appsettings.json`); nếu dùng tài khoản SQL thì đặt bằng User Secrets – ghi lại trong README | – | Kết nối DB |
 

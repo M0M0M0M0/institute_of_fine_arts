@@ -1276,6 +1276,8 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET` + `POST
 | GET | `/files/submissions/{id}` , `/files/submissions/{id}/thumb` | Theo quyền | Stream ảnh đại diện (File I/O); `?download=true` để tải về |
 | GET | `/files/submission-images/{imageId}`, `/files/submission-images/{imageId}/thumb` | Theo quyền | Từng ảnh của bài |
 | GET | `/files/competitions/{id}/cover` | Tất cả | Ảnh bìa cuộc thi |
+| GET | `/files/content/{name}` | Tất cả | Ảnh trong mô tả cuộc thi / triển lãm (BR-50) |
+| POST | `/staff/content-images` | STAFF | Tải ảnh từ trình soạn thảo, trả địa chỉ ảnh (BR-50) |
 
 ### M03 – Admin quản lý nhân sự (Staff/Teacher/Admin)
 | Method | URL | Role | Mô tả |

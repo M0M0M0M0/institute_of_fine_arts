@@ -1,6 +1,7 @@
 using InstituteOfFineArts.Web.Helpers;
 using InstituteOfFineArts.Web.Models.Entities;
 using InstituteOfFineArts.Web.Models.Enums;
+using InstituteOfFineArts.Web.Services.Implementations;
 using InstituteOfFineArts.Web.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Theme = InstituteOfFineArts.Web.Data.Seed.SampleArtwork.Theme;
@@ -85,6 +86,12 @@ public static partial class DbSeeder
         AssignCodes(competitions);
         db.Competitions.AddRange(competitions);
         await db.SaveChangesAsync();
+
+        // A sponsor's logo inside a description (BR-50)
+        var sponsorLogo = $"{Guid.NewGuid()}.png";
+        await WriteImageAsync(files, files.ContentImagePath(sponsorLogo), SampleArtwork.CreateLogo("Lotus Art Supplies"));
+        var sponsorHtml = $"<p>Our sponsor:</p><p><img src=\"{RichText.ContentImageUrl}{sponsorLogo}\" alt=\"Logo of the sponsor Lotus Art Supplies\" width=\"280\"></p>";
+        autumn.Description = $"<p>{autumn.Description}</p>{sponsorHtml}";
 
         // Cover images for all but the last competition (so the UI also shows a competition without cover):
         // database/seed-images/cover-<title slug>.jpg when the QA set provides one (QA-01), otherwise drawn
@@ -274,12 +281,20 @@ public static partial class DbSeeder
         var saigon = new Exhibition
         {
             Name = "Saigon Spring Exhibition", Venue = "Ho Chi Minh City Fine Arts Museum, 97A Pho Duc Chinh", City = "Ho Chi Minh City",
-            Organizer = "Institute of Fine Arts", Description = "Spring showcase of the best Wildlife entries.",
+            Organizer = "Institute of Fine Arts", Description = $"<p>Spring showcase of the best Wildlife entries.</p>{sponsorHtml}",
             StartDate = today.AddDays(20), EndDate = today.AddDays(27), CreatedBy = staff02,
         };
         hanoi.Status = CompetitionStatusResolver.Resolve(hanoi, today);
         saigon.Status = CompetitionStatusResolver.Resolve(saigon, today);
-        db.Exhibitions.AddRange(hanoi, saigon);
+        // Cancelled before it started: its paintings are withdrawn (BR-42, review B14)
+        var danang = new Exhibition
+        {
+            Name = "Open Air Art Week (Da Nang)", Venue = "Bach Dang Riverside Park", City = "Da Nang",
+            Organizer = "Institute of Fine Arts", Description = "A week of open air painting and a small sale by the river.",
+            StartDate = today.AddDays(12), EndDate = today.AddDays(16), CreatedBy = staff02, Status = ExhibitionStatus.CANCELLED,
+            CancelReason = "The park is closed for repairs.", CancelledAt = today.AddDays(-2).ToDateTime(new TimeOnly(9, 0)),
+        };
+        db.Exhibitions.AddRange(hanoi, saigon, danang);
         await db.SaveChangesAsync();
 
         // Hanoi (finished): 5 entries from Hometown BEST/BETTER – 3 sold (student01's not paid yet: TC-M09-07), 2 unsold
@@ -294,6 +309,13 @@ public static partial class DbSeeder
             Entry(saigon, created[(wildlife, 2)], 350m, EntryStatus.ACCEPTED, staff02),
             Entry(saigon, created[(wildlife, 3)], 200m, EntryStatus.ACCEPTED, staff02),
             Entry(saigon, created[(wildlife, 4)], 180m, EntryStatus.PENDING, null));
+        // Da Nang (cancelled): the two paintings unsold in Hanoi, withdrawn
+        foreach (var (student, price, accepted) in new[] { (3, 200m, true), (5, 110m, false) })
+        {
+            var entry = Entry(danang, created[(hometown, student)], price, EntryStatus.WITHDRAWN, accepted ? staff02 : null);
+            entry.RejectReason = ExhibitionEntryRules.CancelledReason(danang.CancelReason);
+            db.ExhibitionEntries.Add(entry);
+        }
         await db.SaveChangesAsync();
     }
 

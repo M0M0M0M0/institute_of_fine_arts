@@ -43,6 +43,34 @@ void main() {
       expect(find.textContaining('<strong>', findRichText: true), findsNothing);
     });
 
+    testWidgets('an uploaded picture is drawn from the institute', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          const RichTextView(
+            '<p>Sponsor</p><p><img src="/files/content/0f8fad5b-d9cb-469f-a165-70867728950e.png" alt="Lotus" width="120"></p>',
+          ),
+        ),
+      );
+      final image = tester.widget<Image>(find.byType(Image));
+      expect((image.image as NetworkImage).url, endsWith('/files/content/0f8fad5b-d9cb-469f-a165-70867728950e.png'));
+      expect(image.semanticLabel, 'Lotus');
+      await _unmount(tester);
+    });
+
+    testWidgets('the editor shows a picture of the web and keeps it', (tester) async {
+      const html = '<p>Hi</p><p><img src="/files/content/0f8fad5b-d9cb-469f-a165-70867728950e.png" alt="Lotus" width="120"></p>';
+      final controller = RichTextController(stored: html);
+      await tester.pumpWidget(
+        _app(RichTextFormField(controller: controller, label: 'D', requiredMessage: '', isRequired: false)),
+      );
+      await tester.pump();
+      expect(find.byType(Image), findsOneWidget);
+      expect(controller.html, html);
+      expect(controller.plainText, 'Hi');
+      await _unmount(tester);
+      controller.dispose();
+    });
+
     testWidgets('a script in the HTML does not run and no image is loaded', (
       tester,
     ) async {

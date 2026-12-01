@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 
 import '../core/rich_text.dart';
+import 'api_urls.dart';
+import 'public_image.dart';
 
 /// Shows a description written with the rich text editor (HTML) or before it existed (plain text).
 ///
-/// The HTML is only drawn, never run: no scripts, no images, no styles from the text. Only the tags the editor
+/// The HTML is only drawn, never run: no scripts, no styles from the text, and no pictures but those the staff uploaded
+/// for a description (`/files/content/…`). Only the tags the editor
 /// and TinyMCE produce (paragraphs, headings, bold, italic, underline, strike, lists, quotes, links, tables) have an
 /// effect. Used for entry descriptions and a competition's Description / Rules (sanitized by the server, BR-50).
 class RichTextView extends StatelessWidget {
@@ -21,9 +24,14 @@ class RichTextView extends StatelessWidget {
     return HtmlWidget(
       stored,
       textStyle: textStyle,
-      // The renderer would load a picture from any `<img src="...">`; a description is text only, so a picture
-      // (which could come from anywhere on the internet) is not drawn
+      // The renderer would load a picture from any `<img src="...">`; only the institute's own pictures are drawn,
+      // never one from anywhere else on the internet
       customWidgetBuilder: (element) => switch (element.localName) {
+        'img' when isContentImage(element.attributes['src']) => ContentImage(
+          src: element.attributes['src']!,
+          alt: element.attributes['alt'],
+          width: double.tryParse(element.attributes['width'] ?? ''),
+        ),
         'img' ||
         'video' ||
         'audio' ||
@@ -43,6 +51,34 @@ class RichTextView extends StatelessWidget {
         'td' || 'th' => {'border': '1px solid #c9d3d6', 'padding': '4px 8px'},
         _ => null,
       },
+    );
+  }
+}
+
+/// A picture of a description (e.g. a sponsor's logo): at most as wide as the text.
+class ContentImage extends StatelessWidget {
+  const ContentImage({super.key, required this.src, this.alt, this.width});
+
+  final String src;
+  final String? alt;
+  final double? width;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = alt?.trim() ?? '';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: SizedBox(
+          width: width,
+          child: PublicImage(
+            url: ApiUrls.contentImage(src),
+            fit: BoxFit.contain,
+            semanticLabel: label.isEmpty ? null : label,
+          ),
+        ),
+      ),
     );
   }
 }

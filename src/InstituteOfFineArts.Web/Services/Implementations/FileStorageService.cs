@@ -78,6 +78,23 @@ public class FileStorageService : IFileStorageService
     }
 
     /// <inheritdoc />
+    public async Task<string> SaveContentImageAsync(IFormFile file)
+    {
+        var check = await ValidateAsync(file, "File");
+        var name = Guid.NewGuid() + check.Extension;
+        await WriteAsync(file, "content/" + name);
+        _logger.LogInformation("Stored description picture {Name} ({Size} bytes)", name, file.Length);
+        return name;
+    }
+
+    /// <inheritdoc />
+    public IReadOnlyList<string> OldContentImages(DateTime before)
+    {
+        var folder = new DirectoryInfo(ResolvePath("content"));
+        return folder.Exists ? folder.EnumerateFiles().Where(f => f.LastWriteTimeUtc < before).Select(f => f.Name).ToList() : [];
+    }
+
+    /// <inheritdoc />
     public FileStream? OpenRead(string? relativePath)
     {
         if (string.IsNullOrWhiteSpace(relativePath))

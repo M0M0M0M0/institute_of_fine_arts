@@ -52,6 +52,32 @@ public static class SampleArtwork
     }
 
     /// <summary>Sky gradient, a sun and three layers of hills.</summary>
+    /// <summary>Simple logo (a lotus and a name) as PNG, for the sample sponsor; invented, so no rights of anyone.</summary>
+    /// <param name="name">Name written next to the flower</param>
+    public static byte[] CreateLogo(string name)
+    {
+        using var bitmap = new SKBitmap(720, 200);
+        using (var canvas = new SKCanvas(bitmap))
+        {
+            canvas.Clear(SKColors.White);
+            using var petal = new SKPaint { IsAntialias = true };
+            for (var i = 0; i < 5; i++)
+            {
+                canvas.Save();
+                canvas.RotateDegrees(-60 + i * 30, 100, 150);
+                petal.Color = i % 2 == 0 ? new SKColor(214, 92, 130) : new SKColor(236, 150, 176);
+                canvas.DrawOval(100, 95, 20, 58, petal);
+                canvas.Restore();
+            }
+            using var ink = new SKPaint { IsAntialias = true, Color = new SKColor(40, 60, 70) };
+            using var font = new SKFont(SKTypeface.Default, 54);
+            canvas.DrawText(name, 205, 120, SKTextAlign.Left, font, ink);
+        }
+        using var image = SKImage.FromBitmap(bitmap);
+        using var data = image.Encode(SKEncodedImageFormat.Png, 100);
+        return data.ToArray();
+    }
+
     private static void DrawLandscape(SKCanvas c, Random r, int w, int h)
     {
         Sky(c, w, h, Hsl(r.Next(180, 220), 60, 75), Hsl(r.Next(20, 50), 80, 85));

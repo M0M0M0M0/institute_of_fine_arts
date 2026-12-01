@@ -38,6 +38,21 @@ public interface IFileStorageService
     /// <param name="field">Form field name for the error message</param>
     Task<string> SaveCompetitionCoverAsync(IFormFile file, long competitionId, string field = "CoverImage");
 
+    /// <summary>
+    /// Validates and saves a picture put in a description with the editor (BR-50) to content/{guid}.jpg.
+    /// Returns its file name. Throws BusinessException when the file is not an acceptable image.
+    /// </summary>
+    /// <param name="file">Uploaded file</param>
+    Task<string> SaveContentImageAsync(IFormFile file);
+
+    /// <summary>Path below the upload root of a picture saved by <see cref="SaveContentImageAsync"/>.</summary>
+    /// <param name="name">File name</param>
+    string ContentImagePath(string name) => "content/" + name;
+
+    /// <summary>File names of the description pictures last written before <paramref name="before"/> (UTC).</summary>
+    /// <param name="before">Only older files</param>
+    IReadOnlyList<string> OldContentImages(DateTime before);
+
     /// <summary>Opens a stored file for reading, or returns null when the path is empty or the file is missing.</summary>
     /// <param name="relativePath">Path below the upload root (from the database)</param>
     FileStream? OpenRead(string? relativePath);

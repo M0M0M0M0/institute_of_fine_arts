@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_quill/quill_delta.dart';
 import 'package:html/dom.dart' as dom;
@@ -9,12 +11,20 @@ import 'package:vsc_quill_delta_to_html/vsc_quill_delta_to_html.dart';
 /// The editor works on a Quill [Delta]; what is sent to and stored by the server is simple HTML, the same kind
 /// the web's TinyMCE editor produces: paragraphs `<p>`, `<strong>`, `<em>`, `<u>`, `<ul>` / `<ol>` with `<li>`.
 /// Descriptions written before the editor existed are plain text; they are read as one paragraph per line.
+/// Pictures the staff put in a description on the web (BR-50) are kept: the editor shows them but cannot add any.
 
 // An HTML tag the editor can produce (or TinyMCE's default output has); plain text does not contain one
 final _knownTag = RegExp(
-  r'</?(p|br|strong|b|em|i|u|s|ul|ol|li|h[1-6]|blockquote|a|table|tr|td|th)\b',
+  r'</?(p|br|img|strong|b|em|i|u|s|ul|ol|li|h[1-6]|blockquote|a|table|tr|td|th)\b',
   caseSensitive: false,
 );
+
+final _contentImage = RegExp(
+  r'^/files/content/[0-9a-f-]{36}\.(jpg|png|webp)$',
+);
+
+/// Whether [src] is a picture uploaded for a description (the only pictures a text may show).
+bool isContentImage(String? src) => src != null && _contentImage.hasMatch(src);
 
 /// Whether [stored] is HTML (as opposed to plain text written before the rich text editor).
 bool looksLikeHtml(String stored) => _knownTag.hasMatch(stored);
@@ -40,12 +50,24 @@ String htmlFromDelta(Delta delta) {
     // One `<p>` per paragraph, like TinyMCE (not one `<p>` with `<br/>` between the lines)
     ConverterOptions(multiLineParagraph: false),
   );
-  return converter.convert().trim();
+  // The converter only knows a picture's address: write the tag with its description and width, in document order
+  final pictures = [
+    for (final op in ops)
+      if (op['insert'] case {'image': final String src})
+        (src, op['attributes'] as Map? ?? const {}),
+  ];
+  var n = 0;
+  return converter.convert().trim().replaceAllMapped(RegExp(r'<img\b[^>]*>'), (_) {
+    final (src, attributes) = pictures[n++];
+    final alt = const HtmlEscape().convert('${attributes['alt'] ?? ''}');
+    final width = attributes['width'];
+    return '<img src="$src" alt="$alt"${width == null ? '' : ' width="$width"'}>';
+  });
 }
 
 /// The text of [stored] without any formatting, e.g. to count characters or to show a short preview.
 String plainTextOf(String? stored) =>
-    Document.fromDelta(deltaFromStored(stored)).toPlainText().trim();
+    Document.fromDelta(deltaFromStored(stored)).toPlainText().replaceAll('\uFFFC', '').trim();
 
 // ---- HTML -> Delta ----
 // A small reader for the tags the editor knows. (The ready-made converters merge neighbouring `<p>` into one
@@ -141,7 +163,7 @@ void _paragraph(List<dom.Node> nodes, Delta delta, Map<String, dynamic> attrs) {
     ops = ops.sublist(0, ops.length - 1);
   }
   final text = ops.map((o) => o.data is String ? o.data as String : '').join();
-  if (text.replaceAll(_nbsp, '').trim().isEmpty && !text.contains('\n')) {
+  if (ops.every((o) => o.data is String) && text.replaceAll(_nbsp, '').trim().isEmpty && !text.contains('\n')) {
     delta.insert('\n');
     return;
   }
@@ -166,6 +188,15 @@ void _inline(List<dom.Node> nodes, Delta delta, Map<String, dynamic> attrs) {
       switch (node.localName) {
         case 'br':
           delta.insert('\n');
+        case 'img':
+          final src = node.attributes['src'];
+          if (isContentImage(src)) {
+            final width = node.attributes['width'];
+            delta.insert(
+              {'image': src},
+              {'alt': node.attributes['alt'] ?? '', if (width != null) 'width': width},
+            );
+          }
         case 'strong' || 'b':
           _inline(node.nodes, delta, {...attrs, 'bold': true});
         case 'em' || 'i':

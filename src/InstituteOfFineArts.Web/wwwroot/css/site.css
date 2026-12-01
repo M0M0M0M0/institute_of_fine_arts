@@ -892,6 +892,7 @@ html.has-zoom-viewer { overflow: hidden; }
 .rich-text th, .rich-text td { border: 1px solid var(--ifa-line, #c9d3d6); padding: .35em .7em; vertical-align: top; }
 .rich-text th { font-weight: 600; }
 .rich-text a { text-decoration: underline; }
+.rich-text img { max-width: 100%; height: auto; }
 .rich-text-count { text-align: right; }
 
 /* .ledger.is-dense: many figures in one strip; two columns on phones instead of one long stack */

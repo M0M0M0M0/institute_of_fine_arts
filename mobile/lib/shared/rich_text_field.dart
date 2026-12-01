@@ -3,6 +3,7 @@ import 'package:flutter_quill/flutter_quill.dart';
 
 import '../app/tokens.dart';
 import '../core/rich_text.dart';
+import 'rich_text_view.dart';
 
 /// Holds the text of a [RichTextFormField]. Read [html] when the form is sent.
 class RichTextController {
@@ -19,7 +20,7 @@ class RichTextController {
   String get html => htmlFromDelta(quill.document.toDelta());
 
   /// The text without formatting (what the user sees and counts).
-  String get plainText => quill.document.toPlainText().trim();
+  String get plainText => quill.document.toPlainText().replaceAll('\uFFFC', '').trim();
 
   void dispose() => quill.dispose();
 }
@@ -214,6 +215,7 @@ class _RichTextBoxState extends State<_RichTextBox> {
                   scrollController: _scroll,
                   config: QuillEditorConfig(
                     placeholder: widget.placeholder,
+                    embedBuilders: const [_PictureEmbed()],
                     minHeight: widget.minHeight,
                     maxHeight: 320,
                     padding: const EdgeInsets.only(
@@ -240,6 +242,24 @@ class _RichTextBoxState extends State<_RichTextBox> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// A picture put in the text on the web: shown and kept (it can be deleted like a character).
+class _PictureEmbed extends EmbedBuilder {
+  const _PictureEmbed();
+
+  @override
+  String get key => BlockEmbed.imageType;
+
+  @override
+  Widget build(BuildContext context, EmbedContext embedContext) {
+    final attributes = embedContext.node.style.attributes;
+    return ContentImage(
+      src: embedContext.node.value.data as String,
+      alt: attributes['alt']?.value?.toString(),
+      width: double.tryParse('${attributes['width']?.value}'),
     );
   }
 }
