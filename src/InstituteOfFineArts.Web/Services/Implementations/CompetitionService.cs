@@ -48,6 +48,9 @@ public partial class CompetitionService : ICompetitionService
     /// <summary>Database access.</summary>
     private readonly AppDbContext _db;
 
+    /// <summary>Codes tried for a new competition before giving up.</summary>
+    private const int MaxCodeAttempts = 10;
+
     /// <summary>Stores cover images.</summary>
     private readonly IFileStorageService _files;
 
@@ -297,7 +300,7 @@ public partial class CompetitionService : ICompetitionService
             });
         }
         _db.Competitions.Add(competition);
-        await _db.SaveChangesAsync();
+        await InsertAsync(competition);
 
         // Cover after the insert: the file goes in the folder of the new id.
         // A rejected or failed cover undoes the insert, so the user can correct the form and save again.
@@ -468,6 +471,30 @@ public partial class CompetitionService : ICompetitionService
         var codes = await _db.Competitions.Where(c => c.Code.StartsWith(prefix)).Select(c => c.Code).ToListAsync();
         var max = codes.Select(code => int.TryParse(code[prefix.Length..], out var n) ? n : 0).DefaultIfEmpty(0).Max();
         return $"{prefix}{max + 1:D2}";
+    }
+
+    /// <summary>
+    /// Saves a new competition. When another one took its code in the meantime (unique index), it gets the next code and is
+    /// saved again.
+    /// </summary>
+    private async Task InsertAsync(Competition competition)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                await _db.SaveChangesAsync();
+                return;
+            }
+            catch (DbUpdateException) when (attempt < MaxCodeAttempts)
+            {
+                if (!await _db.Competitions.AsNoTracking().AnyAsync(c => c.Code == competition.Code))
+                {
+                    throw;
+                }
+                competition.Code = await NextCodeAsync(competition.StartDate);
+            }
+        }
     }
 
     /// <summary>Saves pending changes; when that fails, deletes the file just written so it is not orphaned.</summary>

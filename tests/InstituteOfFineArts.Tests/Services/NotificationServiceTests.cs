@@ -330,6 +330,23 @@ public class NotificationServiceTests : IDisposable
         Assert.Equal(0, EmailsSent());
     }
 
+    /// <summary>Event 5a: staff added the painting themselves → the student, in-app only, with the price; not accepted → nothing.</summary>
+    [Fact]
+    public async Task EntryAdded_Student()
+    {
+        var accepted = _data.AddEntry(_data.AddPainting(_data.Student1, Rating.BEST), _data.Upcoming, EntryStatus.ACCEPTED);
+        var pending = _data.AddEntry(_data.AddPainting(_data.Student1, Rating.BEST, _data.Closed), _data.Upcoming2, EntryStatus.PENDING);
+
+        await Service().EntryAddedAsync(accepted.Id);
+        await Service().EntryAddedAsync(pending.Id);
+
+        var row = Assert.Single(Rows());
+        Assert.Equal((_data.Student1Account, NotificationService.EntryAddedTitle), (row.AccountId, row.Title));
+        Assert.Equal(NotificationService.EntryLink(accepted.Id), row.Link);
+        Assert.Contains("$", row.Message);
+        Assert.Equal(0, EmailsSent());
+    }
+
     /// <summary>Unknown ids and database failures in an event are logged, never thrown.</summary>
     [Fact]
     public async Task Events_UnknownOrFailure_NoThrow()

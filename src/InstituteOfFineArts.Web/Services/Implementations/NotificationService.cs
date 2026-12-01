@@ -46,6 +46,9 @@ public class NotificationService : INotificationService
     /// <summary>Title of event 5 when the proposal is accepted.</summary>
     public const string ProposalAcceptedTitle = "Exhibition proposal accepted";
 
+    /// <summary>Title of event 5a (staff put the painting in an exhibition).</summary>
+    public const string EntryAddedTitle = "Painting added to an exhibition";
+
     /// <summary>Title of event 5 when the proposal is rejected.</summary>
     public const string ProposalRejectedTitle = "Exhibition proposal rejected";
 
@@ -464,6 +467,19 @@ public class NotificationService : INotificationService
     });
 
     /// <inheritdoc />
+    public Task EntryAddedAsync(long entryId) => SafeAsync(nameof(EntryAddedAsync), entryId, async () =>
+    {
+        var e = await EntryAsync(entryId);
+        if (e is not { Status: EntryStatus.ACCEPTED })
+        {
+            return;
+        }
+        await NotifyAsync([e.AccountId], EntryAddedTitle,
+            $"The institute added your painting \"{e.SubmissionTitle}\" to the exhibition \"{e.ExhibitionName}\" at the price you quoted: {e.AskingPrice:$#,##0.00}.",
+            EntryLink(entryId), sendEmail: false);
+    });
+
+    /// <inheritdoc />
     public async Task EntriesWithdrawnAsync(IReadOnlyCollection<long> entryIds)
     {
         foreach (var entryId in entryIds)
@@ -508,7 +524,7 @@ public class NotificationService : INotificationService
         => _db.ExhibitionEntries.AsNoTracking()
             .Where(e => e.Id == entryId)
             .Select(e => new EntryInfo(e.Submission.Student.AccountId, e.Submission.Title, e.Exhibition.Name, e.Status,
-                e.RejectReason, e.SoldPrice, e.SoldDate, e.PaidAmount, e.PaidDate))
+                e.RejectReason, e.SoldPrice, e.SoldDate, e.PaidAmount, e.PaidDate, e.AskingPrice))
             .FirstOrDefaultAsync();
 
     /// <summary>Runs an event handler and logs any failure instead of throwing it to the caller.</summary>
@@ -529,5 +545,5 @@ public class NotificationService : INotificationService
 
     /// <summary>Exhibition entry data used in the messages of events 4 and 5.</summary>
     private sealed record EntryInfo(long AccountId, string SubmissionTitle, string ExhibitionName, EntryStatus Status,
-        string? RejectReason, decimal? SoldPrice, DateOnly? SoldDate, decimal? PaidAmount, DateOnly? PaidDate);
+        string? RejectReason, decimal? SoldPrice, DateOnly? SoldDate, decimal? PaidAmount, DateOnly? PaidDate, decimal AskingPrice);
 }

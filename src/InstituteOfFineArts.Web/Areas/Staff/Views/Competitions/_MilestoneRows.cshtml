@@ -3,7 +3,8 @@
     Timeline of the competition create / edit form (BR-29), saved with the competition. Six dates are fixed and required, in
     this order: announced, submissions open, submissions close, grading starts, grading ends, results. Between them (or
     after them) the staff can add their own milestones with the "+" of a fixed row or "Add milestone"; they are shown at
-    the place of their date. Rows use the "Milestones.Index" key so wwwroot/js/milestone-rows.js can add, move and remove
+    the place of their date. They can also be dragged by their handle (or moved with the arrow keys): a date that does not fit
+    the new place turns red and must be corrected before saving. Rows use the "Milestones.Index" key so wwwroot/js/milestone-rows.js can add, move and remove
     them without renumbering.
 *@
 @using InstituteOfFineArts.Web.Helpers
@@ -23,11 +24,12 @@
         ("ResultsDate", "bi-trophy", "Results announcement", "Published automatically once the whole jury has graded every entry.", Model.ResultsDate, false),
     };
     // Own milestones at the place of their date: after the last fixed row that is before them (-1 = before the first)
-    int PlaceOf(DateOnly? date) => date is { } d
-        ? Array.FindLastIndex(fixedRows, f => f.Date is { } x && (f.EndOfDay ? x < d : x <= d))
-        : fixedRows.Length - 1;
-    var own = Enumerable.Range(0, Model.Milestones.Count).Select(i => (Index: i, Place: PlaceOf(Model.Milestones[i].Date)))
-        .OrderBy(x => Model.Milestones[x.Index].Date).ThenBy(x => x.Index).ToList();
+    // – or where it was dragged to, when the form comes back with an error (then in the order it was sent)
+    int PlaceOf(InstituteOfFineArts.Web.ViewModels.Staff.Competitions.CompetitionMilestoneRowVm m)
+        => m.Place ?? (m.Date is { } d ? Model.PlaceOf(d) : fixedRows.Length - 1);
+    var dragged = Model.Milestones.Any(m => m.Place != null);
+    var own = Enumerable.Range(0, Model.Milestones.Count).Select(i => (Index: i, Place: PlaceOf(Model.Milestones[i])))
+        .OrderBy(x => dragged ? null : Model.Milestones[x.Index].Date).ThenBy(x => x.Index).ToList();
 
     void OwnRow(int i)
     {
@@ -36,10 +38,12 @@
         <div class="milestone-row milestone-own @(m.Remove ? "is-removed" : "")" data-milestone-row>
             <input type="hidden" name="Milestones.Index" value="@i" />
             <input type="hidden" name="@(key).Id" value="@m.Id" />
+            <input type="hidden" name="@(key).Place" value="@m.Place" data-milestone-place />
             @if (m.Id != 0)
             {
                 <input type="hidden" name="@(key).Remove" value="@(m.Remove ? "true" : "false")" data-milestone-remove-flag />
             }
+            <button type="button" class="btn btn-sm btn-link milestone-handle" data-milestone-handle title="Drag to move" aria-label="Move this milestone: drag it, or press the up and down arrow keys"><i class="bi bi-grip-vertical" aria-hidden="true"></i></button>
             <input class="form-control" name="@(key).Title" value="@m.Title" maxlength="100" placeholder="e.g. Award ceremony" aria-label="Title of the milestone" />
             <input class="form-control" name="@(key).Date" value="@m.Date?.ToString("yyyy-MM-dd")" type="date" aria-label="Date of the milestone" />
             <input class="form-control" name="@(key).Content" value="@m.Content" maxlength="1000" placeholder="What happens that day (optional)" aria-label="Description of the milestone" />
@@ -62,9 +66,11 @@
         These six dates are always there, in this order, and the system follows them by itself. A new date is tomorrow at the
         earliest. Use
         <i class="bi bi-plus-lg" aria-hidden="true"></i> to add a milestone of your own anywhere between them (workshop, award
-        ceremony…): it is information only and is placed by its date.
+        ceremony…): it is information only and is placed by its date. Drag
+        <i class="bi bi-grip-vertical" aria-hidden="true"></i> to move it; its date must then fit the new place.
     </p>
 
+    <div class="visually-hidden" role="status" data-milestone-status></div>
     <div data-milestone-list>
         @foreach (var o in own.Where(x => x.Place < 0))
         {
@@ -98,6 +104,8 @@
         <div class="milestone-row milestone-own" data-milestone-row>
             <input type="hidden" name="Milestones.Index" value="__i__" />
             <input type="hidden" name="Milestones[__i__].Id" value="0" />
+            <input type="hidden" name="Milestones[__i__].Place" value="" data-milestone-place />
+            <button type="button" class="btn btn-sm btn-link milestone-handle" data-milestone-handle title="Drag to move" aria-label="Move this milestone: drag it, or press the up and down arrow keys"><i class="bi bi-grip-vertical" aria-hidden="true"></i></button>
             <input class="form-control" name="Milestones[__i__].Title" maxlength="100" placeholder="e.g. Award ceremony" aria-label="Title of the milestone" />
             <input class="form-control" name="Milestones[__i__].Date" type="date" aria-label="Date of the milestone" />
             <input class="form-control" name="Milestones[__i__].Content" maxlength="1000" placeholder="What happens that day (optional)" aria-label="Description of the milestone" />

@@ -25,6 +25,7 @@ public partial class CompetitionService
     public const string MilestoneTitleTooLongMessage = "A milestone title must be at most 100 characters";
     public const string MilestoneContentTooLongMessage = "A milestone description must be at most 1000 characters";
     public const string MilestoneDateRangeMessage = "The date must be within a year before the start or after the end of the competition";
+    public const string MilestonePlaceMessage = "This date does not fit where the milestone was put. Change the date or move the milestone";
     public const string TooManyMilestonesMessage = "A competition can have at most 12 milestones of its own";
 
     /// <summary>Errors of the fixed dates.</summary>
@@ -145,9 +146,10 @@ public partial class CompetitionService
         ];
     }
 
-    /// <summary>Checks the own milestones that are kept (not removed, not blank): date near the competition, title, length, count.</summary>
-    private static List<MilestoneRow> CheckMilestoneRows(IReadOnlyList<CompetitionMilestoneRowVm> rows, DateOnly start, DateOnly end)
+    /// <summary>Checks the own milestones that are kept (not removed, not blank): date near the competition and fitting the place the row was dragged to, title, length, count.</summary>
+    private static List<MilestoneRow> CheckMilestoneRows(CompetitionFormVm form, DateOnly start, DateOnly end)
     {
+        var rows = form.Milestones;
         var result = new List<MilestoneRow>();
         for (var i = 0; i < rows.Count; i++)
         {
@@ -177,6 +179,16 @@ public partial class CompetitionService
             }
             result.Add(new MilestoneRow(i, row.Id, date, title, content));
         }
+        foreach (var row in result)
+        {
+            // A dragged row: between the right fixed dates and in date order with the own milestones around it
+            if (rows[row.Index].Place is { } place
+                && (form.PlaceOf(row.Date) != place
+                    || result.Any(o => rows[o.Index].Place == null && (o.Index < row.Index ? o.Date > row.Date : o.Date < row.Date))))
+            {
+                throw new BusinessException(MilestonePlaceMessage, MilestoneField(row.Index, nameof(CompetitionMilestoneRowVm.Date)));
+            }
+        }
         if (result.Count > MaxMilestones)
         {
             throw new BusinessException(TooManyMilestonesMessage, MilestoneField(result[MaxMilestones].Index, nameof(CompetitionMilestoneRowVm.Title)));
@@ -191,7 +203,7 @@ public partial class CompetitionService
         {
             competition.Milestones.Add(new CompetitionMilestone { Type = f.Type, Date = f.Date, Title = CompetitionSchedule.Label(f.Type) });
         }
-        foreach (var row in CheckMilestoneRows(form.Milestones, competition.StartDate, competition.EndDate))
+        foreach (var row in CheckMilestoneRows(form, competition.StartDate, competition.EndDate))
         {
             competition.Milestones.Add(new CompetitionMilestone { Date = row.Date, Title = row.Title, Content = row.Content, SortOrder = row.Index });
         }
@@ -247,7 +259,7 @@ public partial class CompetitionService
                     MilestoneField(i, nameof(CompetitionMilestoneRowVm.Title)));
             }
         }
-        var kept = CheckMilestoneRows(rows, start, end);
+        var kept = CheckMilestoneRows(form, start, end);
         var untouched = existing.Count(m => rows.All(r => r.Id != m.Id));
         if (kept.Count + untouched > MaxMilestones)
         {

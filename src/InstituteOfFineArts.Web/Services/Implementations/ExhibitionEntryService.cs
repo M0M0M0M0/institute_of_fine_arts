@@ -239,6 +239,7 @@ public class ExhibitionEntryService : IExhibitionEntryService
 
         _logger.LogInformation("Exhibition entry {EntryId} created by staff {StaffId}: submission {SubmissionId} to exhibition {ExhibitionId} at {Price}; {Withdrawn} overlapping proposal(s) withdrawn",
             entry.Id, staffProfileId, submission.Id, exhibition.Id, price, withdrawn.Count);
+        await _notifications.EntryAddedAsync(entry.Id);
         await _notifications.EntriesWithdrawnAsync(withdrawn);
         return entry.Id;
     }

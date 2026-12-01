@@ -92,6 +92,10 @@ public interface INotificationService
     /// <param name="entryId">exhibition_entry.id</param>
     Task EntryReviewedAsync(long entryId);
 
+    /// <summary>Event 5a: staff put a painting in an exhibition themselves (BR-41) → the student (in-app).</summary>
+    /// <param name="entryId">exhibition_entry.id</param>
+    Task EntryAddedAsync(long entryId);
+
     /// <summary>
     /// Event 5b (review B14): entries became WITHDRAWN (exhibition cancelled, accepted elsewhere at the same time, sold
     /// elsewhere, not reviewed before the start) → each student (in-app), with the reason. Nothing for an empty list.

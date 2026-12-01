@@ -17,6 +17,12 @@ public class CompetitionMilestoneRowVm
     /// <summary>What happens that day (optional).</summary>
     public string? Content { get; set; }
 
+    /// <summary>
+    /// Set when the row was dragged: the number of the fixed date it was put after (-1 = before the first). Its date must then
+    /// fit there; without it the row goes to the place of its date.
+    /// </summary>
+    public int? Place { get; set; }
+
     /// <summary>True when the user removed an existing milestone from the form.</summary>
     public bool Remove { get; set; }
 

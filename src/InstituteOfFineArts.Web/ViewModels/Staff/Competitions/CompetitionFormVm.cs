@@ -94,10 +94,10 @@ public class CompetitionFormVm : IValidatableObject
     /// Awards of the competition, entered on the same form (one row each). Rows left completely empty are ignored;
     /// rows of existing awards carry their id, and Remove = true deletes them (refused when already given).
     /// </summary>
-    public List<CompetitionAwardRowVm> Awards { get; set; } = new();
+    public List<CompetitionAwardRowVm> Awards { get; set => field = WithoutMissing(value); } = new();
 
     /// <summary>The staff's own milestones, anywhere on the timeline (information only, BR-29). Blank rows are ignored.</summary>
-    public List<CompetitionMilestoneRowVm> Milestones { get; set; } = new();
+    public List<CompetitionMilestoneRowVm> Milestones { get; set => field = WithoutMissing(value); } = new();
 
     /// <summary>Jury: staff_profile.id of the teachers who grade the entries.</summary>
     public List<long> JudgeIds { get; set; } = new();
@@ -106,7 +106,28 @@ public class CompetitionFormVm : IValidatableObject
     public long? ChairId { get; set; }
 
     /// <summary>Grading criteria with their weights (adding up to 100 %), in display order. Blank rows are ignored.</summary>
-    public List<CompetitionCriterionRowVm> Criteria { get; set; } = new();
+    public List<CompetitionCriterionRowVm> Criteria { get; set => field = WithoutMissing(value); } = new();
+
+    /// <summary>
+    /// A tampered form may name a row ("Awards.Index") without sending its fields; model binding makes it null. Removed from
+    /// the same list, so the error keys of the other rows stay right.
+    /// </summary>
+    private static List<T> WithoutMissing<T>(List<T>? rows) where T : class
+    {
+        rows?.RemoveAll(r => r is null);
+        return rows ?? new();
+    }
+
+    /// <summary>The six fixed dates in order; "end of day" ones count until 23:59:59.</summary>
+    private (DateOnly? Date, bool EndOfDay)[] FixedDates =>
+    [
+        (AnnouncedDate, false), (StartDate, false), (EndDate, true), (GradingStartDate, false), (GradingEndDate, true), (ResultsDate, false),
+    ];
+
+    /// <summary>Place of an own milestone with this date: the number of the last fixed date before it (-1 = before the first).</summary>
+    /// <param name="date">Date of the milestone</param>
+    public int PlaceOf(DateOnly date)
+        => Array.FindLastIndex(FixedDates, f => f.Date is { } d && (f.EndOfDay ? d < date : d <= date));
 
     /// <summary>Display only: teachers that can be put on the jury.</summary>
     public IReadOnlyList<JudgeOptionVm> JudgeOptions { get; set; } = [];

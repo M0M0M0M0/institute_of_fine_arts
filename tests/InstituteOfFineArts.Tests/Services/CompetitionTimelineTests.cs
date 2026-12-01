@@ -128,6 +128,47 @@ public class CompetitionTimelineTests
         Assert.Empty(db.Competitions);
     }
 
+    /// <summary>
+    /// A dragged milestone stays where it was put: its date must fit between the fixed dates there (2 = after submissions
+    /// close, day 20) and keep the order with the own milestones around it; not dragged, the date alone decides.
+    /// </summary>
+    [Fact]
+    public async Task Create_DraggedRow_DateMustFit()
+    {
+        using var db = CreateDb();
+        async Task RefusedAsync(int index, params CompetitionMilestoneRowVm[] rows)
+        {
+            var ex = await Assert.ThrowsAsync<BusinessException>(() => Service(db).CreateAsync(Form(rows), _staffId));
+            Assert.Equal(CompetitionService.MilestonePlaceMessage, ex.Message);
+            Assert.Equal($"Milestones[{index}].Date", ex.Field);
+        }
+        static CompetitionMilestoneRowVm Dragged(int days, int place)
+        {
+            var row = Row(days, $"Day {days}");
+            row.Place = place;
+            return row;
+        }
+        await RefusedAsync(0, Dragged(20, 2));                       // the last day counts until 23:59:59: still before "close"
+        await RefusedAsync(0, Dragged(21, 1));
+        await RefusedAsync(1, Row(10, "Workshop"), Dragged(8, 1));   // after a later own milestone
+        await RefusedAsync(0, Dragged(12, 1), Row(10, "Workshop"));
+
+        Assert.True(await Service(db).CreateAsync(Form(Row(10, "Workshop"), Dragged(10, 1), Dragged(20, 1)), _staffId) > 0);
+        Assert.True(await Service(db).CreateAsync(Form(Row(12, "Late"), Row(10, "Early")), _staffId) > 0);
+    }
+
+    /// <summary>A tampered form names a row without its fields: the missing row is dropped, the list stays the same object.</summary>
+    [Fact]
+    public void Form_MissingRows_Dropped()
+    {
+        var rows = new List<CompetitionMilestoneRowVm> { null!, Row(5, "Workshop") };
+        var form = new CompetitionFormVm { Milestones = rows, Awards = [null!], Criteria = [null!] };
+        Assert.Same(rows, form.Milestones);
+        Assert.Single(form.Milestones);
+        Assert.Empty(form.Awards);
+        Assert.Empty(form.Criteria);
+    }
+
     /// <summary>At most 12 milestones.</summary>
     [Fact]
     public async Task Create_TooMany_Refused()

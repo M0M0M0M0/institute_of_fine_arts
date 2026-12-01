@@ -64,6 +64,7 @@ public class ExhibitionEntryServiceTests : IDisposable
         Assert.Equal("Phone call 12 Nov", e.Notes);
         Assert.Equal(_data.StaffId, e.ReviewedBy);
         Assert.Equal(_data.StaffAccountId, e.ProposedBy);
+        _notifications.Verify(n => n.EntryAddedAsync(id), Times.Once);
     }
 
     /// <summary>BR-41: the note about the source of the price is required.</summary>
