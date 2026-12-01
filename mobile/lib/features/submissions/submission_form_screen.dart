@@ -1,4 +1,6 @@
 
+import 'dart:typed_data';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,8 +11,10 @@ import '../../core/async_view.dart';
 import '../../app/tokens.dart';
 import '../../core/format.dart';
 import '../../shared/shared.dart';
+import '../auth/auth.dart';
 import '../competitions/competitions.dart';
 import '../student/dashboard.dart';
+import 'photo_camera.dart';
 import 'submissions.dart';
 
 /// Form of a new entry (with [competitionId]) or of an edit (with [submissionId]) – UC-03, UC-04.
@@ -40,6 +44,9 @@ class SubmissionFormScreen extends ConsumerWidget {
   }
 }
 
+/// A picture chosen on the phone, read when it is added.
+typedef _Chosen = ({String name, Future<Uint8List> Function() read});
+
 class _SubmissionForm extends ConsumerStatefulWidget {
   const _SubmissionForm({required this.competitionId, this.initial});
 
@@ -68,6 +75,8 @@ class _SubmissionFormState extends ConsumerState<_SubmissionForm> {
   String? _imageError;
   String? _imageWarning; // small picture warning, does not block
   bool _submitting = false;
+  bool _choosing = false; // the file chooser or the camera is open
+  int _photos = 0; // photos taken on this form, for their names
 
   bool get _editing => widget.initial != null;
 
@@ -83,6 +92,7 @@ class _SubmissionFormState extends ConsumerState<_SubmissionForm> {
     _textType = i?.textType ?? TextType.poem;
     // The institute does not record a publishing consent (BR-20 decides what is public), so it is always sent as true
     _publicConsent = true;
+    _recoverPhoto();
   }
 
   @override
@@ -100,47 +110,86 @@ class _SubmissionFormState extends ConsumerState<_SubmissionForm> {
   int get _count =>
       (_editing ? (_current.isEmpty ? 1 : _current.length) - _remove.length : 0) + _picked.length;
 
-  // Opens the file chooser (web: the browser), checks each picture (JPG / PNG / WebP ≤ 10 MB) and keeps the bytes
-  Future<void> _pickImages() async {
+  /// Names this form for the camera: the account and the entry or the competition.
+  String get _formKeyName {
+    final account = currentUserOf(ref.read(authControllerProvider))?.accountId;
+    return '$account/${_editing ? 'entry-${widget.initial!.id}' : 'competition-${widget.competitionId}'}';
+  }
+
+  // Opens the file chooser (web: the browser)
+  Future<void> _pickImages() => _choose(() async {
+        final files = await FilePicker.pickFiles(
+          type: FileType.custom,
+          allowedExtensions: imageExtensions,
+        );
+        return [for (final f in files) (name: f.name, read: f.readAsBytes)];
+      }, (e) => 'Could not read the picture: $e');
+
+  // Opens the camera app of the phone
+  Future<void> _takePhoto() => _choose(() async {
+        final bytes = await ref.read(photoCameraProvider).take(_formKeyName);
+        return [if (bytes != null) _photo(bytes)];
+      }, cameraErrorText);
+
+  // Android may close the app while the camera is open: the photo is added when the same form opens again
+  Future<void> _recoverPhoto() async {
     try {
-      final files = await FilePicker.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: imageExtensions,
-      );
-      if (files.isEmpty) return;
-      final errors = <String>[];
-      final added = <PickedPicture>[];
-      String? warning;
-      for (final file in files) {
-        if (_count + added.length >= maxImagesPerEntry) {
-          errors.add('An entry has at most $maxImagesPerEntry pictures');
-          break;
-        }
-        final bytes = await file.readAsBytes();
-        final error = validateImageFile(file.name, bytes.length);
-        if (error != null) {
-          errors.add('${file.name}: $error');
-          continue;
-        }
-        // Small pictures are accepted with a warning (BR-17)
-        try {
-          final decoded = await decodeImageFromList(bytes);
-          warning ??= smallImageWarning(decoded.width, decoded.height);
-          decoded.dispose();
-        } catch (_) {
-          // Not decodable here: the server checks the file anyway
-        }
-        added.add(PickedPicture(name: file.name, bytes: bytes));
-      }
-      if (!mounted) return;
-      setState(() {
-        _picked.addAll(added);
-        _imageError = errors.isEmpty ? null : errors.join('\n');
-        _imageWarning = warning ?? _imageWarning;
-      });
-    } catch (e) {
-      setState(() => _imageError = 'Could not read the picture: $e');
+      final bytes = await ref.read(photoCameraProvider).recover(_formKeyName);
+      if (bytes == null || !mounted) return;
+      await _addPictures([_photo(bytes)]);
+      if (mounted) _toast('The photo you took was added.');
+    } catch (_) {
+      // Nothing to give back: the student takes the photo again
     }
+  }
+
+  _Chosen _photo(Uint8List bytes) => (name: 'Photo ${++_photos}.jpg', read: () async => bytes);
+
+  /// Runs the chooser once at a time and adds what it returns.
+  Future<void> _choose(Future<List<_Chosen>> Function() open, String Function(Object) errorText) async {
+    setState(() => _choosing = true);
+    try {
+      final chosen = await open();
+      if (mounted && chosen.isNotEmpty) await _addPictures(chosen);
+    } catch (e) {
+      if (mounted) setState(() => _imageError = errorText(e));
+    } finally {
+      if (mounted) setState(() => _choosing = false);
+    }
+  }
+
+  // Checks each picture (JPG / PNG / WebP ≤ 10 MB) and keeps the bytes
+  Future<void> _addPictures(List<_Chosen> chosen) async {
+    final errors = <String>[];
+    final added = <PickedPicture>[];
+    String? warning;
+    for (final file in chosen) {
+      if (_count + added.length >= maxImagesPerEntry) {
+        errors.add('An entry has at most $maxImagesPerEntry pictures');
+        break;
+      }
+      final bytes = await file.read();
+      final error = validateImageFile(file.name, bytes.length);
+      if (error != null) {
+        errors.add('${file.name}: $error');
+        continue;
+      }
+      // Small pictures are accepted with a warning (BR-17)
+      try {
+        final decoded = await decodeImageFromList(bytes);
+        warning ??= smallImageWarning(decoded.width, decoded.height);
+        decoded.dispose();
+      } catch (_) {
+        // Not decodable here: the server checks the file anyway
+      }
+      added.add(PickedPicture(name: file.name, bytes: bytes));
+    }
+    if (!mounted) return;
+    setState(() {
+      _picked.addAll(added);
+      _imageError = errors.isEmpty ? null : errors.join('\n');
+      _imageWarning = warning ?? _imageWarning;
+    });
   }
 
   void _toast(String text) =>
@@ -293,13 +342,22 @@ class _SubmissionFormState extends ConsumerState<_SubmissionForm> {
                 ),
               ),
             const SizedBox(height: AppSpacing.sm),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(
-                onPressed: _submitting || _count >= maxImagesPerEntry ? null : _pickImages,
-                icon: const Icon(Icons.add_photo_alternate_outlined),
-                label: Text(_count == 0 ? 'Choose pictures' : 'Add pictures ($_count/$maxImagesPerEntry)'),
-              ),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.xs,
+              children: [
+                if (ref.watch(photoCameraProvider).available)
+                  OutlinedButton.icon(
+                    onPressed: _submitting || _choosing || _count >= maxImagesPerEntry ? null : _takePhoto,
+                    icon: const Icon(Icons.photo_camera_outlined),
+                    label: const Text('Take a photo'),
+                  ),
+                OutlinedButton.icon(
+                  onPressed: _submitting || _choosing || _count >= maxImagesPerEntry ? null : _pickImages,
+                  icon: const Icon(Icons.add_photo_alternate_outlined),
+                  label: Text(_count == 0 ? 'Choose pictures' : 'Add pictures ($_count/$maxImagesPerEntry)'),
+                ),
+              ],
             ),
             if (_imageError != null)
               Padding(
@@ -364,7 +422,7 @@ class _SubmissionFormState extends ConsumerState<_SubmissionForm> {
             ),
             const SizedBox(height: AppSpacing.lg),
             FilledButton.icon(
-              onPressed: _submitting ? null : _submit,
+              onPressed: _submitting || _choosing ? null : _submit,
               icon: _submitting
                   ? const SizedBox(
                       width: 16,

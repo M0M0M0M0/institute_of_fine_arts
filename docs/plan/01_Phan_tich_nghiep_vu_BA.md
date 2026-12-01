@@ -224,7 +224,7 @@ Ký hiệu: **C** = Create, **R** = Read/xem, **U** = Update, **D** = Delete, **
 
 | ID | Chức năng | Mô tả | Actor | MoSCoW |
 |---|---|---|---|---|
-| F-M06-01 | Nộp bài (upload) | Chọn cuộc thi ONGOING, upload **1–5 ảnh** JPG/PNG/WebP của cùng tác phẩm (File I/O), chọn ảnh đại diện, nhập tiêu đề, mô tả (vì sao vẽ, vì sao xứng đáng nhất), thơ/trích dẫn/câu chuyện | STUDENT | Must |
+| F-M06-01 | Nộp bài (upload) | Chọn cuộc thi ONGOING, upload **1–5 ảnh** JPG/PNG/WebP của cùng tác phẩm (File I/O; app chụp trực tiếp hoặc chọn ảnh có sẵn), chọn ảnh đại diện, nhập tiêu đề, mô tả (vì sao vẽ, vì sao xứng đáng nhất), thơ/trích dẫn/câu chuyện | STUDENT | Must |
 | F-M06-02 | Sửa nội dung bài | Sửa tiêu đề, mô tả, thơ/trích dẫn/câu chuyện khi chưa quá hạn | STUDENT | Must |
 | F-M06-03 | Thay / thêm / xóa ảnh | Thêm ảnh, xóa từng ảnh, đổi ảnh đại diện (luôn còn 1–5 ảnh) khi chưa quá hạn; file cũ bị xóa sau khi lưu | STUDENT | Must |
 | F-M06-04 | Xóa bài | Xóa Submission + file ảnh khi chưa quá hạn | STUDENT | Must |

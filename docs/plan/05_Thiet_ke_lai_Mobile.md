@@ -56,7 +56,7 @@ Không thêm nghiệp vụ mới: mọi thao tác ghi đi qua API hiện có (PR
 |---|---|---|
 | M-S1 | **Home** | "Good morning, {name}"; thẻ việc cần làm: cuộc thi đang mở **chưa nộp bài** (đếm ngược, nút Submit); bài đã nộp có thể sửa đến hạn; kết quả mới (xếp loại / giải); đề xuất triển lãm đang chờ duyệt / tranh đã bán chưa nhận tiền. |
 | M-S2 | Competitions | Như M-G2/M-G3; nút "Submit your entry" hoặc "View my entry" nếu đã nộp. |
-| M-S3 | **Submit / Edit entry** | Chọn 1–5 ảnh (xem trước ngay, chọn ảnh đại diện, xoá từng ảnh), tiêu đề, mô tả, loại phần chữ (Poem / Quotation / Story / Other) dạng chip, nội dung chữ; báo trước giới hạn JPG/PNG/WebP ≤ 10 MB; lỗi theo từng trường. |
+| M-S3 | **Submit / Edit entry** | Chụp trực tiếp ("Take a photo", mở app camera của máy, không xin quyền camera / bộ nhớ) hoặc chọn ảnh có sẵn, 1–5 ảnh (xem trước ngay, chọn ảnh đại diện, xoá từng ảnh), tiêu đề, mô tả, loại phần chữ (Poem / Quotation / Story / Other) dạng chip, nội dung chữ; báo trước giới hạn JPG/PNG/WebP ≤ 10 MB; lỗi theo từng trường. |
 | M-S4 | **My entries** | Danh sách có ảnh thu nhỏ, cuộc thi, trạng thái (Submitted / Waiting for results / Rated BEST… / Award), lọc theo cuộc thi và xếp loại. Gộp tab "Results" cũ vào đây. |
 | M-S5 | **Entry detail** | Các ảnh (lướt, phóng to); phần chữ; khi đã công bố: **bảng điểm** (tiêu chí × giám khảo, trung bình, tổng, xếp loại) và nhận xét từng giám khảo; giải; nút Edit / Delete khi còn hạn. |
 | M-S6 | **Exhibitions** | Triển lãm sắp tới có thể gửi tranh; đề xuất của tôi (trạng thái, giá, đã bán, đã nhận tiền); đề xuất / sửa giá / rút như hiện tại. |

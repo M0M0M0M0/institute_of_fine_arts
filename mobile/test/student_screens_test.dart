@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:fine_arts_mobile/features/notifications/notifications.dart';
 import 'package:fine_arts_mobile/app/theme.dart';
@@ -12,14 +11,19 @@ import 'package:fine_arts_mobile/features/student/dashboard.dart';
 import 'package:fine_arts_mobile/features/student/student_competitions_screen.dart';
 import 'package:fine_arts_mobile/features/student/student_home_screen.dart';
 import 'package:fine_arts_mobile/features/submissions/my_submissions_screen.dart';
+import 'package:fine_arts_mobile/features/submissions/photo_camera.dart';
 import 'package:fine_arts_mobile/features/submissions/submission_detail_screen.dart';
 import 'package:fine_arts_mobile/features/submissions/submission_form_screen.dart';
 import 'package:fine_arts_mobile/features/submissions/submissions.dart';
 import 'package:fine_arts_mobile/shared/shared.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 // 1x1 transparent PNG, used as the picture of every private image.
 final Uint8List _png = base64Decode(
@@ -111,6 +115,39 @@ Future<void> _pump(WidgetTester tester, Widget home, {List<Override> overrides =
     child: MaterialApp(theme: buildTheme(), home: home),
   ));
   await tester.pumpAndSettle();
+}
+
+class _Camera extends PhotoCamera {
+  _Camera({this.photo, this.lost, this.available = true});
+
+  final Uint8List? photo;
+  final Uint8List? lost;
+  Object? error;
+  final forms = <String>[];
+
+  @override
+  final bool available;
+
+  @override
+  Future<Uint8List?> take(String form) async {
+    forms.add(form);
+    if (error != null) throw error!;
+    return photo;
+  }
+
+  @override
+  Future<Uint8List?> recover(String form) async => lost;
+}
+
+class _Picker extends ImagePicker {
+  int asked = 0;
+
+  @override
+  Future<LostDataResponse> retrieveLostData() async {
+    asked++;
+    final file = XFile.fromData(_png, name: 'photo.jpg');
+    return LostDataResponse(file: file, files: [file], type: RetrieveType.image);
+  }
 }
 
 void main() {
@@ -281,6 +318,81 @@ void main() {
   });
 
   group('Submit / edit entry (M-S3)', () {
+    Future<_Camera> pumpForm(WidgetTester tester, _Camera camera) async {
+      await _pump(tester, const SubmissionFormScreen(competitionId: 1), overrides: [
+        photoCameraProvider.overrideWithValue(camera),
+        competitionDetailProvider.overrideWith((ref, id) => CompetitionDetail(
+              summary: _competition(1, CompetitionStatus.ongoing),
+              description: null,
+              conditions: null,
+              deadline: DateTime(2026, 12, 20, 23, 59),
+              awards: const [],
+            )),
+      ]);
+      return camera;
+    }
+
+    Future<void> takePhoto(WidgetTester tester) async {
+      await tester.ensureVisible(find.text('Take a photo'));
+      await tester.pumpAndSettle();
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Take a photo'));
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      });
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('photos of the camera are added to the pictures', (tester) async {
+      final camera = await pumpForm(tester, _Camera(photo: _png));
+      await takePhoto(tester);
+      expect(camera.forms.single, endsWith('/competition-1'));
+      expect(find.text('Photo 1.jpg'), findsOneWidget);
+      expect(find.text('Add pictures (1/5)'), findsOneWidget);
+      await takePhoto(tester);
+      expect(find.text('Photo 2.jpg'), findsOneWidget);
+      expect(find.text('Add pictures (2/5)'), findsOneWidget);
+    });
+
+    testWidgets('a cancelled photo changes nothing; a missing camera is explained', (tester) async {
+      final camera = await pumpForm(tester, _Camera());
+      await takePhoto(tester);
+      expect(find.text('Choose pictures'), findsOneWidget);
+      camera.error = PlatformException(code: 'no_available_camera');
+      await takePhoto(tester);
+      expect(find.textContaining('no camera app'), findsOneWidget);
+      expect(find.text('Choose pictures'), findsOneWidget);
+    });
+
+    testWidgets('a photo lost with the app is added when the form opens again', (tester) async {
+      await tester.runAsync(() async {
+        await pumpForm(tester, _Camera(lost: _png));
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      });
+      await tester.pump();
+      expect(find.text('Photo 1.jpg'), findsOneWidget);
+      expect(find.text('The photo you took was added.'), findsOneWidget);
+    });
+
+    testWidgets('no camera button where there is no camera app (web)', (tester) async {
+      await pumpForm(tester, _Camera(available: false));
+      expect(find.text('Take a photo'), findsNothing);
+      expect(find.text('Choose pictures'), findsOneWidget);
+    });
+
+    test('a photo is given back only to the form that took it', () async {
+      SharedPreferences.setMockInitialValues({'camera_pending_form': '5/competition-1'});
+      final picker = _Picker();
+      final camera = PhotoCamera(picker);
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      expect(await camera.recover('6/competition-1'), isNull);
+      expect(await camera.recover('5/competition-2'), isNull);
+      expect(picker.asked, 0);
+      expect(await camera.recover('5/competition-1'), _png);
+      expect(await camera.recover('5/competition-1'), isNull);
+      expect(picker.asked, 1);
+    });
+
     testWidgets('shows the pictures note, text type chips and field errors', (tester) async {
       await _pump(tester, const SubmissionFormScreen(competitionId: 1), overrides: [
         competitionDetailProvider.overrideWith((ref, id) => CompetitionDetail(
