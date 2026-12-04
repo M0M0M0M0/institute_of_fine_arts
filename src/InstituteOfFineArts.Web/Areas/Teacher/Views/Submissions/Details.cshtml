@@ -13,6 +13,8 @@
     var gradeLabel = Model.GradedByMe == true ? "Edit evaluation" : "Evaluate";
 }
 
+@* Back to the list, at the top of the page *@
+<a asp-action="Index" asp-route-competitionId="@Model.CompetitionId" class="back-link"><i class="bi bi-arrow-left" aria-hidden="true"></i>Back to entries</a>
 <div class="page-head">
     <div>
         <nav aria-label="breadcrumb">
@@ -146,5 +148,3 @@
         <p class="text-muted">No award.</p>
     }
 </section>
-
-<p class="mt-4"><a asp-action="Index" asp-route-competitionId="@Model.CompetitionId" class="btn btn-link px-0">Back to entries</a></p>

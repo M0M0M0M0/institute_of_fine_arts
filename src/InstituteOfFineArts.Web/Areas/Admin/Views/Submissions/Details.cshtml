@@ -11,6 +11,11 @@
     var awarded = Model.Award != null || Model.Evaluation?.Rating == Rating.BEST;
 }
 
+@* Back to the published results of the competition, at the top of the page *@
+@if (Model.CompetitionStatus == CompetitionStatus.GRADED)
+{
+    <a asp-controller="Results" asp-action="Details" asp-route-id="@Model.CompetitionId" class="back-link"><i class="bi bi-arrow-left" aria-hidden="true"></i>Back to the published results</a>
+}
 <div class="page-head">
     <div>
         <nav aria-label="breadcrumb">
@@ -161,7 +166,3 @@
     <partial name="_History" model="history" />
 }
 
-@if (Model.CompetitionStatus == CompetitionStatus.GRADED)
-{
-    <p class="mt-4"><a asp-controller="Results" asp-action="Details" asp-route-id="@Model.CompetitionId" class="btn btn-link px-0"><i class="bi bi-arrow-left" aria-hidden="true"></i>Published results of this competition</a></p>
-}

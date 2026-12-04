@@ -314,3 +314,24 @@
         });
     });
 })();
+
+// ---- Gallery menu of the public header: the word "Gallery" opens /gallery/all ----
+// The link carries data-bs-toggle="dropdown" so the mega menu also opens by tap and keyboard, which made Bootstrap cancel
+// the click. With a mouse on a wide screen the menu already opens on hover (public-fe101.css), so a click goes to the
+// page. On a touch screen or the folded phone menu the first tap opens the menu (it ends with "See All Artworks"), and
+// a second tap on "Gallery" while the menu is open goes to the page. The arrow keys still open the menu.
+(function () {
+    "use strict";
+    const pointerWide = window.matchMedia("(min-width: 992px) and (hover: hover) and (pointer: fine)");
+    // On window, capture phase: runs before Bootstrap, which opens the menu while the click is still on its way down
+    window.addEventListener("click", function (e) {
+        const link = e.target.closest(".dropdown-mega > a.dropdown-toggle[href]");
+        if (!link || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) { return; }
+        const open = link.getAttribute("aria-expanded") === "true";
+        if (pointerWide.matches || open) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            window.location.href = link.href;
+        }
+    }, true);
+})();

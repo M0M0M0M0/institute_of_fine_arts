@@ -8,6 +8,8 @@
     ViewData["Title"] = Model.Title;
 }
 
+@* Back to the list, at the top of the page *@
+<a asp-action="Index" class="back-link"><i class="bi bi-arrow-left" aria-hidden="true"></i>Back to my exhibition entries</a>
 <div class="page-head">
     <div>
         <nav aria-label="breadcrumb">
@@ -107,5 +109,3 @@
         </dl>
     </div>
 </div>
-
-<a asp-action="Index" class="btn btn-link px-0 mt-3"><i class="bi bi-arrow-left" aria-hidden="true"></i>Back to my exhibition entries</a>

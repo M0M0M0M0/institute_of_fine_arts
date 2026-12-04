@@ -9,6 +9,8 @@
     // Opened from the Staff area, but the view lives in Views/Shared: use the working-screen layout explicitly
     Layout = "_LayoutDashboard";
 }
+@* Back to the list, at the top of the page *@
+<a href="@Model.BackUrl" class="back-link"><i class="bi bi-arrow-left" aria-hidden="true"></i>Back</a>
 <div class="page-head">
     <div>
         <nav aria-label="breadcrumb">
@@ -45,5 +47,3 @@
 </form>
 
 <partial name="_History" model="Model.History" />
-
-<p class="mt-4"><a href="@Model.BackUrl" class="btn btn-link px-0"><i class="bi bi-arrow-left" aria-hidden="true"></i>Back</a></p>

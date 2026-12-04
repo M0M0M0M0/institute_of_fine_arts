@@ -11,6 +11,8 @@
     var percent = Model.SubmissionCount == 0 ? 0 : (int)Math.Round(100.0 * Model.EvaluatedCount / Model.SubmissionCount);
 }
 
+@* Back to the list, at the top of the page *@
+<a asp-action="Index" class="back-link"><i class="bi bi-arrow-left" aria-hidden="true"></i>Back to competitions</a>
 <div class="page-head">
     <div>
         <nav aria-label="breadcrumb">
@@ -253,5 +255,3 @@
 {
     <partial name="_History" model="history" />
 }
-
-<p class="mt-4"><a asp-action="Index" class="btn btn-link px-0">Back to competitions</a></p>

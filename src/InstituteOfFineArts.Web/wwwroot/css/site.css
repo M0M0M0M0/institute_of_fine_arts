@@ -585,6 +585,16 @@ html.has-zoom-viewer { overflow: hidden; }
 .breadcrumb { --bs-breadcrumb-divider-color: var(--ifa-muted); font-size: .875rem; margin-bottom: .5rem; }
 .breadcrumb a { color: var(--ifa-muted); text-decoration: none; }
 .breadcrumb a:hover { color: var(--ifa-ink); text-decoration: underline; }
+/* "Back to ..." at the top of detail pages, above the breadcrumb and the title */
+.back-link {
+    display: inline-flex; align-items: center; gap: .4rem; min-height: 2.25rem; margin-bottom: .25rem;
+    font-weight: 500; font-size: .9375rem; color: var(--ifa-ink); text-decoration: none;
+}
+.back-link .bi { transition: transform .15s ease; }
+.back-link:hover { color: var(--ifa-ink-hover); text-decoration: underline; }
+.back-link:hover .bi { transform: translateX(-2px); }
+.back-link.on-ink, .back-link.on-ink:hover { color: #fff; }
+@media (prefers-reduced-motion: reduce) { .back-link .bi { transition: none; } }
 
 @media (max-width: 991.98px) {
     .app { grid-template-columns: 1fr; }

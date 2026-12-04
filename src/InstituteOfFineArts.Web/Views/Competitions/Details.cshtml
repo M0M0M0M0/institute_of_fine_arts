@@ -21,6 +21,7 @@
         <div class="hero-art"><img src="/files/competitions/@Model.Id/cover" alt="Cover of @Model.Title" /></div>
     }
     <div class="@(Model.HasCover ? "hero-body" : "band-inner")">
+        <a asp-action="Index" class="back-link@(Model.HasCover ? " on-ink" : "")"><i class="bi bi-arrow-left" aria-hidden="true"></i>Back to competitions</a>
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb@(Model.HasCover ? " on-ink" : "")">
                 <li class="breadcrumb-item"><a href="/gallery/competitions">Competitions</a></li>
@@ -155,6 +156,4 @@
             }
         </section>
     }
-
-    <a asp-action="Index" class="btn btn-link px-0 mt-3"><i class="bi bi-arrow-left" aria-hidden="true"></i>Back to competitions</a>
 </div>

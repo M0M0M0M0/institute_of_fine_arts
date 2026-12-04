@@ -9,6 +9,8 @@
     ViewData["Title"] = $"History – {Model.FullName}";
 }
 
+@* Back to the list, at the top of the page *@
+<a asp-controller="Students" asp-action="Details" asp-route-id="@Model.StudentId" class="back-link"><i class="bi bi-arrow-left" aria-hidden="true"></i>Back to student</a>
 <div class="page-head">
     <div>
         <nav aria-label="breadcrumb">
@@ -100,5 +102,3 @@
         </li>
     }
 </ol>
-
-<p class="mt-4"><a asp-controller="Students" asp-action="Details" asp-route-id="@Model.StudentId" class="btn btn-link px-0">Back to student</a></p>

@@ -13,6 +13,8 @@
     var entriesVisible = Model.Status is CompetitionStatus.CLOSED or CompetitionStatus.GRADED;
 }
 
+@* Back to the list, at the top of the page *@
+<a asp-action="Index" class="back-link"><i class="bi bi-arrow-left" aria-hidden="true"></i>Back to competitions</a>
 <div class="page-head">
     <div>
         <nav aria-label="breadcrumb">
@@ -140,5 +142,3 @@
 </section>
 
 <partial name="~/Areas/Staff/Views/Competitions/_JuryInfo.cshtml" model="Model" />
-
-<p class="mt-4"><a asp-action="Index" class="btn btn-link px-0"><i class="bi bi-arrow-left" aria-hidden="true"></i>Back to competitions</a></p>

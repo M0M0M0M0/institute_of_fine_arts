@@ -11,6 +11,8 @@
     var awarded = Model.Award != null || Model.Evaluation?.Rating == Rating.BEST;
 }
 
+@* Back to the list, at the top of the page *@
+<a asp-action="Index" asp-route-competitionId="@Model.CompetitionId" class="back-link"><i class="bi bi-arrow-left" aria-hidden="true"></i>Back to submissions</a>
 <div class="page-head">
     <div>
         <nav aria-label="breadcrumb">
@@ -160,8 +162,6 @@
 {
     <partial name="_History" model="history" />
 }
-
-<p class="mt-4"><a asp-action="Index" asp-route-competitionId="@Model.CompetitionId" class="btn btn-link px-0">Back to submissions</a></p>
 
 @* Review A7: plagiarism or a rule breach found after publishing. POST with anti-forgery token, reason required, a
    confirmation dialog asks first *@

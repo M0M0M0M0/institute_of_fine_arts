@@ -11,6 +11,8 @@
     var deadlineIso = CompetitionStatusResolver.SubmissionDeadline(Model.EndDate).ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
 }
 
+@* Back to the list, at the top of the page *@
+<a asp-action="Index" class="back-link"><i class="bi bi-arrow-left" aria-hidden="true"></i>Back to competitions</a>
 <div class="page-head">
     <div>
         <nav aria-label="breadcrumb">
@@ -127,8 +129,6 @@
         </div>
     }
 </section>
-
-<a asp-action="Index" class="btn btn-link px-0"><i class="bi bi-arrow-left" aria-hidden="true"></i>Back to competitions</a>
 
 @section Scripts {
     <script src="~/js/countdown.js" asp-append-version="true"></script>
