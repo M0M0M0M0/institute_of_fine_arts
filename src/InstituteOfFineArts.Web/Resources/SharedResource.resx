@@ -274,9 +274,6 @@
   <data name="File too large" xml:space="preserve">
     <value>File too large</value>
   </data>
-  <data name="The file is too large. Images must be 5 MB or smaller." xml:space="preserve">
-    <value>The file is too large. Images must be 5 MB or smaller.</value>
-  </data>
   <data name="Something went wrong" xml:space="preserve">
     <value>Something went wrong</value>
   </data>

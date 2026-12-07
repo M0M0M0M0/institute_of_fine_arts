@@ -1,6 +1,7 @@
 using InstituteOfFineArts.Web.Data;
 using InstituteOfFineArts.Web.Exceptions;
 using InstituteOfFineArts.Web.Helpers;
+using InstituteOfFineArts.Web.Infrastructure.Audit;
 using InstituteOfFineArts.Web.Models.Entities;
 using InstituteOfFineArts.Web.Models.Enums;
 using InstituteOfFineArts.Web.Services.Interfaces;
@@ -245,11 +246,12 @@ public class AwardIssuedService : IAwardIssuedService
         _logger.LogInformation(
             "Award {AwardName} of competition {Code} (issued award {IssuedId}, submission {SubmissionId}) revoked by staff {StaffId}. Reason: {Reason}",
             issued.CompetitionAward.AwardName, issued.CompetitionAward.Competition.Code, id, issued.SubmissionId, staffProfileId, cleanReason);
-        // BR-33: the reason must be kept somewhere staff/admin can read it later → activity log (Admin > Activity log)
+        // BR-33: the reason must be kept somewhere staff/admin can read it later → activity log, in the competition's
+        // and the entry's history (the controllers then skip their own row)
         if (_audit != null)
         {
-            await _audit.LogAsync("AwardRevoked", "AwardIssued", id,
-                $"{issued.CompetitionAward.AwardName}, competition {issued.CompetitionAward.Competition.Code}, submission {issued.SubmissionId}. Reason: {cleanReason}");
+            await _audit.RecordAsync(AwardRow("AwardRevoked", $"Revoked the award “{issued.CompetitionAward.AwardName}”", issued,
+                $"Reason: {cleanReason}"));
         }
         return issued.CompetitionAward.CompetitionId;
     }
@@ -274,12 +276,20 @@ public class AwardIssuedService : IAwardIssuedService
             issued.CompetitionAward.AwardName, issued.CompetitionAward.Competition.Code, id, issued.SubmissionId, staffProfileId);
         if (_audit != null)
         {
-            await _audit.LogAsync("AwardRemoved", "AwardIssued", id,
-                $"{issued.CompetitionAward.AwardName}, competition {issued.CompetitionAward.Competition.Code}, submission {issued.SubmissionId}, before the results were published"
-                + (cleanReason == null ? "." : $". Reason: {cleanReason}"));
+            await _audit.RecordAsync(AwardRow("AwardRemoved", $"Removed the award “{issued.CompetitionAward.AwardName}” before publishing", issued,
+                cleanReason == null ? "Before the results were published" : $"Before the results were published. Reason: {cleanReason}"));
         }
         return issued.CompetitionAward.CompetitionId;
     }
+
+    /// <summary>Activity log row of a removed award, linked to its competition and entry.</summary>
+    private static AuditEntry AwardRow(string action, string summary, AwardIssued issued, string details)
+        => new()
+        {
+            Action = action, Category = AuditCategory.AWARD, Entity = "AwardIssued", EntityId = issued.Id,
+            Summary = summary, Details = $"Competition {issued.CompetitionAward.Competition.Code}, entry {issued.SubmissionId}. {details}",
+            CompetitionId = issued.CompetitionAward.CompetitionId, SubmissionId = issued.SubmissionId,
+        };
 
     /// <summary>An issued award with its award and competition, or 404.</summary>
     private async Task<AwardIssued> FindIssuedAsync(long id)

@@ -1,3 +1,4 @@
+using InstituteOfFineArts.Web.Services.Implementations;
 using InstituteOfFineArts.Web.Infrastructure.Audit;
 using InstituteOfFineArts.Web.Controllers.Api.Dto;
 using InstituteOfFineArts.Web.Data;
@@ -80,6 +81,8 @@ public class GradingApiController : ApiControllerBase
             PositivePoints = request.PositivePoints,
             NegativePoints = request.NegativePoints,
             ImprovementAreas = request.ImprovementAreas,
+            // The version just checked, checked again by the service inside its lock (a second save in between is refused)
+            Version = stamp is { } v ? RowVersion.Of(v.Version, v.CreatedAt, v.UpdatedAt) : EvaluationService.NotGradedVersion,
         };
         await _evaluations.SaveAsync(id, judgeId, form);
         return await GradingQueries.DetailAsync(_db, _evaluations, id, Visible, judgeId, Viewer);

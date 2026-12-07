@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace InstituteOfFineArts.Web.Services.Implementations;
 
 /// <summary>
-/// Results of a competition (F-M05-08, task BE1-11; TODO step 5, decided 18/11/2026).
+/// Results of a competition (F-M05-08, task BE1-11; review 11/2026, decided 18/11/2026).
 /// <list type="bullet">
 /// <item>Ranking: entries by the jury's average, compared at full precision (rounding is for display only); equal
 /// averages share a place ("1, 1, 2"); disqualified entries are out (<see cref="GradingMath"/>).</item>

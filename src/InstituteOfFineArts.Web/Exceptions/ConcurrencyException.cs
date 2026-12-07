@@ -17,6 +17,12 @@ public class ConcurrencyException : BusinessException
         Inner = inner;
     }
 
+    /// <summary>Creates the exception with a more precise message (e.g. "you saved it in another window").</summary>
+    /// <param name="message">Message shown to the user</param>
+    public ConcurrencyException(string message) : base(message)
+    {
+    }
+
     /// <summary>The original EF Core exception (for the log).</summary>
     public Exception? Inner { get; }
 }

@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace InstituteOfFineArts.Web.Services.Implementations;
 
 /// <summary>
-/// Grading by the jury (F-M07-03..05, F-M07-08; TODO steps 4–5).
+/// Grading by the jury (F-M07-03..05, F-M07-08; review 11/2026).
 /// <list type="bullet">
 /// <item>Only the teachers on the jury of the competition grade its entries, each on their own (one judge_evaluation
 /// per judge and entry). Nobody grading sees an entry before the deadline (404 while UPCOMING / ONGOING).</item>
@@ -50,6 +50,12 @@ public class EvaluationService : IEvaluationService
 
     /// <summary>Message when the competition has no criteria yet.</summary>
     public const string NoCriteriaMessage = "This competition has no grading criteria yet. Ask the staff to add them.";
+
+    /// <summary>
+    /// Version sent by a grading form opened before this judge graded the entry. Not an empty string: the web form
+    /// would post it as null (MVC turns empty fields into null) and the check would be skipped.
+    /// </summary>
+    public const string NotGradedVersion = "none";
 
     /// <summary>Message when the same judge saved the same entry at the same moment (two tabs).</summary>
     public const string ConcurrentCreateMessage = "You have just graded this entry in another window. Please review your grade and save again.";
@@ -165,7 +171,7 @@ public class EvaluationService : IEvaluationService
                 page.Form.NegativePoints = $"Submitted after the submission deadline ({data.Competition.EndDate:dd MMM yyyy}, 23:59:59).";
             }
         }
-        page.Form.Version = mine == null ? string.Empty : RowVersion.Of(mine.RowVersion, mine.CreatedAt, mine.UpdatedAt);
+        page.Form.Version = mine == null ? NotGradedVersion : RowVersion.Of(mine.RowVersion, mine.CreatedAt, mine.UpdatedAt);
 
         // After publishing, the jury sees the whole score sheet
         if (status == CompetitionStatus.GRADED)
@@ -214,9 +220,10 @@ public class EvaluationService : IEvaluationService
         // BA-07: refuse to overwrite a grade that changed (or appeared) after the page was opened
         var grade = await _db.JudgeEvaluations.Include(e => e.Scores)
             .FirstOrDefaultAsync(e => e.SubmissionId == submissionId && e.JudgeId == judgeId);
-        if (form.Version != null && form.Version != (grade == null ? string.Empty : RowVersion.Of(grade.RowVersion, grade.CreatedAt, grade.UpdatedAt)))
+        if (form.Version != null && form.Version != (grade == null ? NotGradedVersion : RowVersion.Of(grade.RowVersion, grade.CreatedAt, grade.UpdatedAt)))
         {
-            throw new BusinessException(grade != null && form.Version == string.Empty ? ConcurrentCreateMessage : ChangedMeanwhileMessage);
+            // A conflict (BR-52): the API answers 409 like any stale version
+            throw new ConcurrencyException(grade != null && form.Version == NotGradedVersion ? ConcurrentCreateMessage : ChangedMeanwhileMessage);
         }
 
         var created = grade == null;
@@ -260,7 +267,7 @@ public class EvaluationService : IEvaluationService
         catch (DbUpdateException) when (created)
         {
             // Unique index UX_judge_evaluation: the same judge saved first in another window
-            throw new BusinessException(ConcurrentCreateMessage);
+            throw new ConcurrencyException(ConcurrentCreateMessage);
         }
 
         await JuryResults.RecomputeAsync(_db, submission.CompetitionId, submissionId);

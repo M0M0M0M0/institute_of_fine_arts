@@ -38,12 +38,6 @@
         }
 
         @* Rich text (BR-50): RichText.Show writes HTML that was sanitized (allowed tags only); older plain text becomes paragraphs *@
-        @if (Model.DetailsHidden)
-        {
-            <p class="text-muted">The details, rules and prizes are published on @Model.StartDate.ToString("dd MMM yyyy"), when submissions open.</p>
-        }
-        else
-        {
         <section class="section" aria-labelledby="description-title">
             <div class="section-head"><h2 id="description-title">Description</h2></div>
             @RichText.Show(Model.Description)
@@ -53,7 +47,6 @@
             <div class="section-head"><h2 id="rules-title">Rules &amp; conditions</h2></div>
             @RichText.Show(Model.Rules)
         </section>
-        }
 
         <section class="section">@await Component.InvokeAsync("CompetitionTimeline", new { competitionId = Model.Id })</section>
     </div>

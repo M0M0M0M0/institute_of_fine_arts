@@ -242,6 +242,26 @@ public class ResultCorrectionTests
         await Assert.ThrowsAsync<NotFoundException>(() => Corrections(db).ReopenAsync(999, "x", _staff));
     }
 
+    /// <summary>Reopening takes the awards back: the winner is told (with e-mail), and told again when they are given again.</summary>
+    [Fact]
+    public async Task Reopen_TellsTheWinner_ThenPublishTellsAgain()
+    {
+        using var db = CreateDb();
+        var (c, _) = await PublishedAsync(db);
+        Assert.Single(db.AwardsIssued);
+
+        await Corrections(db).ReopenAsync(c.Id, "Score typed wrong", _staff);
+
+        _notifications.Verify(n => n.NotifyAsync(It.Is<IEnumerable<long>>(ids => ids.SequenceEqual(new[] { _studentAccount })),
+            ResultCorrectionService.AwardWithdrawnTitle, It.Is<string>(m => m.Contains("\"First Prize\"")), It.IsAny<string?>(), true,
+            It.IsAny<CancellationToken>()), Times.Once);
+        _notifications.Verify(n => n.NotifyAsync(It.Is<IEnumerable<long>>(ids => !ids.Any()),
+            ResultCorrectionService.ResultsUnderReviewTitle, It.IsAny<string>(), It.IsAny<string?>(), false, It.IsAny<CancellationToken>()), Times.Once);
+
+        await Results(db).PublishAsync(c.Id, null, _staff);
+        _notifications.Verify(n => n.AwardIssuedAsync(It.IsAny<long>()), Times.Exactly(2));
+    }
+
     /// <summary>
     /// A8: "Best Works" shows each judge's strengths and areas of improvement, chair first, without names or scores; a
     /// judge removed from the jury is left out.

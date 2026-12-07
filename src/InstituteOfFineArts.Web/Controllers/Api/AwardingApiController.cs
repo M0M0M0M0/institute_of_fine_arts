@@ -1,3 +1,4 @@
+using InstituteOfFineArts.Web.Infrastructure.Audit;
 using InstituteOfFineArts.Web.Controllers.Api.Dto;
 using InstituteOfFineArts.Web.Data;
 using InstituteOfFineArts.Web.Exceptions;
@@ -106,6 +107,7 @@ public class AwardingApiController : ApiControllerBase
             throw new BusinessException("Results are already published. Revoke the award with a reason instead.");
         }
         var competitionId = await _awards.RemoveAsync(id, null, User.GetProfileId());
+        HttpContext.Items[AuditItems.Done] = true; // the service wrote the row
         return await DetailAsync(competitionId);
     }
 
@@ -124,6 +126,7 @@ public class AwardingApiController : ApiControllerBase
         var current = await FindAsync(id);
         if (!current.Matches(body.RowVersion)) return StaleVersion();
         var competitionId = await _awards.RevokeAsync(id, body.Reason, User.GetProfileId());
+        HttpContext.Items[AuditItems.Done] = true; // the service wrote the row, with the reason and the competition
         return await DetailAsync(competitionId);
     }
 

@@ -6,7 +6,7 @@
 **Nhịp độ:** làm xong **toàn bộ chức năng bắt buộc trong ~2,5 tuần (Day 17)** → **Day 18–23 review & chỉnh sửa** theo góp ý → Day 24–28 khóa code, hoàn thiện tài liệu, nộp bài
 **Công nghệ:** .NET 10 · ASP.NET Core MVC (C#) · Entity Framework Core · SQL Server · Razor + Bootstrap 5 · File I/O lưu ảnh · GitHub
 
-> **Cập nhật 11/2026 (sau Day 17, giai đoạn review & chỉnh sửa):** theo góp ý, nhóm đổi vai trò (bỏ MANAGER – gộp vào STAFF; thêm TEACHER = ban giám khảo), thêm ban giám khảo + chấm theo tiêu chí + trao giải tự động, nhiều ảnh JPG/PNG/WebP (10 MB), nhật ký theo đối tượng. Các mục kế hoạch Sprint 1–3 bên dưới giữ lịch và cách chia việc ban đầu, tên gọi đã đổi theo vai trò hiện hành; việc phát sinh sau review là các task REV-01..REV-13 (cụm C13 trong `docs/Phan_cong_task.xlsx`); quy tắc hiện hành xem BA (01). Việc của đợt này theo dõi trong `PLAN/TODO.md` của trưởng nhóm.
+> **Cập nhật 11/2026 (sau Day 17, giai đoạn review & chỉnh sửa):** theo góp ý, nhóm đổi vai trò (bỏ MANAGER – gộp vào STAFF; thêm TEACHER = ban giám khảo), thêm ban giám khảo + chấm theo tiêu chí + trao giải tự động, nhiều ảnh JPG/PNG/WebP (10 MB), nhật ký theo đối tượng. Các mục kế hoạch Sprint 1–3 bên dưới giữ lịch và cách chia việc ban đầu, tên gọi đã đổi theo vai trò hiện hành; việc phát sinh sau review là các task REV-01..REV-16 (cụm C13 trong `docs/Phan_cong_task.xlsx`); quy tắc hiện hành xem BA (01).
 
 > Tài liệu này là **Project Plan** của nhóm, là nguồn để viết các mục "Kế hoạch dự án (Project Plan)" và "Báo cáo đánh giá và theo dõi dự án (Project Review and Monitoring Report)". Phân công chi tiết (Task Sheet) nằm trong `docs/Phan_cong_task.xlsx`.
 
@@ -142,7 +142,7 @@ Cột: `Backlog` → `Ready` → `In Progress` → `In Review (PR)` → `Testing
 | **Sprint 2** (Day 6–11) | BE1-04 Lưu ảnh bằng File I/O + FilesController (Day 6–7)<br>BE1-05 Nhân viên – quản lý cuộc thi (Day 7–9)<br>BE1-06 Giải thưởng của cuộc thi; học viên xem cuộc thi (Day 9)<br>BE1-07 Học viên – nộp bài (Day 9–10)<br>BE1-08 Học viên – bài của tôi, chi tiết, hạn nộp (Day 10–11)<br>BE1-09 Học viên – sửa, đổi ảnh, xóa bài (Day 11–12) | BE2-03 Admin – quản lý học viên; nhân viên xem học viên (Day 6–7)<br>BE2-04 Admin – dashboard (Day 8)<br>BE2-05 Tự động cập nhật trạng thái cuộc thi & triển lãm (Day 8)<br>BE2-06 Nhân viên – danh sách & chi tiết bài nộp (chỉ đọc) (Day 9)<br>BE2-07 Tìm bài theo xếp loại; hồ sơ học tập học viên (chỉ đọc) (Day 10)<br>BE2-09 Quản lý triển lãm (Day 10–11)<br>BE2-10 Quản lý khách mua (Day 11) | FE1-03 Nhân viên – cuộc thi & giải thưởng (Day 8–9)<br>FE1-04 Học viên – dashboard & xem cuộc thi (Day 9–10)<br>FE1-05 Học viên – nộp, xem, sửa, xóa bài (Day 10–12) | FE2-03 Admin – học viên; nhân viên xem học viên (Day 7–8)<br>FE2-04 Nhân viên – danh sách & chi tiết bài nộp (Day 9–10)<br>FE2-05 Nhân viên – tìm theo xếp loại & hồ sơ học tập (Day 10) | QA-03 Trang báo lỗi 403/404/500 (FE nhỏ) (Day 6–7)<br>QA-04 Kiểm thử vòng 1: đăng nhập & quản lý tài khoản (Day 9–10) |
 | **Sprint 3** (Day 12–17) | BE1-10 Chấm bài (Day 12–13)<br>BE1-11 Trao giải & công bố kết quả (Day 13–15)<br>BE1-12 Đề xuất, duyệt, gửi tranh đi triển lãm (Day 15–16)<br>BE1-13 Bán tranh & trả tiền học viên (Day 16–17) | BE2-08 Học viên – kết quả, bài xuất sắc, giải thưởng (chỉ đọc) (Day 12)<br>BE2-11 Trang chủ & trang công khai (chỉ đọc) (Day 12–13)<br>BE2-12 Báo cáo RPT-01 … RPT-07 (Day 13–15)<br>BE2-13 Nhân viên – dashboard và các trang xem (chỉ đọc) (Day 15–16) | FE1-06 Giám khảo – màn hình chấm bài (Day 12–14)<br>FE1-07 Trao giải & công bố kết quả (Day 14–15)<br>FE1-08 Đề xuất & duyệt tranh triển lãm (Day 15–16)<br>FE1-09 Bán tranh & trả tiền (Day 16–17)<br>FE1-10 Kiểm tra responsive phần FE1 (Day 17) | FE2-06 Học viên – kết quả, bài xuất sắc, giải (Day 12–13)<br>FE2-07 Triển lãm & khách mua (Day 13–14)<br>FE2-08 Trang chủ & trang công khai (Day 14–15)<br>FE2-09 Giao diện báo cáo (Day 15–16)<br>FE2-10 Nhân viên – dashboard & trang xem (Day 16–17) | QA-06 Kiểm thử vòng 2: cuộc thi, nộp bài, chấm bài (Day 14–15)<br>QA-05 Trang giới thiệu & liên hệ (FE nhỏ) (Day 15)<br>QA-07 CSS in báo cáo (FE nhỏ) (Day 16)<br>QA-08 Kiểm thử vòng 3 + ghi lại bằng Selenium IDE (Day 17–19) |
 | **Review & thay đổi** (Day 18–23) | BE1-OPT Tùy chọn (Day 19–23) | BE2-OPT Tùy chọn (Day 19–23) | FE1-OPT Tùy chọn (Day 19–23) | FE2-OPT Tùy chọn (Day 19–23) | – |
-| **Cải tiến sau review** (14/11–30/11/2026) | REV-01..REV-13: ban giám khảo & tiêu chí & trao giải tự động, vai trò + nhật ký, timeline, rich text, app mobile, thông báo, các cụm rà soát 26/11 (bảo mật phiên, ảnh, công bố, triển lãm, quyền, tài liệu) | – | – | – | – |
+| **Cải tiến sau review** (14/11–07/12/2026) | REV-01..REV-16: ban giám khảo & tiêu chí & trao giải tự động, vai trò + nhật ký, timeline, rich text, app mobile, thông báo, các cụm rà soát 26/11 (bảo mật phiên, ảnh, công bố, triển lãm, quyền, tài liệu); lời mời triển lãm (01/12), quên mật khẩu trên app, sửa sau rà soát độc lập (02–07/12) | – | – | – | – |
 | **Phát hành** (Day 24–28) | – | – | – | – | QA-09 Regression trước code freeze + chụp màn hình (Day 24–25)<br>QA-10 Tài liệu tổng hợp & đóng gói (Day 25–27) |
 
 ### 3.3. Mốc và việc chung theo ngày
@@ -244,7 +244,7 @@ gantt
     section Review & thay đổi
     Review toàn hệ thống :crit, rv, 2026-11-19, 1d
     Sửa theo góp ý :chg, 2026-11-20, 5d
-    REV-01..REV-13 cải tiến sau review :done, rev, 2026-11-14, 17d
+    REV-01..REV-16 cải tiến sau review :done, rev, 2026-11-14, 24d
     section Mốc
     STATUS 1 :milestone, 2026-11-08, 0d
     Feature complete :milestone, 2026-11-18, 0d
@@ -395,7 +395,7 @@ Thang đo: Xác suất (Thấp/TB/Cao) × Ảnh hưởng (Thấp/TB/Cao).
 | R2 | **Trễ tiến độ** (đặc biệt M06, M07, M09) | TB | Cao | Làm theo thứ tự phụ thuộc; Kanban + stand-up phát hiện sớm; buffer Day 27; M12+ là "Could" | Cắt M12+; giảm phạm vi M10 (giữ 1 báo cáo bắt buộc); làm thêm giờ cuối tuần; không dời code freeze quá Day 25 | BE1 |
 | R3 | **Mất dữ liệu / hỏng máy / virus** | TB | Cao | Push code **mỗi ngày**; backup DB `.bak` hằng ngày lên Google Drive nhóm; script SQL nằm trong repo | Clone lại từ GitHub; restore `.bak` gần nhất hoặc chạy `01_schema.sql` + `02_seed_data.sql` | BE1 (DB), mỗi người (code) |
 | R4 | **Xung đột Git (merge conflict)** | Cao | TB | Mỗi người 1 nhánh feature; pull `develop` mỗi sáng; chia file rõ ràng (BE1/BE2: C# – Services/Data/Controllers, FE1/FE2/QA: Views/wwwroot); chỉ BE1 tạo migration; PR nhỏ | BE1 giải quyết conflict cùng người liên quan; không bao giờ `push --force` lên `develop/main` | BE1 |
-| R5 | **Lỗi upload file** (đường dẫn Windows, file lớn, sai định dạng, tên tiếng Việt, mất ảnh khi đổi máy) | Cao | Cao | Đặt tên file bằng Guid; cấu hình `Upload:RootPath` trong `appsettings.json`; giới hạn `[RequestSizeLimit]` + `Upload:MaxFileSizeBytes`; kiểm tra MIME + phần mở rộng + magic bytes (JPG/PNG/WebP); bộ ảnh test của QA | Ghi lỗi chi tiết; thư mục `uploads/` mẫu được đóng gói trong ZIP cùng seed | BE1, QA |
+| R5 | **Lỗi upload file** (đường dẫn Windows, file lớn, sai định dạng, tên tiếng Việt, mất ảnh khi đổi máy) | Cao | Cao | Đặt tên file bằng Guid; cấu hình `Upload:RootPath` trong `appsettings.json`; giới hạn kích thước request (Kestrel, `FormOptions`) + `Upload:MaxFileSizeBytes`; kiểm tra MIME + phần mở rộng + magic bytes (JPG/PNG/WebP); bộ ảnh test của QA | Ghi lỗi chi tiết; thư mục `uploads/` mẫu được đóng gói trong ZIP cùng seed | BE1, QA |
 | R6 | **Hiểu sai đề** (ví dụ: ai quản lý cuộc thi/triển lãm; điều kiện DISQUALIFIED; Student sửa bài sau hạn) | TB | Cao | Bảng đối chiếu yêu cầu ↔ module (CRS) được cả nhóm duyệt Day 2; gửi **DOUBT:** sớm | Điều chỉnh trong sprint kế tiếp; ghi giả định (assumption) vào tài liệu | BE1 |
 | R7 | Môi trường không đồng nhất (khác phiên bản .NET SDK, SQL Server, cổng, collation) | TB | TB | Cùng .NET SDK 10 (file `global.json` cố định phiên bản); chuỗi kết nối Windows Authentication, khác biệt riêng từng máy để trong User Secrets; hướng dẫn cài trong README | BE1 hỗ trợ qua chia sẻ màn hình; dùng máy BE1 làm máy demo | BE1 |
 | R8 | Thiếu/không đạt tài liệu (13 mục) | TB | Cao | Viết nháp song song từ Day 2; QA làm chủ bộ tài liệu, mỗi người viết tài liệu được giao (docs/plan/04 mục 6.2); template sẵn | Dồn nguồn lực Day 26–27; BE/FE viết phần kỹ thuật | QA |
@@ -417,7 +417,7 @@ Thang đo: Xác suất (Thấp/TB/Cao) × Ảnh hưởng (Thấp/TB/Cao).
 | `fix/M07-late-disqualified` | Sửa lỗi | Người sửa |
 | `docs/documentation/`, `database/seed-images/`, `docs/testing/` | Tài liệu, dữ liệu mẫu, test case | QA (tài liệu, test case), BE2 (dữ liệu mẫu) |
 
-Quy tắc commit: `[M06] Thêm kiểm tra định dạng ảnh khi upload` (mã module + động từ + nội dung). Bảo vệ nhánh `main` và `develop` trên GitHub: bắt buộc PR, ít nhất 1 người duyệt.
+Quy tắc commit: `[M06] Thêm kiểm tra định dạng ảnh khi upload` (mã module + động từ + nội dung). Bảo vệ nhánh `main` trên GitHub: bắt buộc PR, ít nhất 1 người duyệt; `develop` nhận PR của thành viên, riêng trưởng nhóm commit thẳng từ 20/11/2026 (02 mục 10).
 
 ### 8.2. Từng bước hằng ngày
 
@@ -466,7 +466,7 @@ git push -u origin feature/M06-upload-submission
 | Loại | Cách làm | Tần suất | Người |
 |---|---|---|---|
 | Mã nguồn | `git push` nhánh đang làm lên GitHub | Cuối mỗi ngày (bắt buộc) | Mọi người |
-| CSDL | `BACKUP DATABASE IFA_DB TO DISK = 'D:\backup\IFA_dayNN.bak' WITH INIT;` rồi chép lên Google Drive nhóm | Hằng ngày (giữ 3 bản gần nhất + bản Day 11, 17, final) | BE1 |
+| CSDL | Chạy `scripts/backup-db.cmd` (ghi vào `D:\ifa-backup`, 02 mục 11.2) rồi chép lên Google Drive nhóm | Hằng ngày (script giữ 7 ngày gần nhất; giữ thêm bản Day 11, 17, final) | BE1 |
 | Script CSDL | `01_schema.sql` (xuất từ migration), `02_seed_data.sql` (xuất ở Day 26) nằm trong `database/` | Mỗi lần đổi | BE1 |
 | Ảnh mẫu & tài liệu | Thư mục Google Drive chung + bản trong repo (`docs/`, `database/seed-images/`) | Hằng ngày | QA |
 | Mốc phiên bản | Tag `v0.1` (D5), `v0.2` (D11), `v0.9` (D17), `v1.0-rc` (D24), `v1.0` (D28) – 30/11/2026: chưa tạo tag nào | Theo mốc | BE1 |

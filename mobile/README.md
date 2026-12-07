@@ -16,7 +16,7 @@ API: [`docs/plan/02`](../docs/plan/02_Kien_truc_Cong_nghe_CSDL.md) mục 8 · ch
    ```powershell
    flutter run -d chrome
    ```
-   Máy Android thật hoặc máy khác: trỏ tới địa chỉ LAN của máy chạy web app.
+   Máy Android thật hoặc máy khác: trỏ tới địa chỉ LAN của máy chạy web app. Web app mặc định chỉ nghe `localhost`, nên chạy nó với `--urls http://0.0.0.0:5000` (`dotnet run --project src/InstituteOfFineArts.Web --urls http://0.0.0.0:5000`) và cho phép cổng 5000 qua Windows Firewall; điện thoại và máy tính phải cùng một mạng.
    ```powershell
    flutter run --dart-define=API_BASE_URL=http://<ip-máy-chạy-web>:5000
    ```

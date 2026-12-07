@@ -1,3 +1,4 @@
+using InstituteOfFineArts.Web.Infrastructure.Security;
 using System.Security.Claims;
 using InstituteOfFineArts.Web.Data;
 using InstituteOfFineArts.Web.Helpers;
@@ -109,8 +110,30 @@ public class ImageAccessService : IImageAccessService
         {
             return null;
         }
-        var works = user != null && (user.IsInRole(RoleNames.Staff) || user.IsInRole(RoleNames.Admin) || user.IsInRole(RoleNames.Teacher));
-        return cover.Hidden && !works ? null : new ImageFile(cover.Path, null, !cover.Hidden);
+        if (cover.Hidden && !await WorksOnAsync(competitionId, user))
+        {
+            return null;
+        }
+        return new ImageFile(cover.Path, null, !cover.Hidden);
+    }
+
+    /// <summary>BR-29: before the announcement only the staff, the administrators and the competition's own jury see it.</summary>
+    private async Task<bool> WorksOnAsync(long competitionId, ClaimsPrincipal? user)
+    {
+        if (user?.Identity?.IsAuthenticated != true)
+        {
+            return false;
+        }
+        if (user.IsInRole(RoleNames.Staff) || user.IsInRole(RoleNames.Admin))
+        {
+            return true;
+        }
+        if (!user.IsInRole(RoleNames.Teacher))
+        {
+            return false;
+        }
+        var judgeId = user.GetProfileId();
+        return await _db.CompetitionJudges.AnyAsync(j => j.CompetitionId == competitionId && j.JudgeId == judgeId);
     }
 
     /// <summary>Download name: the original name with the extension of the file actually sent.</summary>

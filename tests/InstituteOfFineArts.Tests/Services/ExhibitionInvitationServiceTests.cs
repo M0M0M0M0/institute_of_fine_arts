@@ -1,3 +1,4 @@
+using InstituteOfFineArts.Web.Helpers;
 using InstituteOfFineArts.Web.Exceptions;
 using InstituteOfFineArts.Web.Models.Entities;
 using InstituteOfFineArts.Web.Models.Enums;
@@ -186,7 +187,36 @@ public class ExhibitionInvitationServiceTests : IDisposable
 
         Assert.Equal(InvitationState.UNAVAILABLE, (await Service.GetMineAsync(id, _data.Student1)).State);
         await Assert.ThrowsAsync<BusinessException>(() => Service.AcceptAsync(id, 10m, _data.Student1, _data.Student1Account));
+        var ex = await Assert.ThrowsAsync<BusinessException>(() => Service.DeclineAsync(id, null, _data.Student1));
+        Assert.Equal(ExhibitionInvitationService.UnavailableMessage, ex.Message);
         Assert.Equal(InvitationStatus.PENDING, Reload(id).Status);
+    }
+
+    /// <summary>BR-51: once the exhibition has started (dates moved earlier) the invitation cannot be answered any more.</summary>
+    [Fact]
+    public async Task ExhibitionStarted_CannotBeAnswered()
+    {
+        var id = await InviteAsync(_data.AddPainting(_data.Student1, Rating.BEST));
+        _data.Upcoming.StartDate = DateTimeHelper.Today;
+        _data.Db.SaveChanges();
+
+        await Assert.ThrowsAsync<BusinessException>(() => Service.AcceptAsync(id, 10m, _data.Student1, _data.Student1Account));
+        await Assert.ThrowsAsync<BusinessException>(() => Service.DeclineAsync(id, null, _data.Student1));
+        Assert.Equal(InvitationStatus.PENDING, Reload(id).Status);
+    }
+
+    /// <summary>Deleting an exhibition without entries removes its invitations; the waiting students are told.</summary>
+    [Fact]
+    public async Task DeletedExhibition_TellsWaitingStudents()
+    {
+        await InviteAsync(_data.AddPainting(_data.Student1, Rating.BEST));
+        var exhibitions = new ExhibitionService(_data.Db, NullLogger<ExhibitionService>.Instance, _notifications.Object);
+
+        await exhibitions.DeleteAsync(_data.Upcoming.Id);
+
+        Assert.Empty(_data.Db.ExhibitionInvitations);
+        _notifications.Verify(n => n.NotifyAsync(It.Is<IEnumerable<long>>(a => a.Single() == _data.Student1Account),
+            ExhibitionService.InvitationDeletedTitle, It.IsAny<string>(), "/student/exhibitions", false, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     /// <summary>Cancelling the exhibition closes its open invitations and tells the students.</summary>

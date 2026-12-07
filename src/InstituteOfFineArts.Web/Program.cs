@@ -15,8 +15,21 @@ using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.WebEncoders;
+using Serilog;
+using Serilog.Events;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Logging (NFR-16): ILogger<T> everywhere, written by Serilog to the console and to logs/ifa-<date>.log (one file a
+// day, the last 7 kept). Passwords, cookies and connection strings are never logged.
+builder.Host.UseSerilog((context, configuration) => configuration
+    .MinimumLevel.Information()
+    .MinimumLevel.Override("Microsoft.AspNetCore", LogEventLevel.Warning)
+    .MinimumLevel.Override("Microsoft.EntityFrameworkCore", LogEventLevel.Warning)
+    .Enrich.FromLogContext()
+    .WriteTo.Console()
+    .WriteTo.File(Path.Combine(context.HostingEnvironment.ContentRootPath, "logs", "ifa-.log"),
+        rollingInterval: RollingInterval.Day, retainedFileCountLimit: 7));
 
 // ===== Service registration (Dependency Injection) =====
 

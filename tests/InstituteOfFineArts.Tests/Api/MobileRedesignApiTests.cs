@@ -420,6 +420,20 @@ public sealed class MobileRedesignApiTests : IDisposable
         Assert.Equal(1, json.GetProperty("unpaidSales").GetInt32());
     }
 
+    /// <summary>A student who is not STUDYING cannot enter, so the home screen offers no competition.</summary>
+    [Fact]
+    public async Task StudentDashboard_NotStudying_NothingToEnter()
+    {
+        var student = AddStudent("Nguyen An");
+        student.EnrollmentStatus = EnrollmentStatus.SUSPENDED;
+        _db.SaveChanges();
+        AddCompetition("Open to enter", -1, 3);
+
+        var json = ToJson(Payload(await DashboardApi(RoleNames.Student, student.Id).Student()));
+
+        Assert.Equal(0, json.GetProperty("openToEnter").GetArrayLength());
+    }
+
     [Fact]
     public async Task StaffDashboard_ComputesGradingPublishingAndCounts()
     {

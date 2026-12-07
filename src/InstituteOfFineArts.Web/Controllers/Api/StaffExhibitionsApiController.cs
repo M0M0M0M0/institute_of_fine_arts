@@ -217,15 +217,17 @@ public class StaffExhibitionsApiController : ApiControllerBase
     [HttpPost("exhibition-entries/{id:long}/review")]
     public async Task<IActionResult> Review(long id, ReviewRequest request)
     {
+        // Checked here for a clear 409 at once, and again by the service inside its lock (no gap between check and save)
         if (!await ExhibitionApiQueries.EntryVersionOkAsync(_db, id, request.RowVersion)) return StaleVersion();
         var decision = request.Decision?.Trim();
         if (string.Equals(decision, "Accepted", StringComparison.OrdinalIgnoreCase))
         {
-            await _entries.AcceptAsync(id, User.GetProfileId());
+            await _entries.AcceptAsync(id, User.GetProfileId(), request.RowVersion);
         }
         else if (string.Equals(decision, "Rejected", StringComparison.OrdinalIgnoreCase))
         {
-            await _entries.RejectAsync(id, new RejectFormVm { Reason = request.Reason }, User.GetProfileId());
+            HttpContext.Items[AuditItems.Changes] = Areas.Staff.Controllers.ExhibitionEntriesController.ReasonLine(request.Reason);
+            await _entries.RejectAsync(id, new RejectFormVm { Reason = request.Reason }, User.GetProfileId(), request.RowVersion);
         }
         else
         {
@@ -258,7 +260,7 @@ public class StaffExhibitionsApiController : ApiControllerBase
                 SoldPrice = request.SoldPrice,
                 SoldDate = request.SoldDate,
                 CustomerId = customerId,
-            }, User.GetProfileId());
+            }, User.GetProfileId(), request.RowVersion); // checked again inside the lock (BR-46, BR-52)
         }
         catch
         {
@@ -281,7 +283,7 @@ public class StaffExhibitionsApiController : ApiControllerBase
     public async Task<IActionResult> Pay(long id, PayRequest request)
     {
         if (!await ExhibitionApiQueries.EntryVersionOkAsync(_db, id, request.RowVersion)) return StaleVersion();
-        await _entries.MarkPaidAsync(id, new PaidFormVm { PaidAmount = request.PaidAmount, PaidDate = request.PaidDate }, User.GetProfileId());
+        await _entries.MarkPaidAsync(id, new PaidFormVm { PaidAmount = request.PaidAmount, PaidDate = request.PaidDate }, User.GetProfileId(), request.RowVersion);
         return Ok(await ExhibitionApiQueries.StaffEntryAsync(_db, _entries, id));
     }
 

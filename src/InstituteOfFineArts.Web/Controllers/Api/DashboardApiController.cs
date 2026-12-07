@@ -36,13 +36,19 @@ public class DashboardApiController : ApiControllerBase
     /// <summary>ONGOING competitions the student has not entered, the student's editable entries, results published in the last 30 days, counts.</summary>
     [HttpGet("student/dashboard")]
     [Authorize(Roles = RoleNames.Student)]
-    public async Task<ActionResult<StudentDashboardDto>> Student()
+    public async Task<ActionResult<StudentDashboardDto>> Student() => await StudentDashboardAsync(_db, User.GetProfileId());
+
+    /// <summary>
+    /// The student's home: also used by the web page /student (SCR-40). A student who is not STUDYING (suspended,
+    /// dropped, graduated) cannot enter, so no competition is offered (BR-14 / F-M06-01).
+    /// </summary>
+    public static async Task<StudentDashboardDto> StudentDashboardAsync(AppDbContext db, long me)
     {
-        var me = User.GetProfileId();
         var today = DateTimeHelper.Today;
 
-        var entered = await _db.Submissions.AsNoTracking().Where(s => s.StudentId == me).Select(s => s.CompetitionId).ToListAsync();
-        var rows = await _db.Competitions.AsNoTracking()
+        var studying = await db.StudentProfiles.AnyAsync(p => p.Id == me && p.EnrollmentStatus == EnrollmentStatus.STUDYING);
+        var entered = await db.Submissions.AsNoTracking().Where(s => s.StudentId == me).Select(s => s.CompetitionId).ToListAsync();
+        var rows = !studying ? [] : await db.Competitions.AsNoTracking()
             .Where(c => c.Status != CompetitionStatus.GRADED && c.StartDate <= today && c.EndDate >= today)
             .Select(c => new { c.Id, c.Title, c.StartDate, c.EndDate, c.Status, Count = c.Submissions.Count, HasCover = c.CoverImagePath != null })
             .ToListAsync();
@@ -52,18 +58,18 @@ public class DashboardApiController : ApiControllerBase
             .Where(c => c.Status == CompetitionStatus.ONGOING)
             .ToList();
 
-        var mine = await PublicAndSubmissionQueries.MineAsync(_db, me, null, null, null, null, null);
+        var mine = await PublicAndSubmissionQueries.MineAsync(db, me, null, null, null, null, null);
         var editable = mine.Where(s => s.CompetitionStatus == CompetitionStatus.ONGOING).ToList();
 
         var since = DateTimeHelper.Now.AddDays(-NewResultDays);
-        var recent = (await _db.Competitions.AsNoTracking()
+        var recent = (await db.Competitions.AsNoTracking()
             .Where(c => c.Status == CompetitionStatus.GRADED && c.PublishedAt != null && c.PublishedAt >= since)
             .Select(c => c.Id).ToListAsync()).ToHashSet();
         var newResults = mine.Where(s => s.CompetitionStatus == CompetitionStatus.GRADED && recent.Contains(s.CompetitionId)).ToList();
 
-        var proposals = await _db.ExhibitionEntries.AsNoTracking()
+        var proposals = await db.ExhibitionEntries.AsNoTracking()
             .CountAsync(e => e.Submission.StudentId == me && e.Status == EntryStatus.PENDING);
-        var unpaid = await _db.ExhibitionEntries.AsNoTracking()
+        var unpaid = await db.ExhibitionEntries.AsNoTracking()
             .CountAsync(e => e.Submission.StudentId == me && e.Status == EntryStatus.SOLD && !e.PaidToStudent);
 
         return new StudentDashboardDto(open, editable, newResults, proposals, unpaid);

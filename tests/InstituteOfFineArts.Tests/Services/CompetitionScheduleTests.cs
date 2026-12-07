@@ -209,9 +209,9 @@ public class CompetitionScheduleTests : IDisposable
 
     // ------------------------------------------------------------------ announcement
 
-    /// <summary>Before the announcement nobody but the staff and the jury sees the competition; afterwards only its name and dates until it opens.</summary>
+    /// <summary>Before the announcement nobody but the staff and the jury sees the competition; from it, everyone sees all its details.</summary>
     [Fact]
-    public async Task Announced_Hidden_Then_Teaser_Then_Details()
+    public async Task Announced_Hidden_Then_Details()
     {
         var c = Add(5, 10, (MilestoneType.ANNOUNCED, 2));
         var site = new PublicSiteService(_db);
@@ -235,30 +235,22 @@ public class CompetitionScheduleTests : IDisposable
         Assert.Equal("Secret theme", (await Competitions().GetDetailsAsync(c.Id, _judge.Id)).Description);
         await Assert.ThrowsAsync<NotFoundException>(() => Competitions().GetDetailsAsync(c.Id, _other.Id));
 
-        // Announced: listed, but no description, rules or awards before submissions open
+        // Announced: listed with its description, rules and awards before submissions open (assignment: students see
+        // the upcoming competitions with their awards, details and conditions)
         c.Milestones.Single().Date = Today;
         _db.SaveChanges();
         Assert.Single((await site.GetHomeAsync()).Upcoming);
         var details = await site.GetCompetitionDetailsAsync(c.Id);
-        Assert.True(details.DetailsHidden);
-        Assert.Null(details.Description);
-        Assert.Null(details.Rules);
-        Assert.Empty(details.Awards);
-        Assert.Equal(0, (await site.SearchCompetitionsAsync(new PublicCompetitionSearchVm())).Items.Single().AwardCount);
-        Assert.Null((await new ArtworkCatalogService(_db).GetShowcaseAsync()).Open.Single().Description);
-        Assert.Empty((await student.GetDetailsAsync(c.Id, _student.Id)).Awards);
-        var api = await PublicAndSubmissionQueries.CompetitionAsync(_db, c.Id);
-        Assert.True(api.DetailsHidden);
-        Assert.Null(api.Conditions);
-        Assert.NotNull(await images.GetCompetitionCoverAsync(c.Id));
-
-        // Submissions open: everything
-        c.StartDate = Today;
-        _db.SaveChanges();
-        details = await site.GetCompetitionDetailsAsync(c.Id);
-        Assert.False(details.DetailsHidden);
+        Assert.Equal("Secret theme", details.Description);
         Assert.Equal("Secret rules", details.Rules);
         Assert.Single(details.Awards);
+        Assert.Equal(1, (await site.SearchCompetitionsAsync(new PublicCompetitionSearchVm())).Items.Single().AwardCount);
+        Assert.Equal("Secret theme", (await new ArtworkCatalogService(_db).GetShowcaseAsync()).Open.Single().Description);
+        Assert.Single((await student.GetDetailsAsync(c.Id, _student.Id)).Awards);
+        var api = await PublicAndSubmissionQueries.CompetitionAsync(_db, c.Id);
+        Assert.NotNull(api.Conditions);
+        Assert.Single(api.Awards);
+        Assert.NotNull(await images.GetCompetitionCoverAsync(c.Id));
     }
 
     /// <summary>The students are told on the day of the announcement, once, and not before.</summary>
@@ -352,6 +344,8 @@ public class CompetitionScheduleTests : IDisposable
         Assert.Equal((CompetitionStatus.GRADED, (long?)null), (c.Status, c.PublishedBy));
         Assert.Equal(_staff.Id, _db.AwardsIssued.Single().IssuedBy);
         Assert.Contains(_db.Notifications, n => n.AccountId == _student.AccountId && n.Title == NotificationService.ResultsPublishedTitle);
+        // The winner is told about the award too (BR-53), once
+        Assert.Single(_db.Notifications, n => n.AccountId == _student.AccountId && n.Title == NotificationService.AwardIssuedTitle);
         Assert.Equal(0, (await Schedule.RunAsync(Today.AddDays(1))).Published);
 
         // The planned day is replaced by the real one on the timeline

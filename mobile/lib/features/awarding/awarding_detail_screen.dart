@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../app/tokens.dart';
 import '../../core/api_client.dart';
@@ -102,12 +101,6 @@ class _BodyState extends ConsumerState<_Body> {
     await _run(() => ref.read(awardingRepositoryProvider).revoke(award, reason), success: 'Award revoked.');
   }
 
-  // ---- Mark delivered / not delivered ----
-  Future<void> _toggleDelivery(IssuedAward award) => _run(
-        () => ref.read(awardingRepositoryProvider).setDelivery(award, !award.isDelivered),
-        success: award.isDelivered ? 'Delivery mark removed.' : 'Delivery recorded.',
-      );
-
   // ---- Publish results (UC-06 step 5): the awards are given from the ranking (BR-30) ----
   Future<void> _publish() async {
     final ok = await _confirm(
@@ -187,15 +180,6 @@ class _BodyState extends ConsumerState<_Body> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text('Results are published and the awards were given from the ranking. An award can only be revoked, with a reason.'),
-                  // Evaluations are changed per entry; go to the entry list of the competition
-                  if (d.canAdjustEvaluation) ...[
-                    const SizedBox(height: AppSpacing.sm),
-                    OutlinedButton.icon(
-                      onPressed: () => context.push('/staff/competitions/${d.id}/submissions'),
-                      icon: const Icon(Icons.rate_review_outlined),
-                      label: const Text('Adjust one evaluation'),
-                    ),
-                  ],
                 ],
               ),
             ),
@@ -208,16 +192,10 @@ class _BodyState extends ConsumerState<_Body> {
             _SlotCard(
               slot: slot,
               published: d.isPublished,
-              canMarkDelivered: d.canMarkDelivered,
-              canAdjustEvaluation: d.canAdjustEvaluation,
               busy: _busy,
-              canAdd: false,
-              onAdd: () {},
               onEdit: (a) => _edit(slot, a),
               onDelete: (a) => _delete(slot, a),
               onRevoke: (a) => _revoke(slot, a),
-              onDelivery: _toggleDelivery,
-              onAdjust: (_) {},
             ),
           if (d.awards.isEmpty)
             const EmptyState(
@@ -307,30 +285,18 @@ class _SlotCard extends StatelessWidget {
   const _SlotCard({
     required this.slot,
     required this.published,
-    required this.canMarkDelivered,
-    required this.canAdjustEvaluation,
     required this.busy,
-    required this.canAdd,
-    required this.onAdd,
     required this.onEdit,
     required this.onDelete,
     required this.onRevoke,
-    required this.onDelivery,
-    required this.onAdjust,
   });
 
   final AwardSlot slot;
   final bool published;
-  final bool canMarkDelivered;
-  final bool canAdjustEvaluation;
   final bool busy;
-  final bool canAdd;
-  final VoidCallback onAdd;
   final void Function(IssuedAward) onEdit;
   final void Function(IssuedAward) onDelete;
   final void Function(IssuedAward) onRevoke;
-  final void Function(IssuedAward) onDelivery;
-  final void Function(IssuedAward) onAdjust;
 
   @override
   Widget build(BuildContext context) {
@@ -367,23 +333,10 @@ class _SlotCard extends StatelessWidget {
                 award: a,
                 rank: slot.rank,
                 published: published,
-                canMarkDelivered: canMarkDelivered,
-                canAdjustEvaluation: canAdjustEvaluation,
                 busy: busy,
                 onEdit: () => onEdit(a),
                 onDelete: () => onDelete(a),
                 onRevoke: () => onRevoke(a),
-                onDelivery: () => onDelivery(a),
-                onAdjust: () => onAdjust(a),
-              ),
-            if (canAdd)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: busy ? null : onAdd,
-                  icon: const Icon(Icons.add),
-                  label: Text(published ? 'Award extra' : 'Award'),
-                ),
               ),
           ],
         ),
@@ -397,14 +350,10 @@ class _IssuedTile extends StatelessWidget {
   const _IssuedTile({
     required this.award,
     required this.published,
-    required this.canMarkDelivered,
-    required this.canAdjustEvaluation,
     required this.busy,
     required this.onEdit,
     required this.onDelete,
     required this.onRevoke,
-    required this.onDelivery,
-    required this.onAdjust,
     this.rank,
   });
 
@@ -413,14 +362,10 @@ class _IssuedTile extends StatelessWidget {
   /// Rank of the prize slot (1 gold, 2 silver, 3 bronze) for the frame.
   final int? rank;
   final bool published;
-  final bool canMarkDelivered;
-  final bool canAdjustEvaluation;
   final bool busy;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
   final VoidCallback onRevoke;
-  final VoidCallback onDelivery;
-  final VoidCallback onAdjust;
 
   @override
   Widget build(BuildContext context) {
@@ -429,19 +374,13 @@ class _IssuedTile extends StatelessWidget {
     final revoked = !a.isActive;
     final strike = revoked ? const TextStyle(decoration: TextDecoration.lineThrough) : null;
 
-    // Actions by state: before publishing edit/delete; after publishing delivery/adjust/revoke (BR-32, BR-33).
-    // Delivery and adjust are hidden when the API says they are unsupported.
+    // Actions by state: before publishing edit/delete; after publishing only revoke, with a reason (BR-32, BR-33)
     final actions = <PopupMenuEntry<String>>[
       if (a.isActive && !published) ...const [
         PopupMenuItem(value: 'edit', child: Text('Edit')),
         PopupMenuItem(value: 'delete', child: Text('Delete')),
       ],
-      if (a.isActive && published) ...[
-        if (canMarkDelivered)
-          PopupMenuItem(value: 'delivery', child: Text(a.isDelivered ? 'Remove delivered mark' : 'Mark as delivered')),
-        if (canAdjustEvaluation) const PopupMenuItem(value: 'adjust', child: Text('Adjust evaluation')),
-        const PopupMenuItem(value: 'revoke', child: Text('Revoke award')),
-      ],
+      if (a.isActive && published) const PopupMenuItem(value: 'revoke', child: Text('Revoke award')),
     ];
 
     return Padding(
@@ -502,8 +441,6 @@ class _IssuedTile extends StatelessWidget {
               onSelected: (v) => switch (v) {
                 'edit' => onEdit(),
                 'delete' => onDelete(),
-                'delivery' => onDelivery(),
-                'adjust' => onAdjust(),
                 _ => onRevoke(),
               },
               itemBuilder: (context) => actions,

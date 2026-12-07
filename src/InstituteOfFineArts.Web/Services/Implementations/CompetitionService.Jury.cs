@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace InstituteOfFineArts.Web.Services.Implementations;
 
 /// <summary>
-/// Jury and grading criteria entered on the competition create / edit form (TODO steps 4–5).
+/// Jury and grading criteria entered on the competition create / edit form (review 11/2026).
 /// <list type="bullet">
 /// <item>Jury: active TEACHER accounts. A jury has exactly one chair, who is one of them: a single member is the chair, two
 /// or more need the chair to be chosen, and a chair who is not on the jury is refused. Members already on the jury

@@ -17,7 +17,7 @@
 | `Infrastructure/FileStorage` | `UploadOptions` và trả file ảnh (`ImageResponse`); lưu/đọc/xóa ảnh (`FileStorageService`) và thumbnail (`ThumbnailService`) nằm ở `Services/` | M06 | BE |
 | `Infrastructure/Api`, `Email`, `Push` | JWT + cấu hình API mobile; SMTP và Firebase (tùy chọn) | M12, M22 | BE |
 | `Infrastructure/Security` | Hàm lấy Id người dùng từ Claims, kiểm tra phiên (`SessionValidator`), giới hạn đăng nhập (`LoginRateLimit`) | M01 | BE |
-| `Infrastructure/BackgroundJobs` | `StatusSync` – tự đổi trạng thái cuộc thi/triển lãm theo ngày; `DeadlineReminder` – nhắc hạn nộp; `NotificationDelivery` – gửi e-mail, push | M05, M09 | BE |
+| `Infrastructure/BackgroundJobs` | `StatusSync` – tự đổi trạng thái cuộc thi/triển lãm theo ngày; `DeadlineReminder` – nhắc hạn nộp; `Schedule` – xử lý các mốc timeline (công bố cuộc thi, nhắc chấm, tự công bố kết quả); `NotificationDelivery` – gửi e-mail, push; `ContentImage` – dọn ảnh mô tả không còn dùng | M05, M09 | BE |
 | `Helpers/` | ImageValidator (JPG/PNG/WebP), GradingMath (điểm, ngưỡng, xếp hạng, trao giải), DateTimeHelper, CompetitionStatusResolver, RichText, RowVersion, SubmissionImagePolicy, RoleNames | – | BE |
 | `Infrastructure/Audit`, `Infrastructure/Filters` | AuditEntry, `[AuditView]`, AuditActionFilter – nhật ký gắn theo đối tượng | M17 | BE |
 | `Validation/` | Attribute tự viết: `[RichTextLength]`, `[StrongPassword]` | – | BE |

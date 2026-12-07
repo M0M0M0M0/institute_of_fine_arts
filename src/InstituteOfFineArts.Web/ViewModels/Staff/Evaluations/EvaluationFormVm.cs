@@ -41,7 +41,7 @@ public class EvaluationFormVm
     public string? ImprovementAreas { get; set; }
 
     /// <summary>
-    /// Version of this judge's grade when the form was opened (empty = none yet); a save is refused when it changed
+    /// Version of this judge's grade when the form was opened ("none" = not graded yet); a save is refused when it changed
     /// meanwhile (BA-07). Null = not checked.
     /// </summary>
     public string? Version { get; set; }

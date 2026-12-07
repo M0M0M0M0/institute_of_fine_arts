@@ -146,9 +146,6 @@ public class PublicCompetitionListItemVm
 /// </summary>
 public class PublicCompetitionDetailsVm
 {
-    /// <summary>Announced, but the description, rules and awards are published on the start date (BR-29).</summary>
-    public bool DetailsHidden { get; set; }
-
     /// <summary>Competition id.</summary>
     public long Id { get; set; }
 

@@ -1,5 +1,5 @@
 @*
-    Contact page (/contact, FE101): address, phone, e-mail, opening hours and a map of the institute. Static content.
+    Contact page (/contact, FE101): address, phone, e-mail, opening hours and how to visit (demo address, no external map). Static content.
 *@
 @{
     ViewData["Title"] = "Contact Us";
@@ -28,8 +28,8 @@
                         <h6 class="fw-bold mb-1 text-uppercase" style="letter-spacing: 0.5px;">Address</h6>
                         <p class="text-muted small mb-0 lh-base">
                             Institute of Fine Arts<br>
-                            42 Yet Kieu Street, Cua Nam, Hoan Kiem<br>
-                            Hanoi, Vietnam
+                            12 Sample Street (demo address)<br>
+                            Ho Chi Minh City, Vietnam
                         </p>
                     </div>
                 </div>
@@ -42,7 +42,7 @@
                     <div>
                         <h6 class="fw-bold mb-1 text-uppercase" style="letter-spacing: 0.5px;">Phone</h6>
                         <p class="text-muted small mb-0">
-                            <a href="tel:+842438221876" class="text-muted text-decoration-none">+84 (0) 24 3822 1876</a>
+                            <a href="tel:+84280000000" class="text-muted text-decoration-none">+84 (0) 28 0000 0000</a>
                         </p>
                     </div>
                 </div>
@@ -55,7 +55,7 @@
                     <div>
                         <h6 class="fw-bold mb-1 text-uppercase" style="letter-spacing: 0.5px;">Email</h6>
                         <p class="text-muted small mb-0">
-                            <a href="mailto:info@@instituteoffinearts.com" class="text-muted text-decoration-none">info@@instituteoffinearts.com</a>
+                            <a href="mailto:info@@ifa.example.com" class="text-muted text-decoration-none">info@@ifa.example.com</a>
                         </p>
                     </div>
                 </div>
@@ -84,16 +84,12 @@
             </div>
         </div>
 
-        <!-- RIGHT COLUMN: GOOGLE MAPS -->
+        <!-- RIGHT COLUMN: where to find us (no external map: the site works without Internet, and the address is a demo one) -->
         <div class="col-lg-7">
-            <div class="contact-map-wrapper h-100 border">
-                <iframe class="w-100 h-100" title="Map of the Institute of Fine Arts"
-                        style="min-height: 450px; border: 0;"
-                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3724.1206126626683!2d105.84074217596956!3d21.027859887807755!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3135ab965cf45a19%3A0x67375a02476b7dbb!2zNDIgUC4gWeG6v3QgS2nDqnUsIEPhu61hIE5hbSwgSG_DoG4gS2nhur9tLCBIw6AgTuG7mWksIFZpZXRuYW0!5e0!3m2!1sen!2s!4v1715000000000!5m2!1sen!2s"
-                        allowfullscreen=""
-                        loading="lazy"
-                        referrerpolicy="no-referrer-when-downgrade">
-                </iframe>
+            <div class="contact-map-wrapper h-100 border d-flex flex-column justify-content-center align-items-center text-center p-5 bg-light" style="min-height: 450px;">
+                <i class="bi bi-geo-alt fs-1 text-muted mb-3" aria-hidden="true"></i>
+                <p class="text-muted mb-1">Visit our galleries during the opening hours to see the paintings of our students.</p>
+                <p class="text-muted small mb-0">The paintings shown at our exhibitions can be bought there; online sale is not offered.</p>
             </div>
         </div>
 

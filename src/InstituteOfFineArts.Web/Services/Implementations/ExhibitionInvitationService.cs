@@ -37,6 +37,9 @@ public class ExhibitionInvitationService : IExhibitionInvitationService
     /// <summary>Answered, withdrawn or expired.</summary>
     public const string NotOpenMessage = "This invitation has already been answered or withdrawn.";
 
+    /// <summary>The painting can no longer go to this exhibition (BR-51).</summary>
+    public const string UnavailableMessage = "This painting can no longer be shown at this exhibition, so the invitation cannot be answered.";
+
     /// <summary>The last day has passed.</summary>
     public const string ExpiredMessage = "The last day to answer this invitation has passed.";
 
@@ -250,6 +253,12 @@ public class ExhibitionInvitationService : IExhibitionInvitationService
             throw new BusinessException(ReasonTooLongMessage, "Reason");
         }
         var invitation = await OpenAsync(id, studentProfileId);
+        // BR-51: an invitation the painting can no longer use (sold, accepted elsewhere at the same time, rating changed)
+        // is shown as "no longer available" and cannot be answered either way
+        if ((await ReadAsync(_db.ExhibitionInvitations.Where(i => i.Id == id))).Single().State == InvitationState.UNAVAILABLE)
+        {
+            throw new BusinessException(UnavailableMessage);
+        }
         invitation.Status = InvitationStatus.DECLINED;
         invitation.RespondedAt = DateTimeHelper.Now;
         invitation.DeclineReason = text;
@@ -272,6 +281,8 @@ public class ExhibitionInvitationService : IExhibitionInvitationService
         {
             throw new BusinessException(ExpiredMessage);
         }
+        // BR-51: checked again when answering – the exhibition may have been moved earlier or cancelled since
+        ExhibitionEntryRules.EnsureUpcoming(invitation.Exhibition);
         return invitation;
     }
 

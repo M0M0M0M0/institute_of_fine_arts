@@ -102,10 +102,8 @@ public class PublicSiteService : IPublicSiteService
                 StartDate = c.StartDate,
                 EndDate = c.EndDate,
                 Status = c.Status,
-                // The awards are details: shown from the start date when the competition was announced before (BR-29)
-                AwardCount = c.StartDate > today && c.Milestones.Any(m => m.Type == MilestoneType.ANNOUNCED) ? 0 : c.Awards.Count,
-                TopPrize = c.StartDate > today && c.Milestones.Any(m => m.Type == MilestoneType.ANNOUNCED)
-                    ? 0m : c.Awards.Select(a => (decimal?)a.PrizeValue).Max() ?? 0m,
+                AwardCount = c.Awards.Count,
+                TopPrize = c.Awards.Select(a => (decimal?)a.PrizeValue).Max() ?? 0m,
             });
 
         var page = await PagedResult<PublicCompetitionListItemVm>.CreateAsync(rows, search.Page, pageSize);
@@ -128,22 +126,20 @@ public class PublicSiteService : IPublicSiteService
             .FirstOrDefaultAsync(x => x.Id == id)
             ?? throw new NotFoundException($"Competition {id} was not found.");
         var status = CompetitionStatusResolver.Resolve(c);
-        var hidden = (await CompetitionSchedule.LoadAsync(_db, id)).DetailsHidden(c.StartDate, DateTimeHelper.Today);
 
         return new PublicCompetitionDetailsVm
         {
             Id = c.Id,
             Code = c.Code,
             Title = c.Title,
-            DetailsHidden = hidden,
-            Description = hidden ? null : c.Description,
-            Rules = hidden ? null : c.Rules,
+            Description = c.Description,
+            Rules = c.Rules,
             StartDate = c.StartDate,
             EndDate = c.EndDate,
             Status = status,
             HasCover = c.CoverImagePath != null,
             SubmissionCount = await _db.Submissions.CountAsync(s => s.CompetitionId == id),
-            Awards = hidden ? [] : c.Awards.OrderBy(a => a.Rank).ThenBy(a => a.AwardName)
+            Awards = c.Awards.OrderBy(a => a.Rank).ThenBy(a => a.AwardName)
                 .Select(a => new PublicAwardVm(a.AwardName, a.Rank, a.PrizeValue, a.Quantity, a.PrizeDescription))
                 .ToList(),
             // Results only after they are published (BR-24, US-02 AC4)

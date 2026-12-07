@@ -48,6 +48,12 @@ public class ResultCorrectionService : IResultCorrectionService
     /// <summary>Title of the jury's notification.</summary>
     public const string ReopenedTitle = "Results reopened";
 
+    /// <summary>Notification title for a winner whose award was taken back when the results were reopened.</summary>
+    public const string AwardWithdrawnTitle = "Award withdrawn for now";
+
+    /// <summary>Notification title for the other students of a reopened competition.</summary>
+    public const string ResultsUnderReviewTitle = "Results under review";
+
     private const int MaxRejectReason = 500, MaxEvaluationText = 2000;
 
     private readonly AppDbContext _db;
@@ -149,7 +155,7 @@ public class ResultCorrectionService : IResultCorrectionService
         }
 
         // The awards come from the ranking when publishing again
-        var awards = await _db.AwardsIssued.Include(a => a.CompetitionAward)
+        var awards = await _db.AwardsIssued.Include(a => a.CompetitionAward).Include(a => a.Submission).ThenInclude(s => s.Student)
             .Where(a => a.CompetitionAward.CompetitionId == competitionId).ToListAsync();
         _db.AwardsIssued.RemoveRange(awards);
 
@@ -171,6 +177,24 @@ public class ResultCorrectionService : IResultCorrectionService
         await _notifications.NotifyAsync(jury, ReopenedTitle,
             $"The results of the competition \"{competition.Title}\" have been reopened, so you can change your grades again. Reason: {why}",
             NotificationService.JuryCompetitionLink(competitionId), sendEmail: false);
+
+        // The students lose their results until they are published again: the winners are told their award is
+        // withdrawn for now (bell, e-mail, push), the others that the results are being reviewed
+        var winners = awards.GroupBy(a => a.Submission.Student.AccountId).ToList();
+        foreach (var w in winners)
+        {
+            await _notifications.NotifyAsync([w.Key], AwardWithdrawnTitle,
+                $"The results of the competition \"{competition.Title}\" are being reviewed again, so your award "
+                + string.Join(", ", w.Select(a => $"\"{a.CompetitionAward.AwardName}\"")) + " is withdrawn for now. "
+                + "You will be told when the results are published again.",
+                NotificationService.ResultsLink, sendEmail: true);
+        }
+        var winnerAccounts = winners.Select(w => w.Key).ToHashSet();
+        var others = (await _db.Submissions.AsNoTracking().Where(s => s.CompetitionId == competitionId)
+            .Select(s => s.Student.AccountId).Distinct().ToListAsync()).Where(a => !winnerAccounts.Contains(a)).ToList();
+        await _notifications.NotifyAsync(others, ResultsUnderReviewTitle,
+            $"The results of the competition \"{competition.Title}\" are being reviewed again. You will be told when they are published again.",
+            NotificationService.ResultsLink, sendEmail: false);
 
         return
         [

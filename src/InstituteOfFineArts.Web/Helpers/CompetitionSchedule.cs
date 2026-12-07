@@ -30,7 +30,7 @@ public sealed record CompetitionSchedule(DateOnly? Announced, DateOnly? GradingS
     /// <summary>What happens on the day, shown on the form and on the timeline when the staff wrote nothing.</summary>
     public static string? Effect(MilestoneType type) => type switch
     {
-        MilestoneType.ANNOUNCED => "The competition is shown on the website. Its details and rules follow when submissions open.",
+        MilestoneType.ANNOUNCED => "The competition is shown on the website with its details, rules and awards.",
         MilestoneType.GRADING_START => "The jury can grade the entries from this day.",
         MilestoneType.GRADING_END => "Last day the jury can grade (23:59:59).",
         MilestoneType.RESULTS => "The results are published automatically once the whole jury has graded every entry.",
@@ -52,9 +52,6 @@ public sealed record CompetitionSchedule(DateOnly? Announced, DateOnly? GradingS
 
     /// <summary>Not announced yet: only the staff and the jury see the competition.</summary>
     public bool IsHidden(DateOnly today) => Announced > today;
-
-    /// <summary>Announced, but the description, rules and awards are only published when submissions open.</summary>
-    public bool DetailsHidden(DateOnly start, DateOnly today) => Announced != null && today < start;
 
     /// <summary>Why the jury cannot grade today, or null (the status of the competition is checked elsewhere, BR-21).</summary>
     public string? GradingBlockedReason(DateOnly today)

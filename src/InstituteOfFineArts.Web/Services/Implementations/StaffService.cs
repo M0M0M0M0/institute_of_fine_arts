@@ -284,7 +284,9 @@ public class StaffService : IStaffService
            || await _db.JudgeEvaluations.AnyAsync(e => e.JudgeId == s.Id)
            || await _db.AwardsIssued.AnyAsync(a => a.IssuedBy == s.Id)
            || await _db.Exhibitions.AnyAsync(x => x.CreatedBy == s.Id)
-           || await _db.ExhibitionEntries.AnyAsync(e => e.ReviewedBy == s.Id || e.ProposedBy == s.AccountId);
+           || await _db.ExhibitionEntries.AnyAsync(e => e.ReviewedBy == s.Id || e.ProposedBy == s.AccountId)
+           // Exhibition invitations keep who sent them (BR-51; the foreign key does not allow deleting the sender)
+           || await _db.ExhibitionInvitations.AnyAsync(i => i.InvitedBy == s.Id);
 
     /// <summary>Number of active ADMIN accounts.</summary>
     private Task<int> ActiveAdminCountAsync() => _db.Accounts.CountAsync(a => a.Role == Role.ADMIN && a.Active);

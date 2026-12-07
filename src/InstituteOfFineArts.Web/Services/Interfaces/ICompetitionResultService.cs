@@ -3,7 +3,7 @@ using InstituteOfFineArts.Web.ViewModels.Staff.Competitions;
 namespace InstituteOfFineArts.Web.Services.Interfaces;
 
 /// <summary>
-/// Results of a competition (F-M05-08, task BE1-11; TODO step 5): the ranking from the jury's scores, the awards the
+/// Results of a competition (F-M05-08, task BE1-11; review 11/2026): the ranking from the jury's scores, the awards the
 /// system gives from it, and publishing (CLOSED → GRADED, BR-08). Business rule violations throw BusinessException;
 /// an unknown competition throws NotFoundException.
 /// </summary>

@@ -64,6 +64,9 @@ public class ExhibitionService : IExhibitionService
     /// <summary>Tells the students whose paintings are withdrawn by a cancellation (optional in unit tests).</summary>
     private readonly INotificationService? _notifications;
 
+    /// <summary>Notification title when an exhibition with waiting invitations is deleted.</summary>
+    public const string InvitationDeletedTitle = "Exhibition invitation withdrawn";
+
     /// <summary>Receives the required services through Dependency Injection.</summary>
     public ExhibitionService(AppDbContext db, ILogger<ExhibitionService> logger, INotificationService? notifications = null)
     {
@@ -293,9 +296,23 @@ public class ExhibitionService : IExhibitionService
             throw new BusinessException(HasEntriesDeleteMessage);
         }
 
+        // Its invitations go with it (cascade): the students still waiting for an answer are told first (BR-51)
+        var waiting = await _db.ExhibitionInvitations.AsNoTracking()
+            .Where(i => i.ExhibitionId == id && i.Status == InvitationStatus.PENDING)
+            .Select(i => new { i.Submission.Student.AccountId, i.Submission.Title }).ToListAsync();
+
         _db.Exhibitions.Remove(e);
         await _db.SaveChangesAsync();
         _logger.LogInformation("Exhibition {ExhibitionId} ({Name}) deleted", e.Id, e.Name);
+        if (_notifications != null)
+        {
+            foreach (var w in waiting)
+            {
+                await _notifications.NotifyAsync([w.AccountId], InvitationDeletedTitle,
+                    $"The exhibition \"{e.Name}\" was deleted, so the invitation to show your painting \"{w.Title}\" there is withdrawn.",
+                    "/student/exhibitions", sendEmail: false);
+            }
+        }
     }
 
     /// <inheritdoc />

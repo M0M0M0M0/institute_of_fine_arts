@@ -14,7 +14,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace InstituteOfFineArts.Tests.Services;
 
 /// <summary>
-/// Audit log by object (TODO 3b): AuditTargetService reads the object of a request from its path and finds where it
+/// Audit log by object (review 11/2026): AuditTargetService reads the object of a request from its path and finds where it
 /// belongs (competition, exhibition, entry, account) with a readable sentence; AuditLogService keeps those links and
 /// gives the history of one competition / exhibition / entry / account (login history included).
 /// </summary>
@@ -118,6 +118,32 @@ public class AuditHistoryTests : IDisposable
         var lockStudent = await Targets.ResolveAsync("POST", $"/admin/students/{_student.Id}/lock");
         Assert.Equal(("Locked the student account “Nguyen Minh Khoa”", AuditCategory.ACCOUNT), (lockStudent.Summary, lockStudent.Category));
         Assert.Equal(_student.AccountId, lockStudent.TargetAccountId);
+    }
+
+    /// <summary>
+    /// Admin corrections are logged against the right object: reopening against the competition, disqualifying against
+    /// the competition entry (not an exhibition artwork with the same id), voiding a sale against the exhibition.
+    /// </summary>
+    [Fact]
+    public async Task Target_AdminCorrections()
+    {
+        var reopen = await Targets.ResolveAsync("POST", $"/admin/results/{_competition.Id}/reopen");
+        Assert.Equal(("Reopened the results of the competition “Wildlife”", AuditCategory.AWARD), (reopen.Summary, reopen.Category));
+        Assert.Equal(_competition.Id, reopen.CompetitionId);
+
+        var disqualify = await Targets.ResolveAsync("POST", $"/admin/results/entries/{_entry.Id}/disqualify");
+        Assert.Equal(("Disqualified the entry “Old Tiger”", AuditCategory.AWARD), (disqualify.Summary, disqualify.Category));
+        Assert.Equal((_entry.Id, _competition.Id, (long?)null), (disqualify.SubmissionId, disqualify.CompetitionId, disqualify.ExhibitionId));
+
+        var voidSale = await Targets.ResolveAsync("POST", $"/admin/sales/{_artwork.Id}/void");
+        Assert.Equal(("Voided the sale of the artwork “Old Tiger”", AuditCategory.SALE), (voidSale.Summary, voidSale.Category));
+        Assert.Equal(_exhibition.Id, voidSale.ExhibitionId);
+
+        var picture = await Targets.ResolveAsync("POST", "/staff/content-images");
+        Assert.Equal(("Uploaded a picture for a description", AuditCategory.OTHER), (picture.Summary, picture.Category));
+
+        // Outside the Admin area "results" is a page, not a competition
+        Assert.Null((await Targets.ResolveAsync("GET", "/student/results")).Kind);
     }
 
     /// <summary>A create has no id yet: the parent comes from the form, the name from the created id.</summary>

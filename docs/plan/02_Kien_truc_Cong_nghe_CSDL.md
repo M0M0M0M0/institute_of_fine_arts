@@ -3,7 +3,7 @@
 > Phần 2 của bộ kế hoạch eProject **Institute of Fine Arts**. Đọc cùng: `01_Phan_tich_nghiep_vu_BA.md` (nguồn chuẩn của luật nghiệp vụ), `03_...` (tiến độ), `04_...` (kiểm thử & tài liệu).
 >
 > **Công nghệ đã chốt (theo yêu cầu giảng viên): .NET** – ASP.NET Core MVC (.NET 10 LTS) + Entity Framework Core + SQL Server.
-> Tên chuẩn dùng chung: vai trò `ADMIN`, `STAFF`, `TEACHER`, `STUDENT` (+ `GUEST`) – từ 11/2026 bỏ `MANAGER` (gộp vào STAFF), thêm `TEACHER` (giám khảo); entity chính `Account`, `StaffProfile`, `StudentProfile`, `Competition`, `CompetitionAward`, `Submission`, `Evaluation`, `AwardIssued`, `Exhibition`, `ExhibitionEntry`, `Customer` + (11/2026) `SubmissionImage`, `CompetitionJudge`, `GradingCriterion`, `CompetitionCriterion`, `JudgeEvaluation`, `JudgeScore`, `RatingThreshold`, `AuditLog`; module M01–M11 (+ M12+ tùy chọn, M21 ban giám khảo & tiêu chí).
+> Tên chuẩn dùng chung: vai trò `ADMIN`, `STAFF`, `TEACHER`, `STUDENT` (+ `GUEST`) – từ 11/2026 bỏ `MANAGER` (gộp vào STAFF), thêm `TEACHER` (giám khảo); entity chính `Account`, `StaffProfile`, `StudentProfile`, `Competition`, `CompetitionAward`, `Submission`, `Evaluation`, `AwardIssued`, `Exhibition`, `ExhibitionEntry`, `Customer` + (11/2026) `SubmissionImage`, `CompetitionJudge`, `GradingCriterion`, `CompetitionCriterion`, `JudgeEvaluation`, `JudgeScore`, `RatingThreshold`, `AuditLog` + (12/2026) `ExhibitionInvitation`; module M01–M11 (+ M12+ tùy chọn, M21 ban giám khảo & tiêu chí).
 >
 > **Cập nhật 19–20/11/2026:** vai trò (TEACHER thay MANAGER), nhật ký gắn theo đối tượng, ban giám khảo, chấm theo tiêu chí có trọng số, trao giải tự động, nhiều ảnh JPG/PNG/WebP. Nguồn chuẩn của luật là BA (01) mục 4.
 
@@ -261,15 +261,17 @@ src/InstituteOfFineArts.Web/uploads/       ← Upload:RootPath (cấu hình tron
 ├── thumbnails/
 │   └── {competitionId}/
 │       └── 3f2a9c1e-....jpg               ← ảnh thu nhỏ 400px (SkiaSharp)
-└── competitions/
-    └── {competitionId}/cover-{Guid}.jpg   ← ảnh bìa cuộc thi
+├── competitions/
+│   └── {competitionId}/cover-{Guid}.jpg   ← ảnh bìa cuộc thi
+└── content/
+    └── {Guid}.jpg                         ← ảnh chèn trong mô tả cuộc thi / triển lãm (BR-50); ảnh không còn dùng được job ContentImage dọn
 ```
 
 **Quy tắc:**
 | Hạng mục | Quy tắc |
 |---|---|
 | Định dạng (BR-16) | **JPG/JPEG, PNG, WebP**: đuôi file **và** `ContentType` **và** magic bytes (`FF D8 FF` / `89 50 4E 47 0D 0A 1A 0A` / `RIFF….WEBP`) cùng một định dạng **và** SkiaSharp giải mã ra đúng định dạng đó (chặn file đổi đuôi) – `Helpers/ImageValidator` |
-| Kích thước (BR-17) | Tối đa **10 MB/ảnh** (`Upload:MaxFileSizeBytes`), **1–5 ảnh/bài**: giới hạn request = 5 × 10 MB + 1 MB (Kestrel, IIS, `FormOptions`, `[RequestSizeLimit]` trên action nộp/sửa bài); cạnh ngắn < 600 px → chỉ **cảnh báo** |
+| Kích thước (BR-17) | Tối đa **10 MB/ảnh** (`Upload:MaxFileSizeBytes`), **1–5 ảnh/bài**: giới hạn request = 5 × 10 MB + 1 MB (cấu hình chung trong `Program.cs`: Kestrel, IIS, `FormOptions`); cạnh ngắn < 600 px → chỉ **cảnh báo** |
 | Đặt tên | Không dùng tên file người dùng để lưu. Lưu `Guid.NewGuid() + đuôi theo định dạng đã kiểm tra`; thumbnail luôn `.jpg` (làm phẳng trên nền trắng); tên gốc lưu cột `original_file_name` (chỉ để hiển thị) |
 | Đường dẫn trong CSDL | Lưu **đường dẫn tương đối** so với `Upload:RootPath`, ví dụ `submissions/12/3f2a...jpg` |
 | Ghi file | `await using var fs = new FileStream(tempPath, FileMode.CreateNew)` → `await file.CopyToAsync(fs)` → `File.Move(tempPath, target)` |
@@ -351,14 +353,14 @@ Mã luật lấy **đúng theo tài liệu BA** (`01_Phan_tich_nghiep_vu_BA.md`,
 | Mã BA | Luật (tóm tắt) | Hiện thực |
 |---|---|---|
 | BR-01 | `username`, `email`, `student_code`, `staff_code` duy nhất | UNIQUE trong DB + kiểm tra ở `StaffService`, `StudentService` |
-| BR-02 | Mật khẩu ≥ 8 ký tự, có chữ và số; lưu BCrypt | `StrongPasswordAttribute` trên form + `BCrypt.Net.BCrypt` (BCrypt.Net-Next) |
+| BR-02 | Mật khẩu 8–72 ký tự, có chữ và số; lưu BCrypt | `StrongPasswordAttribute` trên form + `BCrypt.Net.BCrypt` (BCrypt.Net-Next) |
 | BR-03 | 1 Account = 1 role; không tự đổi role; không khóa/xóa ADMIN cuối cùng, không tự xóa mình | `StaffService`, `StudentService` |
 | BR-04, BR-05 | Account đã phát sinh dữ liệu → **không xóa cứng**, chỉ `active = 0`; account bị khóa không đăng nhập được | `StaffService`, `StudentService` + `AuthService` (đăng nhập) |
 | BR-06 | `start_date ≤ end_date`; hạn nộp = **23:59:59 ngày `end_date`** | `CompetitionFormVm.Validate` + `CompetitionService` + CHECK |
 | BR-07 | Trạng thái **UPCOMING / ONGOING / CLOSED tính từ ngày** (không nhập tay); **GRADED** chỉ khi công bố (Staff, hoặc tự động theo mốc) | `CompetitionStatusResolver` (dùng khi đọc) + `StatusSyncBackgroundService` (đồng bộ cột `status`) |
 | BR-08 | Công bố (→ GRADED) chỉ khi đang CLOSED, **có ban giám khảo** và **mọi bài đã được mọi giám khảo chấm**; tính lại kết quả, tự trao giải | `CompetitionResultService.PublishAsync()` |
 | BR-09 | Nên có ≥ 1 CompetitionAward (chỉ cảnh báo, không chặn); `rank ≥ 1`, `prize_value ≥ 0`, `quantity ≥ 1` | `CompetitionService` + CHECK |
-| BR-10 | Không có bản nháp (hiện công khai ngay khi lưu). Đã có bài: không sửa `start_date` và `title`, chỉ **gia hạn** `end_date`; GRADED: chỉ xem | `CompetitionService` |
+| BR-10 | Không có bản nháp; hiện công khai từ ngày Competition announced (BR-29), sớm nhất là ngày mai. Đã có bài: không sửa `start_date` và `title`, chỉ **gia hạn** `end_date`; GRADED: chỉ xem | `CompetitionService` |
 | BR-11 | Chỉ xóa cuộc thi khi **chưa có Submission** (xóa kèm CompetitionAward) | `CompetitionService` + FK CASCADE award |
 | BR-13, BR-14 | Chỉ nộp/sửa/thay ảnh/xóa khi cuộc thi **ONGOING** (kiểm tra ở server); quá hạn → từ chối. DISQUALIFIED dùng cho bài vi phạm thể lệ hoặc dữ liệu cũ có ngày nộp sau hạn (không có chức năng nhập bù) | `SubmissionService`, `EvaluationService` |
 | BR-15 | Mỗi học viên **tối đa 1 bài / 1 cuộc thi** | UNIQUE (`competition_id`, `student_id`) |
@@ -384,7 +386,7 @@ Mã luật lấy **đúng theo tài liệu BA** (`01_Phan_tich_nghiep_vu_BA.md`,
 | BR-44 | SOLD bắt buộc `sold_price` > 0, `sold_date` (trong khoảng ngày triển lãm), `customer_id`; bán muộn từ UNSOLD | CHECK + `ExhibitionEntryService` |
 | BR-45 | Trả toàn bộ tiền cho học viên: `paid_to_student = 1`, `paid_amount` **bằng đúng** `sold_price`, `paid_date ≥ sold_date`; chỉ khi SOLD | CHECK + `ExhibitionEntryService` |
 | BR-46 | Học viên sửa giá/rút đề xuất chỉ khi entry **PENDING**; mọi lần sửa dựa trên bản đang xem | `StudentExhibitionEntryService`, `ExhibitionEntryService`, `RowVersion` |
-| BR-52 | Không ghi đè thay đổi của người khác: form web gửi `Version`, app gửi `rowVersion`; bản cũ → web báo lỗi, API 409; lưu cùng lúc → EF Core kiểm tra `row_version` | `RowVersion.EnsureUnchanged` / `Matches`, `ConcurrencyException`, cột `row_version` của `exhibition`, `exhibition_entry`, `judge_evaluation`, `award_issued` |
+| BR-52 | Không ghi đè thay đổi của người khác: form web gửi `Version`, app gửi `rowVersion`; bản cũ → web báo lỗi, API 409; lưu cùng lúc → EF Core kiểm tra `row_version` | `RowVersion.EnsureUnchanged` / `Matches`, `ConcurrencyException`, cột `row_version` của `exhibition`, `exhibition_entry`, `exhibition_invitation`, `judge_evaluation`, `award_issued` |
 | BR-47 | Tiền USD `DECIMAL(18,2)`, không âm | CHECK |
 
 **Trạng thái hiển thị của Submission** (SUBMITTED / LOCKED / EVALUATED / AWARDED / DISQUALIFIED – BA mục 4.7b) **được suy ra** từ dữ liệu (cuộc thi, Evaluation, AwardIssued) → **không lưu cột `status`** trong bảng `submission`.
@@ -418,7 +420,7 @@ institute-of-fine-arts/                         ← thư mục gốc repo
 │       ├── Models/
 │       │   ├── Entities/                       ← entity + BaseEntity (CreatedAt/UpdatedAt)
 │       │   └── Enums/                          ← Role, Gender, EnrollmentStatus, CompetitionStatus, TextType,
-│       │                                          Rating, ExhibitionStatus, EntryStatus, AuditCategory
+│       │                                          Rating, ExhibitionStatus, EntryStatus, AuditCategory, InvitationStatus, MilestoneType
 │       ├── ViewModels/                         ← *FormVm (dữ liệu nhập, có DataAnnotations), *Vm (hiển thị), PagedResult
 │       ├── Data/
 │       │   ├── AppDbContext.cs
@@ -435,14 +437,15 @@ institute-of-fine-arts/                         ← thư mục gốc repo
 │       │   │                                      IGradingCriterionService, IAuditLogService, IAuditTargetService, IAdminDashboardService, IChartDataService,
 │       │   │                                      IDeadlineReminderService, IEmailService, IPushService, IImageAccessService, IThumbnailService, IWatermarkService,
 │       │   │                                      IPasswordResetService, IReportExportService, IScheduleService, IStatusSyncService, IStudentCompetitionService,
-│       │   │                                      IStudentExhibitionService, IStudentExhibitionEntryService, IStudentImportService
+│       │   │                                      IStudentExhibitionService, IStudentExhibitionEntryService, IStudentImportService,
+│       │   │                                      IExhibitionInvitationService, IContentImageService
 │       │   └── Implementations/
 │       ├── Infrastructure/
 │       │   ├── FileStorage/                    ← UploadOptions (FileStorageService, ThumbnailService ở Services/)
 │       │   ├── Audit/, Filters/                ← AuditEntry, [AuditView], AuditActionFilter (nhật ký)
 │       │   ├── Security/                       ← ClaimsPrincipal extensions (lấy Id người dùng), SessionValidator, LoginRateLimit
 │       │   ├── Api/, Email/, Push/             ← JWT + cấu hình API, SMTP, Firebase (tùy chọn)
-│       │   └── BackgroundJobs/                 ← StatusSync, DeadlineReminder, Schedule, NotificationDelivery (+ hàng đợi)
+│       │   └── BackgroundJobs/                 ← StatusSync, DeadlineReminder, Schedule, NotificationDelivery (+ hàng đợi), ContentImage (dọn ảnh mô tả không còn dùng)
 │       ├── Helpers/                            ← ImageValidator, GradingMath, DateTimeHelper, CompetitionStatusResolver, RichText, RowVersion, RoleNames…
 │       ├── Validation/                         ← attribute tự viết: [RichTextLength], [StrongPassword]
 │       ├── Exceptions/                         ← BusinessException, NotFoundException, ConcurrencyException
@@ -453,7 +456,7 @@ institute-of-fine-arts/                         ← thư mục gốc repo
 ├── mobile/                                     ← app Flutter (Student, Teacher, Staff, khách)
 ├── database/                                   ← 01_schema.sql, backups/, seed-images/; 02_seed_data.sql xuất ở Day 26 (để nộp)
 ├── scripts/                                    ← backup-db.cmd, restore-db.cmd
-└── docs/                                       ← kế hoạch, tài liệu nộp, test case, báo cáo tiến độ
+└── docs/                                       ← kế hoạch, tài liệu nộp, test case, phân công
 ```
 
 **Quy ước tên lớp:** `XxxController`, `IXxxService` / `XxxService`, `XxxFormVm` (dữ liệu nhập), `XxxVm` (dữ liệu hiển thị), `XxxConfiguration` (cấu hình EF), `XxxException`.
@@ -804,7 +807,7 @@ Index: `IX_student_profile_class_name`.
 | rules | NVARCHAR(MAX) | ✔ | | Thể lệ/điều kiện – như `description` |
 | start_date | DATE | ✘ | | Mở nhận bài từ 00:00 |
 | end_date | DATE | ✘ | CHECK (`end_date >= start_date`) (BR-06) | **Hạn nộp = 23:59:59 ngày này** |
-| status | VARCHAR(20) | ✘ | CHECK (`UPCOMING`,`ONGOING`,`CLOSED`,`GRADED`) | UPCOMING/ONGOING/CLOSED **tính từ ngày** (BR-07), `StatusSyncBackgroundService` chỉ đồng bộ cột; **GRADED** chỉ đặt khi Staff công bố (BR-08) |
+| status | VARCHAR(20) | ✘ | CHECK (`UPCOMING`,`ONGOING`,`CLOSED`,`GRADED`) | UPCOMING/ONGOING/CLOSED **tính từ ngày** (BR-07), `StatusSyncBackgroundService` chỉ đồng bộ cột; **GRADED** khi Staff công bố hoặc hệ thống tự công bố vào ngày Results announcement (BR-08, BR-29) |
 | published_at | DATETIME2(0) | ✔ | | Thời điểm công bố kết quả |
 | published_by | BIGINT | ✔ | **FK → staff_profile(id)** | Staff công bố |
 | cover_image_path | VARCHAR(500) | ✔ | | Ảnh bìa (File I/O) |
@@ -994,7 +997,7 @@ Index: **UNIQUE (`competition_id`, `criterion_id`)**.
 | disqualified | BIT | ✘ | | Giám khảo loại bài |
 | total_score | DECIMAL(5,2) | ✔ | CHECK 0–100 | Σ điểm × trọng số / 100 (null khi loại) |
 | positive_points / negative_points / improvement_areas | NVARCHAR(MAX) | ✔ | CHECK: loại → có `negative_points`, không có `total_score` | Nhận xét chung của giám khảo |
-| evaluated_at | DATETIME2(0) | ✘ | | |
+| evaluated_at | DATETIME2(0) | ✘ | DEFAULT SYSDATETIME() | |
 | row_version | ROWVERSION | | | Chống ghi đè đồng thời (review B2) |
 
 Index: **UNIQUE (`submission_id`, `judge_id`)** (BR-22), `IX_judge_evaluation_judge`.
@@ -1102,7 +1105,7 @@ CSDL hiện có **24 bảng** (gồm `password_reset_token`, `audit_log`, `notif
 
 ### 6.3. Trích đoạn script tạo bảng (mẫu – 2 bảng)
 
-> Schema được tạo bằng **EF Core Code-First Migrations**. Script SQL dưới đây là kết quả mong muốn (xuất bằng `dotnet ef migrations script` → `database/01_schema.sql` để nộp).
+> Schema được tạo bằng **EF Core Code-First Migrations**. Script SQL dưới đây là **minh họa rút gọn** để đọc: trong `database/01_schema.sql` thật (xuất bằng `dotnet ef migrations script`), UNIQUE là **unique index** (`UX_…`) và DEFAULT không đặt tên riêng (quy ước ở mục 6.2).
 ```sql
 -- =============================================================
 -- 01_schema.sql : Tạo toàn bộ bảng cho IFA_DB (sinh từ EF Core migrations)
@@ -1183,8 +1186,8 @@ Các báo cáo khác: số bài nộp theo cuộc thi; phân bố xếp loại; 
 | Xác thực | **Cookie Authentication**: `GET/POST /login`, `POST /logout`. `AuthService` đọc bảng `account` theo `username`, so mật khẩu bằng `BCrypt.Verify`; tài khoản `active = 0` không đăng nhập được (BR-05) |
 | Claims trong cookie và JWT | `NameIdentifier` (account id), `Name` (username), `GivenName` (họ tên), `Role` (ADMIN/STAFF/TEACHER/STUDENT), id hồ sơ, `security_stamp` (mỗi request so với CSDL – `SessionValidator`) |
 | Mật khẩu (BR-02) | **BCrypt** (`BCrypt.Net.BCrypt.HashPassword`, work factor 11). Không bao giờ lưu/ghi log mật khẩu thô |
-| Chính sách mật khẩu | ≥ 8 ký tự, có chữ và số (BR-02; `[StrongPassword]` trên mọi form đặt mật khẩu) |
-| Sau đăng nhập | Chuyển trang theo vai trò: ADMIN→`/admin`, STAFF→`/staff`, TEACHER→`/teacher`, STUDENT→`/student`; cập nhật `last_login_at`; ghi nhật ký đăng nhập (cả đăng nhập sai, cả từ app) |
+| Chính sách mật khẩu | 8–72 ký tự, có chữ và số (BR-02; `[StrongPassword]` trên mọi form đặt mật khẩu) |
+| Sau đăng nhập | Chuyển trang theo vai trò: ADMIN→`/admin`, STAFF→`/staff`, TEACHER→`/teacher`, STUDENT→`/student/competitions`; cập nhật `last_login_at`; ghi nhật ký đăng nhập (cả đăng nhập sai, cả từ app) |
 | Phân quyền | `[Authorize(Roles = "STAFF")]` đặt ở **base controller của từng Area** (ví dụ `StaffBaseController`); trang công khai dùng `[AllowAnonymous]` |
 | Phân quyền theo dữ liệu (ownership) | Học viên chỉ xem/sửa **bài của chính mình**: Service so sánh chủ bài với hồ sơ của người đăng nhập, sai → trả **404** như bài không tồn tại (BR-20, không lộ là bài có tồn tại). Giáo viên ngoài ban giám khảo cũng nhận 404. Không tin Id trên URL |
 | Mặc định từ chối | `FallbackPolicy` = phải đăng nhập: trang không có `[AllowAnonymous]` đều yêu cầu đăng nhập |
@@ -1499,7 +1502,7 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET` + `POST
   | `Jwt:SigningKey` (base64, ≥ 32 byte), `Jwt:LifetimeDays` (7) | Ký JWT của app; không cấu hình thì tự tạo khóa lưu ở `App_Data/` |
   | `Push:ServiceAccountPath` | File key Firebase (BR-54) |
 
-- **Chạy bản publish (Production):** migration và dữ liệu mẫu **không** tự chạy (chỉ Development); tạo CSDL bằng `01_schema.sql`, `.bak` hoặc `dotnet ef database update`.
+- **Chạy bản publish (Production):** migration và dữ liệu mẫu **không** tự chạy (chỉ Development); tạo CSDL bằng `.bak`, hoặc `01_schema.sql` **rồi** `02_seed_data.sql` (không có dữ liệu mẫu thì không có tài khoản nào để đăng nhập, vì hệ thống không cho tự đăng ký).
 - **SQL Server Express:** đổi `Server=localhost\\SQLEXPRESS`.
 - **Dùng tài khoản SQL (không dùng Windows Authentication):** không ghi mật khẩu vào file; dùng **User Secrets**:
   ```powershell
@@ -1550,7 +1553,7 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET` + `POST
 1. Tạo solution (đã làm sẵn trong repo – xem `README.md`): `dotnet new mvc`, `dotnet new xunit`, `dotnet new sln`.
 2. Thêm các gói NuGet ở mục 2.1.
 3. Tạo `AppDbContext`, các entity (ban đầu 11, nay 24 bảng), cấu hình EF; tạo migration đầu tiên: `dotnet ef migrations add InitialCreate`.
-4. Tạo repo GitHub private, push nhánh `main` và `develop`, bật **branch protection** (cấm push thẳng `main`/`develop`, bắt buộc 1 review).
+4. Tạo repo GitHub private, push nhánh `main` và `develop`, bật **branch protection** cho `main` (cấm push thẳng, bắt buộc 1 review); `develop` theo bảng nhánh bên dưới (từ 20/11/2026 trưởng nhóm commit thẳng).
 5. Tạo GitHub Project (Kanban: *Backlog → To do → In progress → Review → Done*) và issue theo module M01–M11.
 
 **Mỗi thành viên:**
@@ -1632,13 +1635,13 @@ Quy tắc: `git pull origin develop` mỗi sáng trước khi code; **không** c
 |---|---|---|
 | **`DbSeeder` (C#)** chạy lúc khởi động ở môi trường Development | Dữ liệu demo cố định, mọi máy giống nhau | **Chọn** – áp dụng migration (`Database.MigrateAsync()`), nếu bảng `account` trống thì thêm dữ liệu mẫu; mật khẩu băm bằng BCrypt trong code |
 | `HasData()` trong EF Core | Dữ liệu tĩnh ít thay đổi | Không dùng (khó với dữ liệu có ngày tương đối và mật khẩu băm) |
-| Script `02_seed_data.sql` | Nộp bài / cài trên máy chấm | Xuất từ SSMS (*Generate Scripts → Data only*) ở Day 26 |
+| Script `02_seed_data.sql` | Nộp bài / cài trên máy chấm | Xuất bằng `database/export.ps1` sau lần seed cuối |
 
 - Ngày tháng trong seed tính **tương đối theo ngày chạy** (`DateTimeHelper.Today.AddDays(-5)`…) để cuộc thi “đang diễn ra / sắp diễn ra” luôn đúng khi demo.
 - `DbSeeder` chép ảnh mẫu từ `database/seed-images/` vào `uploads/submissions/...` nếu chưa có; đường dẫn trong dữ liệu phải khớp tên file.
 - Chi tiết số lượng và tài khoản: **docs/plan/04 mục 4** (16 tài khoản, 7 cuộc thi, 27 bài nộp…).
 
-**Nội dung dữ liệu mẫu:** số lượng và tài khoản theo **docs/plan/04 mục 4** (16 tài khoản, 7 cuộc thi, 27 bài nộp, đánh giá đủ 6 xếp loại, giải đã trao, 2 triển lãm / 8 tranh, 3 khách mua). Không ghi số liệu ở đây để tránh lệch giữa hai tài liệu.
+**Nội dung dữ liệu mẫu:** số lượng và tài khoản theo **docs/plan/04 mục 4** (16 tài khoản, 7 cuộc thi, 27 bài nộp, đánh giá đủ 6 xếp loại, giải đã trao, 3 triển lãm / 10 tranh, 1 lời mời triển lãm, 3 khách mua). Không ghi số liệu ở đây để tránh lệch giữa hai tài liệu.
 
 
 **Reset dữ liệu dev:**
@@ -1731,7 +1734,7 @@ endlocal
 | `Account` | `account` | `Role`: ADMIN, STAFF, TEACHER, STUDENT · `Gender`: M, F, O · cờ `active` |
 | `StaffProfile` | `staff_profile` | – |
 | `StudentProfile` | `student_profile` | `EnrollmentStatus`: STUDYING, GRADUATED, SUSPENDED, DROPPED |
-| `Competition` | `competition` | `CompetitionStatus`: UPCOMING, ONGOING, CLOSED (tính từ ngày), GRADED (Staff công bố) |
+| `Competition` | `competition` | `CompetitionStatus`: UPCOMING, ONGOING, CLOSED (tính từ ngày), GRADED (Staff công bố hoặc hệ thống tự công bố theo mốc Results announcement) |
 | `CompetitionAward` | `competition_award` | – |
 | `Submission` | `submission` | `TextType`: POEM, QUOTATION, STORY, OTHER · trạng thái hiển thị suy ra: SUBMITTED, LOCKED, EVALUATED, AWARDED, DISQUALIFIED |
 | `Evaluation` | `evaluation` | `Rating`: BEST, BETTER, GOOD, MODERATE, NORMAL, DISQUALIFIED |

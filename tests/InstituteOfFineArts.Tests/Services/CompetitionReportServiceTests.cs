@@ -480,6 +480,29 @@ public class CompetitionReportServiceTests
         Assert.Equal(EntryStatus.ACCEPTED, Assert.Single(result.Rows[1].Exhibitions).Status);
     }
 
+    /// <summary>
+    /// RPT-06 comment summary: from the jury's own comments (judge_evaluation, chair first), not from the result row,
+    /// whose comment columns stay empty for competitions graded by a jury.
+    /// </summary>
+    [Fact]
+    public async Task Rpt06_CommentFromTheJury()
+    {
+        var data = CreateData();
+        var entry = data.Entries["a1"];
+        entry.Evaluation!.PositivePoints = null;
+        data.Db.CompetitionJudges.AddRange(
+            new CompetitionJudge { CompetitionId = data.A.Id, JudgeId = 901 },
+            new CompetitionJudge { CompetitionId = data.A.Id, JudgeId = 902, IsChair = true });
+        data.Db.JudgeEvaluations.AddRange(
+            new JudgeEvaluation { SubmissionId = entry.Id, JudgeId = 901, PositivePoints = "Warm colours", TotalScore = 90m },
+            new JudgeEvaluation { SubmissionId = entry.Id, JudgeId = 902, PositivePoints = "Strong lines", TotalScore = 92m });
+        await data.Db.SaveChangesAsync();
+
+        var result = await Service(data).GetStudentProfileAsync(new Rpt06FilterVm { StudentId = data.Students["An"].Id });
+
+        Assert.Equal("Strong lines", result.Rows.Single(r => r.Title == "Painting a1").CommentSummary);
+    }
+
     /// <summary>F-M10-06 period: only entries submitted in the range count (sales and BEST follow the entries).</summary>
     [Fact]
     public async Task Rpt06_Period()

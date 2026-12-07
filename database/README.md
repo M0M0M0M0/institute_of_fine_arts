@@ -6,7 +6,7 @@
 | `02_seed_data.sql` | Dữ liệu mẫu, xuất bằng `export.ps1` (không gồm thông báo, nhật ký, máy điện thoại, link đặt lại mật khẩu). Ảnh nằm trong `src/InstituteOfFineArts.Web/uploads`, phải nộp cùng | Sau lần seed cuối |
 | `export.ps1` | `powershell -ExecutionPolicy Bypass -File database/export.ps1 -Backup` → `02_seed_data.sql` và `backups/IFA_DB.bak` | Mỗi lần seed lại trước khi nộp |
 | `backups/` | File `.bak` (không đưa lên Git) – bản cuối `IFA_DB.bak` cho vào ZIP nộp | Hằng ngày / Day 26 |
-| `seed-images/` | ~30 ảnh mẫu (JPG/PNG/WebP, 800–1600px, ≤ 1MB) + `CREDITS.txt` ghi nguồn; `DbSeeder` chép vào `uploads/`. `nga/`: ~1.500 tranh lưu trữ (tải bằng script, xem README trong đó) | QA (task QA-01), Day 5–6 |
+| `seed-images/` | 33 ảnh mẫu JPG (800–1600px, ≤ 1MB) + `CREDITS.txt` ghi nguồn; `DbSeeder` chép vào `uploads/`. `nga/`: ~1.500 tranh lưu trữ (tải bằng script, xem README trong đó) | QA (task QA-01), Day 5–6 |
 
 > CSDL do **EF Core Migrations** quản lý (`src/InstituteOfFineArts.Web/Data/Migrations/`). Thư mục này chỉ để nộp bài và backup – không sửa tay CSDL.
 

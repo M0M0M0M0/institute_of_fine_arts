@@ -33,6 +33,9 @@ public class AuditTargetService : IAuditTargetService
         ["students"] = "StudentProfile",
         ["staff"] = "StaffProfile",
         ["team"] = "StaffProfile",
+        // Admin: /admin/results/{competitionId}/reopen, /admin/results/entries/{submissionId}/disqualify, /admin/sales/{entryId}/void
+        ["results"] = "Competition",
+        ["sales"] = "ExhibitionEntry",
     };
 
     /// <summary>Words used in the sentence for each kind.</summary>
@@ -76,10 +79,13 @@ public class AuditTargetService : IAuditTargetService
         ["finish"] = "Finished",
         ["delivery"] = "Updated the delivery of",
         ["adjust-evaluation"] = "Adjusted the evaluation of",
+        ["reopen"] = "Reopened the results of",
+        ["disqualify"] = "Disqualified",
+        ["void"] = "Voided the sale of",
     };
 
     /// <summary>Verbs that are about money rather than the exhibition itself.</summary>
-    private static readonly HashSet<string> SaleVerbs = ["sold", "sell", "sale", "unsold", "paid", "pay"];
+    private static readonly HashSet<string> SaleVerbs = ["sold", "sell", "sale", "unsold", "paid", "pay", "void"];
 
     /// <summary>Database access.</summary>
     private readonly AppDbContext _db;
@@ -118,6 +124,10 @@ public class AuditTargetService : IAuditTargetService
                 },
             };
         }
+        if (segments.Length > 1 && segments[0] == "staff" && segments[1] == "content-images")
+        {
+            return new AuditTarget { Category = AuditCategory.OTHER, Summary = "Uploaded a picture for a description" };
+        }
         if (segments.Length > 0 && segments[0] == "profile")
         {
             return new AuditTarget
@@ -135,11 +145,15 @@ public class AuditTargetService : IAuditTargetService
             };
         }
 
+        // "results" and "sales" are collections only in the Admin area (elsewhere, e.g. /student/results, they are pages)
+        var admin = segments.Length > 0 && segments[0] == "admin";
+        bool IsCollection(string word) => Collections.ContainsKey(word) && (admin || word is not ("results" or "sales"));
+
         // "collection/id" pairs; the last one is the object
         var pairs = new List<(int Index, string Word, long Id)>();
         for (var i = 1; i < segments.Length; i++)
         {
-            if (long.TryParse(segments[i], out var n) && Collections.ContainsKey(segments[i - 1]))
+            if (long.TryParse(segments[i], out var n) && IsCollection(segments[i - 1]))
             {
                 pairs.Add((i, segments[i - 1], n));
             }
@@ -158,7 +172,7 @@ public class AuditTargetService : IAuditTargetService
         else
         {
             // No id in the path (a create): the last collection word gives the kind
-            var at = Array.FindLastIndex(segments, s => Collections.ContainsKey(s));
+            var at = Array.FindLastIndex(segments, IsCollection);
             if (at < 0)
             {
                 return new AuditTarget { Summary = Sentence(method, null, []) };
@@ -169,7 +183,7 @@ public class AuditTargetService : IAuditTargetService
         }
 
         // Something created inside the object: /competitions/5/awards/new, /exhibitions/3/entries, /competitions/5/submissions
-        var child = rest.Length > 0 && Collections.ContainsKey(rest[0]) ? rest[0] : null;
+        var child = rest.Length > 0 && IsCollection(rest[0]) ? rest[0] : null;
         var verb = child == null ? rest.FirstOrDefault() : null;
 
         var target = new AuditTarget { Kind = kind, Id = id };
@@ -193,14 +207,18 @@ public class AuditTargetService : IAuditTargetService
 
     /// <summary>Kind of object of a collection word ("awards" depends on where it is).</summary>
     private static string KindOf(string word, IEnumerable<string> before, string[] segments)
-        => word == "awards" && before.Contains("competitions") && !segments.Contains("awarding")
-            ? "CompetitionAward"
-            : Collections[word];
+        => word switch
+        {
+            "awards" when before.Contains("competitions") && !segments.Contains("awarding") => "CompetitionAward",
+            // /admin/results/entries/{id}: a competition entry, not an artwork of an exhibition
+            "entries" when segments.Contains("results") => "Submission",
+            _ => Collections[word],
+        };
 
     /// <summary>Kind of work of the request.</summary>
     private static AuditCategory CategoryOf(string? kind, string? child, string? verb, string[] segments, bool awarding)
     {
-        if (verb is "publish" or "revoke" or "delivery" || awarding)
+        if (verb is "publish" or "revoke" or "delivery" or "reopen" or "disqualify" || awarding)
         {
             return AuditCategory.AWARD;
         }

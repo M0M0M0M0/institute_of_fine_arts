@@ -1,3 +1,4 @@
+using InstituteOfFineArts.Web.Infrastructure.Audit;
 using InstituteOfFineArts.Web.Exceptions;
 using InstituteOfFineArts.Web.Infrastructure.Security;
 using InstituteOfFineArts.Web.Services.Interfaces;
@@ -107,6 +108,7 @@ public class AwardsController : StaffBaseController
         try
         {
             var competitionId = await _awards.RemoveAsync(id, revoke.Reason, User.GetProfileId());
+            HttpContext.Items[AuditItems.Done] = true; // the service wrote the row, with the reason and the competition
             TempData["Success"] = "Award revoked.";
             return RedirectToAction(nameof(CompetitionsController.Details), "Competitions", new { id = competitionId });
         }

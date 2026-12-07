@@ -1,9 +1,10 @@
 @*
-    Student – home page (/student): what to do next, as a quiet list of steps with links.
-    Created by BE1 (BE1-02, links added in BE1-06 / BE1-08); styled by FE1-04.
-    The page has no view model yet, so it cannot list open competitions or the latest results itself (see the PR notes).
+    Student – home page (/student, SCR-40): competitions open for entries with their deadlines, own entries that can
+    still be edited, results published in the last 30 days, then the usual next steps.
+    Same data as the home screen of the app (DashboardApiController.StudentDashboardAsync).
     The layout comes from Areas/Student/Views/_ViewStart.cshtml.
 *@
+@model InstituteOfFineArts.Web.Controllers.Api.DashboardApiController.StudentDashboardDto
 @{
     ViewData["Title"] = "Student";
 }
@@ -19,6 +20,72 @@
 </div>
 
 <partial name="_Alerts" />
+
+<section class="section" aria-labelledby="open-title">
+    <div class="section-head"><h2 id="open-title">Open for entries</h2></div>
+    @if (Model.OpenToEnter.Count == 0)
+    {
+        <p class="text-muted">No competition is open for you to enter right now.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>Competition</th><th>Deadline</th><th class="text-end">Days left</th></tr></thead>
+                <tbody>
+                    @foreach (var c in Model.OpenToEnter)
+                    {
+                        <tr>
+                            <td class="row-title"><a href="/student/competitions/@c.Id">@c.Title</a></td>
+                            <td>@c.EndDate.ToString("dd MMM yyyy"), 23:59:59</td>
+                            <td class="text-end num">@(c.DaysLeft == 0 ? "Last day" : c.DaysLeft.ToString())</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@if (Model.Editable.Count > 0)
+{
+    <section class="section" aria-labelledby="editable-title">
+        <div class="section-head"><h2 id="editable-title">Entries you can still edit</h2></div>
+        <ul class="list-unstyled">
+            @foreach (var s in Model.Editable)
+            {
+                <li class="mb-1"><a href="/student/submissions/@s.Id">@s.Title</a> <span class="text-muted">– @s.CompetitionTitle</span></li>
+            }
+        </ul>
+    </section>
+}
+
+@if (Model.NewResults.Count > 0)
+{
+    <section class="section" aria-labelledby="results-title">
+        <div class="section-head"><h2 id="results-title">New results</h2></div>
+        <ul class="list-unstyled">
+            @foreach (var s in Model.NewResults)
+            {
+                <li class="mb-1"><a href="/student/submissions/@s.Id">@s.Title</a> <span class="text-muted">– @s.CompetitionTitle: @(s.Rating?.ToString() ?? "not rated")</span></li>
+            }
+        </ul>
+    </section>
+}
+
+@if (Model.PendingProposals > 0 || Model.UnpaidSales > 0)
+{
+    <p>
+        @if (Model.PendingProposals > 0)
+        {
+            <span class="me-3"><a href="/student/exhibition-entries">@Model.PendingProposals exhibition proposal(s)</a> waiting for the staff</span>
+        }
+        @if (Model.UnpaidSales > 0)
+        {
+            <span><a href="/student/exhibition-entries">@Model.UnpaidSales sold painting(s)</a> not paid to you yet</span>
+        }
+    </p>
+}
 
 <section class="section" aria-labelledby="next-title">
     <div class="section-head"><h2 id="next-title">What to do next</h2></div>

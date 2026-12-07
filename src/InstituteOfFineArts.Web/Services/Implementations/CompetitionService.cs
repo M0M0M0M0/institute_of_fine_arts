@@ -334,6 +334,9 @@ public partial class CompetitionService : ICompetitionService
     /// <inheritdoc />
     public async Task<IReadOnlyList<string>> UpdateAsync(long id, CompetitionFormVm form)
     {
+        // The competition's row is locked like publishing does (BR-08): a save of the jury or the criteria cannot land
+        // just after the results were published, and a publish waits for this save
+        await using var transaction = await CompetitionWriteLock.BeginAsync(_db, id);
         var c = await FindAsync(id);
         EnsureEditable(c);
         var (start, end) = Dates(form);
@@ -420,15 +423,25 @@ public partial class CompetitionService : ICompetitionService
         if (newCover != null) changes.Add(oldCover == null ? "Cover image added" : "Cover image replaced");
         else if (oldCover != null && c.CoverImagePath == null) changes.Add("Cover image removed");
 
-        await SaveOrDeleteFileAsync(newCover);
+        try
+        {
+            await _db.SaveChangesAsync();
+            // A jury change while grading changes which entries are complete: recalculate their results
+            if (juryChanges.Count > 0 && CompetitionStatusResolver.Resolve(c) == CompetitionStatus.CLOSED)
+            {
+                await JuryResults.RecomputeAsync(_db, c.Id);
+            }
+            await CompetitionWriteLock.CommitAsync(transaction);
+        }
+        catch
+        {
+            // Nothing was kept (the transaction rolls back): the new cover file must not stay behind either
+            _files.Delete(newCover);
+            throw;
+        }
         if (oldCover != null && oldCover != c.CoverImagePath)
         {
             _files.Delete(oldCover);
-        }
-        // A jury change while grading changes which entries are complete: recalculate their results
-        if (juryChanges.Count > 0 && CompetitionStatusResolver.Resolve(c) == CompetitionStatus.CLOSED)
-        {
-            await JuryResults.RecomputeAsync(_db, c.Id);
         }
         _logger.LogInformation("Competition {Code} updated", c.Code);
         return changes;

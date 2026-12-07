@@ -88,7 +88,7 @@ institute-of-fine-arts/
 ├── mobile/                         ← app Flutter (khách, học viên, staff, giám khảo) dùng API /api/... – xem mobile/README.md
 ├── database/                       ← script SQL + backup + ảnh mẫu để nộp bài
 ├── scripts/                        ← backup, restore CSDL
-├── docs/                           ← đề bài, kế hoạch, tài liệu nộp, test case, báo cáo tiến độ
+├── docs/                           ← đề bài, kế hoạch, tài liệu nộp, test case, phân công
 └── .github/                        ← mẫu Issue (bug/task) & Pull Request
 ```
 
@@ -106,6 +106,6 @@ Chỉ dùng cho môi trường Development – dữ liệu mẫu do `DbSeeder` t
 | ADMIN | `admin01` | `Admin@123` | Tài khoản nhân viên, giáo viên, học viên; nhật ký; thư viện tiêu chí & ngưỡng xếp loại |
 | STAFF | `staff01`, `staff02` | `Staff@123` | Vận hành: cuộc thi (giải, ban giám khảo, tiêu chí), công bố kết quả, triển lãm, bán tranh, dashboard, báo cáo |
 | TEACHER | `teacher01` … `teacher03` | `Teacher@123` | Giám khảo: chấm bài theo tiêu chí các cuộc thi mình trong ban |
-| STUDENT | `student01` … `student09` | `Student@123` | Nộp bài, xem bảng điểm, giải, triển lãm (`student10` bị khóa để test) |
+| STUDENT | `student01` … `student10` | `Student@123` | Nộp bài, xem bảng điểm, giải, triển lãm (`student09` đang bảo lưu nên không nộp bài được; `student10` bị khóa để test) |
 
 > Từ 11/2026 không còn vai trò MANAGER (`manager01`): phần xem tổng quan của Manager thuộc STAFF.

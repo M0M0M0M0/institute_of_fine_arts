@@ -298,12 +298,12 @@ public class EvaluationServiceTests
 
         var form = Form(c, 80m, t, 80m);
         form.Version = "0";
-        var ex = await Assert.ThrowsAsync<BusinessException>(() => Service(db).SaveAsync(s.Id, _judge1, form));
+        var ex = await Assert.ThrowsAsync<ConcurrencyException>(() => Service(db).SaveAsync(s.Id, _judge1, form));
         Assert.Equal(EvaluationService.ChangedMeanwhileMessage, ex.Message);
 
-        // A form opened before the first save ("" = no grade yet) is refused too
-        form.Version = string.Empty;
-        ex = await Assert.ThrowsAsync<BusinessException>(() => Service(db).SaveAsync(s.Id, _judge1, form));
+        // A form opened before the first save ("none" = no grade yet; an empty string would reach the service as null) is refused too
+        form.Version = EvaluationService.NotGradedVersion;
+        ex = await Assert.ThrowsAsync<ConcurrencyException>(() => Service(db).SaveAsync(s.Id, _judge1, form));
         Assert.Equal(EvaluationService.ConcurrentCreateMessage, ex.Message);
     }
 
@@ -380,7 +380,7 @@ public class EvaluationServiceTests
         Assert.Contains(page.Jury, j => j.Name == "Pham Thu Ha" && j.Done);
         Assert.Contains(page.Jury, j => j.IsMe && j.IsChair && !j.Done);
         Assert.Null(page.ScoreSheet);
-        Assert.Equal(string.Empty, page.Form.Version);
+        Assert.Equal(EvaluationService.NotGradedVersion, page.Form.Version);
     }
 
     /// <summary>F-M07-08: a late entry's form is suggested disqualified with the reason written.</summary>

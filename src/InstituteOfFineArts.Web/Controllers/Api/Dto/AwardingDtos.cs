@@ -147,14 +147,20 @@ public static class AwardingQueries
         }).ToList();
 
         var isPublished = status == CompetitionStatus.GRADED;
+        // Same checks as publishing (BR-08): a jury first, then every entry graded by it
+        var hasJury = await db.CompetitionJudges.AnyAsync(j => j.CompetitionId == competitionId);
         string? blockReason = null;
-        if (!isPublished && pending > 0)
+        if (!isPublished && !hasJury)
+        {
+            blockReason = CompetitionResultService.NoJuryMessage;
+        }
+        else if (!isPublished && pending > 0)
         {
             blockReason = CompetitionResultService.NotGradedMessage(pending);
         }
         return new AwardingDetailDto(
             competition.Id, competition.Title, status, submissionCount, evaluatedCount, pending,
-            slots.Sum(s => s.Remaining), false, !isPublished && pending == 0, blockReason, isPublished,
+            slots.Sum(s => s.Remaining), false, !isPublished && blockReason == null, blockReason, isPublished,
             isPublished ? competition.PublishedAt : null, null, slots, HasCover: competition.CoverImagePath != null)
         {
             ResultRemarks = RichText.ToHtml(competition.ResultRemarks),

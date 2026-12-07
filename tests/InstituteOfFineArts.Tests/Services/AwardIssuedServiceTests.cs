@@ -1,3 +1,4 @@
+using InstituteOfFineArts.Web.Infrastructure.Audit;
 using System.ComponentModel.DataAnnotations;
 using InstituteOfFineArts.Web.Data;
 using InstituteOfFineArts.Web.Exceptions;
@@ -289,8 +290,9 @@ public class AwardIssuedServiceTests
 
         await service.RevokeAsync(issued.Id, "Entry found to be copied", _staffId);
 
-        audit.Verify(a => a.LogAsync("AwardRevoked", "AwardIssued", issued.Id,
-            It.Is<string>(s => s.Contains("Reason: Entry found to be copied"))), Times.Once);
+        audit.Verify(a => a.RecordAsync(It.Is<AuditEntry>(e => e.Action == "AwardRevoked" && e.Category == AuditCategory.AWARD
+            && e.CompetitionId == d.Competition.Id && e.SubmissionId == issued.SubmissionId
+            && e.Details!.Contains("Reason: Entry found to be copied"))), Times.Once);
     }
 
     /// <summary>
@@ -311,7 +313,8 @@ public class AwardIssuedServiceTests
 
         await service.RemoveAsync(issued.Id, null, _staffId);
         Assert.Equal(0, await db.AwardsIssued.CountAsync());
-        audit.Verify(a => a.LogAsync("AwardRemoved", "AwardIssued", issued.Id, It.Is<string>(s => s.Contains("before the results were published"))), Times.Once);
+        audit.Verify(a => a.RecordAsync(It.Is<AuditEntry>(e => e.Action == "AwardRemoved" && e.CompetitionId == d.Competition.Id
+            && e.Details!.Contains("Before the results were published"))), Times.Once);
 
         var graded = Seed(CompetitionStatus.GRADED);
         using var gradedDb = graded.Db;

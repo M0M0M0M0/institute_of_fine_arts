@@ -16,7 +16,7 @@ using Moq;
 namespace InstituteOfFineArts.Tests.Services;
 
 /// <summary>
-/// Push notifications to the mobile app (TODO step 10): phones register and remove their token, every in-app
+/// Push notifications to the mobile app (review 11/2026): phones register and remove their token, every in-app
 /// notification goes to the receivers' phones, rejected and long-quiet tokens are forgotten, nothing is sent while
 /// Firebase is not configured, and the notifications API of the app.
 /// </summary>

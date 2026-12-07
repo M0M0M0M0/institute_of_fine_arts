@@ -45,7 +45,7 @@ Không thêm nghiệp vụ mới: mọi thao tác ghi đi qua API hiện có (PR
 |---|---|---|
 | M-G1 | **Home** | Phần đầu: tên học viện + một câu giới thiệu + ảnh tranh đoạt giải mới nhất làm nền; nút "Browse competitions". **Open now**: thẻ ngang có ảnh bìa, đếm ngược hạn nộp, số bài. **Coming soon**. **Latest winners**: lưới tranh đoạt giải (ảnh + tên tranh + học viên + giải) của cuộc thi công bố gần nhất. **From the gallery**: dải ảnh ngang tranh công khai → "See the gallery". |
 | M-G2 | **Competitions** | Ba mục chọn: Open (đang diễn ra) · Upcoming · Results (đã đóng – chờ kết quả – và đã công bố). Thẻ có ảnh bìa, trạng thái, ngày. |
-| M-G3 | **Competition detail** | Ảnh bìa lớn, chip trạng thái, mã, ngày + đếm ngược; Overview; Rules (cuộc thi mới công bố, chưa mở nộp bài thì chỉ báo ngày có chi tiết – BR-29); Prizes (thẻ giải: hạng, giá trị, số suất); Winners (lưới tranh) khi đã công bố; nút cuối trang theo trạng thái: "Submit your entry" (học viên, đang mở), "Sign in to enter" (khách), "Opens on …", "Submissions closed", "View all artworks". |
+| M-G3 | **Competition detail** | Ảnh bìa lớn, chip trạng thái, mã, ngày + đếm ngược; Overview; Rules (hiện ngay từ ngày công bố cuộc thi – BR-29); Prizes (thẻ giải: hạng, giá trị, số suất); Winners (lưới tranh) khi đã công bố; nút cuối trang theo trạng thái: "Submit your entry" (học viên, đang mở), "Sign in to enter" (khách), "Opens on …", "Submissions closed", "View all artworks". |
 | M-G4 | **Gallery** | Lưới tranh công khai (2 cột), tải thêm khi cuộn; lọc theo chủ đề (Animals, Landscape, People, Flora, Abstract…) như mega-menu web. |
 | M-G5 | **Artwork** | Tranh toàn màn hình, phóng to / kéo bằng hai ngón (InteractiveViewer); nhãn: tên tranh, học viên, cuộc thi, giải. |
 | M-G6 | **Sign in** | Thương hiệu học viện, ô tên đăng nhập / mật khẩu, thông báo lỗi rõ (sai mật khẩu, tài khoản bị khoá). |
@@ -59,7 +59,7 @@ Không thêm nghiệp vụ mới: mọi thao tác ghi đi qua API hiện có (PR
 | M-S3 | **Submit / Edit entry** | Chụp trực tiếp ("Take a photo", mở app camera của máy, không xin quyền camera / bộ nhớ) hoặc chọn ảnh có sẵn, 1–5 ảnh (xem trước ngay, chọn ảnh đại diện, xoá từng ảnh), tiêu đề, mô tả, loại phần chữ (Poem / Quotation / Story / Other) dạng chip, nội dung chữ; báo trước giới hạn JPG/PNG/WebP ≤ 10 MB; lỗi theo từng trường. |
 | M-S4 | **My entries** | Danh sách có ảnh thu nhỏ, cuộc thi, trạng thái (Submitted / Waiting for results / Rated BEST… / Award), lọc theo cuộc thi và xếp loại. Gộp tab "Results" cũ vào đây. |
 | M-S5 | **Entry detail** | Các ảnh (lướt, phóng to); phần chữ; khi đã công bố: **bảng điểm** (tiêu chí × giám khảo, trung bình, tổng, xếp loại) và nhận xét từng giám khảo; giải; nút Edit / Delete khi còn hạn. |
-| M-S6 | **Exhibitions** | Triển lãm sắp tới có thể gửi tranh; đề xuất của tôi (trạng thái, giá, đã bán, đã nhận tiền); đề xuất / sửa giá / rút như hiện tại. |
+| M-S6 | **Exhibitions** | Triển lãm sắp tới có thể gửi tranh; đề xuất của tôi (trạng thái, giá, đã bán, đã nhận tiền); đề xuất / sửa giá / rút như hiện tại; **lời mời triển lãm** của Staff (mở từ thông báo): đồng ý kèm giá hoặc từ chối kèm lý do (BR-51). |
 | M-S7 | **Account** | Tên, mã học viên, email, lớp; đăng xuất. |
 
 ### 4.3 Staff (thanh dưới: Home · Grading · Awards · Exhibitions · Account)
@@ -69,8 +69,8 @@ Không thêm nghiệp vụ mới: mọi thao tác ghi đi qua API hiện có (PR
 | M-T1 | **Home** | Việc cần làm: cuộc thi đã đóng đang được giám khảo chấm (thanh tiến độ, chỉ để theo dõi), cuộc thi chấm xong chưa công bố, đề xuất triển lãm đang chờ duyệt, tranh đã bán chưa trả tiền học viên. Mỗi thẻ dẫn thẳng tới màn hình xử lý. |
 | M-T2 | Grading | Danh sách cuộc thi + tiến độ; danh sách bài (lọc đã / chưa chấm, xếp loại, tìm kiếm) **có ảnh thu nhỏ**. |
 | M-T3 | **Grade entry** | (Teacher) Tranh lớn phóng to được ở đầu; thông tin bài + phần chữ; form chấm: điểm 0–100 + nhận xét cho từng tiêu chí, tổng tính ngay, ba ô nhận xét chung, hoặc "Disqualify" + lý do; danh sách ban giám khảo đã chấm; Save / Save & next; xoá phần chấm. (Staff: chỉ xem bảng điểm đã công bố.) |
-| M-T4 | Awards | Giải được trao **tự động** khi Staff bấm công bố (không trao tay): xem xếp hạng và giải dự kiến, công bố, sửa ghi chú, thu hồi (bắt buộc lý do, sau công bố); **thẻ giải có ảnh tranh** của người nhận. |
-| M-T5 | Exhibitions | Như hiện tại, thêm ảnh tranh ở danh sách đề xuất và chi tiết. |
+| M-T4 | Awards | Giải được trao **tự động** khi công bố (Staff bấm công bố hoặc hệ thống tự công bố theo mốc Results announcement; không trao tay): xem xếp hạng và giải dự kiến, công bố, sửa ghi chú, thu hồi (bắt buộc lý do, sau công bố); **thẻ giải có ảnh tranh** của người nhận. |
+| M-T5 | Exhibitions | Như hiện tại, thêm ảnh tranh ở danh sách đề xuất và chi tiết; nút "Invite students" mời tranh BEST/BETTER vào triển lãm sắp tới, xem trạng thái và thu hồi lời mời (BR-51). |
 | M-T6 | Account | Như M-S7 (mã nhân viên, chức vụ). |
 
 ### 4.3b Teacher – giám khảo (thanh dưới: Grading · Account) (cập nhật 11/2026)

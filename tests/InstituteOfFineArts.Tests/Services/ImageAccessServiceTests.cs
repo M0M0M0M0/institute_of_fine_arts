@@ -146,4 +146,26 @@ public class ImageAccessServiceTests
         Assert.Equal("competitions/1/cover-x.jpg", (await service.GetCompetitionCoverAsync(competitionId))!.RelativePath);
         Assert.Null(await service.GetCompetitionCoverAsync(999));
     }
+
+    /// <summary>BR-29: before the announcement the cover is only for staff, admins and the competition's own jury.</summary>
+    [Fact]
+    public async Task Cover_BeforeAnnouncement_OnlyStaffAdminAndJury()
+    {
+        var (db, _, _, competitionId) = CreateDb();
+        using var _ = db;
+        db.CompetitionMilestones.Add(new CompetitionMilestone
+        {
+            CompetitionId = competitionId, Type = MilestoneType.ANNOUNCED, Date = DateTimeHelper.Today.AddDays(3), Title = "Competition announced",
+        });
+        db.CompetitionJudges.Add(new CompetitionJudge { CompetitionId = competitionId, JudgeId = 7 });
+        await db.SaveChangesAsync();
+        var service = new ImageAccessService(db);
+
+        Assert.Null(await service.GetCompetitionCoverAsync(competitionId));
+        Assert.Null(await service.GetCompetitionCoverAsync(competitionId, UserWith(RoleNames.Student)));
+        Assert.Null(await service.GetCompetitionCoverAsync(competitionId, UserWith(RoleNames.Teacher, "8")));
+        Assert.NotNull(await service.GetCompetitionCoverAsync(competitionId, UserWith(RoleNames.Teacher, "7")));
+        Assert.NotNull(await service.GetCompetitionCoverAsync(competitionId, UserWith(RoleNames.Staff)));
+        Assert.False((await service.GetCompetitionCoverAsync(competitionId, UserWith(RoleNames.Admin)))!.IsPublic);
+    }
 }

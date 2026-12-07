@@ -57,14 +57,7 @@
 
             <!-- 1. Description -->
             <h2 class="art-title h4 mb-3 mt-5">1. Overview &amp; Theme</h2>
-            @if (Model.DetailsHidden)
-            {
-                <p class="text-muted lh-lg">The details, rules and prizes are published on @Model.StartDate.ToString("dd MMM yyyy"), when submissions open.</p>
-            }
-            else
-            {
-                @RichText.Show(Model.Description, "The organisers have not written an overview yet.", "text-muted lh-lg")
-            }
+            @RichText.Show(Model.Description, "The organisers have not written an overview yet.", "text-muted lh-lg")
 
             <!-- 2. Eligibility -->
             <h2 class="art-title h4 mb-3 mt-5">2. Eligibility</h2>

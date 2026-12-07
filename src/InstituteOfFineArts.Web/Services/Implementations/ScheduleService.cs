@@ -199,7 +199,7 @@ public class ScheduleService : IScheduleService
                 _logger.LogInformation("Results of competition {Id} are due but not ready: {Reason}", m.CompetitionId, ex.Message);
                 await NotifyOnceAsync(await StaffAsync(cancellationToken), ResultsNotReadyTitle,
                     $"The results of the competition \"{m.Competition.Title}\" were due on {m.Date.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)} "
-                    + "but the whole jury has not graded every entry. They are published automatically as soon as it has, or you can move the date.",
+                    + $"but could not be published: {ex.Message} They are published automatically as soon as this is solved, or you can move the date.",
                     StaffLink(m.CompetitionId), cancellationToken);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)

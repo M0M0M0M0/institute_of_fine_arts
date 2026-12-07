@@ -1,3 +1,4 @@
+using InstituteOfFineArts.Web.Infrastructure.Audit;
 using InstituteOfFineArts.Web.Exceptions;
 using InstituteOfFineArts.Web.Infrastructure.Security;
 using InstituteOfFineArts.Web.Services.Interfaces;
@@ -139,6 +140,7 @@ public class ExhibitionEntriesController : StaffBaseController
         {
             return await DetailsAgainAsync(id, vm => vm.RejectForm = form);
         }
+        HttpContext.Items[AuditItems.Changes] = ReasonLine(form.Reason);
         return await RunAsync(id, () => _entries.RejectAsync(id, form, User.GetProfileId(), version), "The proposal has been rejected.",
             nameof(EntryDetailsVm.RejectForm), vm => vm.RejectForm = form);
     }
@@ -189,6 +191,7 @@ public class ExhibitionEntriesController : StaffBaseController
     {
         try
         {
+            HttpContext.Items[AuditItems.Changes] = ReasonLine(reason);
             var exhibitionId = await _entries.DeleteAsync(id, reason, version);
             TempData["Success"] = "The entry has been deleted.";
             return RedirectToAction(nameof(Index), new { exhibitionId });
@@ -203,6 +206,10 @@ public class ExhibitionEntriesController : StaffBaseController
             return RedirectToAction(nameof(Details), new { id });
         }
     }
+
+    /// <summary>The reason as a line of the activity log row (BR-46, BR-48), or nothing.</summary>
+    internal static List<string> ReasonLine(string? reason)
+        => string.IsNullOrWhiteSpace(reason) ? [] : [$"Reason: {reason.Trim()}"];
 
     /// <summary>
     /// Runs one state change and redirects to the details page with the result. A field error (when

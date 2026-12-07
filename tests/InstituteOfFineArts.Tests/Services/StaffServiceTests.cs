@@ -264,6 +264,22 @@ public class StaffServiceTests
         Assert.Single(db.Evaluations.Where(e => e.EvaluatedBy == staff["staff01"].Id));
     }
 
+    /// <summary>BR-04: a staff member who sent an exhibition invitation (BR-51) is locked, not deleted (the invitation keeps the sender).</summary>
+    [Fact]
+    public async Task Delete_InvitationSender_Deactivated()
+    {
+        var (db, staff) = CreateDb();
+        using var _ = db;
+        db.ExhibitionInvitations.Add(new ExhibitionInvitation
+        {
+            ExhibitionId = 1, SubmissionId = 1, InvitedBy = staff["staff02"].Id, RespondBy = new DateOnly(2030, 1, 1),
+        });
+        await db.SaveChangesAsync();
+
+        Assert.Equal(StaffDeleteResult.Deactivated, await Service(db).DeleteAsync(staff["staff02"].Id, staff["admin01"].AccountId));
+        Assert.Single(db.ExhibitionInvitations);
+    }
+
     /// <summary>Deleting yourself or the last admin is refused.</summary>
     [Fact]
     public async Task Delete_SelfOrLastAdmin()
