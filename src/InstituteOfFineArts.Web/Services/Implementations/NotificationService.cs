@@ -76,6 +76,9 @@ public class NotificationService : INotificationService
     /// <summary>Configuration key of the site address used to build absolute links in e-mails (optional).</summary>
     public const string BaseUrlKey = "Notifications:BaseUrl";
 
+    /// <summary>Used when <see cref="BaseUrlKey"/> is not set: the site address of the password reset e-mails.</summary>
+    public const string FallbackBaseUrlKey = "Email:AppBaseUrl";
+
     /// <summary>Column lengths of table notification.</summary>
     private const int MaxTitle = 150, MaxMessage = 1000, MaxLink = 255;
 
@@ -91,7 +94,7 @@ public class NotificationService : INotificationService
     /// <summary>Logs notifications sent and failures.</summary>
     private readonly ILogger<NotificationService> _logger;
 
-    /// <summary>Site address for absolute links in e-mails (from <see cref="BaseUrlKey"/>), or null.</summary>
+    /// <summary>Site address for absolute links in e-mails (<see cref="BaseUrlKey"/>, else <see cref="FallbackBaseUrlKey"/>), or null.</summary>
     private readonly string? _baseUrl;
 
     /// <summary>Pushes notifications to the mobile app; null when no push service is registered.</summary>
@@ -115,7 +118,9 @@ public class NotificationService : INotificationService
         _email = email;
         _push = push;
         _queue = queue;
-        _baseUrl = configuration?[BaseUrlKey]?.TrimEnd('/');
+        // One address is enough to configure: outside Development Email:AppBaseUrl is required anyway (Program.cs)
+        var baseUrl = configuration?[BaseUrlKey];
+        _baseUrl = (string.IsNullOrWhiteSpace(baseUrl) ? configuration?[FallbackBaseUrlKey] : baseUrl)?.TrimEnd('/');
     }
 
     /// <summary>Link of a competition for students.</summary>

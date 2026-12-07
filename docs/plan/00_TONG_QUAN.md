@@ -88,6 +88,8 @@ Chi tiết từng task: `docs/Phan_cong_task.xlsx`. Ai viết tài liệu nào: 
 
 ## 5. Lộ trình (tóm tắt): chức năng xong Day 17, review Day 18–23, nộp Day 28
 
+> **Thực tế (07/12/2026):** lịch dưới đây là lịch gốc. Giai đoạn sửa sau review kéo dài đến 07/12/2026 (task REV-14..REV-16 trong `docs/Phan_cong_task.xlsx`); ngày nộp chính thức theo lịch của lớp.
+
 | Giai đoạn | Mục tiêu | Mốc |
 |---|---|---|
 | **Sprint 1 (Day 1–5)**<br>Phân tích & nền tảng | Day 1 kickoff → Day 2 BA, chốt CRS → Day 2–3 email **DOUBT:** nếu cần → Day 3 ERD + tầng dữ liệu → Day 4: tài khoản mẫu, layout, khung Area → Day 5 xong **đăng nhập/phân quyền** + dữ liệu mẫu | **MS1 – Day 5** (tag v0.1) |

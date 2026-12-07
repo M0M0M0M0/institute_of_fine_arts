@@ -274,13 +274,13 @@ public static partial class DbSeeder
 
         var hanoi = new Exhibition
         {
-            Name = "Young Artists Exhibition (Hanoi)", Venue = "Vietnam Fine Arts Museum, 66 Nguyen Thai Hoc", City = "Hanoi",
+            Name = "Young Artists Exhibition (Hanoi)", Venue = "IFA North Gallery, 1 Sample Street", City = "Hanoi",
             Organizer = "Institute of Fine Arts", Description = "Selected works from the Hometown Landscapes competition.",
             StartDate = today.AddDays(-20), EndDate = today.AddDays(-5), CreatedBy = staff01,
         };
         var saigon = new Exhibition
         {
-            Name = "Saigon Spring Exhibition", Venue = "Ho Chi Minh City Fine Arts Museum, 97A Pho Duc Chinh", City = "Ho Chi Minh City",
+            Name = "Saigon Spring Exhibition", Venue = "IFA South Gallery, 2 Sample Street", City = "Ho Chi Minh City",
             Organizer = "Institute of Fine Arts", Description = $"<p>Spring showcase of the best Wildlife entries.</p>{sponsorHtml}",
             StartDate = today.AddDays(20), EndDate = today.AddDays(27), CreatedBy = staff02,
         };

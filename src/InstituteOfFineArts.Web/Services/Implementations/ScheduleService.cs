@@ -193,13 +193,15 @@ public class ScheduleService : IScheduleService
             }
             catch (BusinessException ex)
             {
-                // Not every entry graded, no jury…: nothing was saved
+                // Not every entry graded, no jury…: nothing was saved. The staff are told once (BR-08): the text does not
+                // depend on how many entries are left, so a new grade does not send the message again
                 _db.ChangeTracker.Clear();
                 notReady++;
                 _logger.LogInformation("Results of competition {Id} are due but not ready: {Reason}", m.CompetitionId, ex.Message);
                 await NotifyOnceAsync(await StaffAsync(cancellationToken), ResultsNotReadyTitle,
                     $"The results of the competition \"{m.Competition.Title}\" were due on {m.Date.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)} "
-                    + $"but could not be published: {ex.Message} They are published automatically as soon as this is solved, or you can move the date.",
+                    + "but could not be published: the competition has no jury yet, or the jury has not graded every entry. "
+                    + "They are published automatically as soon as this is solved, or you can move the date.",
                     StaffLink(m.CompetitionId), cancellationToken);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)

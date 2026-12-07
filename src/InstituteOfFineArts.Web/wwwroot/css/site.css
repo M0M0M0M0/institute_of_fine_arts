@@ -180,7 +180,7 @@ html { scrollbar-color: var(--ifa-line-strong) transparent; caret-color: var(--i
     --bs-btn-hover-bg: var(--ifa-wall); --bs-btn-hover-color: var(--ifa-ink); --bs-btn-hover-border-color: var(--ifa-wall);
 }
 
-/* Segmented pill group (NYU "Mission | History"): related actions or a filter switch */
+/* Segmented pill group: related actions or a filter switch */
 .seg { display: inline-flex; border: 1px solid var(--ifa-ink); border-radius: var(--ifa-radius-pill); overflow: hidden; }
 .seg > a, .seg > button, .seg > label {
     padding: .4rem 1rem; color: var(--ifa-ink); background: transparent; border: 0;
@@ -493,7 +493,7 @@ html.has-zoom-viewer { overflow: hidden; }
 .page { padding: clamp(1.5rem, 4vw, 3rem) var(--ifa-gutter) 3rem; max-width: 80rem; margin: 0 auto; }
 .page-narrow { max-width: 46rem; }
 
-/* Full-bleed painting band with a Didone title (NYU) */
+/* Full-bleed painting band with a Didone title */
 .hero {
     position: relative; isolation: isolate; color: #fff;
     min-height: min(82vh, 46rem); display: grid; align-items: end;

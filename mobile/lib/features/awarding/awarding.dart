@@ -70,8 +70,6 @@ class IssuedAward {
     required this.prizeValue,
     required this.status,
     required this.revokedReason,
-    required this.isDelivered,
-    required this.deliveredAt,
     required this.rowVersion,
     this.hasThumbnail = true,
   });
@@ -89,8 +87,6 @@ class IssuedAward {
   final num prizeValue;
   final IssuedStatus status;
   final String? revokedReason;
-  final bool isDelivered;
-  final DateTime? deliveredAt;
   final String rowVersion;
 
   bool get isActive => status == IssuedStatus.active;
@@ -107,8 +103,6 @@ class IssuedAward {
         prizeValue: json['prizeValue'] as num,
         status: issuedStatusFromJson(json['status'] as String),
         revokedReason: json['revokedReason'] as String?,
-        isDelivered: json['isDelivered'] as bool,
-        deliveredAt: _dateOrNull(json['deliveredAt']),
         rowVersion: json['rowVersion'] as String,
         hasThumbnail: (json['hasThumbnail'] as bool?) ?? true,
       );
@@ -169,8 +163,6 @@ class AwardingDetail {
     this.resultRemarks,
     required this.adjustedAt,
     required this.awards,
-    this.canMarkDelivered = true,
-    this.canAdjustEvaluation = true,
     this.ranking = const [],
     this.tieWarnings = const [],
   });
@@ -194,11 +186,6 @@ class AwardingDetail {
   final int emptySlots;
   final bool canAward;
   final bool canPublish;
-
-  /// Whether the system supports marking an award as delivered / adjusting an evaluation after publishing.
-  /// An older API does not send these two fields: true by default.
-  final bool canMarkDelivered;
-  final bool canAdjustEvaluation;
 
   /// Why the results cannot be published (e.g. "2 submissions have not been graded…"); null when they can.
   final String? publishBlockReason;
@@ -226,8 +213,6 @@ class AwardingDetail {
         resultRemarks: json['resultRemarks'] as String?,
         adjustedAt: _dateOrNull(json['adjustedAt']),
         awards: (json['awards'] as List).map((e) => AwardSlot.fromJson(e as Map<String, dynamic>)).toList(),
-        canMarkDelivered: json['canMarkDelivered'] as bool? ?? true,
-        canAdjustEvaluation: json['canAdjustEvaluation'] as bool? ?? true,
         ranking: ((json['ranking'] as List?) ?? const []).map((e) => AwardingRank.fromJson(e as Map<String, dynamic>)).toList(),
         tieWarnings: ((json['tieWarnings'] as List?) ?? const []).cast<String>(),
       );
@@ -333,19 +318,6 @@ class AwardingRepository {
         return res.data!.map((e) => AwardCandidate.fromJson(e as Map<String, dynamic>)).toList();
       });
 
-  /// POST .../awards: refused by the API (awards come from the ranking, BR-30).
-  Future<AwardingDetail> issue(int competitionId,
-          {required int awardId, required int submissionId, String? remarks, String? reason}) =>
-      guardApi(() async {
-        final res = await _dio.post<Map<String, dynamic>>('$_base/competitions/$competitionId/awards', data: {
-          'competitionAwardId': awardId,
-          'submissionId': submissionId,
-          'remarks': remarks,
-          'reason': reason,
-        });
-        return AwardingDetail.fromJson(res.data!);
-      });
-
   /// PUT .../awards/{id}: the remarks of a given award (BR-32).
   Future<AwardingDetail> update(IssuedAward award,
           {required int awardId, required int submissionId, String? remarks}) =>
@@ -377,13 +349,6 @@ class AwardingRepository {
   Future<AwardingDetail> revoke(IssuedAward award, String reason) => guardApi(() async {
         final res = await _dio.post<Map<String, dynamic>>('$_base/awards/${award.id}/revoke',
             data: {'reason': reason, 'rowVersion': award.rowVersion});
-        return AwardingDetail.fromJson(res.data!);
-      });
-
-  /// PUT .../awards/{id}/delivery: not supported by the API (F-M08-05 is not part of this release).
-  Future<AwardingDetail> setDelivery(IssuedAward award, bool delivered) => guardApi(() async {
-        final res = await _dio.put<Map<String, dynamic>>('$_base/awards/${award.id}/delivery',
-            data: {'delivered': delivered, 'rowVersion': award.rowVersion});
         return AwardingDetail.fromJson(res.data!);
       });
 

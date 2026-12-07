@@ -78,14 +78,14 @@ public class AuthApiController : ApiControllerBase
         switch (result.Status)
         {
             case LoginStatus.Locked:
-                return Problem(StatusCodes.Status403Forbidden, "Your account is locked. Please contact the administrator.");
+                return Problem(StatusCodes.Status403Forbidden, AccountController.LockedMessage);
             case LoginStatus.TooManyAttempts:
                 return Problem(StatusCodes.Status429TooManyRequests, AccountController.TooManyAttemptsMessage);
             case LoginStatus.Success when result.Principal != null:
                 var (token, expiresAt) = _tokens.Issue(result.Principal);
                 return Ok(new { token, expiresAt, user = ToDto(result.Principal) });
             default:
-                return Problem(StatusCodes.Status401Unauthorized, "Incorrect username or password.");
+                return Problem(StatusCodes.Status401Unauthorized, AccountController.InvalidCredentialsMessage);
         }
     }
 

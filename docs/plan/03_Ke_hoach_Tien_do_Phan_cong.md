@@ -3,6 +3,9 @@
 **Dự án:** Institute of Fine Arts (Học viện Mỹ thuật) – eProject Aptech Học kỳ 3
 **Vai trò soạn thảo:** Project Manager (PM) – kiêm nhiệm bởi BE1 (trưởng nhóm)
 **Thời gian:** 4 tuần = 28 ngày (Day 1 = ngày Kickoff, Day 28 = ngày nộp bài cuối)
+
+> **Thực tế (07/12/2026):** lịch dưới đây là lịch gốc. Giai đoạn sửa sau review kéo dài đến 07/12/2026 (task REV-14..REV-16 trong `docs/Phan_cong_task.xlsx`); ngày nộp chính thức theo lịch của lớp.
+
 **Nhịp độ:** làm xong **toàn bộ chức năng bắt buộc trong ~2,5 tuần (Day 17)** → **Day 18–23 review & chỉnh sửa** theo góp ý → Day 24–28 khóa code, hoàn thiện tài liệu, nộp bài
 **Công nghệ:** .NET 10 · ASP.NET Core MVC (C#) · Entity Framework Core · SQL Server · Razor + Bootstrap 5 · File I/O lưu ảnh · GitHub
 
@@ -261,7 +264,7 @@ gantt
 
 | Người | Task bắt buộc | Giờ | Task tùy chọn | Giờ |
 |---|---|---|---|---|
-| BE1 | 13 (+ 13 task REV sau review, không ghi giờ) | 107 | 1 | 10 |
+| BE1 | 13 (+ 16 task REV sau review, không ghi giờ) | 107 | 1 | 10 |
 | BE2 | 13 | 96 | 1 | 12 |
 | FE1 | 10 | 73 | 1 | 8 |
 | FE2 | 10 | 72 | 1 | 8 |

@@ -162,6 +162,18 @@ public class NotificationServiceTests : IDisposable
         Assert.Contains("/student/results", Service().EmailBody("An", "M", "/student/results"));
     }
 
+    /// <summary>Without Notifications:BaseUrl the e-mail links use Email:AppBaseUrl (required outside Development).</summary>
+    [Fact]
+    public void EmailBody_FallsBackToAppBaseUrl()
+    {
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { [NotificationService.FallbackBaseUrlKey] = "https://site.example" })
+            .Build();
+        var service = new NotificationService(_data.Db, NullLogger<NotificationService>.Instance, _email.Object, config);
+
+        Assert.Contains("href=\"https://site.example/student/results\"", service.EmailBody("An", "M", "/student/results"));
+    }
+
     // ------------------------------------------------------------------ List, bell, read
 
     /// <summary>F-M12-02: list and bell show only the user's notifications, newest first, with the unread count.</summary>

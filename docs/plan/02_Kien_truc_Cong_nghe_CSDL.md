@@ -37,7 +37,7 @@
 | Yêu cầu | Công nghệ dùng | Thỏa mãn thế nào |
 |---|---|---|
 | .Net (R1, R5) | **ASP.NET Core MVC trên .NET 10 (LTS)**, ngôn ngữ C# | Đúng nền tảng .NET; .NET 10 là bản hỗ trợ dài hạn mới nhất, máy nhóm đã có SDK 10 |
-| SQL Server 2000 hoặc mới hơn (R1) | **SQL Server 2022/2025** + EF Core provider `Microsoft.EntityFrameworkCore.SqlServer` | “Hoặc mới hơn” ✔ |
+| SQL Server 2000 hoặc mới hơn (R1) | **SQL Server 2022 trở lên** (đã dùng 2022 và 2025) + EF Core provider `Microsoft.EntityFrameworkCore.SqlServer` | “Hoặc mới hơn” ✔ |
 | JavaScript / HTML editor (R1) | Razor View (`.cshtml`) + HTML5 + Bootstrap 5 + JavaScript | ✔ |
 | File I/O (R2) | `System.IO` (`FileStream`, `File`, `Directory`, `Path`) + `IFormFile.CopyToAsync` | Ảnh lưu thành file trên ổ đĩa, đọc/ghi/xóa bằng File I/O; CSDL chỉ lưu đường dẫn |
 | 4 phân hệ (R3) | **Areas** (`Admin`, `Staff`, `Teacher`, `Student`) + Cookie Authentication + `[Authorize(Roles = ...)]` | Mỗi phân hệ một Area riêng, phân quyền rõ ràng; phần "Manager" của đề bài nằm trong Area `Staff` (BA A-23) |
@@ -214,7 +214,7 @@ flowchart TB
 | Service | `AppDbContext`, `IFileStorageService`, Service khác | Biết về `HttpContext`, `ViewBag`, `TempData` |
 | `AppDbContext` / Entity | – | Chứa luật nghiệp vụ |
 
-Tất cả Service đăng ký bằng **Dependency Injection** trong `Program.cs` (`builder.Services.AddScoped<ISubmissionService, SubmissionService>()`), Controller nhận qua constructor.
+Tất cả Service đăng ký bằng **Dependency Injection**: `Program.cs` gọi `AddApplicationServices()` (`Infrastructure/DependencyInjection`), tự đăng ký scoped mọi lớp `XxxService` trong `Services/Implementations` với interface `IXxxService`; Controller nhận qua constructor.
 
 ### 4.2. Luồng một request điển hình – Học viên nộp tranh
 
@@ -1424,7 +1424,7 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET` + `POST
 | Xuất PDF/Excel, biểu đồ | Xem M10 |
 | Thư viện tranh công khai, quên mật khẩu, nhập CSV | Xem M02, M01, M04 |
 
-### API cho app mobile (`/api/...`, JWT; thiếu hoặc sai `rowVersion` → 409)
+### API cho app mobile (`/api/...`, JWT; với thao tác cần `rowVersion` (BR-52), thiếu hoặc sai → 409)
 | Method | URL | Vai trò | Mô tả |
 |---|---|---|---|
 | POST / GET | `/api/auth/login` / `/api/auth/me` | Guest / đã đăng nhập | Đăng nhập lấy JWT (7 ngày); thông tin tài khoản |
@@ -1498,7 +1498,7 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET` + `POST
   |---|---|
   | `Email:Host` và `Email:Port`, `Email:UseStartTls`, `Email:UserName`, `Email:Password`, `Email:FromAddress`, `Email:FromName` | SMTP; không có `Email:Host` thì thư ghi ra file `.eml` (`Email:PickupDirectory`) |
   | `Email:AppBaseUrl` | Địa chỉ công khai của trang, dùng trong link đặt lại mật khẩu. **Ngoài môi trường Development bắt buộc có**, thiếu thì ứng dụng không khởi động |
-  | `Notifications:BaseUrl` | Địa chỉ dùng cho link trong e-mail thông báo |
+  | `Notifications:BaseUrl` | Địa chỉ dùng cho link trong e-mail thông báo; để trống thì dùng `Email:AppBaseUrl` |
   | `Jwt:SigningKey` (base64, ≥ 32 byte), `Jwt:LifetimeDays` (7) | Ký JWT của app; không cấu hình thì tự tạo khóa lưu ở `App_Data/` |
   | `Push:ServiceAccountPath` | File key Firebase (BR-54) |
 
@@ -1633,7 +1633,7 @@ Quy tắc: `git pull origin develop` mỗi sáng trước khi code; **không** c
 ### 11.1. Chiến lược seed
 | Cách | Dùng khi | Quyết định |
 |---|---|---|
-| **`DbSeeder` (C#)** chạy lúc khởi động ở môi trường Development | Dữ liệu demo cố định, mọi máy giống nhau | **Chọn** – áp dụng migration (`Database.MigrateAsync()`), nếu bảng `account` trống thì thêm dữ liệu mẫu; mật khẩu băm bằng BCrypt trong code |
+| **`DbSeeder` (C#)** chạy lúc khởi động ở môi trường Development | Dữ liệu demo cố định, mọi máy giống nhau | **Chọn** – áp dụng migration (`Database.MigrateAsync()`); bảng `account` trống thì thêm tài khoản, chưa có cuộc thi thì thêm dữ liệu nghiệp vụ, có ảnh kho lưu trữ (`database/seed-images/nga`) thì thêm kho lưu trữ, cuối cùng thêm ban giám khảo và phần chấm; mật khẩu băm bằng BCrypt trong code |
 | `HasData()` trong EF Core | Dữ liệu tĩnh ít thay đổi | Không dùng (khó với dữ liệu có ngày tương đối và mật khẩu băm) |
 | Script `02_seed_data.sql` | Nộp bài / cài trên máy chấm | Xuất bằng `database/export.ps1` sau lần seed cuối |
 
@@ -1659,41 +1659,8 @@ dotnet ef migrations script --idempotent --output database/01_schema.sql --proje
 ```
 
 ### 11.2. Script backup – `scripts/backup-db.cmd`
-```bat
-@echo off
-REM ==========================================================
-REM backup-db.cmd : Sao lưu CSDL IFA_DB + nén thư mục uploads
-REM Lên lịch chạy hằng ngày bằng Windows Task Scheduler
-REM ==========================================================
-setlocal
+Nội dung đầy đủ xem trực tiếp file `scripts/backup-db.cmd` trong repo (không chép lại ở đây để tránh lệch). Script: sao lưu `IFA_DB` bằng `sqlcmd` (Windows Authentication) vào `D:\ifa-backup\IFA_DB_<ngày>.bak`, nén thư mục `src/InstituteOfFineArts.Web/uploads` (đường dẫn tính từ vị trí script) thành `uploads_<ngày>.zip`, rồi chỉ giữ 7 ngày gần nhất. Khôi phục: `scripts/restore-db.cmd`.
 
-REM --- Cấu hình: đổi theo máy (SQLEXPRESS dùng localhost\SQLEXPRESS) ---
-set SERVER=localhost
-set DB=IFA_DB
-set BACKUP_DIR=D:\ifa-backup
-set UPLOAD_DIR=D:\ProjectSem3\institute-of-fine-arts\src\InstituteOfFineArts.Web\uploads
-
-REM --- Lấy ngày dạng yyyyMMdd để đặt tên file ---
-for /f %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd_HHmm"') do set STAMP=%%i
-
-REM --- Tạo thư mục backup nếu chưa có ---
-if not exist "%BACKUP_DIR%" mkdir "%BACKUP_DIR%"
-
-REM --- Backup CSDL bằng sqlcmd (-E = Windows Authentication) ---
-sqlcmd -S %SERVER% -E -b -Q "BACKUP DATABASE [%DB%] TO DISK = N'%BACKUP_DIR%\%DB%_%STAMP%.bak' WITH INIT, COMPRESSION, CHECKSUM, NAME = N'%DB% daily backup'"
-if errorlevel 1 (
-    echo [LOI] Backup CSDL that bai & exit /b 1
-)
-
-REM --- Nén thư mục ảnh (File I/O) đi kèm ---
-powershell -NoProfile -Command "Compress-Archive -Path '%UPLOAD_DIR%\*' -DestinationPath '%BACKUP_DIR%\uploads_%STAMP%.zip' -Force"
-
-REM --- Chỉ giữ 7 ngày gần nhất ---
-forfiles /p "%BACKUP_DIR%" /m *.* /d -7 /c "cmd /c del @path" 2>nul
-
-echo [OK] Da backup %DB% va uploads luc %STAMP%
-endlocal
-```
 > SQL Server **Express không hỗ trợ `COMPRESSION`** → bỏ tùy chọn này nếu dùng Express. Tài khoản Windows chạy script cần quyền ghi vào `D:\ifa-backup` (và dịch vụ SQL Server cần quyền ghi vào thư mục đó).
 
 **Lên lịch (chạy 1 lần, PowerShell):**

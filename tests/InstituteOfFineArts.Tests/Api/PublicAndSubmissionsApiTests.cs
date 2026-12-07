@@ -320,6 +320,29 @@ public sealed class PublicAndSubmissionsApiTests : IDisposable
         await Assert.ThrowsAsync<NotFoundException>(() => StudentApi(2).Details(s.Id));
     }
 
+    /// <summary>Graded by a jury: the app shows the judges' own comments (chair first), not the empty result columns.</summary>
+    [Fact]
+    public async Task Details_Graded_ShowsTheJurysComments()
+    {
+        var graded = AddCompetition("Done", -20, -10, CompetitionStatus.GRADED);
+        var s = AddSubmission(graded, 1, rating: Rating.BEST);
+        s.Evaluation!.PositivePoints = null;
+        _db.CompetitionJudges.AddRange(
+            new CompetitionJudge { CompetitionId = graded.Id, JudgeId = 901 },
+            new CompetitionJudge { CompetitionId = graded.Id, JudgeId = 902, IsChair = true });
+        _db.JudgeEvaluations.AddRange(
+            new JudgeEvaluation { SubmissionId = s.Id, JudgeId = 901, PositivePoints = "Warm colours", TotalScore = 90m },
+            new JudgeEvaluation { SubmissionId = s.Id, JudgeId = 902, PositivePoints = "Strong lines", TotalScore = 92m });
+        _db.SaveChanges();
+
+        var json = ToJson((await StudentApi(1).Details(s.Id)).Value);
+
+        var positive = json.GetProperty("evaluation").GetProperty("positivePoints").GetString()!;
+        Assert.Contains("Strong lines", positive);
+        Assert.Contains("Warm colours", positive);
+        Assert.True(positive.IndexOf("Strong lines", StringComparison.Ordinal) < positive.IndexOf("Warm colours", StringComparison.Ordinal));
+    }
+
     [Fact]
     public async Task Details_Graded_ShowsEvaluationAndAward_NotBeforePublished()
     {

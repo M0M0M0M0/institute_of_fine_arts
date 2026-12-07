@@ -77,7 +77,7 @@ public sealed class MobileRedesignApiTests : IDisposable
         => WithUser(new GalleryApiController(new ArtworkCatalogService(_db), _db), new ClaimsPrincipal(new ClaimsIdentity()));
 
     private DashboardApiController DashboardApi(string role, long profileId)
-        => WithUser(new DashboardApiController(_db), UserOf(role, profileId));
+        => WithUser(new DashboardApiController(_db, new StudentDashboardService(_db)), UserOf(role, profileId));
 
     private SubmissionImagesApiController ImageApi(ClaimsPrincipal user)
         => WithUser(new SubmissionImagesApiController(

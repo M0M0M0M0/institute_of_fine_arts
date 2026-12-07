@@ -252,6 +252,18 @@ public class AwardingApiTests
         Assert.Equal(CompetitionResultService.NotGradedMessage(1), d.PublishBlockReason);
     }
 
+    /// <summary>BR-08: without a jury the app's Publish button is off and says why, like the server.</summary>
+    [Fact]
+    public async Task Checklist_blocks_publishing_without_a_jury()
+    {
+        var c = await SeedAsync();
+        c.Db.CompetitionJudges.RemoveRange(c.Db.CompetitionJudges);
+        await c.Db.SaveChangesAsync();
+        var d = await DetailAsync(c);
+        Assert.False(d.CanPublish);
+        Assert.Equal(CompetitionResultService.NoJuryMessage, d.PublishBlockReason);
+    }
+
     [Fact]
     public async Task Publish_blocked_when_not_all_graded()
     {

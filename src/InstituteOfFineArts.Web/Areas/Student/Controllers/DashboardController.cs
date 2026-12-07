@@ -1,6 +1,5 @@
-using InstituteOfFineArts.Web.Controllers.Api;
-using InstituteOfFineArts.Web.Data;
 using InstituteOfFineArts.Web.Infrastructure.Security;
+using InstituteOfFineArts.Web.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace InstituteOfFineArts.Web.Areas.Student.Controllers;
@@ -12,15 +11,14 @@ namespace InstituteOfFineArts.Web.Areas.Student.Controllers;
 /// </summary>
 public class DashboardController : StudentBaseController
 {
-    private readonly AppDbContext _db;
+    private readonly IStudentDashboardService _dashboard;
 
-    /// <summary>Receives the database context through Dependency Injection.</summary>
-    public DashboardController(AppDbContext db)
+    /// <summary>Receives the service through Dependency Injection.</summary>
+    public DashboardController(IStudentDashboardService dashboard)
     {
-        _db = db;
+        _dashboard = dashboard;
     }
 
     /// <summary>Shows the home page of the area.</summary>
-    public async Task<IActionResult> Index()
-        => View(await DashboardApiController.StudentDashboardAsync(_db, User.GetProfileId()));
+    public async Task<IActionResult> Index() => View(await _dashboard.GetAsync(User.GetProfileId()));
 }

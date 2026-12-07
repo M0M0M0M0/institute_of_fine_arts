@@ -53,7 +53,7 @@ public class ExhibitionServiceTests
     /// <summary>Valid form starting in <paramref name="startIn"/> days and lasting <paramref name="days"/> days.</summary>
     private static ExhibitionFormVm Form(string name = "Hanoi Spring Exhibition", int startIn = 10, int days = 7) => new()
     {
-        Name = name, Venue = "Vietnam Fine Arts Museum", City = "Hanoi", Organizer = "IFA", Description = "Spring works",
+        Name = name, Venue = "IFA North Gallery", City = "Hanoi", Organizer = "IFA", Description = "Spring works",
         StartDate = Today.AddDays(startIn), EndDate = Today.AddDays(startIn + days),
     };
 

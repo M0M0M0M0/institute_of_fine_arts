@@ -11,7 +11,7 @@ import 'awarding.dart';
 import 'awarding_widgets.dart';
 
 /// M-T4 (2/2): award slots, recipients and the publish checklist of one competition (UC-06).
-/// After publishing: revoke, award extra, adjust evaluation.
+/// After publishing: the awards can only be revoked, with a reason (BR-33).
 class AwardingDetailScreen extends ConsumerWidget {
   const AwardingDetailScreen({super.key, required this.competitionId});
 
@@ -425,8 +425,6 @@ class _IssuedTile extends StatelessWidget {
                   children: [
                     if (a.rating != null) StatusChip.rating(a.rating!),
                     if (revoked) const StatusChip.custom(label: 'Revoked', color: AppColors.danger),
-                    if (a.isActive && a.isDelivered)
-                      const StatusChip.custom(label: 'Delivered', color: AppColors.statusOngoing),
                   ],
                 ),
                 if (revoked && a.revokedReason != null)

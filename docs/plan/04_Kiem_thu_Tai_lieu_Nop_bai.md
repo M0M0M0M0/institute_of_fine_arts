@@ -47,7 +47,7 @@
 |---|---|
 | Hệ điều hành | Windows 10/11 |
 | .NET SDK | .NET 10 (kiểm tra bằng `dotnet --version`) |
-| CSDL | SQL Server 2019/2022 Express (hoặc Developer), database tên `IFA_DB` |
+| CSDL | SQL Server 2022 trở lên, Express hoặc Developer (hoặc Docker), database tên `IFA_DB` |
 | Ứng dụng | Chạy bằng `dotnet run --project src/InstituteOfFineArts.Web` hoặc F5 trong Visual Studio, địa chỉ `http://localhost:5000` |
 | Trình duyệt | Chrome (bản mới nhất) – chính; Edge – phụ; kiểm tra giao diện điện thoại bằng F12 → Toggle device toolbar |
 | Thư mục ảnh | `uploads/` (trong thư mục project web, theo `Upload:RootPath`) |
@@ -88,7 +88,7 @@
 
 ### 2.1. Cách đọc yêu cầu (5 bước)
 
-1. Mở đề bài `Hoc vien My thuat - De bai.docx`, tìm đoạn nói về vai trò bạn đang test (VD: "Khi đăng nhập với vai trò Học viên…").
+1. Mở đề bài `docs/requirements/VN_De bai - Hoc vien My thuat.docx`, tìm đoạn nói về vai trò bạn đang test (VD: "Khi đăng nhập với vai trò Học viên…").
 2. Mỗi gạch đầu dòng = **1 chức năng**. Ghi lại vào sổ: *"Ai làm? Làm gì? Điều kiện gì?"*.
    - VD: "Thay đổi bài thiết kế … **với điều kiện chưa quá ngày kết thúc**" → Ai: STUDENT · Làm gì: sửa bài · Điều kiện: hôm nay ≤ endDate.
 3. Với mỗi chức năng, tự hỏi 3 câu: **Trường hợp đúng?** (happy path) – **Trường hợp sai/thiếu dữ liệu?** – **Người không có quyền thì sao?**
@@ -236,7 +236,7 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 | TC-M05-11 | Timeline – mốc tự đặt | `staff01`, form sửa cuộc thi "Colors of Autumn" | 1. Bấm "+" sau "Submissions open", nhập "Workshop" 2. Bấm "Add milestone", nhập "Award ceremony" (ngày sau Results announcement, nội dung "Main hall, 17:00") 3. Thêm 1 mốc thiếu tên → Lưu; sửa lại → Lưu 4. Đổi ngày "Workshop" sang khoảng chấm bài; mở trang công khai `/competitions/{id}` và app mobile 5. Kéo "Workshop" lên trên "Submissions close" → Lưu; sửa ngày theo gợi ý → Lưu; thử lại bằng phím mũi tên trên tay cầm | | Mốc tự xếp vào đúng vị trí theo ngày; mốc thiếu tên bị báo lỗi tại dòng đó; sau khi lưu, timeline hiện theo thứ tự ngày cùng sáu mốc cố định, mốc hiện tại có nhãn "Now"; lịch sử cuộc thi ghi "Milestone added: …"; 5. mốc ở lại nơi thả, ô ngày báo đỏ kèm khoảng ngày hợp lệ, không lưu được; sửa ngày xong thì hết đỏ và lưu được (BR-29) | T |
 | TC-M05-16 | Trưởng ban giám khảo | `staff01`, form tạo và sửa cuộc thi | 1. Tích 1 người, không chọn Chair 2. Tích 2 người, chọn Chair trong hai người, lưu; đổi Chair sang người kia 3. Bỏ tích người đang là Chair (còn 1 người) 4. Xem ô Chair của người chưa tích 5. Tắt JavaScript: chọn Chair là người không tích → Lưu 6. Gửi `ChairId` không tồn tại 7. Tích 2 người, không chọn Chair → Lưu (tạo) 8. Sửa: ban 3 người, bỏ tích người đang là Chair, không chọn Chair mới → Lưu; mở cuộc thi cũ có ban 2 người chưa có Chair → Lưu | | 1. Người đó tự là Chair 2. Lưu đúng; đổi Chair có ghi lịch sử 3. Người còn lại tự là Chair 4. Bị khóa; bỏ tích thì bỏ chọn Chair 5–6. Bị từ chối "The chair must be on the jury." ngay dưới bảng Jury, giữ dữ liệu đã nhập, ban cũ không đổi 7–8. Bị từ chối "Please choose the chair of the jury.", giữ dữ liệu đã nhập; chọn Chair rồi lưu thì được (BR-25) | C |
 | TC-M05-17 | Tiêu chí để trống phần trăm | `staff01`, form cuộc thi | 1. Chọn 3 tiêu chí, để trống % → Lưu → "Go back" 2. Lưu lại → "Share and save" 3. Nhập 40% cho một tiêu chí, để trống hai tiêu chí → Lưu 4. Nhập 60% + 40%, thêm tiêu chí thứ ba để trống → Lưu 5. Tắt JavaScript, để trống % → Lưu | | 1. Hộp xác nhận nêu số sẽ chia; quay lại thì chưa lưu 2. Lưu 33.34 / 33.33 / 33.33 (tổng đúng 100) 3. Chia đều phần còn lại: 30 / 30 4. Bị từ chối, không còn phần để chia 5. Form trả về với số đã chia kèm thông báo, bấm lưu lần nữa thì lưu (BR-26) | T |
-| TC-M05-10 | Khóa tiêu chí; bỏ giám khảo đã chấm | Cuộc thi CLOSED, ban `teacher01` + `teacher02` đã chấm xong một bài | 1. Sửa trọng số → Lưu 2. Bỏ `teacher02` khỏi ban → Lưu 3. Thêm lại `teacher02` → Lưu | | 1. Bị từ chối, báo rõ lý do 2. Lưu được; kết quả bài tính lại chỉ từ `teacher01`, phần chấm của `teacher02` ẩn đi 3. Phần chấm cũ của `teacher02` được tính lại, không phải chấm lại (BR-25) | C |
+| TC-M05-10 | Khóa tiêu chí; bỏ giám khảo đã chấm | Cuộc thi CLOSED có ban ≥ 2 người, một giám khảo X đã chấm ít nhất một bài (seed: "City at Night", X = trưởng ban) | 1. Sửa trọng số → Lưu 2. Bỏ X khỏi ban (X là trưởng ban thì chọn người khác làm trưởng ban) → Lưu 3. Thêm lại X → Lưu | | 1. Bị từ chối, báo rõ lý do 2. Lưu được; phần chấm của X ẩn đi, kết quả các bài chỉ tính từ giám khảo còn lại 3. Phần chấm cũ của X được tính lại, không phải chấm lại (BR-25) | C |
 | TC-M05-08 | XSS trong mô tả cuộc thi | Đăng nhập `staff01` | (a) Mô tả = `<script>alert('XSS')</script>` gửi thẳng (không qua trình soạn thảo); (b) mô tả = `<p>Hi</p><script>alert(1)</script>`; (c) bấm nút ảnh, chọn logo nhà tài trợ; gửi thẳng thêm `<img src="https://x.y/a.png">` → Lưu → mở trang chi tiết (cả khi GUEST) | | Không có hộp thoại alert. (a) hiện nguyên chữ đã mã hóa; (b) thẻ `<script>` bị loại, còn "Hi"; (c) logo hiện, ảnh của trang khác bị loại (BR-50) | C |
 
 ### M06 – Bài nộp (16 TC)
@@ -267,9 +267,9 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 | ID | Tiêu đề | Tiền điều kiện | Các bước | Dữ liệu | Kết quả mong đợi | Ưu tiên |
 |---|---|---|---|---|---|---|
 | TC-M07-01 | Giám khảo xem bài cần chấm | Đăng nhập `teacher01`, là giám khảo "City at Night" (CLOSED) | Dashboard → "Grade N left" | | Chỉ thấy cuộc thi mình là giám khảo; ảnh thu nhỏ, tên học viên, ngày nộp; mở bài xem các ảnh, tải ảnh gốc | C |
-| TC-M07-02 | Chấm theo tiêu chí | Bài chưa chấm; tiêu chí A 60%, B 40% | Nhập A = 80, B = 90, điểm mạnh → Lưu | | "Evaluation saved."; tổng của giám khảo 84.00; tiến độ của mình tăng 1; bài **chưa** có kết quả khi giám khảo khác chưa chấm | C |
+| TC-M07-02 | Chấm theo tiêu chí | Giám khảo của một cuộc thi CLOSED, bài mình chưa chấm (seed: "City at Night", tiêu chí 40% / 35% / 25%) | Nhập điểm từng tiêu chí 80 / 90 / 70, điểm mạnh → Lưu | | "Evaluation saved."; tổng của giám khảo = Σ điểm × trọng số = 81.00; tiến độ của mình tăng 1; bài **chưa** có kết quả khi giám khảo khác chưa chấm | C |
 | TC-M07-03 | Kết quả khi đủ ban | Cuộc thi CLOSED có ban đúng 2 giám khảo (Staff chọn ban trên form cuộc thi); giám khảo 1 tổng 84; ngưỡng BETTER 80, BEST 90 | Giám khảo 2 chấm tổng 91 → Lưu | | Kết quả bài 87.50 – BETTER; thẻ "entries not graded yet" trên dashboard Staff giảm 1 | C |
-| TC-M07-04 | Điểm sai / thiếu | Như TC-M07-02 | Bỏ trống B; nhập 101; nhập 80.555 | | Báo lỗi tại đúng dòng tiêu chí; không lưu | C |
+| TC-M07-04 | Điểm sai / thiếu | Như TC-M07-02 | Bỏ trống một tiêu chí; nhập 101; nhập 80.555 | | Báo lỗi tại đúng dòng tiêu chí; không lưu | C |
 | TC-M07-05 | Bài có ngày nộp sau hạn chỉ được loại | Bài "Sunset Bridge" (Hometown Landscapes) của seed; Admin mở lại kết quả cuộc thi này trước (TC-M08-10) | Giám khảo mở bài; thử bỏ "Disqualify" và lưu điểm (Postman) | | Form khóa "Disqualify" (giám khảo đã chấm từ trước thì xóa phần chấm của mình trước để thấy lý do gợi ý); lưu điểm bị từ chối "…can only be disqualified." | C |
 | TC-M07-06 | Loại bài bắt buộc lý do; 1 giám khảo loại → DISQUALIFIED | Bài chưa chấm | Tích "Disqualify", để trống lý do → Lưu; nhập lý do → Lưu; giám khảo còn lại chấm điểm | | Lần 1 báo lỗi; kết quả cuối DISQUALIFIED, lý do hiện trong bảng điểm | C |
 | TC-M07-07 | Chấm độc lập | "City at Night": trưởng ban (xem ban ở trang cuộc thi; tùy có tải dữ liệu lưu trữ hay không) đã chấm 3 bài | Một giám khảo khác trong ban mở bài đó | | Thấy trưởng ban "đã chấm" nhưng không thấy điểm/nhận xét của người đó | C |
@@ -403,7 +403,7 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 
 ### 4.4. Ảnh mẫu & bản quyền
 
-- Cần **~30 ảnh JPG/PNG/WebP** (27 bài nộp + dự phòng), kích thước 800–1600 px, ≤ 1 MB/ảnh. Đặt trong `database/seed-images/` và copy sang `uploads/` khi seed. Tên file phải trùng tên trong `Data/Seed/DbSeeder.SampleData.cs` (ví dụ `river-of-my-childhood.jpg`).
+- Có **33 ảnh JPG** (27 bài nộp + dự phòng), kích thước 800–1600 px, ≤ 1 MB/ảnh. Đặt trong `database/seed-images/` và copy sang `uploads/` khi seed. Tên file phải trùng tên trong `Data/Seed/DbSeeder.SampleData.cs` (ví dụ `river-of-my-childhood.jpg`).
 - **Kho tranh cũ (tùy chọn)**: chạy `database/seed-images/nga/fetch-images.ps1` để tải ~1.500 tranh CC0 của National Gallery of Art; lần chạy sau seeder thêm 25 cuộc thi đã công bố của hai năm trước cùng 80 học viên cũ (`Data/Seed/DbSeeder.Archive.cs`). Không tải thì bước này được bỏ qua. Các số ở mục 4.2–4.3 là của 7 cuộc thi mẫu, không tính kho này.
 - **Khi chưa có ảnh**: seeder tự vẽ ảnh trừu tượng theo chủ đề cuộc thi bằng SkiaSharp (`Data/Seed/SampleArtwork.cs`) – không vướng bản quyền. Có ảnh thật trong `database/seed-images/` thì seeder dùng ảnh thật.
 - Nguồn ưu tiên (theo thứ tự):

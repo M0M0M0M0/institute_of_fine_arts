@@ -345,11 +345,12 @@ public static partial class DbSeeder
 
         var venues = new[]
         {
-            ("Hanoi", "Vietnam Fine Arts Museum, 66 Nguyen Thai Hoc"), ("Ho Chi Minh City", "Ho Chi Minh City Fine Arts Museum, 97A Pho Duc Chinh"),
-            ("Da Nang", "Da Nang Fine Arts Museum, 78 Le Duan"), ("Hue", "Hue Museum of Fine Arts, 150 Nguyen Hue"),
-            ("Hai Phong", "Hai Phong Exhibition House, 1 Dien Bien Phu"), ("Da Lat", "Da Lat Art Gallery, 2 Tran Quoc Toan"),
-            ("Can Tho", "Can Tho Culture Center, 2 Hoa Binh"), ("Nha Trang", "Nha Trang Art Space, 16 Tran Phu"),
-            ("Hanoi", "Hanoi Contemporary Art Centre, 17 Trang Tien"),
+            // Made-up venues and street numbers (sample data must not look like a real organisation)
+            ("Hanoi", "IFA North Gallery, 1 Sample Street"), ("Ho Chi Minh City", "IFA South Gallery, 2 Sample Street"),
+            ("Da Nang", "Riverside Art Hall, 3 Sample Street"), ("Hue", "Old Town Art Room, 4 Sample Street"),
+            ("Hai Phong", "Harbour Exhibition House, 5 Sample Street"), ("Da Lat", "Highland Art Gallery, 6 Sample Street"),
+            ("Can Tho", "Delta Culture Room, 7 Sample Street"), ("Nha Trang", "Seaside Art Space, 8 Sample Street"),
+            ("Hanoi", "IFA Contemporary Room, 9 Sample Street"),
         };
         var n = 0;
         foreach (var group in created.Chunk(3))
