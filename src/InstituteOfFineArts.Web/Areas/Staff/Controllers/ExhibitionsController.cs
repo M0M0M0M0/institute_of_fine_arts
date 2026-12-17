@@ -167,7 +167,7 @@ public class ExhibitionsController : StaffBaseController
     }
 
     /// <summary>
-    /// Cancels an exhibition that has not started (review B14): reason required; its pending and accepted paintings are
+    /// Cancels an exhibition that has not started: reason required; its pending and accepted paintings are
     /// withdrawn and their students told. Recorded in the activity log with the reason.
     /// </summary>
     /// <param name="id">Exhibition id</param>

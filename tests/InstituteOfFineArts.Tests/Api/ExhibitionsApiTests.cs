@@ -123,7 +123,7 @@ public class ExhibitionsApiTests : IDisposable
         await Assert.ThrowsAsync<NotFoundException>(() => Student().Exhibition(999999));
     }
 
-    /// <summary>The entry's current rowVersion (review B2: edits without one are refused with 409).</summary>
+    /// <summary>The entry's current rowVersion (edits without one are refused with 409).</summary>
     private async Task<string?> Ver(long entryId) => Body(await Staff().Entry(entryId)).GetProperty("rowVersion").GetString();
 
     [Fact]
@@ -212,7 +212,7 @@ public class ExhibitionsApiTests : IDisposable
         AssertKeys(detail, DetailKeys);
         Assert.True(detail.GetProperty("canEdit").GetBoolean());
         Assert.True(detail.GetProperty("canDelete").GetBoolean());
-        Assert.True(detail.GetProperty("canCancel").GetBoolean()); // review B14: before it starts
+        Assert.True(detail.GetProperty("canCancel").GetBoolean()); // before it starts
         Assert.False(detail.GetProperty("canSubmitEntries").GetBoolean());
         Assert.False(Body(await Staff().Exhibition(_data.Ongoing.Id)).GetProperty("canCancel").GetBoolean());
 
@@ -316,7 +316,7 @@ public class ExhibitionsApiTests : IDisposable
         Assert.Equal(409, Assert.IsAssignableFrom<ObjectResult>(stale).StatusCode);
         Assert.Equal(EntryStatus.PENDING, _data.Reload(e1.Id)!.Status);
 
-        // Review B2: a missing rowVersion is refused too
+        // A missing rowVersion is refused too
         var missing = await api.Review(e1.Id, new StaffExhibitionsApiController.ReviewRequest { Decision = "Accepted" });
         Assert.Equal(409, Assert.IsAssignableFrom<ObjectResult>(missing).StatusCode);
 

@@ -3,7 +3,7 @@ using InstituteOfFineArts.Web.Helpers;
 namespace InstituteOfFineArts.Tests.Helpers;
 
 /// <summary>
-/// Rich text of a competition's Description / Rules (review 11/2026, BR-50): what the editor may keep, what is removed
+/// Rich text of a competition's Description / Rules (BR-50): what the editor may keep, what is removed
 /// (scripts, event attributes, dangerous links, styles, pictures), older plain text, plain text for cards.
 /// </summary>
 public class RichTextTests
@@ -34,7 +34,7 @@ public class RichTextTests
     }
 
     /// <summary>
-    /// Review C1: text without a known tag but with "&lt;" is stored encoded, so no unknown tag is ever kept as markup and
+    /// Text without a known tag but with "&lt;" is stored encoded, so no unknown tag is ever kept as markup and
     /// nothing typed is lost.
     /// </summary>
     [Theory]

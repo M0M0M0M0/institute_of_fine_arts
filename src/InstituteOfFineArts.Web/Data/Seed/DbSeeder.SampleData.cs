@@ -286,7 +286,7 @@ public static partial class DbSeeder
         };
         hanoi.Status = CompetitionStatusResolver.Resolve(hanoi, today);
         saigon.Status = CompetitionStatusResolver.Resolve(saigon, today);
-        // Cancelled before it started: its paintings are withdrawn (BR-42, review B14)
+        // Cancelled before it started: its paintings are withdrawn (BR-42)
         var danang = new Exhibition
         {
             Name = "Open Air Art Week (Da Nang)", Venue = "Bach Dang Riverside Park", City = "Da Nang",

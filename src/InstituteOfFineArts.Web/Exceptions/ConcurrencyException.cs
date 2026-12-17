@@ -1,8 +1,8 @@
 namespace InstituteOfFineArts.Web.Exceptions;
 
 /// <summary>
-/// A save was based on an outdated copy of the record: someone else changed or deleted it in the meantime (review B2,
-/// rowversion columns). Thrown by AppDbContext instead of DbUpdateConcurrencyException; web pages show the message like
+/// A save was based on an outdated copy of the record: someone else changed or deleted it in the meantime
+/// (rowversion columns). Thrown by AppDbContext instead of DbUpdateConcurrencyException; web pages show the message like
 /// any business error, the API answers 409 Conflict.
 /// </summary>
 public class ConcurrencyException : BusinessException

@@ -88,7 +88,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         };
     });
 
-// Sign-in attempts per IP address (review B7): at most 20 a minute on the web and app login. Together with the
+// Sign-in attempts per IP address: at most 20 a minute on the web and app login. Together with the
 // per-user-name block in AuthService (5 wrong passwords → 15 minutes) this keeps password guessing slow.
 // Web: an empty 429 shows the friendly error page; API: ProblemDetails JSON like the other errors.
 builder.Services.AddRateLimiter(options =>
@@ -116,7 +116,7 @@ builder.Services.AddRateLimiter(options =>
     };
 });
 
-// Every page needs a signed-in user unless it says [AllowAnonymous] (review C5): a controller that forgets
+// Every page needs a signed-in user unless it says [AllowAnonymous]: a controller that forgets
 // [Authorize] is closed by default instead of open to everyone. Public pages (home, competitions, gallery, files,
 // errors, login, password reset) and the static files are marked anonymous explicitly.
 builder.Services.AddAuthorizationBuilder()
@@ -175,7 +175,7 @@ builder.Services.AddSingleton<InstituteOfFineArts.Web.Infrastructure.Push.IPushS
 // QuestPDF (report PDF export, F-M14-01): free Community license, set once for the whole application
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
-// E-mails and push of the notifications are sent in the background, outside the requests (review B4)
+// E-mails and push of the notifications are sent in the background, outside the requests
 builder.Services.AddSingleton<InstituteOfFineArts.Web.Infrastructure.BackgroundJobs.INotificationDeliveryQueue,
     InstituteOfFineArts.Web.Infrastructure.BackgroundJobs.NotificationDeliveryQueue>();
 

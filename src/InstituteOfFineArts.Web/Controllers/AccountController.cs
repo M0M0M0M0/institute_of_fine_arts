@@ -23,7 +23,7 @@ public class AccountController : Controller
     /// <summary>Message shown when the account is locked.</summary>
     public const string LockedMessage = "Your account has been locked. Please contact the administrator.";
 
-    /// <summary>Error after too many wrong passwords (review B7).</summary>
+    /// <summary>Error after too many wrong passwords.</summary>
     public const string TooManyAttemptsMessage = "Too many failed sign-in attempts. Please wait 15 minutes and try again.";
 
     /// <summary>How long the user stays signed in when "Remember me" is checked.</summary>

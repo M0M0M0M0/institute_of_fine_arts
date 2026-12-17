@@ -93,7 +93,7 @@ public class StudentExhibitionsApiController : ApiControllerBase
     {
         var profileId = User.GetProfileId();
         var current = await ExhibitionApiQueries.StudentEntryAsync(_db, profileId, id); // 404 unless own
-        // BR-46 + review B2: the price is changed only from the current copy (a missing token is refused too)
+        // BR-46: the price is changed only from the current copy (a missing token is refused too)
         if (string.IsNullOrWhiteSpace(request.RowVersion)
             || !string.Equals(request.RowVersion.Trim(), current.RowVersion, StringComparison.OrdinalIgnoreCase)) return StaleVersion();
 

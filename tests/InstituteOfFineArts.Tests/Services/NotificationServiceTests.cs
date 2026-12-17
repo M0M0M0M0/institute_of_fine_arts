@@ -412,7 +412,7 @@ public class NotificationServiceTests : IDisposable
             => throw new DbUpdateException("Connection lost");
     }
 
-    // ------------------------------------------------------------------ Background delivery (review B4)
+    // ------------------------------------------------------------------ Background delivery
 
     /// <summary>
     /// B4: with the delivery queue the bell rows are saved at once and NotifyAsync returns without e-mailing; the

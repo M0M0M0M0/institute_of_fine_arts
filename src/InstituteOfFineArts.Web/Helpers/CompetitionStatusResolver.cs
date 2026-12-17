@@ -62,7 +62,7 @@ public static class CompetitionStatusResolver
         => ResolveExhibition(exhibition.StartDate, exhibition.EndDate, exhibition.CancelledAt, today);
 
     /// <summary>
-    /// Exhibition status from its dates, or CANCELLED once staff cancelled it (review B14). Same rule as
+    /// Exhibition status from its dates, or CANCELLED once staff cancelled it. Same rule as
     /// <see cref="Resolve(Exhibition, DateOnly?)"/> for callers that only read these columns.
     /// </summary>
     /// <param name="start">First day</param>
@@ -115,7 +115,7 @@ public static class CompetitionStatusResolver
     public static IQueryable<Exhibition> WhereStatus(this IQueryable<Exhibition> query, ExhibitionStatus? status, DateOnly today)
         => status switch
         {
-            // Exhibition status follows the dates (BR-42), unless the exhibition was cancelled (review B14)
+            // Exhibition status follows the dates (BR-42), unless the exhibition was cancelled
             ExhibitionStatus.UPCOMING => query.Where(e => e.CancelledAt == null && e.StartDate > today),
             ExhibitionStatus.ONGOING => query.Where(e => e.CancelledAt == null && e.StartDate <= today && e.EndDate >= today),
             ExhibitionStatus.FINISHED => query.Where(e => e.CancelledAt == null && e.EndDate < today),

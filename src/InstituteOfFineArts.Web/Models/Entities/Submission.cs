@@ -42,8 +42,8 @@ public class Submission : BaseEntity
     public DateTime SubmittedAt { get; set; }
 
     /// <summary>
-    /// Why staff disqualified the entry after the results were published (plagiarism found late…), or null
-    /// (review A7, decided 29/11/2026). It overrides the jury: the result stays DISQUALIFIED, also when the results
+    /// Why staff disqualified the entry after the results were published (plagiarism found late…), or null.
+    /// It overrides the jury: the result stays DISQUALIFIED, also when the results
     /// are reopened and published again.
     /// </summary>
     public string? DisqualifiedReason { get; set; }

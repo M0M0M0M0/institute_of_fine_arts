@@ -3,7 +3,7 @@ using InstituteOfFineArts.Web.ViewModels.Admin.Results;
 namespace InstituteOfFineArts.Web.Services.Interfaces;
 
 /// <summary>
-/// Correcting published results (review A7, decided 29/11/2026): disqualifying an entry after publishing (staff or
+/// Correcting published results: disqualifying an entry after publishing (staff or
 /// administrator, e.g. plagiarism found late) and reopening the results of a competition (administrator only, e.g. a
 /// grading mistake). Both need a reason, which goes to the activity log.
 /// </summary>

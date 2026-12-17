@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace InstituteOfFineArts.Web.Services.Implementations;
 
 /// <summary>
-/// Correcting published results (review A7, decided 29/11/2026). Taking the award away (BR-33) is not enough on its own:
+/// Correcting published results. Taking the award away (BR-33) is not enough on its own:
 /// a plagiarised painting would keep its BEST rating, stay public and could still be exhibited and sold, and a grading
 /// mistake could only be fixed in the database, outside the activity log.
 /// <list type="bullet">

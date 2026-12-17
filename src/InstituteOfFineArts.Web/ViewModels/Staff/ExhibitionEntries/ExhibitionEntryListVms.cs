@@ -80,7 +80,7 @@ public class EntryListItemVm
     public DateOnly? PaidDate { get; set; }
 }
 
-/// <summary>A sale the administrator can still void (SOLD, not paid to the student – review B14).</summary>
+/// <summary>A sale the administrator can still void (SOLD, not paid to the student).</summary>
 /// <param name="EntryId">exhibition_entry.id</param>
 /// <param name="Title">Painting</param>
 /// <param name="StudentName">Student</param>

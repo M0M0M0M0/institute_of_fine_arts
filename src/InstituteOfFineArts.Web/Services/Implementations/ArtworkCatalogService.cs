@@ -80,7 +80,7 @@ public class ArtworkCatalogService : IArtworkCatalogService
         var pattern = new Regex(@"\b(" + string.Join("|", category.Keywords.Select(k => Regex.Escape(k.Trim()))) + ")",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
-        // Review C3: only the texts of the public paintings are read to match the words, and the cards of one page.
+        // Only the texts of the public paintings are read to match the words, and the cards of one page.
         // (Measured on SQL Server: LIKE for every keyword on the long texts takes about 400 ms, this about 20 ms.)
         var candidates = await Ordered(PublicSubmissions())
             .Select(s => new { s.Id, s.Title, s.Description })

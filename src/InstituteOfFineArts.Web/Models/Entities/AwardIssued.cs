@@ -20,7 +20,7 @@ public class AwardIssued : BaseEntity
     /// <summary>Remarks about the award / the competition.</summary>
     public string? Remarks { get; set; }
 
-    /// <summary>SQL Server rowversion: a save based on an outdated copy fails instead of overwriting (review B2).</summary>
+    /// <summary>SQL Server rowversion: a save based on an outdated copy fails instead of overwriting.</summary>
     public byte[]? RowVersion { get; set; }
 
     /// <summary>Competition award.</summary>

@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace InstituteOfFineArts.Web.Services.Implementations;
 
 /// <summary>
-/// Administrator – the grading library (decided 16/11/2026): the criteria competitions can pick and the rating
+/// Administrator – the grading library: the criteria competitions can pick and the rating
 /// thresholds of the whole institute.
 /// <list type="bullet">
 /// <item>A criterion has a unique name (case-insensitive) and a description. One used by a competition is never

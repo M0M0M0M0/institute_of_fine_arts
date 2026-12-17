@@ -3,7 +3,7 @@ using InstituteOfFineArts.Web.Exceptions;
 namespace InstituteOfFineArts.Web.Helpers;
 
 /// <summary>
-/// Optimistic concurrency token for the app's "rowVersion" fields and the web grading form (review B2, C4). The records
+/// Optimistic concurrency token for the app's "rowVersion" fields and the web grading form. The records
 /// edited this way (exhibition, exhibition entry, judge evaluation, issued award) have a SQL Server rowversion column:
 /// the token is its value in hex, so two changes in the same second still give different tokens. An app that sends an
 /// older token, or none, gets 409 instead of silently overwriting someone else's change; and because EF Core also checks the column

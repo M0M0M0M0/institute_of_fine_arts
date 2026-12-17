@@ -128,7 +128,7 @@ public class SubmissionImagePolicyTests
         }
     }
 
-    /// <summary>Review B15 (29/11/2026): the administrator views and downloads every image, like staff (each opening is logged).</summary>
+    /// <summary>The administrator views and downloads every image, like staff (each opening is logged).</summary>
     [Fact]
     public void Admin_FullAccess()
     {

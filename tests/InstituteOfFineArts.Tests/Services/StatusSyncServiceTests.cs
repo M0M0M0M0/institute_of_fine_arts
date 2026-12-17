@@ -128,7 +128,7 @@ public class StatusSyncServiceTests
         var result = await Service(db).SyncAsync(Today);
 
         Assert.Equal(2, result.EntriesUnsold);
-        Assert.Equal(1, result.EntriesWithdrawn); // review B14: never reviewed before the start
+        Assert.Equal(1, result.EntriesWithdrawn); // never reviewed before the start
         var status = db.ExhibitionEntries.ToDictionary(e => e.SubmissionId, e => e.Status);
         Assert.Equal(EntryStatus.UNSOLD, status[1]);
         Assert.Equal(EntryStatus.UNSOLD, status[2]);

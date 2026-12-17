@@ -27,7 +27,7 @@
     @if (Model.CanDelete)
     {
         <div class="page-actions">
-            @* Review B14: the student is told why the painting is taken out *@
+            @* The student is told why the painting is taken out *@
             <details class="text-end">
                 <summary class="btn btn-outline-danger"><i class="bi bi-trash" aria-hidden="true"></i>Delete</summary>
                 <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="mt-2 text-start"

@@ -116,7 +116,7 @@ public class AppDbContext : DbContext
     /// </summary>
     /// <remarks>
     /// A save based on an outdated copy (rowversion columns, or a row deleted meanwhile) throws
-    /// <see cref="ConcurrencyException"/>: every page shows it like a business error and the API answers 409 (review B2).
+    /// <see cref="ConcurrencyException"/>: every page shows it like a business error and the API answers 409.
     /// </remarks>
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
@@ -149,7 +149,7 @@ public class AppDbContext : DbContext
 
     /// <summary>
     /// Locking or unlocking an account, changing its role or its password gives it a new security stamp, so every
-    /// session opened before (web cookie, mobile JWT) stops working at its next request (BR-05, A1 of the review).
+    /// session opened before (web cookie, mobile JWT) stops working at its next request (BR-05).
     /// Done here so that no screen or API that changes these fields can forget it.
     /// </summary>
     private void RenewSecurityStamps()

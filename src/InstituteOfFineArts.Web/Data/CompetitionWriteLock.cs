@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 namespace InstituteOfFineArts.Web.Data;
 
 /// <summary>
-/// Serialises the writes that decide a competition's results (review 26/11/2026, B1): publishing, and a judge saving or
+/// Serialises the writes that decide a competition's results: publishing, and a judge saving or
 /// deleting a grade. Each one runs in a transaction that first locks the competition's row; a second writer waits
 /// until the first one commits and then reads the committed state (for instance GRADED, and is refused). So two
 /// "Publish" clicks never both give awards, and a grade is never saved halfway through publishing.

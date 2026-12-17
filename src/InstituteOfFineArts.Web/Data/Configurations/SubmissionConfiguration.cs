@@ -35,7 +35,7 @@ public class SubmissionConfiguration : IEntityTypeConfiguration<Submission>
         b.Property(x => x.TextContent);
         b.Property(x => x.Description);
         b.Property(x => x.SubmittedAt).HasPrecision(0).HasDefaultValueSql("SYSDATETIME()");
-        // Disqualified after publishing (review A7): reason and time, both null otherwise
+        // Disqualified after publishing: reason and time, both null otherwise
         b.Property(x => x.DisqualifiedReason).HasMaxLength(1000);
         b.Property(x => x.DisqualifiedAt).HasPrecision(0);
         b.Property(x => x.ExhibitionOffer).HasConversion<string>().HasMaxLength(10).IsUnicode(false).HasDefaultValue(ExhibitionOffer.NONE);

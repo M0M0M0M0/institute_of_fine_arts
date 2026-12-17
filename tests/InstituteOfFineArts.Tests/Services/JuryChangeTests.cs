@@ -16,7 +16,7 @@ using Moq;
 namespace InstituteOfFineArts.Tests.Services;
 
 /// <summary>
-/// The jury while grading (review 26/11/2026, cluster 3): a judge who already graded can be removed, their grades are
+/// The jury while grading: a judge who already graded can be removed, their grades are
 /// kept but no longer count or show, and count again when the judge is put back (A2, B11); a member locked meanwhile
 /// does not block the form (A2); the deadline cannot be extended once one judge graded (A3); a judge does not see the
 /// jury's result before publishing (A4); a judge is locked instead of deleted and keeps the TEACHER role while on an

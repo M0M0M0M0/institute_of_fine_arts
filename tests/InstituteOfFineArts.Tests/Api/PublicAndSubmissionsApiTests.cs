@@ -360,7 +360,7 @@ public sealed class PublicAndSubmissionsApiTests : IDisposable
         Assert.Equal("<p>Good colours</p>", json.GetProperty("evaluation").GetProperty("positivePoints").GetString());
         Assert.Equal("First", json.GetProperty("awards")[0].GetProperty("awardName").GetString());
 
-        // Review C1: an unsafe text stored before the fix still leaves the API harmless
+        // An unsafe text stored before the fix still leaves the API harmless
         s.Description = "<img src=x onerror=alert(1)>";
         s.TextContent = "<p>Poem<img src=x onerror=alert(1)></p>";
         _db.SaveChanges();

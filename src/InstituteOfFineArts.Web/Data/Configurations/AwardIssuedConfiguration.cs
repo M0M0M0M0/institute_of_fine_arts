@@ -18,7 +18,7 @@ public class AwardIssuedConfiguration : IEntityTypeConfiguration<AwardIssued>
 
         // Issue date defaults to today
         b.Property(x => x.IssuedDate).HasDefaultValueSql("CAST(SYSDATETIME() AS date)");
-        b.Property(x => x.RowVersion).IsRowVersion(); // review B2
+        b.Property(x => x.RowVersion).IsRowVersion();
 
         // Which award
         b.HasOne(x => x.CompetitionAward).WithMany(a => a.IssuedAwards)

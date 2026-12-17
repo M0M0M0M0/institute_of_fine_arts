@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace InstituteOfFineArts.Web.Areas.Admin.Controllers;
 
 /// <summary>
-/// Administrator – grading library (decided 16/11/2026): GET /admin/grading (criteria + thresholds),
+/// Administrator – grading library: GET /admin/grading (criteria + thresholds),
 /// GET/POST /admin/grading/criteria/new, GET/POST /admin/grading/criteria/{id}/edit,
 /// POST /admin/grading/criteria/{id}/delete (deletes an unused criterion, hides a used one),
 /// POST /admin/grading/thresholds.

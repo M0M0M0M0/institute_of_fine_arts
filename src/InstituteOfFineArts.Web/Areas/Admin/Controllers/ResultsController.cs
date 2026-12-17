@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace InstituteOfFineArts.Web.Areas.Admin.Controllers;
 
 /// <summary>
-/// Administrator – correcting published results (review A7, decided 29/11/2026):
+/// Administrator – correcting published results:
 /// GET /admin/results (published competitions), GET /admin/results/{id} (their entries),
 /// POST /admin/results/{id}/reopen (back to CLOSED so the jury can regrade, reason required),
 /// POST /admin/results/entries/{submissionId}/disqualify (disqualify after publishing, reason required).

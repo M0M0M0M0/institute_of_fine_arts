@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///
 /// The token opens the user's account for days, so it is kept in the platform's secure store (Android Keystore,
 /// iOS Keychain; encrypted browser storage on the web), not in plain SharedPreferences, where a backup or a rooted
-/// phone could read it (review 26/11/2026, B8). A token saved by an older version of the app in SharedPreferences is
+/// phone could read it. A token saved by an older version of the app in SharedPreferences is
 /// moved over once and removed from there.
 ///
 /// Never throws: when the secure store is not available (a damaged keystore, or widget tests without the plugin)

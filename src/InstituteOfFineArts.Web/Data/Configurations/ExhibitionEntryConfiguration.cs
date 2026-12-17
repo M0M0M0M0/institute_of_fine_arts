@@ -42,7 +42,7 @@ public class ExhibitionEntryConfiguration : IEntityTypeConfiguration<ExhibitionE
         b.Property(x => x.RowVersion).IsRowVersion();
         b.Ignore(x => x.ForSale);
 
-        // TC-M09-04: a painting is sent at most once to the same exhibition. BR-43 (decided 29/11/2026): it may be
+        // TC-M09-04: a painting is sent at most once to the same exhibition. BR-43: it may be
         // proposed to several exhibitions at once; only acceptances at exhibitions held at the same time exclude each
         // other, which an index cannot express (checked by ExhibitionEntryRules under a lock on the submission row).
         b.HasIndex(x => new { x.SubmissionId, x.ExhibitionId }).IsUnique()

@@ -221,7 +221,7 @@ public sealed class SubmissionServiceTests : IDisposable
     }
 
     /// <summary>
-    /// BR-04 (review B15, decided 29/11/2026): a student who is not STUDYING (suspended, dropped out, graduated) cannot
+    /// BR-04: a student who is not STUDYING (suspended, dropped out, graduated) cannot
     /// start a new entry.
     /// </summary>
     [Theory]

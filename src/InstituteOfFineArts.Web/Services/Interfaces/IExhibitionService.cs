@@ -32,7 +32,7 @@ public interface IExhibitionService
     Task DeleteAsync(long id);
 
     /// <summary>
-    /// Cancels an exhibition that has not started (review B14, decided 29/11/2026): reason required (at most 300
+    /// Cancels an exhibition that has not started: reason required (at most 300
     /// characters); it becomes CANCELLED and read only; its pending and accepted paintings become WITHDRAWN and their
     /// students are told. Returns the changes for the activity log.
     /// </summary>

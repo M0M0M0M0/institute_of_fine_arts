@@ -32,7 +32,7 @@ public class JudgeEvaluation : BaseEntity
     /// <summary>When the judge last saved.</summary>
     public DateTime EvaluatedAt { get; set; }
 
-    /// <summary>SQL Server rowversion: a save based on an outdated copy fails instead of overwriting (review B2).</summary>
+    /// <summary>SQL Server rowversion: a save based on an outdated copy fails instead of overwriting.</summary>
     public byte[]? RowVersion { get; set; }
 
     /// <summary>Entry.</summary>

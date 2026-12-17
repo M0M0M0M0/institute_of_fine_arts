@@ -25,7 +25,7 @@ class _FakeRepo implements AuthRepository {
 }
 
 void main() {
-  // Review 26/11/2026, A1/B5: when the server ends the session (account locked, role or password changed) the app
+  // When the server ends the session (account locked, role or password changed) the app
   // gets 401 on its next request; it must sign out instead of showing errors on every screen
   test('a 401 on a signed-in request signs the user out once', () async {
     final repo = _FakeRepo();

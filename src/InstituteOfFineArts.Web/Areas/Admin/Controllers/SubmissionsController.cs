@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace InstituteOfFineArts.Web.Areas.Admin.Controllers;
 
 /// <summary>
-/// Administrator – one submission, read only (review B15, decided 29/11/2026): GET /admin/submissions/{id}. The
+/// Administrator – one submission, read only: GET /admin/submissions/{id}. The
 /// administrator may open any entry (also before the results are published) to handle complaints and corrections; the
 /// opening is written to the activity log (BR-48). Grading stays with the jury, corrections go through "Published
 /// results".

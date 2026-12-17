@@ -25,7 +25,7 @@ public enum EntryStatus
     UNSOLD,
 
     /// <summary>
-    /// Taken out without a review decision (BR-43, review B14): the exhibition was cancelled, the painting was accepted
+    /// Taken out without a review decision (BR-43): the exhibition was cancelled, the painting was accepted
     /// at another exhibition held at the same time or sold elsewhere, or the exhibition started before staff reviewed
     /// the proposal. The reason is in exhibition_entry.reject_reason.
     /// </summary>

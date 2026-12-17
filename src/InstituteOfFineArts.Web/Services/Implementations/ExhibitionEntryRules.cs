@@ -14,7 +14,7 @@ namespace InstituteOfFineArts.Web.Services.Implementations;
 /// BR-43 and TC-M09-04 (the same painting is never sent twice to the same exhibition).
 /// </summary>
 /// <remarks>
-/// BR-43 as decided on 29/11/2026 (review B14): exhibitions are real events, so a painting can only hang in one place at
+/// BR-43: exhibitions are real events, so a painting can only hang in one place at
 /// a time. It may be <b>proposed</b> to several exhibitions at once; it may not be sent to an exhibition held at the same
 /// time as one where it is already <b>accepted</b>; accepting it withdraws its other pending proposals for exhibitions
 /// held at the same time (the others stay); selling it withdraws every other pending or accepted entry; a sold painting
@@ -26,7 +26,7 @@ public static class ExhibitionEntryRules
     /// <summary>Message when the exhibition has already started or finished (BR-42).</summary>
     public const string NotUpcomingMessage = "Artworks can only be sent to an upcoming exhibition (one that has not started yet).";
 
-    /// <summary>Message when the exhibition was cancelled (review B14).</summary>
+    /// <summary>Message when the exhibition was cancelled.</summary>
     public const string CancelledMessage = "This exhibition was cancelled.";
 
     /// <summary>Message when the painting is not a graded entry of a competition with published results (BR-40, US-13 AC2).</summary>
@@ -81,7 +81,7 @@ public static class ExhibitionEntryRules
 
     /// <summary>
     /// Keeps only the paintings that may be sent to <paramref name="exhibition"/>: graded, not disqualified, in a GRADED
-    /// competition (BR-40, any rating: the rating is a title, not a condition – decided 14/12/2026), never sold, never sent to this exhibition before (TC-M09-04), and not accepted at an
+    /// competition (BR-40, any rating: the rating is a title, not a condition), never sold, never sent to this exhibition before (TC-M09-04), and not accepted at an
     /// exhibition held at the same time (BR-43). Without an exhibition only the first two conditions apply.
     /// </summary>
     /// <param name="query">Submissions to filter</param>

@@ -40,7 +40,7 @@ public class ExhibitionDetailsVm
     /// <summary>Why it was cancelled.</summary>
     public string? CancelReason { get; set; }
 
-    /// <summary>Only an exhibition that has not started can be cancelled (review B14, decided 29/11/2026).</summary>
+    /// <summary>Only an exhibition that has not started can be cancelled.</summary>
     public bool CanCancel => Status == ExhibitionStatus.UPCOMING;
 
     /// <summary>A cancelled exhibition is kept as it was (history of the withdrawn proposals).</summary>

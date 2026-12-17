@@ -19,7 +19,7 @@ namespace InstituteOfFineArts.Web.Services.Implementations;
 /// customer – BR-44) or UNSOLD (only after the exhibition has finished, the same rule StatusSyncService applies every
 /// night); UNSOLD → SOLD (a late entry of a sale made during the exhibition, BR-44); SOLD → paid to the student (full
 /// sale price, date ≥ sale date – BR-45).
-/// Since review B14 (29/11/2026): accepting a painting withdraws its other pending proposals for exhibitions held at the
+/// Accepting a painting withdraws its other pending proposals for exhibitions held at the
 /// same time, selling it withdraws every other pending / accepted entry (WITHDRAWN, student told); the administrator
 /// may void a sale that has not been paid to the student yet (reason required; SOLD → ACCEPTED or UNSOLD); a payment
 /// cannot be undone; SOLD / UNSOLD entries are never deleted; an entry can only be deleted before its exhibition starts,
@@ -46,7 +46,7 @@ public class ExhibitionEntryService : IExhibitionEntryService
     /// <summary>Message when a sale is voided for an entry that is not sold.</summary>
     public const string VoidNotSoldMessage = "Only a sold painting can have its sale voided.";
 
-    /// <summary>Message when a sale already paid to the student is voided (review B14, decided 29/11/2026).</summary>
+    /// <summary>Message when a sale already paid to the student is voided.</summary>
     public const string VoidPaidMessage = "The sale price has already been paid to the student, so this sale can no longer be voided.";
 
     /// <summary>Message when a void, delete or cancel reason is missing.</summary>
@@ -458,7 +458,7 @@ public class ExhibitionEntryService : IExhibitionEntryService
             throw new BusinessException(FinishNotEndedMessage);
         }
 
-        // Review C3: every accepted, unsold painting in one save (not one query and one save per painting)
+        // Every accepted, unsold painting in one save (not one query and one save per painting)
         var accepted = await _db.ExhibitionEntries
             .Where(e => e.ExhibitionId == exhibitionId && e.Status == EntryStatus.ACCEPTED && e.AskingPrice != null)
             .ToListAsync();
@@ -533,7 +533,7 @@ public class ExhibitionEntryService : IExhibitionEntryService
         }
         RowVersion.EnsureUnchanged(version, entry.RowVersion, entry.CreatedAt, entry.UpdatedAt);
 
-        // Review B14: the student whose painting is taken out is told why
+        // The student whose painting is taken out is told why
         var text = CheckReason(reason);
         var student = await _db.Submissions.AsNoTracking()
             .Where(s => s.Id == entry.SubmissionId)

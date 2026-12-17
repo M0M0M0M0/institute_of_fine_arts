@@ -11,7 +11,7 @@ namespace InstituteOfFineArts.Web.Services.Implementations;
 /// The application always calculates statuses with <see cref="CompetitionStatusResolver"/>, so this job only keeps
 /// the stored column in line for reports, SQL queries and lists that filter on it. It also moves the entries whose
 /// exhibition has moved on: accepted paintings of a finished exhibition become UNSOLD, and proposals still pending when
-/// their exhibition starts become WITHDRAWN (nobody can accept them any more, BR-42; review B14) and their students
+/// their exhibition starts become WITHDRAWN (nobody can accept them any more, BR-42) and their students
 /// are told.
 /// </summary>
 public class StatusSyncService : IStatusSyncService
@@ -78,7 +78,7 @@ public class StatusSyncService : IStatusSyncService
         }
 
         // Proposals still pending once their exhibition has started can no longer be accepted (BR-42): they are withdrawn
-        // so the painting is free again (review B14). Never UNSOLD: they were never exhibited.
+        // so the painting is free again. Never UNSOLD: they were never exhibited.
         var startedIds = exhibitions.Where(x => x.Status is ExhibitionStatus.ONGOING or ExhibitionStatus.FINISHED).Select(x => x.Id).ToList();
         var expired = await _db.ExhibitionEntries
             .Where(e => startedIds.Contains(e.ExhibitionId) && e.Status == EntryStatus.PENDING)

@@ -14,7 +14,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace InstituteOfFineArts.Tests.Services;
 
 /// <summary>
-/// Audit log by object (review 11/2026): AuditTargetService reads the object of a request from its path and finds where it
+/// Audit log by object: AuditTargetService reads the object of a request from its path and finds where it
 /// belongs (competition, exhibition, entry, account) with a readable sentence; AuditLogService keeps those links and
 /// gives the history of one competition / exhibition / entry / account (login history included).
 /// </summary>

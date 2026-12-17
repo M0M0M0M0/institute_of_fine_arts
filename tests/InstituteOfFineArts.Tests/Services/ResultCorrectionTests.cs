@@ -14,7 +14,7 @@ using Moq;
 namespace InstituteOfFineArts.Tests.Services;
 
 /// <summary>
-/// After publishing (review 26/11/2026, cluster 4, decided 29/11/2026): disqualifying an entry found to break the rules
+/// After publishing: disqualifying an entry found to break the rules
 /// (A7: DISQUALIFIED, award revoked, out of the public pages and exhibitions, student told, kept after a reopening),
 /// the administrator reopening the results (A7) and the jury's anonymous comments on
 /// "Best Works" (A8).

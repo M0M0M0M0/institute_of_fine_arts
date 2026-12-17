@@ -1,8 +1,7 @@
 namespace InstituteOfFineArts.Web.Models.Enums;
 
 /// <summary>
-/// Exhibition status, derived from the dates (BR-42), or CANCELLED when staff cancelled it before it started
-/// (review B14, decided 29/11/2026).
+/// Exhibition status, derived from the dates (BR-42), or CANCELLED when staff cancelled it before it started.
 /// </summary>
 /// <remarks>
 /// Member names are UPPER CASE so they match the strings stored in the database (VARCHAR column + CHECK constraint)

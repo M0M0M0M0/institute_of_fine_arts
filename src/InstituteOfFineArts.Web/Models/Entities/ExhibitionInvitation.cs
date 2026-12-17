@@ -35,7 +35,7 @@ public class ExhibitionInvitation : BaseEntity
     /// <summary>The entry made when the student agreed (null again when that entry is deleted).</summary>
     public long? EntryId { get; set; }
 
-    /// <summary>SQL Server rowversion (review B2).</summary>
+    /// <summary>SQL Server rowversion.</summary>
     public byte[]? RowVersion { get; set; }
 
     /// <summary>Exhibition.</summary>

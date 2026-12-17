@@ -20,7 +20,7 @@ namespace InstituteOfFineArts.Web.Services.Implementations;
 /// must still contain every sale date (BR-44: sold date within the exhibition dates); a FINISHED exhibition with
 /// entries keeps its dates (they are history used by the reports); new dates may not make an accepted painting hang at
 /// two exhibitions at the same time (BR-43).
-/// Cancelling (review B14, decided 29/11/2026): only before the exhibition starts, with a reason; the exhibition becomes
+/// Cancelling: only before the exhibition starts, with a reason; the exhibition becomes
 /// CANCELLED and read only, its pending and accepted paintings become WITHDRAWN and their students are told.
 /// </remarks>
 public class ExhibitionService : IExhibitionService
@@ -46,7 +46,7 @@ public class ExhibitionService : IExhibitionService
     /// <summary>Message when a cancelled exhibition is edited or cancelled again.</summary>
     public const string CancelledMessage = "This exhibition was cancelled and can no longer be changed.";
 
-    /// <summary>Message when an exhibition that has started is cancelled (review B14).</summary>
+    /// <summary>Message when an exhibition that has started is cancelled.</summary>
     public const string CancelStartedMessage = "Only an exhibition that has not started yet can be cancelled.";
 
     /// <summary>Message when the cancel reason is missing.</summary>

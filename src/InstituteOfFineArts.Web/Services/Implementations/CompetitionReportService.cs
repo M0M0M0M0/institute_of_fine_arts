@@ -14,7 +14,7 @@ namespace InstituteOfFineArts.Web.Services.Implementations;
 /// Every query is AsNoTracking with a projection. Submitted date ranges include both days: from 00:00 of From to
 /// 23:59:59 of To (TC-M10-02); From after To is refused (TC-M10-03). Totals are calculated on the whole result,
 /// the rows are capped at <see cref="MaxRows"/> so a printed report stays reasonable.
-/// Decision (review B15, 29/11/2026): an "active student" is a student whose account is not locked
+/// Decision: an "active student" is a student whose account is not locked
 /// (account.active = 1) and who is STUDYING – the students who may submit (BR-04). RPT-02 counts participation as the
 /// distinct active students with an entry divided by the active students, so it never exceeds 100% and matches the
 /// BR-12 list of active students who have not submitted.

@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace InstituteOfFineArts.Web.Services.Implementations;
 
 /// <summary>
-/// Jury and grading criteria entered on the competition create / edit form (review 11/2026).
+/// Jury and grading criteria entered on the competition create / edit form.
 /// <list type="bullet">
 /// <item>Jury: active TEACHER accounts. A jury has exactly one chair, who is one of them: a single member is the chair, two
 /// or more need the chair to be chosen, and a chair who is not on the jury is refused. Members already on the jury
@@ -83,7 +83,7 @@ public partial class CompetitionService
     /// <summary>
     /// Checks the jury of the form; returns the judges and the chair (null when nobody is chosen). New members must be
     /// active teachers; members already on the jury (<paramref name="current"/>) are accepted as they are, otherwise a
-    /// judge locked meanwhile would make the whole form impossible to save (review A2).
+    /// judge locked meanwhile would make the whole form impossible to save.
     /// </summary>
     private async Task<(List<long> Judges, long? Chair)> CheckJuryAsync(CompetitionFormVm form, IReadOnlyCollection<long> current)
     {

@@ -224,7 +224,7 @@ public static class GradingQueries
     /// <param name="judgeId">staff_profile.id of the teacher; null for staff</param>
     public static async Task<List<GradingCompetitionDto>> CompetitionsAsync(AppDbContext db, IReadOnlySet<CompetitionStatus> visible, long? judgeId = null)
     {
-        // Review C3: only the competitions of these statuses are read, and only their entries are counted (in SQL)
+        // Only the competitions of these statuses are read, and only their entries are counted (in SQL)
         var today = DateTimeHelper.Today;
         var result = new List<GradingCompetitionDto>();
         foreach (var status in new[] { CompetitionStatus.CLOSED, CompetitionStatus.GRADED }.Where(visible.Contains))

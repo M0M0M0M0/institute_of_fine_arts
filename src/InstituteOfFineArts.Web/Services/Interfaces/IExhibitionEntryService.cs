@@ -58,7 +58,7 @@ public interface IExhibitionEntryService
 
     /// <summary>
     /// Deletes an entry that is not SOLD/UNSOLD while its exhibition has not started. A reason is required and sent to
-    /// the student unless the entry was already rejected (review B14).
+    /// the student unless the entry was already rejected.
     /// </summary>
     /// <param name="id">Entry id</param>
     /// <param name="reason">Why (required, at most 300 characters)</param>
@@ -67,7 +67,7 @@ public interface IExhibitionEntryService
     Task<long> DeleteAsync(long id, string? reason, string? version = null);
 
     /// <summary>
-    /// Administrator only (review B14, decided 29/11/2026): voids a sale that has not been paid to the student yet
+    /// Administrator only: voids a sale that has not been paid to the student yet
     /// (entered by mistake, or the buyer gave the painting back). Reason required; SOLD → ACCEPTED (exhibition still
     /// running) or UNSOLD (ended); sale price, date and buyer are cleared; the student is told. Returns the changes for
     /// the activity log.

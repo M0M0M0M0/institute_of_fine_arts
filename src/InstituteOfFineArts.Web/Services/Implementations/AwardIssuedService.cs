@@ -224,7 +224,7 @@ public class AwardIssuedService : IAwardIssuedService
     public async Task<long> RevokeAsync(long id, string? reason, long staffProfileId)
     {
         var issued = await FindIssuedAsync(id);
-        // BR-33: only once the results are published (review B14); before that it is a removal (RemoveAsync)
+        // BR-33: only once the results are published; before that it is a removal (RemoveAsync)
         if (CompetitionStatusResolver.Resolve(issued.CompetitionAward.Competition) != CompetitionStatus.GRADED)
         {
             throw new BusinessException(RevokeOnlyPublishedMessage);

@@ -86,11 +86,11 @@ public class SubmissionDetailsVm
     /// </summary>
     public bool? GradedByMe { get; set; }
 
-    /// <summary>Why staff disqualified it after the results were published, or null (review A7).</summary>
+    /// <summary>Why staff disqualified it after the results were published, or null.</summary>
     public string? DisqualifiedReason { get; set; }
 
     /// <summary>
-    /// Staff may still disqualify it (review A7): the results are published and it is not disqualified yet.
+    /// Staff may still disqualify it: the results are published and it is not disqualified yet.
     /// </summary>
     public bool CanDisqualifyAfterPublishing
         => CompetitionStatus == CompetitionStatus.GRADED && DisqualifiedReason == null && Evaluation?.Rating != Rating.DISQUALIFIED;

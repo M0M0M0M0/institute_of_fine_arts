@@ -79,7 +79,7 @@ public class StudentCompetitionDetailsVm
     /// <summary>"Submit an entry" is shown: the competition is ONGOING, the student has not submitted yet and is studying (BR-13, BR-15, BR-04).</summary>
     public bool CanSubmit { get; set; }
 
-    /// <summary>The student is not STUDYING (suspended, dropped out or graduated): no new entries (BR-04, review B15).</summary>
+    /// <summary>The student is not STUDYING (suspended, dropped out or graduated): no new entries (BR-04).</summary>
     public bool NotStudying { get; set; }
 }
 

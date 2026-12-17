@@ -12,8 +12,7 @@ namespace InstituteOfFineArts.Web.Controllers.Api.Dto;
 
 // JSON shapes of the exhibition endpoints (the keys are the ones read by mobile/lib/features/exhibitions/exhibitions.dart).
 // Consent and payment details, due dates and adjusting a sale are not kept by this system: those fields are only sent
-// (null / false) for older builds of the app, and the matching endpoints answer NotSupported. CANCELLED exhibitions and WITHDRAWN entries
-// exist since review B14 (29/11/2026).
+// (null / false) for older builds of the app, and the matching endpoints answer NotSupported.
 
 /// <summary>ExhibitionSummary.fromJson.</summary>
 public sealed record ExhibitionSummaryDto(long Id, string Name, string Venue, string City, DateOnly StartDate, DateOnly EndDate,
@@ -124,7 +123,7 @@ public static class ExhibitionApiQueries
         return new ExhibitionDetailDto(e.Id, e.Name, e.Venue, e.City, e.Organizer, RichText.ToHtml(e.Description), e.StartDate, e.EndDate, status,
             e.CancelReason, total, Of(EntryStatus.PENDING), Of(EntryStatus.ACCEPTED), Of(EntryStatus.SOLD),
             CanEdit: staff && status != ExhibitionStatus.CANCELLED, CanDelete: staff && total == 0,
-            // Review B14: only before it starts; its pending and accepted paintings become WITHDRAWN
+            // Only before it starts; its pending and accepted paintings become WITHDRAWN
             CanCancel: staff && status == ExhibitionStatus.UPCOMING,
             // "Finish" = turn the accepted, unsold paintings of a finished exhibition into UNSOLD (the status job does the same)
             CanFinish: staff && status == ExhibitionStatus.FINISHED && Of(EntryStatus.ACCEPTED) > 0,
@@ -223,7 +222,7 @@ public static class ExhibitionApiQueries
             RowVersion.Of(row.RowVersion, row.CreatedAt, row.UpdatedAt), row.SubmissionId, row.HasThumbnail);
     }
 
-    /// <summary>True when the client sent the current rowVersion of the exhibition (a missing one is refused, review B2).</summary>
+    /// <summary>True when the client sent the current rowVersion of the exhibition (a missing one is refused).</summary>
     public static async Task<bool> ExhibitionVersionOkAsync(AppDbContext db, long id, string? clientVersion)
     {
         var row = await db.Exhibitions.AsNoTracking().Where(e => e.Id == id).Select(e => new { e.RowVersion, e.CreatedAt, e.UpdatedAt }).FirstOrDefaultAsync()
@@ -231,7 +230,7 @@ public static class ExhibitionApiQueries
         return RowVersion.Matches(clientVersion, row.RowVersion, row.CreatedAt, row.UpdatedAt);
     }
 
-    /// <summary>True when the client sent the current rowVersion of the entry (a missing one is refused, review B2).</summary>
+    /// <summary>True when the client sent the current rowVersion of the entry (a missing one is refused).</summary>
     public static async Task<bool> EntryVersionOkAsync(AppDbContext db, long id, string? clientVersion)
     {
         var row = await db.ExhibitionEntries.AsNoTracking().Where(e => e.Id == id).Select(e => new { e.RowVersion, e.CreatedAt, e.UpdatedAt }).FirstOrDefaultAsync()

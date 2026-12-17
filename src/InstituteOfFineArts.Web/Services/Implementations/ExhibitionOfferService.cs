@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore;
 namespace InstituteOfFineArts.Web.Services.Implementations;
 
 /// <summary>
-/// The exhibition pool (BR-55, decided 14/12/2026). A student sets, per painting, NONE (the default: the staff must
+/// The exhibition pool (BR-55). A student sets, per painting, NONE (the default: the staff must
 /// invite, BR-51), DISPLAY (the staff may show it, not for sale) or SALE (shown and sold at the student's price). The
 /// staff browse the pool of an upcoming exhibition and add paintings at once: ACCEPTED, no answer needed. The rules of
 /// any entry still apply (BR-40 graded and not disqualified, BR-42 upcoming exhibition, BR-43 not sold, not twice, not

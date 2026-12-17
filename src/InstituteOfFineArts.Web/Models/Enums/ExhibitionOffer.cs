@@ -1,7 +1,7 @@
 namespace InstituteOfFineArts.Web.Models.Enums;
 
 /// <summary>
-/// What the student allows for one of their paintings at exhibitions (BR-55, decided 14/12/2026). Set by the student on
+/// What the student allows for one of their paintings at exhibitions (BR-55). Set by the student on
 /// the painting; staff add an offered painting to an exhibition directly, the others only by invitation (BR-51).
 /// </summary>
 public enum ExhibitionOffer

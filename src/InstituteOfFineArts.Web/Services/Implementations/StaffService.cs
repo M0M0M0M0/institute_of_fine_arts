@@ -27,7 +27,7 @@ public class StaffService : IStaffService
     /// <summary>BR-03: own role.</summary>
     public const string OwnRoleMessage = "You cannot change your own role.";
 
-    /// <summary>A teacher on the jury of a competition not published yet keeps the TEACHER role (review A2).</summary>
+    /// <summary>A teacher on the jury of a competition not published yet keeps the TEACHER role.</summary>
     public static string OnJuryMessage(IEnumerable<string> competitions)
         => $"This teacher is on the jury of {string.Join(", ", competitions)}. Remove them from the jury first (their grades are kept), then change the role.";
 
@@ -188,7 +188,7 @@ public class StaffService : IStaffService
                 throw new BusinessException(LastAdminMessage, nameof(StaffFormVm.Role));
             }
             // A judge who stops being a teacher could neither grade nor be replaced on the form: the competition could
-            // not be published. They leave the jury first (review A2).
+            // not be published. They leave the jury first.
             if (s.Account.Role == Role.TEACHER && await OpenJuriesAsync(s.Id) is { Count: > 0 } juries)
             {
                 throw new BusinessException(OnJuryMessage(juries), nameof(StaffFormVm.Role));

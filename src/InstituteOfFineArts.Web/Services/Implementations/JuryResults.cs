@@ -18,7 +18,7 @@ namespace InstituteOfFineArts.Web.Services.Implementations;
 /// Only the grades of the judges on the jury now count: a judge removed from the jury keeps their judge_evaluation
 /// rows (hidden, not counted) and gets them back when put on the jury again.
 /// A competition without a jury keeps only the evaluations made before juries existed (no judge rows behind them).
-/// An entry disqualified by staff after publishing (submission.disqualified_reason, review A7) is DISQUALIFIED whatever
+/// An entry disqualified by staff after publishing (submission.disqualified_reason) is DISQUALIFIED whatever
 /// the judges gave, so it stays out of the ranking when the results are reopened and published again.
 /// </summary>
 public static class JuryResults
@@ -150,7 +150,7 @@ public static class JuryResults
         await db.SaveChangesAsync();
     }
 
-    /// <summary>Reason shown for an entry disqualified by staff after the results were published (review A7).</summary>
+    /// <summary>Reason shown for an entry disqualified by staff after the results were published.</summary>
     public static string DisqualifiedAfterPublishing(string reason) => $"Disqualified after the results were published: {reason}";
 
     /// <summary>Cuts a text to a maximum length.</summary>

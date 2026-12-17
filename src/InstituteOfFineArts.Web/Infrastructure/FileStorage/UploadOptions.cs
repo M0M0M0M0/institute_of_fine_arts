@@ -14,7 +14,7 @@ public class UploadOptions
     /// <summary>Maximum size of one image in bytes (BR-17: 10 MB).</summary>
     public long MaxFileSizeBytes { get; set; } = 10 * 1024 * 1024;
 
-    /// <summary>Pictures of one entry (BR-18, decided 16/11/2026): up to 5 pictures of the same artwork.</summary>
+    /// <summary>Pictures of one entry (BR-18): up to 5 pictures of the same artwork.</summary>
     public const int MaxImagesPerSubmission = 5;
 
     /// <summary>Width in pixels of the generated thumbnails.</summary>

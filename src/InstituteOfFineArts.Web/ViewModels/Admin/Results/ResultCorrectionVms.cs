@@ -3,7 +3,7 @@ using InstituteOfFineArts.Web.Models.Enums;
 
 namespace InstituteOfFineArts.Web.ViewModels.Admin.Results;
 
-/// <summary>One published competition on /admin/results (review A7).</summary>
+/// <summary>One published competition on /admin/results.</summary>
 /// <param name="Id">competition.id</param>
 /// <param name="Code">Competition code</param>
 /// <param name="Title">Competition title</param>

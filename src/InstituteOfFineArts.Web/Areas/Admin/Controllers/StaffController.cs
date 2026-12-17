@@ -188,7 +188,7 @@ public class StaffController : AdminBaseController
     }
 
     /// <summary>
-    /// After locking: the juries still waiting for this person, who can no longer grade (review A2). Empty when none.
+    /// After locking: the juries still waiting for this person, who can no longer grade. Empty when none.
     /// </summary>
     private async Task<string> JuryWarningAsync(long id)
     {

@@ -1,7 +1,7 @@
 namespace InstituteOfFineArts.Web.Infrastructure.Security;
 
 /// <summary>
-/// Rate limit of the sign-in endpoints (web /login and POST /api/auth/login), per IP address (review 26/11/2026, B7).
+/// Rate limit of the sign-in endpoints (web /login and POST /api/auth/login), per IP address.
 /// Registered in Program.cs; the per-user-name block after wrong passwords is in AuthService.
 /// </summary>
 public static class LoginRateLimit

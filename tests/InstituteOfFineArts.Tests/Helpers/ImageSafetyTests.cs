@@ -8,7 +8,7 @@ using SkiaSharp;
 namespace InstituteOfFineArts.Tests.Helpers;
 
 /// <summary>
-/// Pictures that could exhaust the server (review 26/11/2026, A6): a small file with a huge number of pixels is
+/// Pictures that could exhaust the server: a small file with a huge number of pixels is
 /// refused before anything decodes it; thumbnails of large photos are decoded at a reduced size; a watermarked copy
 /// is made once and then reused.
 /// </summary>

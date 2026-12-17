@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace InstituteOfFineArts.Web.Services.Implementations;
 
 /// <summary>
-/// Grading by the jury (F-M07-03..05, F-M07-08; review 11/2026).
+/// Grading by the jury (F-M07-03..05, F-M07-08).
 /// <list type="bullet">
 /// <item>Only the teachers on the jury of the competition grade its entries, each on their own (one judge_evaluation
 /// per judge and entry). Nobody grading sees an entry before the deadline (404 while UPCOMING / ONGOING).</item>
@@ -336,7 +336,7 @@ public class EvaluationService : IEvaluationService
             .Select(j => new { j.JudgeId, j.IsChair }).ToListAsync();
         var chairs = jury.Where(j => j.IsChair).Select(j => j.JudgeId).ToList();
         var members = jury.Select(j => j.JudgeId).ToList();
-        // Grades of a judge removed from the jury are kept but not shown or counted (review A2)
+        // Grades of a judge removed from the jury are kept but not shown or counted
         var grades = await _db.JudgeEvaluations.AsNoTracking()
             .Where(e => e.SubmissionId == submissionId && members.Contains(e.JudgeId))
             .Select(e => new

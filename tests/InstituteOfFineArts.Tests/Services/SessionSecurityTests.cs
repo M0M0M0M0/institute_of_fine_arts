@@ -14,7 +14,7 @@ using Moq;
 namespace InstituteOfFineArts.Tests.Services;
 
 /// <summary>
-/// Sessions and accounts (review 26/11/2026, cluster 1): locking an account, changing its role or password ends every
+/// Sessions and accounts: locking an account, changing its role or password ends every
 /// session at once (security stamp, A1); wrong passwords block sign-in for a while (B7); pushes only go to active
 /// accounts (B5); the sign-in and password pages are written to the audit log, the phone registration is not (B6).
 /// </summary>

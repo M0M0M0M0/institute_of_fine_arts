@@ -18,7 +18,7 @@ public enum LoginStatus
 
     /// <summary>
     /// Too many failed attempts for this user name in a short time: refused without checking the password, so a
-    /// password cannot be guessed by trying many (review 26/11/2026, B7).
+    /// password cannot be guessed by trying many.
     /// </summary>
     TooManyAttempts,
 }

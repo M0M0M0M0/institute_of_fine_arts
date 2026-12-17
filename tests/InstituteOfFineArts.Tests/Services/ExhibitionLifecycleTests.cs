@@ -13,7 +13,7 @@ using Moq;
 namespace InstituteOfFineArts.Tests.Services;
 
 /// <summary>
-/// Exhibition life cycle (review 26/11/2026, cluster 5, decided 29/11/2026): BR-43 for real events (proposals to several
+/// Exhibition life cycle: BR-43 for real events (proposals to several
 /// exhibitions at once, acceptances that exclude exhibitions held at the same time, a sale that withdraws the others),
 /// cancelling an exhibition before it starts, proposals still pending at the start, voiding an unpaid sale (admin),
 /// "finish" in one save (C3), and the rowVersion tokens (B2).

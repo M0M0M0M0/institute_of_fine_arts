@@ -28,7 +28,7 @@ public class SubmissionsController : StaffBaseController
     /// <summary>The jury's score sheet.</summary>
     private readonly IEvaluationService _evaluations;
 
-    /// <summary>Disqualifying after publishing (review A7).</summary>
+    /// <summary>Disqualifying after publishing.</summary>
     private readonly IResultCorrectionService _corrections;
 
     /// <summary>Receives the services through Dependency Injection.</summary>
@@ -87,7 +87,7 @@ public class SubmissionsController : StaffBaseController
     }
 
     /// <summary>
-    /// Disqualifies the entry after the results were published (review A7): reason required, result DISQUALIFIED,
+    /// Disqualifies the entry after the results were published: reason required, result DISQUALIFIED,
     /// award revoked, out of the public pages and exhibitions, student told. POST with anti-forgery token.
     /// </summary>
     /// <param name="id">Submission id</param>

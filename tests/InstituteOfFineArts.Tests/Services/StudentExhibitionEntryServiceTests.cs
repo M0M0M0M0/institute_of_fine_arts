@@ -121,7 +121,7 @@ public class StudentExhibitionEntryServiceTests : IDisposable
     }
 
     /// <summary>
-    /// BR-43 (decided 29/11/2026): a painting may be proposed to several exhibitions at once, and may be accepted at
+    /// BR-43: a painting may be proposed to several exhibitions at once, and may be accepted at
     /// exhibitions held at different times.
     /// </summary>
     [Theory]

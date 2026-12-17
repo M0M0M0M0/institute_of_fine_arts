@@ -242,7 +242,7 @@ public static partial class DbSeeder
             }
         }
 
-        // ---- one entry disqualified after the results were published (review A7)
+        // ---- one entry disqualified after the results were published
         var copied = await db.Submissions.Include(s => s.Evaluation).Include(s => s.Competition)
             .Where(s => s.Title == "Banyan Tree" && s.Competition.Title == "Hometown Landscapes" && s.DisqualifiedReason == null
                         && s.AwardIssued == null && s.Evaluation != null)

@@ -23,7 +23,7 @@ namespace InstituteOfFineArts.Web.Services.Implementations;
 /// <see cref="IEmailService"/> is registered (e-mails are then skipped and logged).
 /// Every notification is also pushed to the phones of the receiving accounts (<see cref="IPushService"/>, mobile app),
 /// which does nothing until push is configured.
-/// The e-mails and push messages are sent in the background (<see cref="INotificationDeliveryQueue"/>, review B4): the
+/// The e-mails and push messages are sent in the background (<see cref="INotificationDeliveryQueue"/>): the
 /// caller only waits for the bell rows. Without a queue (unit tests) they are sent at once, as before.
 /// </summary>
 public class NotificationService : INotificationService
@@ -58,10 +58,10 @@ public class NotificationService : INotificationService
     /// <summary>Title of event 5 when the proposal is rejected.</summary>
     public const string ProposalRejectedTitle = "Exhibition proposal rejected";
 
-    /// <summary>Title of event 5b (an entry was withdrawn, review B14).</summary>
+    /// <summary>Title of event 5b (an entry was withdrawn).</summary>
     public const string EntryWithdrawnTitle = "Painting withdrawn from an exhibition";
 
-    /// <summary>Title of event 4c (a sale was voided, review B14).</summary>
+    /// <summary>Title of event 4c (a sale was voided).</summary>
     public const string SaleVoidedTitle = "Sale cancelled";
 
     /// <summary>Title of event 6 (deadline reminder); also the key that prevents a second reminder.</summary>

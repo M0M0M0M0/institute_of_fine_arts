@@ -9,7 +9,7 @@ namespace InstituteOfFineArts.Web.Helpers;
 /// <item>A judge's total = Σ score × weight / 100 (weights add up to 100, so the total is 0–100).</item>
 /// <item>An entry's result = the average of its judges' totals; DISQUALIFIED when a judge disqualified it.</item>
 /// <item>The rating comes from the average through the institute's thresholds (BEST ≥ …, else NORMAL).</item>
-/// <item>Comparisons use the full decimal value; rounding is for display only (decided 18/11/2026).</item>
+/// <item>Comparisons use the full decimal value; rounding is for display only.</item>
 /// <item>Awards: entries ranked by average, equal averages share a place ("1, 1, 2"); each award, by rank, takes the
 /// next places until its quantity is reached – a tie group is never split, so a shared place can exceed the quantity,
 /// and every winner receives the full prize.</item>

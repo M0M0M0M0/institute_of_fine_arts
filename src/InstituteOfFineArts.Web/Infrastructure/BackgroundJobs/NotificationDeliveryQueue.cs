@@ -3,7 +3,7 @@ using System.Threading.Channels;
 namespace InstituteOfFineArts.Web.Infrastructure.BackgroundJobs;
 
 /// <summary>
-/// E-mails and push messages of one notification, waiting to be sent (review 26/11/2026, B4). The notification rows
+/// E-mails and push messages of one notification, waiting to be sent. The notification rows
 /// (the bell) are already saved when this is queued; only the outside deliveries wait.
 /// </summary>
 /// <param name="AccountIds">Receiving accounts</param>

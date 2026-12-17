@@ -28,8 +28,8 @@ public class SubmissionService : ISubmissionService
     public const string AlreadySubmittedMessage = "You have already submitted to this competition. Use Edit instead.";
 
     /// <summary>
-    /// Message when a student who is not studying (SUSPENDED, DROPPED, GRADUATED) tries a new entry (BR-04, review B15,
-    /// decided 29/11/2026). Entries submitted before keep being graded, awarded and sold.
+    /// Message when a student who is not studying (SUSPENDED, DROPPED, GRADUATED) tries a new entry (BR-04).
+    /// Entries submitted before keep being graded, awarded and sold.
     /// </summary>
     public const string NotStudyingMessage = "Only students who are currently studying can submit a new entry. Please contact the office.";
 
@@ -309,7 +309,7 @@ public class SubmissionService : ISubmissionService
         }
         _db.SubmissionImages.RemoveRange(removed.Where(r => r.Id != 0));
         // A picture row made just above for an older entry and replaced at once was never saved: forget it, otherwise
-        // it would be inserted pointing to a file deleted after the save (review C2)
+        // it would be inserted pointing to a file deleted after the save
         foreach (var unsaved in removed.Where(r => r.Id == 0))
         {
             _db.Entry(unsaved).State = EntityState.Detached;
@@ -377,7 +377,7 @@ public class SubmissionService : ISubmissionService
                           ?? throw new NotFoundException($"Competition {competitionId} was not found.");
         EnsureOpen(competition);
 
-        // BR-04 (review B15): only a student who is studying sends a new entry
+        // BR-04: only a student who is studying sends a new entry
         if (await _db.StudentProfiles.AnyAsync(p => p.Id == studentProfileId && p.EnrollmentStatus != EnrollmentStatus.STUDYING))
         {
             throw new BusinessException(NotStudyingMessage);

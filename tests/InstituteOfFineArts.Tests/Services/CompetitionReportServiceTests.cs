@@ -349,7 +349,7 @@ public class CompetitionReportServiceTests
     }
 
     /// <summary>
-    /// Review B15 (29/11/2026): an "active student" is also STUDYING – a graduated student leaves the denominator and the
+    /// An "active student" is also STUDYING – a graduated student leaves the denominator and the
     /// BR-12 list.
     /// </summary>
     [Fact]

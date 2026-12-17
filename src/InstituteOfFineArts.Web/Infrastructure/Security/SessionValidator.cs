@@ -8,7 +8,7 @@ namespace InstituteOfFineArts.Web.Infrastructure.Security;
 /// Checks on every request that a session (web cookie or mobile JWT) still belongs to an active account whose security
 /// stamp has not changed since sign-in. Locking an account, changing its role or its password renews the stamp
 /// (AppDbContext), so the session of a locked or demoted user ends at once instead of living on until it expires
-/// (BR-05; review 26/11/2026, A1). One small primary-key query per request.
+/// (BR-05). One small primary-key query per request.
 /// </summary>
 public static class SessionValidator
 {

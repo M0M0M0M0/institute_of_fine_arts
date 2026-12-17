@@ -39,7 +39,7 @@ public static partial class DbSeeder
         var studentHash = BCrypt.Net.BCrypt.HashPassword(StudentPassword);
 
         // ---- (1) Employees (all have a staff_profile): the administrator, 2 staff who run the institute and
-        // 3 teachers who grade. One person who does both jobs gets two accounts (decided 19/11/2026).
+        // 3 teachers who grade. One person who does both jobs gets two accounts.
         var staffMembers = new[]
         {
             NewStaff("admin01", adminHash, "Nguyen Van An", Role.ADMIN, Gender.M, "NV0001",

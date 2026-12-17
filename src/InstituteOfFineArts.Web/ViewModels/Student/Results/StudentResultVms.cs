@@ -91,7 +91,7 @@ public class BestWorkSearchVm
 }
 
 /// <summary>
-/// One BEST entry of a GRADED competition with the jury's comments (F-M06-08; decided 29/11/2026, review A8): what
+/// One BEST entry of a GRADED competition with the jury's comments (F-M06-08): what
 /// each judge wrote as strengths and areas of improvement, without the judges' names and without any score (scores
 /// stay for the owner, BR-24). Entries graded before juries existed keep their single evaluation's comments.
 /// </summary>
@@ -131,7 +131,7 @@ public class BestWorkItemVm
     public List<JudgeRemarkVm> JudgeRemarks { get; set; } = new();
 }
 
-/// <summary>What one judge wrote about a BEST entry, shown without the judge's name or scores (review A8).</summary>
+/// <summary>What one judge wrote about a BEST entry, shown without the judge's name or scores.</summary>
 /// <param name="Strengths">Positive points (rich text)</param>
 /// <param name="Improvement">Areas of improvement (rich text), or null</param>
 public record JudgeRemarkVm(string? Strengths, string? Improvement);

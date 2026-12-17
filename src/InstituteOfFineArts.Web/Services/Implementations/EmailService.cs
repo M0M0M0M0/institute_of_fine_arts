@@ -13,7 +13,7 @@ namespace InstituteOfFineArts.Web.Services.Implementations;
 /// into the pickup folder (open it with any mail client). Errors are logged and reported as false, never thrown,
 /// so a mail problem never breaks the user's action.
 /// One instance (one request, or one background delivery) keeps its SMTP connection open between messages, so a batch
-/// of notification e-mails logs in once instead of once per recipient (review B4). A failed send drops the connection
+/// of notification e-mails logs in once instead of once per recipient. A failed send drops the connection
 /// and the next message connects again; the connection is closed when the instance is disposed.
 /// </summary>
 public class EmailService : IEmailService, IAsyncDisposable, IDisposable

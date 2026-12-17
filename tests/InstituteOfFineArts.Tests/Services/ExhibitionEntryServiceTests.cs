@@ -368,13 +368,13 @@ public class ExhibitionEntryServiceTests : IDisposable
         Assert.Equal(_data.Upcoming.Id, exhibitionId);
         Assert.Null(_data.Reload(id));
 
-        // Review B14: the student is told why, unless the entry was already rejected
+        // The student is told why, unless the entry was already rejected
         _notifications.Verify(n => n.NotifyAsync(It.Is<IEnumerable<long>>(ids => ids.Single() == _data.Student1Account),
             ExhibitionEntryService.EntryRemovedTitle, It.Is<string>(m => m.Contains("Painting damaged in transport")),
             It.IsAny<string?>(), false, It.IsAny<CancellationToken>()), status == EntryStatus.REJECTED ? Times.Never() : Times.Once());
     }
 
-    /// <summary>Review B14: deleting an entry needs a reason (sent to the student).</summary>
+    /// <summary>Deleting an entry needs a reason (sent to the student).</summary>
     [Fact]
     public async Task Delete_NoReason_Refused()
     {

@@ -85,7 +85,7 @@ public class StudentCompetitionServiceTests
         Assert.True(vm.CanSubmit);
     }
 
-    /// <summary>BR-04 (review B15): a student who is not studying sees no submit link, and why.</summary>
+    /// <summary>BR-04: a student who is not studying sees no submit link, and why.</summary>
     [Fact]
     public async Task Details_NotStudying_CannotSubmit()
     {

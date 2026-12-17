@@ -105,7 +105,7 @@ public class ArtworkCatalogServiceTests
         Assert.Equal("Oil Paintings", oil.Category!.Label);
     }
 
-    /// <summary>Review C3: lists and categories are paged by the database in one order; a page past the end shows the last one.</summary>
+    /// <summary>Lists and categories are paged by the database in one order; a page past the end shows the last one.</summary>
     [Fact]
     public async Task Lists_ArePaged()
     {

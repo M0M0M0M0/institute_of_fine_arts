@@ -53,7 +53,7 @@ public sealed class ApiExceptionFilterAttribute : ExceptionFilterAttribute
         (int Status, string Title)? mapped = context.Exception switch
         {
             NotFoundException e => (StatusCodes.Status404NotFound, e.Message),
-            // Saved from an outdated copy (rowversion, review B2): same answer as a stale rowVersion sent by the client
+            // Saved from an outdated copy (rowversion): same answer as a stale rowVersion sent by the client
             ConcurrencyException e => (StatusCodes.Status409Conflict, e.Message),
             BusinessException e => (StatusCodes.Status400BadRequest, e.Message),
             UnauthorizedAccessException e => (StatusCodes.Status403Forbidden, string.IsNullOrWhiteSpace(e.Message) ? "You do not have permission to do this." : e.Message),

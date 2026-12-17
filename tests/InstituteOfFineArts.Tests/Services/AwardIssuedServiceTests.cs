@@ -296,7 +296,7 @@ public class AwardIssuedServiceTests
     }
 
     /// <summary>
-    /// BR-33 (review B14): revoking is for published results; before publishing the award is removed instead (no
+    /// BR-33: revoking is for published results; before publishing the award is removed instead (no
     /// reason needed, logged as a removal). After publishing, removing is a revoke and needs the reason.
     /// </summary>
     [Fact]

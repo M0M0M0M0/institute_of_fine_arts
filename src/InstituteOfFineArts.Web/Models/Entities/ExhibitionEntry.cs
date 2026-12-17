@@ -53,7 +53,7 @@ public class ExhibitionEntry : BaseEntity
     /// <summary>Notes.</summary>
     public string? Notes { get; set; }
 
-    /// <summary>SQL Server rowversion: a save based on an outdated copy fails instead of overwriting (review B2).</summary>
+    /// <summary>SQL Server rowversion: a save based on an outdated copy fails instead of overwriting.</summary>
     public byte[]? RowVersion { get; set; }
 
     /// <summary>Exhibition.</summary>

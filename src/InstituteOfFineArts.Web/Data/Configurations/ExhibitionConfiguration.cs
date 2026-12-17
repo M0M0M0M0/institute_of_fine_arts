@@ -18,7 +18,7 @@ public class ExhibitionConfiguration : IEntityTypeConfiguration<Exhibition>
         {
             t.HasCheckConstraint("CK_exhibition_dates", "[end_date] >= [start_date]");
             t.HasCheckConstraint("CK_exhibition_status", "[status] IN ('UPCOMING','ONGOING','FINISHED','CANCELLED')");
-            // A cancelled exhibition has its time and reason, and only then (review B14)
+            // A cancelled exhibition has its time and reason, and only then
             t.HasCheckConstraint("CK_exhibition_cancel",
                 "([status] = 'CANCELLED' AND [cancelled_at] IS NOT NULL AND [cancel_reason] IS NOT NULL) OR ([status] <> 'CANCELLED' AND [cancelled_at] IS NULL)");
         });

@@ -146,7 +146,7 @@ public class StaffExhibitionsApiController : ApiControllerBase
     }
 
     /// <summary>
-    /// POST /api/staff/exhibitions/{id}/cancel (review B14): only before it starts, reason required; its pending and
+    /// POST /api/staff/exhibitions/{id}/cancel: only before it starts, reason required; its pending and
     /// accepted paintings become WITHDRAWN and their students are told.
     /// </summary>
     [HttpPost("exhibitions/{id:long}/cancel")]
@@ -158,7 +158,7 @@ public class StaffExhibitionsApiController : ApiControllerBase
 
     /// <summary>
     /// POST /api/staff/exhibitions/{id}/finish: once the exhibition has ended, every ACCEPTED (unsold) painting becomes
-    /// UNSOLD in one save (review C3), the rule the status job applies automatically.
+    /// UNSOLD in one save, the rule the status job applies automatically.
     /// </summary>
     [HttpPost("exhibitions/{id:long}/finish")]
     public async Task<IActionResult> FinishExhibition(long id)
