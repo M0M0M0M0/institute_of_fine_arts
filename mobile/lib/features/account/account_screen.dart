@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/tokens.dart';
 import '../../core/api_client.dart';
@@ -27,7 +28,7 @@ String initialsOf(String fullName) {
 }
 
 /// Account tab shared by students (M-S7) and staff (M-T6): avatar, name, code, email,
-/// class (students) or position (staff), and Sign out.
+/// class (students) or position (staff), the privacy policy, and Sign out.
 class AccountScreen extends ConsumerWidget {
   const AccountScreen({super.key});
 
@@ -111,7 +112,16 @@ class AccountScreen extends ConsumerWidget {
                     if (isStudent) row('Class', user.className) else row('Position', user.position),
                     const Divider(height: 1),
                   ],
-                  const SizedBox(height: AppSpacing.xl),
+                  const SizedBox(height: AppSpacing.md),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: () => context.push('/privacy'),
+                      icon: const Icon(Icons.privacy_tip_outlined, size: 18),
+                      label: const Text('PRIVACY POLICY'),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
                   OutlinedButton.icon(
                     onPressed: () => ref.read(authControllerProvider.notifier).logout(),
                     icon: const Icon(Icons.logout, size: 18),

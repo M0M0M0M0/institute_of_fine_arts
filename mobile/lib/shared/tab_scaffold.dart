@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../app/tokens.dart';
 import '../features/notifications/notifications_screen.dart';
 
-/// Scaffold with the navy app bar for a tab page. Screens that already render only a body
-/// (the old tab widgets) are wrapped in this; screens with a hero or custom bar build their own `Scaffold`.
+/// Scaffold with the navy app bar for a tab page. Screens that render only a body are wrapped in this; screens with a
+/// hero or custom bar build their own `Scaffold`.
 class TabScaffold extends StatelessWidget {
   const TabScaffold({
     super.key,

@@ -10,9 +10,9 @@ using Microsoft.EntityFrameworkCore;
 namespace InstituteOfFineArts.Web.Services.Implementations;
 
 /// <summary>
-/// Correcting published results (review A7, decided 29/11/2026). Before, a published result could only lose its
-/// award (BR-33): a plagiarised painting kept its BEST rating, stayed public and could still be exhibited and sold, and
-/// a grading mistake could only be fixed in the database, outside the activity log.
+/// Correcting published results (review A7, decided 29/11/2026). Taking the award away (BR-33) is not enough on its own:
+/// a plagiarised painting would keep its BEST rating, stay public and could still be exhibited and sold, and a grading
+/// mistake could only be fixed in the database, outside the activity log.
 /// <list type="bullet">
 /// <item><b>Disqualify after publishing</b> (staff or administrator, reason required): the entry keeps the reason
 /// (submission.disqualified_reason) so it stays DISQUALIFIED even if the results are later reopened and published

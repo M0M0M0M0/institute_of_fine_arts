@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:fine_arts_mobile/app/theme.dart';
+import 'package:fine_arts_mobile/features/account/privacy_screen.dart';
 import 'package:fine_arts_mobile/core/api_client.dart';
 import 'package:fine_arts_mobile/features/auth/auth.dart';
 import 'package:fine_arts_mobile/features/auth/login_screen.dart';
@@ -136,6 +137,7 @@ Future<GoRouter> _pump(
       GoRoute(path: '/competitions', builder: (c, s) => const Scaffold(body: Text('page:competitions'))),
       GoRoute(path: '/gallery', builder: (c, s) => const Scaffold(body: Text('page:gallery'))),
       GoRoute(path: '/login', builder: (c, s) => const Scaffold(body: Text('page:login'))),
+      GoRoute(path: '/privacy', builder: (c, s) => const Scaffold(body: Text('page:privacy'))),
       GoRoute(path: '/competitions/:id', builder: (c, s) => Scaffold(body: Text('page:competition ${s.pathParameters['id']}'))),
       GoRoute(path: '/gallery/artworks/:id', builder: (c, s) => Scaffold(body: Text('page:artwork ${s.pathParameters['id']}'))),
       GoRoute(path: '/student/submissions/new', builder: (c, s) => Scaffold(body: Text('page:new ${s.uri.queryParameters['competitionId']}'))),
@@ -425,6 +427,25 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'SIGN IN'));
       await tester.pumpAndSettle();
       expect(find.text('This account is locked.'), findsOneWidget);
+    });
+
+    testWidgets('links to the privacy policy', (tester) async {
+      await _pump(tester, const LoginScreen());
+      await tester.ensureVisible(find.text('PRIVACY POLICY'));
+      await tester.tap(find.text('PRIVACY POLICY'));
+      await tester.pumpAndSettle();
+      expect(find.text('page:privacy'), findsOneWidget);
+    });
+  });
+
+  group('Privacy policy', () {
+    testWidgets('names the one phone permission and the data kept', (tester) async {
+      await _pump(tester, const PrivacyScreen());
+      expect(find.text('Privacy policy'), findsOneWidget);
+      expect(find.text('What we keep'), findsOneWidget);
+      await tester.scrollUntilVisible(find.textContaining('needs no camera or storage permission'), 200);
+      expect(find.text('Phone permissions'), findsOneWidget);
+      expect(find.textContaining('needs no camera or storage permission'), findsOneWidget);
     });
   });
 }

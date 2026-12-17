@@ -171,6 +171,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             child: const Text('FORGOT PASSWORD?'),
           ),
           TextButton(onPressed: () => context.go('/'), child: const Text('CONTINUE AS GUEST')),
+          TextButton(onPressed: () => context.push('/privacy'), child: const Text('PRIVACY POLICY')),
         ],
       ),
     );

@@ -5,8 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace InstituteOfFineArts.Tests.Controllers;
 
 /// <summary>
-/// Old list address /competitions: without a query it sends visitors to the main competition page
-/// /gallery/competitions; with a search (old bookmarks, header search before the change) to /competitions/search,
+/// List address /competitions: without a query it sends visitors to the main competition page
+/// /gallery/competitions; with a search (from a bookmark) to /competitions/search,
 /// keeping the query string.
 /// </summary>
 public class CompetitionsRedirectTests

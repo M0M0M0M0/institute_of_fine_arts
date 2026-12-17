@@ -254,7 +254,6 @@
             };
         }
     };
-    builders.grouped = builders.submissions; // old name of the submissions chart
 
     figures.forEach(function (figure) {
         const build = builders[figure.dataset.chart];

@@ -1,7 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../app/tokens.dart';
 import '../../core/api_client.dart';
 
 // ---------------- Models (same as the API DTOs) ----------------
@@ -18,14 +16,6 @@ extension CompetitionStatusView on CompetitionStatus {
         CompetitionStatus.ongoing => 'Open',
         CompetitionStatus.closed => 'Closed',
         CompetitionStatus.graded => 'Results published',
-      };
-
-  /// Status colour of the web palette (the scheme argument is kept for old callers).
-  Color color([ColorScheme? scheme]) => switch (this) {
-        CompetitionStatus.upcoming => AppColors.statusUpcoming,
-        CompetitionStatus.ongoing => AppColors.statusOngoing,
-        CompetitionStatus.closed => AppColors.statusClosed,
-        CompetitionStatus.graded => AppColors.statusPublished,
       };
 }
 

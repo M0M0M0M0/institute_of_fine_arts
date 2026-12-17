@@ -8,6 +8,7 @@ import 'features/notifications/notifications.dart';
 import 'app/splash_screen.dart';
 import 'app/theme.dart';
 import 'app/wide_canvas.dart';
+import 'shared/art_dialog.dart';
 
 /// Entry point of the app. ProviderScope wraps everything so Riverpod can be used.
 void main() {
@@ -29,7 +30,30 @@ class _FineArtsAppState extends ConsumerState<FineArtsApp> {
   @override
   void initState() {
     super.initState();
-    ref.read(pushProvider).start(onMessage: _showPush, onOpen: _openPush);
+    ref.read(pushProvider).start(onMessage: _showPush, onOpen: _openPush, explain: _explainPush);
+  }
+
+  /// Says what the notifications are for before the phone asks for the permission; true = go on and ask.
+  Future<bool> _explainPush() async {
+    final context = ref.read(routerProvider).routerDelegate.navigatorKey.currentContext;
+    if (context == null || !context.mounted) return false;
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => ArtDialog(
+        title: const Text('Turn on notifications?'),
+        content: const Text(
+          'IFA can tell you when a competition opens, an entry is graded, results or awards are published, or a '
+          'painting is invited to an exhibition.\n\n'
+          'Your phone will ask you next. You can turn them off at any time in the phone settings; the bell in the '
+          'app keeps every notification either way.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('NOT NOW')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('CONTINUE')),
+        ],
+      ),
+    );
+    return yes ?? false;
   }
 
   void _showPush(String title, String body, String? link) {

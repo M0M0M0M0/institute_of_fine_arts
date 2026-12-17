@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/account/account_screen.dart';
+import '../features/account/privacy_screen.dart';
 import '../features/account/unsupported_role_screen.dart';
 import '../features/auth/auth.dart';
 import '../features/awarding/awarding.dart';
@@ -88,7 +89,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       if (user == null) return needsLogin ? '/login' : null;
 
-      // Old links `/student?tab=N` (tabs before the redesign) map to the new tab paths
+      // Links `/student?tab=N` (tab by number) open the matching tab path
       if (location == '/student' && state.uri.queryParameters.containsKey('tab')) {
         return switch (state.uri.queryParameters['tab']) {
           '0' => '/student/competitions',
@@ -143,6 +144,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(path: '/forgot-password', builder: (context, state) => const ForgotPasswordScreen()),
+      GoRoute(path: '/privacy', builder: (context, state) => const PrivacyScreen()),
       // Notifications of any signed-in user (bell in the app bar, or a tapped push)
       GoRoute(path: '/notifications', builder: (context, state) => const NotificationsScreen()),
       // Student shell: Home, Competitions, My entries, Exhibitions, Account

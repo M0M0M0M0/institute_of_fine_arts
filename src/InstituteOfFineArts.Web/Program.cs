@@ -36,7 +36,7 @@ builder.Host.UseSerilog((context, configuration) => configuration
 // MVC: controllers + Razor views; validate the anti-forgery token on every POST form (CSRF protection)
 // + audit log row for every POST in the Admin/Staff/Teacher/Student areas (F-M17-01, Infrastructure/Filters)
 // UI texts go through IStringLocalizer<SharedResource> (Resources/SharedResource.resx), keyed by their English text.
-// The site is English only: the optional Vietnamese UI (F-M19-01) was removed, so every text is shown in English.
+// The site is English only, so every text is shown in English.
 builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 builder.Services.AddControllersWithViews(options =>
     {

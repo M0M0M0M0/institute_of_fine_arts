@@ -4,7 +4,7 @@ namespace InstituteOfFineArts.Web.Infrastructure.BackgroundJobs;
 
 /// <summary>
 /// Sends the e-mails and push messages of the notifications, one queued delivery after another, outside the requests
-/// (review 26/11/2026, B4): creating a competition or publishing results no longer waits for SMTP or Firebase, so a
+/// (review 26/11/2026, B4): creating a competition or publishing results does not wait for SMTP or Firebase, so a
 /// slow mail server cannot hang the page and tempt the user to click again.
 /// Registered automatically by <c>AddBackgroundJobs</c> because it lives in this namespace.
 /// </summary>

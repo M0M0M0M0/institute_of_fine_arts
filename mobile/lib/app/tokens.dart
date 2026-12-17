@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 /// Colour tokens shared with the web app (see docs/plan/05 section 3).
 abstract final class AppColors {
-  /// Gallery wall: warm off-white, so the stone mats and the artworks stand out.
+  /// Gallery wall: warm off-white.
   static const wall = Color(0xFFFBFAF7);
 
   /// The floor around the page on wide screens.
@@ -11,7 +11,7 @@ abstract final class AppColors {
   /// Stone: the passe-partout mat around artworks.
   static const stone = Color(0xFFE6E3D9);
 
-  /// Mist: soft panels (warm paper, to sit with the warm wall; it used to be blue-grey).
+  /// Mist: soft panels (warm paper, to sit with the warm wall).
   static const mist = Color(0xFFF3F0E8);
 
   /// Navy ink: primary colour, navigation bars.

@@ -298,6 +298,7 @@ the staff must first find the record and then update it by hand. There is no eas
 <tr><td>"Disqualified if submitted after the end date"</td><td>Late entries are refused by the server, so DISQUALIFIED is used for entries that break the rules.</td></tr>
 <tr><td>Pictures "in the form of a JPEG file"</td><td>JPG, PNG and WebP are accepted; up to 5 pictures of the same painting.</td></tr>
 <tr><td>Currency</td><td>USD for award values and prices.</td></tr>
+<tr><td>Personal data and phone permissions</td><td>Following Vietnam's personal data rules (Decree 13/2023/NĐ-CP): a Privacy Policy page on the web and in the app; the app asks for one permission only (notifications), says what it is for first and may be refused; photos are taken and chosen through the phone's own camera app and picture chooser, so no camera or storage permission is needed.</td></tr>
 </table>
 
 <h1>5. Design</h1>
@@ -505,6 +506,7 @@ replacing pictures: write the new files first, delete the old ones after the sav
 <tr><td>Money</td><td>Prices &gt; 0, award values ≥ 0, sold date inside the exhibition dates.</td><td>OK</td></tr>
 <tr><td>Permissions</td><td>Pages of another role return 403; another student's entry returns 404.</td><td>OK</td></tr>
 <tr><td>Security</td><td>Anti-forgery token on every form; rich text is sanitised; passwords hashed.</td><td>OK</td></tr>
+<tr><td>Privacy</td><td>Privacy Policy page on the web and in the app; notifications are asked for with an explanation and may be refused; no camera or storage permission.</td><td>OK</td></tr>
 <tr><td>Concurrent changes</td><td>Saving a record changed by someone else is refused with a message.</td><td>OK</td></tr>
 </table>
 <p>Testing: 113 manual test cases (file <code>docs/testing/TestCases_FineArts.xlsx</code>) and automated unit tests (xUnit for the server, Flutter tests for the app).</p>
