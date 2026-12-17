@@ -65,7 +65,7 @@
 
 | Lớp | Công nghệ | Phiên bản | Ghi chú |
 |---|---|---|---|
-| Nền tảng | **.NET SDK** | **10.0** (LTS) | Máy đã có SDK 10.0.401 |
+| Nền tảng | **.NET SDK** | **10.0** (LTS) | Bất kỳ SDK 10.0.x (từ 10.0.100) |
 | Ngôn ngữ | **C#** | 14 | Bật `Nullable`, `ImplicitUsings` |
 | Web | **ASP.NET Core MVC** (Kestrel) | 10.0 | Controller + Razor View, Areas |
 | View | **Razor** (`.cshtml`) + Tag Helpers | 10.0 | `_Layout.cshtml`, partial view, view component |
@@ -121,7 +121,7 @@
   </ItemGroup>
 </Project>
 ```
-> Phiên bản trên là bản đang dùng (30/11/2026). File `global.json` cố định .NET SDK 10.0.401 (cho phép bản vá mới hơn) để 4 máy build giống nhau.
+> Phiên bản trên là bản đang dùng (30/11/2026). File `global.json` yêu cầu .NET SDK 10.0.100 trở lên trong dòng 10.0 (`rollForward: latestFeature`), không dùng SDK 11, để máy nào cài .NET 10 cũng build được (sửa 17/12/2026).
 
 ---
 
