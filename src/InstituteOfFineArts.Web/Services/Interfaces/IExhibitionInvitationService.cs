@@ -10,10 +10,11 @@ public interface IExhibitionInvitationService
 {
     /// <summary>Form of an upcoming exhibition with the paintings that can be invited.</summary>
     /// <param name="exhibitionId">Exhibition</param>
-    /// <param name="q">Part of the title, student or competition</param>
-    Task<InviteFormVm> GetNewFormAsync(long exhibitionId, string? q);
+    /// <param name="filter">Painting title, student name or code, competition (all optional)</param>
+    /// <param name="page">Page of the list of paintings (1-based)</param>
+    Task<InviteFormVm> GetNewFormAsync(long exhibitionId, InvitationCandidateFilter? filter = null, int page = 1);
 
-    /// <summary>Paintings that can be invited, best first.</summary>
+    /// <summary>Paintings that can be invited, highest jury score first.</summary>
     /// <param name="exhibitionId">Upcoming exhibition</param>
     /// <param name="q">Part of the title, student or competition</param>
     Task<IReadOnlyList<InvitationCandidateVm>> GetCandidatesAsync(long exhibitionId, string? q);
@@ -36,8 +37,11 @@ public interface IExhibitionInvitationService
     /// <summary>One invitation of the student.</summary>
     Task<InvitationVm> GetMineAsync(long id, long studentProfileId);
 
-    /// <summary>The student agrees: the painting is accepted in the exhibition at this price. Returns the new entry.</summary>
-    Task<long> AcceptAsync(long id, decimal? askingPrice, long studentProfileId, long accountId);
+    /// <summary>
+    /// The student agrees: the painting is accepted in the exhibition at this price, or shown only when
+    /// <paramref name="notForSale"/> (BR-55). Returns the new entry.
+    /// </summary>
+    Task<long> AcceptAsync(long id, decimal? askingPrice, long studentProfileId, long accountId, bool notForSale = false);
 
     /// <summary>The student refuses, with an optional reason.</summary>
     Task DeclineAsync(long id, string? reason, long studentProfileId);

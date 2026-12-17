@@ -1,13 +1,22 @@
 @model InstituteOfFineArts.Web.ViewModels.Invitations.InviteFormVm
 @*
     Staff – invite students to put paintings in an upcoming exhibition (/staff/exhibitions/{id}/invitations/new, BR-51):
-    paintings rated BEST or BETTER that can still be shown there, a message and the last day to answer.
+    paintings of competitions with published results (any rating, not disqualified) that can still be shown there, a message and the last day to answer.
+    Filters: painting title, student (name or code), competition; 20 paintings a page. Highest jury score first; the score is the main figure,
+    the rating derived from it is shown next to it.
 *@
 @{
     ViewData["Title"] = "Invite students";
     var url = $"/staff/exhibitions/{Model.ExhibitionId}/invitations/new";
+    var list = Model.Candidates;
+    // A page link keeps the filters
+    string PageUrl(int page) => url + Microsoft.AspNetCore.Http.QueryString.Create(new Dictionary<string, string?>
+    {
+        ["painting"] = Model.Painting, ["student"] = Model.Student, ["competitionId"] = Model.CompetitionId?.ToString(), ["page"] = page.ToString(),
+    }.Where(p => !string.IsNullOrEmpty(p.Value)));
 }
 
+<a href="/staff/exhibitions/@Model.ExhibitionId" class="back-link"><i class="bi bi-arrow-left" aria-hidden="true"></i>Back to the exhibition</a>
 <div class="page-head">
     <div>
         <nav aria-label="breadcrumb">
@@ -26,8 +35,22 @@
 
 <form method="get" action="@url" class="filters">
     <div class="filter">
-        <label class="form-label" for="q">Painting, student or competition</label>
-        <input class="form-control" id="q" name="q" value="@Model.Q" maxlength="100" />
+        <label class="form-label" for="painting">Painting</label>
+        <input class="form-control" id="painting" name="painting" value="@Model.Painting" maxlength="100" placeholder="Title" />
+    </div>
+    <div class="filter">
+        <label class="form-label" for="student">Student</label>
+        <input class="form-control" id="student" name="student" value="@Model.Student" maxlength="100" placeholder="Name or student code" />
+    </div>
+    <div class="filter">
+        <label class="form-label" for="competitionId">Competition</label>
+        <select class="form-select" id="competitionId" name="competitionId">
+            <option value="">All competitions</option>
+            @foreach (var c in Model.Competitions)
+            {
+                <option value="@c.Id" selected="@(Model.CompetitionId == c.Id)">@c.Title</option>
+            }
+        </select>
     </div>
     <div class="filter-actions">
         <button type="submit" class="btn btn-primary"><i class="bi bi-search" aria-hidden="true"></i>Search</button>
@@ -35,12 +58,12 @@
     </div>
 </form>
 
-@if (Model.Candidates.Count == 0)
+@if (list.TotalCount == 0)
 {
     <div class="empty">
         <i class="bi bi-easel2" aria-hidden="true"></i>
         <p>
-            No painting found. Only paintings rated BEST or BETTER in a competition with published results can be invited, when they
+            No painting found. Only paintings of a competition with published results (not disqualified) can be invited, when they
             have not been sold or sent to this exhibition, are not accepted for an exhibition held at the same time, and have no
             open or declined invitation to it.
         </p>
@@ -50,15 +73,18 @@
 else
 {
     <form method="post" action="@url" novalidate asp-antiforgery="true">
-        <input type="hidden" asp-for="Q" />
+        <input type="hidden" asp-for="Painting" />
+        <input type="hidden" asp-for="Student" />
+        <input type="hidden" asp-for="CompetitionId" />
+        <input type="hidden" asp-for="Page" value="@list.Page" />
         <span asp-validation-for="SubmissionIds" class="text-danger d-block mb-2"></span>
         <div class="table-responsive">
             <table class="table table-hover align-middle">
                 <thead>
-                    <tr><th scope="col"><span class="visually-hidden">Invite</span></th><th scope="col">Painting</th><th scope="col">Student</th><th scope="col">Competition</th><th scope="col">Rating</th></tr>
+                    <tr><th scope="col"><span class="visually-hidden">Invite</span></th><th scope="col">Painting</th><th scope="col">Student</th><th scope="col">Competition</th><th scope="col" class="text-end">Jury score</th></tr>
                 </thead>
                 <tbody>
-                    @foreach (var c in Model.Candidates)
+                    @foreach (var c in list.Items)
                     {
                         <tr>
                             <td><input type="checkbox" class="form-check-input" id="invite-@c.Id" name="SubmissionIds" value="@c.Id" checked="@Model.SubmissionIds.Contains(c.Id)" /></td>
@@ -73,16 +99,35 @@ else
                             </td>
                             <td>@c.StudentName <span class="text-muted small">@c.StudentCode</span></td>
                             <td>@c.CompetitionTitle</td>
-                            <td><span class="tag tag-@c.Rating">@c.Rating</span></td>
+                            <td class="text-end text-nowrap">
+                                @if (c.Score is { } score)
+                                {
+                                    <strong class="num">@score.ToString("0.00")</strong>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">–</span>
+                                }
+                                <span class="tag tag-@c.Rating ms-1 small">@c.Rating</span>
+                            </td>
                         </tr>
                     }
                 </tbody>
             </table>
         </div>
-        @if (Model.HasMore)
-        {
-            <p class="text-muted small">Only the first @Model.Candidates.Count paintings are listed. Search to find the others.</p>
-        }
+        <nav class="pager" aria-label="Pages">
+            <span>@list.TotalCount painting(s), page @list.Page of @list.TotalPages. The invitations are sent for the paintings ticked on this page.</span>
+            <div class="pager-links">
+                @if (list.HasPrevious)
+                {
+                    <a class="btn btn-sm btn-outline-primary" href="@PageUrl(list.Page - 1)"><i class="bi bi-chevron-left" aria-hidden="true"></i>Previous</a>
+                }
+                @if (list.HasNext)
+                {
+                    <a class="btn btn-sm btn-outline-primary" href="@PageUrl(list.Page + 1)">Next<i class="bi bi-chevron-right ms-1" aria-hidden="true"></i></a>
+                }
+            </div>
+        </nav>
 
         <div class="form-sheet mt-3">
             <div class="mb-3">

@@ -11,11 +11,14 @@ public class ExhibitionEntry : BaseEntity
     /// <summary>Foreign key to the exhibition.</summary>
     public long ExhibitionId { get; set; }
 
-    /// <summary>Foreign key to the submission (only BEST/BETTER entries of a graded competition – BR-40).</summary>
+    /// <summary>Foreign key to the submission (graded, not disqualified entries of a graded competition – BR-40).</summary>
     public long SubmissionId { get; set; }
 
-    /// <summary>Asking price set by the student (BR-41).</summary>
-    public decimal AskingPrice { get; set; }
+    /// <summary>Asking price set by the student (BR-41); null = shown only, not for sale (BR-55).</summary>
+    public decimal? AskingPrice { get; set; }
+
+    /// <summary>For sale at the exhibition (an asking price was given).</summary>
+    public bool ForSale => AskingPrice != null;
 
     /// <summary>Status.</summary>
     public EntryStatus Status { get; set; } = EntryStatus.PENDING;

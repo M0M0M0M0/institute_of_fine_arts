@@ -120,7 +120,7 @@ else
                         <td>@r.Title</td>
                         <td>@r.StudentName <span class="text-muted small">@r.StudentCode</span></td>
                         <td>@if (r.Rating is { } rating) { <span class="tag tag-@rating">@rating</span> } else { <text>–</text> }</td>
-                        <td class="text-end">@r.AskingPrice.ToString("$#,##0.00")</td>
+                        <td class="text-end">@InstituteOfFineArts.Web.Helpers.AskingPriceText.Of(r.AskingPrice)</td>
                         <td><partial name="_Status" model="r.Status" /></td>
                         <td class="text-end">@(r.SoldPrice?.ToString("$#,##0.00") ?? "–")</td>
                         <td class="text-end text-nowrap">@(r.SoldDate?.ToString("dd MMM yyyy") ?? "–")</td>

@@ -56,7 +56,7 @@ public class MyEntryListItemVm
     public DateOnly EndDate { get; set; }
 
     /// <summary>Asking price set by the student (BR-41).</summary>
-    public decimal AskingPrice { get; set; }
+    public decimal? AskingPrice { get; set; }
 
     /// <summary>Entry status.</summary>
     public EntryStatus Status { get; set; }
@@ -92,7 +92,7 @@ public class MyEntryDetailsVm
     /// <summary>Competition of the painting.</summary>
     public string CompetitionTitle { get; set; } = string.Empty;
 
-    /// <summary>Rating of the painting (BEST / BETTER).</summary>
+    /// <summary>Rating of the painting.</summary>
     public Rating? Rating { get; set; }
 
     /// <summary>Exhibition id.</summary>
@@ -120,7 +120,7 @@ public class MyEntryDetailsVm
     public DateTime? ExhibitionCancelledAt { get; set; }
 
     /// <summary>Asking price set by the student.</summary>
-    public decimal AskingPrice { get; set; }
+    public decimal? AskingPrice { get; set; }
 
     /// <summary>Entry status.</summary>
     public EntryStatus Status { get; set; }
@@ -157,7 +157,7 @@ public class MyEntryDetailsVm
 /// <param name="Id">Submission id</param>
 /// <param name="Title">Painting title</param>
 /// <param name="CompetitionTitle">Competition title</param>
-/// <param name="Rating">Rating (BEST / BETTER)</param>
+/// <param name="Rating">Rating of the painting</param>
 public record MyCandidateOptionVm(long Id, string Title, string CompetitionTitle, Rating Rating);
 
 /// <summary>
@@ -189,11 +189,14 @@ public class ProposeEntryFormVm
     [Display(Name = "Painting")]
     public long? SubmissionId { get; set; }
 
-    /// <summary>Asking price in USD (BR-41).</summary>
-    [Required(ErrorMessage = Services.Implementations.ExhibitionEntryRules.PriceRequiredMessage)]
+    /// <summary>Asking price in USD (BR-41); not used when <see cref="NotForSale"/> (checked by the service).</summary>
     [Range(0.01d, 9999999999999999d, ErrorMessage = Services.Implementations.ExhibitionEntryRules.PriceMessage)]
     [Display(Name = "Asking price (USD)")]
     public decimal? AskingPrice { get; set; }
+
+    /// <summary>Shown only, not for sale (BR-55).</summary>
+    [Display(Name = "Show it only, not for sale")]
+    public bool NotForSale { get; set; }
 }
 
 /// <summary>Change the asking price while the entry is PENDING (BR-46).</summary>
@@ -211,9 +214,12 @@ public class EditPriceFormVm
     /// <summary>Exhibition name (display only).</summary>
     public string? ExhibitionName { get; set; }
 
-    /// <summary>New asking price in USD (BR-41).</summary>
-    [Required(ErrorMessage = Services.Implementations.ExhibitionEntryRules.PriceRequiredMessage)]
+    /// <summary>New asking price in USD (BR-41); not used when <see cref="NotForSale"/>.</summary>
     [Range(0.01d, 9999999999999999d, ErrorMessage = Services.Implementations.ExhibitionEntryRules.PriceMessage)]
     [Display(Name = "Asking price (USD)")]
     public decimal? AskingPrice { get; set; }
+
+    /// <summary>Shown only, not for sale (BR-55).</summary>
+    [Display(Name = "Show it only, not for sale")]
+    public bool NotForSale { get; set; }
 }

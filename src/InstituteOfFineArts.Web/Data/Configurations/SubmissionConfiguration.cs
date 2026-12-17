@@ -18,6 +18,10 @@ public class SubmissionConfiguration : IEntityTypeConfiguration<Submission>
         {
             t.HasCheckConstraint("CK_submission_size", "[file_size] > 0");
             t.HasCheckConstraint("CK_submission_text_type", "[text_type] IN ('POEM','QUOTATION','STORY','OTHER')");
+            // BR-55: a price only with an offer for sale, and then always above 0
+            t.HasCheckConstraint("CK_submission_offer", "[exhibition_offer] IN ('NONE','DISPLAY','SALE')");
+            t.HasCheckConstraint("CK_submission_offer_price",
+                "([exhibition_offer] = 'SALE' AND [offer_price] > 0) OR ([exhibition_offer] <> 'SALE' AND [offer_price] IS NULL)");
         });
 
         // Column types and lengths according to BR-19
@@ -34,6 +38,8 @@ public class SubmissionConfiguration : IEntityTypeConfiguration<Submission>
         // Disqualified after publishing (review A7): reason and time, both null otherwise
         b.Property(x => x.DisqualifiedReason).HasMaxLength(1000);
         b.Property(x => x.DisqualifiedAt).HasPrecision(0);
+        b.Property(x => x.ExhibitionOffer).HasConversion<string>().HasMaxLength(10).IsUnicode(false).HasDefaultValue(ExhibitionOffer.NONE);
+        b.Property(x => x.OfferPrice).HasPrecision(18, 2);
 
         // At most one submission per student per competition (BR-15)
         b.HasIndex(x => new { x.CompetitionId, x.StudentId }).IsUnique().HasDatabaseName("UX_submission_competition_student");

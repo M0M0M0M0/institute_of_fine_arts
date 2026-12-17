@@ -32,6 +32,9 @@ public class InvitationsApiController : ApiControllerBase
     public sealed class AcceptRequest
     {
         public decimal? AskingPrice { get; set; }
+
+        /// <summary>Shown only, not for sale (BR-55): no asking price.</summary>
+        public bool NotForSale { get; set; }
     }
 
     /// <summary>Body of POST /api/student/invitations/{id}/decline.</summary>
@@ -85,7 +88,7 @@ public class InvitationsApiController : ApiControllerBase
     [HttpPost("student/invitations/{id:long}/accept")]
     [Authorize(Roles = RoleNames.Student)]
     public async Task<IActionResult> Accept(long id, AcceptRequest request)
-        => Ok(new { entryId = await _invitations.AcceptAsync(id, request.AskingPrice, User.GetProfileId(), User.GetAccountId()) });
+        => Ok(new { entryId = await _invitations.AcceptAsync(id, request.AskingPrice, User.GetProfileId(), User.GetAccountId(), request.NotForSale) });
 
     /// <summary>POST: refuses.</summary>
     [HttpPost("student/invitations/{id:long}/decline")]

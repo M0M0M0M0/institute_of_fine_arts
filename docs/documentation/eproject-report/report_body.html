@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Institute of Fine Arts – eProject Report</title>
+<style>
+  body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; max-width: 900px; margin: 24px auto; line-height: 1.35; }
+  h1 { font-size: 18pt; color: #1f3864; margin-top: 28px; }
+  h2 { font-size: 14pt; color: #2f5496; margin-top: 20px; }
+  h3 { font-size: 12pt; color: #2f5496; }
+  h4 { font-size: 11pt; margin: 14px 0 4px; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; }
+  th, td { border: 1px solid #999; padding: 3px 6px; vertical-align: top; font-size: 10pt; }
+  th { background: #d9e2f3; text-align: left; }
+  .diagram { text-align: center; margin: 8px 0; }
+  .diagram img { max-width: 100%; }
+  .caption { text-align: center; font-style: italic; font-size: 10pt; }
+  code { font-family: Consolas, monospace; font-size: 10pt; }
+  pre.mermaid { display: none; }
+</style>
+</head>
+<body>
+
+<h1>1. Acknowledgements</h1>
+<p>We would like to thank FPT Aptech and our instructor for guiding us during this eProject, and for answering our questions about the requirements.
+We also thank the members of the group for working together through the analysis, the coding, the testing and the review of the system.</p>
+
+<h1>2. Introduction</h1>
+<p>This document describes the <b>Institute of Fine Arts</b> system: a website (with a companion mobile app) that runs the painting competitions of the institute,
+from announcing a competition to grading the entries, giving the awards, and showing and selling the best paintings at exhibitions.</p>
+<p>The document is organised as follows:</p>
+<ul>
+  <li><b>Section 3 – Problem Definition:</b> the problem, the current and the proposed system, the scope and the development environment.</li>
+  <li><b>Section 4 – Requirements:</b> the customer requirements in compact form, the use case diagram and the main use cases.</li>
+  <li><b>Section 5 – Design:</b> architecture, sequence and state diagrams, the ERD, the database design and the main algorithms.</li>
+  <li><b>Section 6 – Management and Project Planning:</b> how the team worked, the plan and the task sheet.</li>
+  <li><b>Sections 7–10:</b> checklists, screenshots, coding convention and user guide.</li>
+</ul>
+
+<h1>3. Problem Definition</h1>
+<h2>3.1 Problem Abstraction</h2>
+<p>The Institute of Fine Arts teaches painting and animation. During the courses it holds painting competitions that every student must take part in.
+Students paint on their computers and submit the picture together with a short text (a poem, a quotation or a story) before the deadline.
+After the deadline the teachers evaluate the entries, rate them (best, better, good, moderate, normal or disqualified), write remarks and give awards to the best ones.
+From time to time the best paintings are shown at exhibitions in the country, where they are sold at the price chosen by the student; the money is handed over to the student.</p>
+
+<h2>3.2 The Current System</h2>
+<p>The institute keeps the competition details on paper. Finding a record takes a long time, and each time a student wants to change a submitted painting,
+the staff must first find the record and then update it by hand. There is no easy way to see the results, the awards or the sales of the paintings.</p>
+
+<h2>3.3 The Proposed System</h2>
+<p>A website for the institute where:</p>
+<ul>
+  <li>The staff announce competitions with their dates, conditions and awards.</li>
+  <li>Students upload, edit, delete, search and download their entries themselves before the deadline (pictures are stored with File I/O). Late entries are refused automatically.</li>
+  <li>Teachers on the jury of a competition grade each entry online with weighted criteria and remarks; the system works out the average, the rating and the ranking.</li>
+  <li>When the results are published, the awards are given automatically from the ranking, and students see their marks and remarks.</li>
+  <li>The staff manage exhibitions, the paintings sent to them, the sales, the customers and the payments to students, and print reports.</li>
+  <li>The administrator manages the staff, teacher and student accounts.</li>
+</ul>
+<p>A mobile app (Flutter) uses the same server through a REST API, so students, teachers and staff can do the main tasks on their phones.</p>
+
+<h2>3.4 Boundaries of the System</h2>
+<table>
+<tr><th>In scope</th><th>Out of scope</th></tr>
+<tr><td>
+<ul>
+<li>Login with 4 roles: Admin, Staff, Teacher, Student (+ guest visitors)</li>
+<li>Public home page: upcoming and ongoing competitions, number of entries, award winners</li>
+<li>Staff and student accounts (Admin)</li>
+<li>Competitions, awards, jury and grading criteria (Staff)</li>
+<li>Entries with 1–5 pictures (JPG, PNG, WebP) using File I/O (Student)</li>
+<li>Grading by the jury, ratings, remarks (Teacher)</li>
+<li>Automatic awards when results are published</li>
+<li>Exhibitions, paintings sent, sales, customers, payments to students</li>
+<li>Reports, dashboards, activity log, notifications</li>
+<li>Mobile app for the main tasks</li>
+</ul></td><td>
+<ul>
+<li>Online payment (the system only records the sale)</li>
+<li>Selling paintings online (sales happen at the exhibition)</li>
+<li>Classes, timetables, attendance and fees</li>
+<li>Students creating their own accounts (accounts are made by the Admin)</li>
+<li>Editing pictures online</li>
+<li>Cloud storage of pictures (File I/O on the server disk is required)</li>
+<li>Exhibitions outside the country</li>
+</ul></td></tr>
+</table>
+
+<h2>3.5 Development Environment</h2>
+<table>
+<tr><th>Item</th><th>Used</th></tr>
+<tr><td>Language / framework</td><td>C#, ASP.NET Core MVC (.NET 10), Razor views, Bootstrap 5.3, JavaScript</td></tr>
+<tr><td>Database</td><td>SQL Server 2022 (Developer edition, or in Docker), Entity Framework Core 10 with migrations</td></tr>
+<tr><td>Main libraries</td><td>BCrypt.Net (password hashing), SkiaSharp (thumbnails), HtmlSanitizer (rich text), ClosedXML / QuestPDF (Excel/PDF export), MailKit (e-mail), Serilog (logging), Chart.js (charts)</td></tr>
+<tr><td>Mobile app</td><td>Flutter (Dart), calls the REST API of the same server with JWT</td></tr>
+<tr><td>Tools</td><td>Visual Studio 2022 / VS Code, SSMS, Git + GitHub, draw.io, Android Studio</td></tr>
+<tr><td>Testing</td><td>xUnit + Moq (unit tests), Flutter test, manual test cases</td></tr>
+<tr><td>Hardware (development)</td><td>PC or laptop: Windows 10/11, Core i5 or better, 8 GB RAM (16 GB with Docker), 10 GB free disk; Android phone for the app</td></tr>
+<tr><td>Hardware (to run)</td><td>Windows server or PC with .NET 10 runtime and SQL Server; a modern browser (Chrome, Edge, Firefox)</td></tr>
+</table>
+
+<h1>4. Requirements and Business Flows</h1>
+<h2>4.1 Customer Requirements</h2>
+<h3>Actors</h3>
+<table>
+<tr><th>Actor</th><th>Description</th></tr>
+<tr><td>Guest</td><td>Visitor who is not signed in. Sees the public pages: competitions, award winners, best works, exhibitions.</td></tr>
+<tr><td>Student</td><td>Takes part in competitions, manages own entries, sees results, awards and own paintings at exhibitions.</td></tr>
+<tr><td>Teacher</td><td>Member of the jury of a competition; grades the entries after the deadline.</td></tr>
+<tr><td>Staff</td><td>Runs the competitions and exhibitions, publishes results, records sales and payments, views reports. Includes the "Manager" of the specification (view everything, maintain exhibitions).</td></tr>
+<tr><td>Admin</td><td>Maintains staff, teacher and student accounts, grading criteria and rating thresholds; can reopen published results.</td></tr>
+<tr><td>System</td><td>Updates statuses by date, refuses late entries, computes scores, ratings and awards, sends notifications.</td></tr>
+</table>
+
+<h3>Requirements and how the system meets them</h3>
+<table>
+<tr><th>#</th><th>Requirement (from the specification)</th><th>How the system meets it</th></tr>
+<tr><td>R1</td><td>Modules for Manager, Administrator, Staff and Student</td><td>Four areas: Admin, Staff, Teacher, Student. The Manager's functions are in the Staff area; teachers have their own area for grading.</td></tr>
+<tr><td>R2</td><td>Home page: upcoming and ongoing competitions, total entries of ongoing competitions, award winners of previous competitions</td><td>Public home page and gallery pages.</td></tr>
+<tr><td>R3</td><td>Admin maintains staff details (login, personal, work details, remarks)</td><td>Account + staff profile: create, update, lock, delete (only when no data), search.</td></tr>
+<tr><td>R4</td><td>Admin maintains student details (login, personal, admission)</td><td>Account + student profile; import from CSV.</td></tr>
+<tr><td>R5</td><td>Staff view student details</td><td>Student list, details and academic record.</td></tr>
+<tr><td>R6</td><td>Staff maintain competitions (dates, conditions, awards)</td><td>Competition form with timeline, rules, awards, jury and criteria.</td></tr>
+<tr><td>R7</td><td>Mark entries best / better / good / moderate / normal / disqualified with remarks</td><td>The jury scores each criterion; the rating comes from the average score; remarks: positive points, negative points, areas of improvement.</td></tr>
+<tr><td>R8</td><td>Maintain awards issued</td><td>Awards are issued automatically when results are published; staff can edit the date/remarks or revoke with a reason.</td></tr>
+<tr><td>R9</td><td>Maintain upcoming exhibitions; students forward paintings</td><td>Exhibition management; students propose paintings with a price, or allow the staff to add them directly; staff can invite students.</td></tr>
+<tr><td>R10</td><td>Search entries by mark to forward the best ones</td><td>Entry search by rating; exhibition pool and invitations.</td></tr>
+<tr><td>R11</td><td>Paintings sent to exhibitions: price, status, sold price, paid to student, customer</td><td>Exhibition entries with status PENDING → ACCEPTED → SOLD / UNSOLD, sale details, customer and payment.</td></tr>
+<tr><td>R12</td><td>Student: view competitions, upload, change and delete entries before the end date</td><td>Entries can be submitted, edited and deleted only while the competition is ongoing (checked on the server).</td></tr>
+<tr><td>R13</td><td>Student: view awards, best entries with comments, exhibition status, own marks and remarks</td><td>Student pages: My results, Best works, Awards, My artworks on show.</td></tr>
+<tr><td>R14</td><td>Financial: award values, price before exhibiting, sold price</td><td>Stored in USD (decimal 18,2); reports RPT-03, RPT-04, RPT-05.</td></tr>
+<tr><td>R15</td><td>Report: entries in a period for a competition by mark</td><td>RPT-01, plus six other reports with print, Excel and PDF export.</td></tr>
+<tr><td>R16</td><td>Use File I/O to upload, edit and download pictures</td><td>Pictures are written with <code>FileStream</code> to <code>uploads/</code>; the database stores only the path.</td></tr>
+</table>
+
+<h3>Main business rules</h3>
+<table>
+<tr><th>Code</th><th>Rule</th></tr>
+<tr><td>BR-02</td><td>Password 8–72 characters with letters and numbers; stored as a BCrypt hash.</td></tr>
+<tr><td>BR-04</td><td>An account that already has data is locked, not deleted.</td></tr>
+<tr><td>BR-07</td><td>Competition status follows the dates: UPCOMING → ONGOING → CLOSED (deadline 23:59:59 of the end date) → GRADED when the results are published.</td></tr>
+<tr><td>BR-08</td><td>Results can be published only when the competition is closed and every judge has graded every entry.</td></tr>
+<tr><td>BR-13/14</td><td>Entries can be submitted, edited or deleted only while the competition is ONGOING; late entries are refused.</td></tr>
+<tr><td>BR-15</td><td>One entry per student per competition.</td></tr>
+<tr><td>BR-16/17</td><td>1–5 pictures per entry, JPG/PNG/WebP, at most 10 MB each; the file content is checked, not only the extension.</td></tr>
+<tr><td>BR-21/22</td><td>Only the judges of a competition grade it, after the deadline; each judge grades each entry once.</td></tr>
+<tr><td>BR-23</td><td>Each criterion is scored 0–100; judge total = Σ score × weight / 100; a judge may disqualify an entry with a reason.</td></tr>
+<tr><td>BR-27</td><td>Rating from the average: BEST ≥ 90, BETTER ≥ 80, GOOD ≥ 65, MODERATE ≥ 50, else NORMAL (thresholds set by the Admin).</td></tr>
+<tr><td>BR-30/31</td><td>Awards are given by ranking when results are published; equal averages share the place; one award per student per competition.</td></tr>
+<tr><td>BR-40</td><td>Only graded entries of a published competition, not disqualified, can be sent to an exhibition.</td></tr>
+<tr><td>BR-41</td><td>The price is decided by the student (or "not for sale").</td></tr>
+<tr><td>BR-43</td><td>A painting cannot be at two exhibitions on the same dates; once sold it cannot be sent again.</td></tr>
+<tr><td>BR-44/45</td><td>A sold painting needs the price, the date and the customer; the whole sold price is paid to the student.</td></tr>
+<tr><td>BR-51</td><td>The staff can invite a student to show a painting; the student accepts (with a price) or declines before the deadline.</td></tr>
+<tr><td>BR-55</td><td>A student can allow the staff to add a painting directly (shown only, or for sale at a price) – the "exhibition pool".</td></tr>
+</table>
+
+<h2>4.2 Use Case Diagram</h2>
+<div class="diagram svgdiagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 760" width="920" height="760" font-family="Arial" font-size="13">
+<rect x="0" y="0" width="920" height="760" fill="#fff"/>
+<rect x="190" y="20" width="540" height="725" fill="none" stroke="#333" stroke-width="1.5"/>
+<text x="460" y="40" text-anchor="middle" font-weight="bold">Institute of Fine Arts system</text>
+<line x1="88" y1="80" x2="208" y2="80" stroke="#555"/>
+<line x1="88" y1="330" x2="245" y2="106" stroke="#555"/>
+<line x1="88" y1="330" x2="224" y2="208" stroke="#555"/>
+<line x1="88" y1="330" x2="209" y2="304" stroke="#555"/>
+<line x1="88" y1="330" x2="214" y2="399" stroke="#555"/>
+<line x1="88" y1="330" x2="261" y2="650" stroke="#555"/>
+<line x1="832" y1="80" x2="712" y2="80" stroke="#555"/>
+<line x1="832" y1="80" x2="408" y2="652" stroke="#555"/>
+<line x1="832" y1="380" x2="686" y2="212" stroke="#555"/>
+<line x1="832" y1="380" x2="706" y2="311" stroke="#555"/>
+<line x1="832" y1="380" x2="711" y2="406" stroke="#555"/>
+<line x1="832" y1="380" x2="696" y2="502" stroke="#555"/>
+<line x1="832" y1="380" x2="435" y2="662" stroke="#555"/>
+<line x1="88" y1="610" x2="211" y2="567" stroke="#555"/>
+<line x1="88" y1="610" x2="468" y2="629" stroke="#555"/>
+<line x1="88" y1="610" x2="213" y2="670" stroke="#555"/>
+<ellipse cx="330" cy="80" rx="122" ry="36" fill="#eef3fb" stroke="#2f5496" stroke-width="1.3"/>
+<text x="330" y="72" text-anchor="middle">View competitions,</text>
+<text x="330" y="89" text-anchor="middle">winners, best works</text>
+<ellipse cx="330" cy="190" rx="122" ry="36" fill="#eef3fb" stroke="#2f5496" stroke-width="1.3"/>
+<text x="330" y="182" text-anchor="middle">Submit, edit, delete,</text>
+<text x="330" y="199" text-anchor="middle">download an entry</text>
+<ellipse cx="330" cy="300" rx="122" ry="36" fill="#eef3fb" stroke="#2f5496" stroke-width="1.3"/>
+<text x="330" y="292" text-anchor="middle">View results,</text>
+<text x="330" y="309" text-anchor="middle">remarks, awards</text>
+<ellipse cx="330" cy="410" rx="122" ry="36" fill="#eef3fb" stroke="#2f5496" stroke-width="1.3"/>
+<text x="330" y="402" text-anchor="middle">Propose a painting, set offer,</text>
+<text x="330" y="419" text-anchor="middle">answer an invitation</text>
+<ellipse cx="590" cy="80" rx="122" ry="36" fill="#eef3fb" stroke="#2f5496" stroke-width="1.3"/>
+<text x="590" y="72" text-anchor="middle">Grade entries</text>
+<text x="590" y="89" text-anchor="middle">by criteria</text>
+<ellipse cx="590" cy="190" rx="122" ry="36" fill="#eef3fb" stroke="#2f5496" stroke-width="1.3"/>
+<text x="590" y="182" text-anchor="middle">Manage competitions, awards,</text>
+<text x="590" y="199" text-anchor="middle">jury, criteria</text>
+<ellipse cx="590" cy="300" rx="122" ry="36" fill="#eef3fb" stroke="#2f5496" stroke-width="1.3"/>
+<text x="590" y="292" text-anchor="middle">Publish results</text>
+<text x="590" y="309" text-anchor="middle">(automatic awards)</text>
+<ellipse cx="590" cy="410" rx="122" ry="36" fill="#eef3fb" stroke="#2f5496" stroke-width="1.3"/>
+<text x="590" y="402" text-anchor="middle">Manage exhibitions,</text>
+<text x="590" y="419" text-anchor="middle">sales, payments</text>
+<ellipse cx="590" cy="520" rx="122" ry="36" fill="#eef3fb" stroke="#2f5496" stroke-width="1.3"/>
+<text x="590" y="512" text-anchor="middle">View students, entries,</text>
+<text x="590" y="529" text-anchor="middle">reports, dashboard</text>
+<ellipse cx="330" cy="560" rx="122" ry="36" fill="#eef3fb" stroke="#2f5496" stroke-width="1.3"/>
+<text x="330" y="552" text-anchor="middle">Manage staff and</text>
+<text x="330" y="569" text-anchor="middle">student accounts</text>
+<ellipse cx="590" cy="630" rx="122" ry="36" fill="#eef3fb" stroke="#2f5496" stroke-width="1.3"/>
+<text x="590" y="622" text-anchor="middle">Manage criteria, thresholds;</text>
+<text x="590" y="639" text-anchor="middle">reopen results</text>
+<ellipse cx="330" cy="680" rx="122" ry="36" fill="#eef3fb" stroke="#2f5496" stroke-width="1.3"/>
+<text x="330" y="672" text-anchor="middle">Sign in, profile,</text>
+<text x="330" y="689" text-anchor="middle">change password</text>
+<circle cx="70" cy="52" r="10" fill="#fff" stroke="#000" stroke-width="1.5"/><line x1="70" y1="62" x2="70" y2="90" stroke="#000" stroke-width="1.5"/><line x1="54" y1="72" x2="86" y2="72" stroke="#000" stroke-width="1.5"/><line x1="70" y1="90" x2="58" y2="110" stroke="#000" stroke-width="1.5"/><line x1="70" y1="90" x2="82" y2="110" stroke="#000" stroke-width="1.5"/><text x="70" y="128" text-anchor="middle" font-weight="bold">Guest</text>
+<circle cx="70" cy="302" r="10" fill="#fff" stroke="#000" stroke-width="1.5"/><line x1="70" y1="312" x2="70" y2="340" stroke="#000" stroke-width="1.5"/><line x1="54" y1="322" x2="86" y2="322" stroke="#000" stroke-width="1.5"/><line x1="70" y1="340" x2="58" y2="360" stroke="#000" stroke-width="1.5"/><line x1="70" y1="340" x2="82" y2="360" stroke="#000" stroke-width="1.5"/><text x="70" y="378" text-anchor="middle" font-weight="bold">Student</text>
+<circle cx="850" cy="52" r="10" fill="#fff" stroke="#000" stroke-width="1.5"/><line x1="850" y1="62" x2="850" y2="90" stroke="#000" stroke-width="1.5"/><line x1="834" y1="72" x2="866" y2="72" stroke="#000" stroke-width="1.5"/><line x1="850" y1="90" x2="838" y2="110" stroke="#000" stroke-width="1.5"/><line x1="850" y1="90" x2="862" y2="110" stroke="#000" stroke-width="1.5"/><text x="850" y="128" text-anchor="middle" font-weight="bold">Teacher</text>
+<circle cx="850" cy="352" r="10" fill="#fff" stroke="#000" stroke-width="1.5"/><line x1="850" y1="362" x2="850" y2="390" stroke="#000" stroke-width="1.5"/><line x1="834" y1="372" x2="866" y2="372" stroke="#000" stroke-width="1.5"/><line x1="850" y1="390" x2="838" y2="410" stroke="#000" stroke-width="1.5"/><line x1="850" y1="390" x2="862" y2="410" stroke="#000" stroke-width="1.5"/><text x="850" y="428" text-anchor="middle" font-weight="bold">Staff</text>
+<circle cx="70" cy="582" r="10" fill="#fff" stroke="#000" stroke-width="1.5"/><line x1="70" y1="592" x2="70" y2="620" stroke="#000" stroke-width="1.5"/><line x1="54" y1="602" x2="86" y2="602" stroke="#000" stroke-width="1.5"/><line x1="70" y1="620" x2="58" y2="640" stroke="#000" stroke-width="1.5"/><line x1="70" y1="620" x2="82" y2="640" stroke="#000" stroke-width="1.5"/><text x="70" y="658" text-anchor="middle" font-weight="bold">Admin</text>
+</svg></div>
+<p class="caption">Figure 1 – Overall use case diagram</p>
+
+<h2>4.3 Use Case Specification</h2>
+<p>Only the non-trivial use cases are described. Simple maintenance screens (create, update, delete, search) follow the same pattern and are not repeated.</p>
+
+<h3>UC-01 Submit an entry</h3>
+<table>
+<tr><th style="width:22%">Use case</th><td>UC-01 Submit an entry · Version 1.0 · Priority: High</td></tr>
+<tr><th>Actor</th><td>Student</td></tr>
+<tr><th>Summary / Goal</th><td>The student sends a painting (1–5 pictures) with a poem, quotation or story to an ongoing competition.</td></tr>
+<tr><th>Trigger</th><td>The student clicks "Submit an entry" on an ongoing competition.</td></tr>
+<tr><th>Preconditions</th><td>Signed in as an active student with status STUDYING; the competition is ONGOING; the student has no entry in it yet.</td></tr>
+<tr><th>Main scenario</th><td>1. The student enters the title, text type, text and description, and chooses 1–5 pictures and the cover.<br/>
+2. The system checks the form, the deadline and the one-entry rule.<br/>
+3. The system checks each file (extension, type, content, size ≤ 10 MB), writes it to <code>uploads/submissions/{competitionId}/</code> with a new name and makes a thumbnail.<br/>
+4. The system saves the entry and its pictures and shows "Your entry has been submitted".</td></tr>
+<tr><th>Alternatives</th><td>2a. Form error → the form is shown again with the messages.</td></tr>
+<tr><th>Exceptions</th><td>Deadline passed or second entry → refused with a message. Invalid picture → refused. Database error → the files just written are deleted.</td></tr>
+<tr><th>Post-conditions</th><td>The entry can be edited or deleted until the deadline.</td></tr>
+<tr><th>Business rules</th><td>BR-13, BR-15, BR-16, BR-17, BR-19</td></tr>
+</table>
+
+<h3>UC-02 Grade an entry</h3>
+<table>
+<tr><th style="width:22%">Use case</th><td>UC-02 Grade an entry · Version 1.0 · Priority: High</td></tr>
+<tr><th>Actor</th><td>Teacher (judge)</td></tr>
+<tr><th>Summary / Goal</th><td>A judge scores an entry on each criterion of the competition and writes remarks.</td></tr>
+<tr><th>Trigger</th><td>The judge opens an entry from the Entries page.</td></tr>
+<tr><th>Preconditions</th><td>The teacher is on the jury of the competition; the competition is CLOSED and in its grading period; results are not published.</td></tr>
+<tr><th>Main scenario</th><td>1. The judge sees the pictures and text, and enters a score 0–100 for each criterion and the remarks (positive points, negative points, areas of improvement).<br/>
+2. The system computes the judge's total = Σ score × weight / 100 and saves it.<br/>
+3. When every judge has graded the entry, the system computes the average and the rating.</td></tr>
+<tr><th>Alternatives</th><td>1a. The judge disqualifies the entry and gives a reason → the entry is DISQUALIFIED.<br/>1b. The judge edits or deletes the grading before the results are published.</td></tr>
+<tr><th>Exceptions</th><td>Not on the jury, before the deadline or after publishing → refused. Another judge's scores are not visible before publishing.</td></tr>
+<tr><th>Post-conditions</th><td>The grading is stored; the result appears when the jury has finished.</td></tr>
+<tr><th>Business rules</th><td>BR-21, BR-22, BR-23, BR-27</td></tr>
+</table>
+
+<h3>UC-03 Publish results and give awards</h3>
+<table>
+<tr><th style="width:22%">Use case</th><td>UC-03 Publish results · Version 1.0 · Priority: High</td></tr>
+<tr><th>Actor</th><td>Staff (or the System on the results date)</td></tr>
+<tr><th>Summary / Goal</th><td>Make the results public and give the awards from the ranking.</td></tr>
+<tr><th>Trigger</th><td>Staff click "Publish results", or the results date is reached.</td></tr>
+<tr><th>Preconditions</th><td>Competition CLOSED, has a jury, every entry graded by every judge.</td></tr>
+<tr><th>Main scenario</th><td>1. The staff check the provisional ranking.<br/>
+2. The system ranks the entries by average (equal averages share a place) and gives each award, from the first, to the next places until its number of winners is reached.<br/>
+3. The competition becomes GRADED; students are notified and can see their marks, remarks and awards.</td></tr>
+<tr><th>Alternatives</th><td>Ties make more winners than planned → the staff are warned before publishing.</td></tr>
+<tr><th>Exceptions</th><td>Not all entries graded → publishing is refused with the reason.</td></tr>
+<tr><th>Post-conditions</th><td>Grading is locked. The Admin can reopen the results with a reason.</td></tr>
+<tr><th>Business rules</th><td>BR-08, BR-30, BR-31</td></tr>
+</table>
+
+<h3>UC-04 Send a painting to an exhibition and sell it</h3>
+<table>
+<tr><th style="width:22%">Use case</th><td>UC-04 Exhibition entry and sale · Version 1.0 · Priority: Normal</td></tr>
+<tr><th>Actors</th><td>Student, Staff</td></tr>
+<tr><th>Summary / Goal</th><td>Show a graded painting at an upcoming exhibition, record its sale and pay the student.</td></tr>
+<tr><th>Trigger</th><td>One of: the student proposes a painting with a price; the staff add a painting from the pool; the student accepts an invitation.</td></tr>
+<tr><th>Preconditions</th><td>The competition is GRADED and the entry is not disqualified; the exhibition is UPCOMING; the painting is not sold and not at another exhibition on the same dates.</td></tr>
+<tr><th>Main scenario</th><td>1. A proposal is PENDING; the staff accept it (ACCEPTED) or reject it with a reason. Paintings from the pool or from an accepted invitation are ACCEPTED at once.<br/>
+2. At the exhibition the staff mark the painting SOLD with the price, date and customer.<br/>
+3. The staff record the payment to the student (the whole sold price).</td></tr>
+<tr><th>Alternatives</th><td>Not sold when the exhibition ends → UNSOLD (can still be sold later). "Not for sale" paintings are only shown.</td></tr>
+<tr><th>Exceptions</th><td>Exhibition cancelled → its entries are WITHDRAWN. Painting sold elsewhere → its other entries are WITHDRAWN.</td></tr>
+<tr><th>Post-conditions</th><td>The student sees the status, sold price and payment.</td></tr>
+<tr><th>Business rules</th><td>BR-40 – BR-46, BR-51, BR-55</td></tr>
+</table>
+
+<h2>4.4 Other Concerns</h2>
+<p>Points of the specification that were unclear and the decision taken:</p>
+<table>
+<tr><th>Point</th><th>Decision</th></tr>
+<tr><td>Who grades the entries ("staff (teacher)")</td><td>A separate Teacher role; each competition has a jury of teachers. Staff run the competition but do not grade.</td></tr>
+<tr><td>The Manager module</td><td>Its functions (view everything, maintain exhibitions) are in the Staff area.</td></tr>
+<tr><td>"Disqualified if submitted after the end date"</td><td>Late entries are refused by the server, so DISQUALIFIED is used for entries that break the rules.</td></tr>
+<tr><td>Pictures "in the form of a JPEG file"</td><td>JPG, PNG and WebP are accepted; up to 5 pictures of the same painting.</td></tr>
+<tr><td>Currency</td><td>USD for award values and prices.</td></tr>
+</table>
+
+<h1>5. Design</h1>
+<h2>5.1 System Architecture</h2>
+<p>The website is a layered ASP.NET Core MVC application rendered on the server. The mobile app uses JSON API controllers in the same application.</p>
+<div class="diagram"><pre class="mermaid">
+flowchart TB
+  B[Browser] -->|HTTP, cookie login| C
+  M[Flutter app] -->|REST JSON, JWT| API
+  subgraph Web[ASP.NET Core MVC application]
+    C[MVC Controllers<br/>Areas: Admin, Staff, Teacher, Student] --> S
+    API[API Controllers] --> S
+    C --> V[Razor Views + ViewModels]
+    S[Services<br/>business rules] --> D[AppDbContext<br/>Entity Framework Core]
+    S --> F[FileStorageService<br/>File I/O]
+    J[Background jobs<br/>status by date, reminders,<br/>auto publish, e-mail] --> S
+  end
+  D --> DB[(SQL Server<br/>IFA_DB)]
+  F --> U[[uploads folder<br/>pictures + thumbnails]]
+</pre></div>
+<p class="caption">Figure 2 – Architecture</p>
+<ul>
+<li><b>Controllers</b> receive requests, check the role (<code>[Authorize(Roles=…)]</code>) and call services. They never write to the database directly.</li>
+<li><b>Services</b> hold the business rules and are shared by the website and the API, so both follow the same rules.</li>
+<li><b>AppDbContext</b> (EF Core) maps entities to the 24 tables; the schema is created by migrations.</li>
+<li><b>FileStorageService</b> saves, replaces and deletes pictures on disk; pictures are served through a controller that checks permissions.</li>
+<li><b>Background jobs</b> update the competition and exhibition status by date, send deadline and grading reminders, and publish results on the results date.</li>
+</ul>
+
+<h2>5.2 Sequence Diagram – Submit an entry</h2>
+<div class="diagram"><pre class="mermaid">
+sequenceDiagram
+  actor St as Student
+  participant C as SubmissionsController
+  participant S as SubmissionService
+  participant F as FileStorageService
+  participant DB as SQL Server
+  St->>C: POST entry form (pictures, text)
+  C->>C: Check login, role, form
+  C->>S: CreateAsync(form, studentId)
+  S->>DB: Competition ongoing? Student studying? No entry yet?
+  loop each picture
+    S->>F: SaveImage(file)
+    F->>F: Check type, content, size
+    F-->>S: path + thumbnail path
+  end
+  S->>DB: Save entry and pictures
+  alt database error
+    S->>F: Delete the new files
+  end
+  S-->>C: new entry id
+  C-->>St: Entry details page
+</pre></div>
+<p class="caption">Figure 3 – Submitting an entry</p>
+
+<h2>5.3 State Diagrams</h2>
+<div class="diagram"><pre class="mermaid">
+stateDiagram-v2
+  direction LR
+  [*] --> UPCOMING
+  UPCOMING --> ONGOING: start date
+  ONGOING --> CLOSED: end date 23:59:59
+  CLOSED --> GRADED: results published
+  GRADED --> CLOSED: Admin reopens (reason)
+</pre></div>
+<p class="caption">Figure 4 – Competition</p>
+<div class="diagram"><pre class="mermaid">
+stateDiagram-v2
+  direction LR
+  [*] --> PENDING: student proposes
+  [*] --> ACCEPTED: added from pool / invitation accepted
+  PENDING --> ACCEPTED: staff accept
+  PENDING --> REJECTED: staff reject
+  ACCEPTED --> SOLD: sold at exhibition
+  ACCEPTED --> UNSOLD: exhibition ends
+  UNSOLD --> SOLD: late sale
+  PENDING --> WITHDRAWN: cancelled / sold elsewhere
+  ACCEPTED --> WITHDRAWN: cancelled / sold elsewhere
+</pre></div>
+<p class="caption">Figure 5 – Exhibition entry</p>
+
+<h2>5.4 Entity Relationship Diagram</h2>
+<div class="diagram"><pre class="mermaid">
+erDiagram
+  direction LR
+  account ||--o| staff_profile : has
+  account ||--o| student_profile : has
+  account ||--o{ notification : receives
+  account ||--o{ device_token : has
+  account ||--o{ password_reset_token : has
+  account |o--o{ audit_log : does
+  staff_profile ||--o{ competition : creates
+  competition ||--o{ competition_award : plans
+  competition ||--o{ competition_milestone : has
+  competition ||--o{ competition_judge : has
+  staff_profile ||--o{ competition_judge : judges
+  competition ||--o{ competition_criterion : uses
+  grading_criterion ||--o{ competition_criterion : chosen
+</pre></div>
+<p class="caption">Figure 6a – Accounts and competitions</p>
+<div class="diagram"><pre class="mermaid">
+erDiagram
+  direction LR
+  student_profile ||--o{ submission : submits
+  competition ||--o{ submission : receives
+  submission ||--|{ submission_image : has
+  submission ||--o{ judge_evaluation : graded
+  staff_profile ||--o{ judge_evaluation : grades
+  judge_evaluation ||--|{ judge_score : contains
+  competition_criterion ||--o{ judge_score : for
+  submission ||--o| evaluation : result
+  submission ||--o| award_issued : wins
+  competition_award ||--o{ award_issued : given
+</pre></div>
+<p class="caption">Figure 6b – Entries, grading and awards</p>
+<div class="diagram"><pre class="mermaid">
+erDiagram
+  direction LR
+  staff_profile ||--o{ exhibition : creates
+  exhibition ||--o{ exhibition_entry : shows
+  submission ||--o{ exhibition_entry : sent
+  customer ||--o{ exhibition_entry : buys
+  exhibition ||--o{ exhibition_invitation : has
+  submission ||--o{ exhibition_invitation : invited
+  exhibition_invitation |o--o| exhibition_entry : creates
+</pre></div>
+<p class="caption">Figure 6c – Exhibitions and sales (rating_threshold stands alone: one row per rating)</p>
+
+<h2>5.5 Database Design</h2>
+<p>Database <code>IFA_DB</code> on SQL Server. Conventions: table and column names in <code>snake_case</code>; primary key <code>id BIGINT IDENTITY</code>;
+foreign keys <code>&lt;table&gt;_id</code>; money <code>DECIMAL(18,2)</code> in USD; enum values stored as text with a CHECK constraint.
+Every table also has <code>created_at</code> and <code>updated_at</code> (not repeated below). Important rules are also enforced by UNIQUE indexes and CHECK constraints
+(for example one entry per student per competition, a SOLD entry must have price, date and customer).</p>
+<!--DBTABLES-->
+
+<h2>5.6 Algorithms</h2>
+<h3>a) Deadline check</h3>
+<p>An entry can be created, edited or deleted only if <code>start_date ≤ today</code> and <code>now ≤ end_date 23:59:59</code> (server time). The check is done in the service, so it cannot be bypassed from the browser or the app.</p>
+<h3>b) Score, rating and ranking</h3>
+<pre>
+Judge total   = Σ (criterion score × criterion weight) / 100      (weights add up to 100)
+Entry result  = DISQUALIFIED  if a judge disqualified it
+                otherwise, once every judge has graded it:
+                  average = mean of the judges' totals
+                  rating  = BEST if average ≥ 90, BETTER ≥ 80, GOOD ≥ 65,
+                            MODERATE ≥ 50, else NORMAL   (thresholds set by the Admin)
+</pre>
+<h3>c) Giving the awards</h3>
+<pre>
+places = entries that are not disqualified, grouped by average, highest first
+         (place 1, 2, 3 …; equal averages share a place)
+for each award in rank order (first prize first):
+    given = 0
+    while given &lt; award.quantity and places are left:
+        take the next place; every entry in it wins this award
+        given = given + number of entries in that place
+</pre>
+<p>A place is never split, so a tie can give more winners than planned; the staff are warned before publishing.</p>
+<h3>d) Picture upload (File I/O)</h3>
+<pre>
+check the extension (.jpg .jpeg .png .webp) and the size (≤ 10 MB)
+read the first bytes: the signature must be JPEG, PNG or WebP; then decode the picture
+name = new GUID + extension
+write it with FileStream to uploads/submissions/{competitionId}/
+make a JPEG thumbnail; save both paths in the database
+replacing pictures: write the new files first, delete the old ones after the save
+</pre>
+
+<h1>6. Management and Project Planning</h1>
+<h2>6.1 Management Approach</h2>
+<ul>
+<li>The team has 5 members led by a team leader (BE1): two back-end developers (BE1, BE2), two front-end developers (FE1, FE2) and one tester (QA).</li>
+<li>We used a light Scrum: three sprints, then a review phase. Tasks were split by module; each back-end developer was paired with a front-end developer.</li>
+<li>Tasks were tracked on GitHub Projects and in the task sheet. Each task was done in its own Git branch and merged into <code>develop</code> by a pull request reviewed by the leader.</li>
+<li>Short daily meetings (15 minutes): what was done, what is next, what blocks us. A longer review at the end of each sprint.</li>
+<li>Questions about the requirements were sent to the eProject team by e-mail ("DOUBT:"), and progress by "STATUS:" e-mails.</li>
+</ul>
+
+<h2>6.2 Project Plan</h2>
+<table>
+<tr><th>Phase</th><th>Days</th><th>Goal</th><th>Milestone</th></tr>
+<tr><td>Sprint 1 – Analysis and foundation</td><td>Day 1–5</td><td>Requirements, ERD, data layer, sample accounts, layout, login and roles</td><td>MS1 – v0.1</td></tr>
+<tr><td>Sprint 2 – Accounts, competitions, entries</td><td>Day 6–11</td><td>Staff and student management, File I/O, competitions, submitting entries; STATUS #1 on Day 7</td><td>MS3 – v0.2</td></tr>
+<tr><td>Sprint 3 – Grading, awards, exhibitions</td><td>Day 12–17</td><td>Grading, publishing and awards, exhibitions and sales, reports, home page</td><td>MS5 – all functions (v0.9)</td></tr>
+<tr><td>Review and changes</td><td>Day 18–23</td><td>Full review, list of changes, fixes, optional features</td><td>MS5b</td></tr>
+<tr><td>Release</td><td>Day 24–28</td><td>Code freeze, STATUS #2, install on a clean machine, documents, final checklist, submission</td><td>v1.0</td></tr>
+</table>
+<p>Day 1 = 02/11/2026. The review phase was extended to 07/12/2026 for the changes asked for in the review (jury and criteria, mobile app, invitations).</p>
+
+<h2>6.3 Task Sheet</h2>
+<!--TASKSHEET-->
+
+<h1>7. Checklists</h1>
+<h2>7.1 Check List of Validation</h2>
+<p>Each form is validated in the browser (jQuery Validation) and again on the server (DataAnnotations and service rules). The list below was checked for every form during testing.</p>
+<table>
+<tr><th>Item</th><th>Validation</th><th>Result</th></tr>
+<tr><td>Required fields</td><td>Empty required fields show a message next to the field; nothing is saved.</td><td>OK</td></tr>
+<tr><td>Username, e-mail, student/staff code</td><td>Unique; checked on save.</td><td>OK</td></tr>
+<tr><td>Password</td><td>8–72 characters, letters and numbers; confirmation must match.</td><td>OK</td></tr>
+<tr><td>Dates</td><td>End date ≥ start date; the six timeline dates in order.</td><td>OK</td></tr>
+<tr><td>Pictures</td><td>1–5 files, JPG/PNG/WebP, ≤ 10 MB, real picture content.</td><td>OK</td></tr>
+<tr><td>Text lengths</td><td>Title ≤ 150, description ≤ 2000, text ≤ 4000 characters.</td><td>OK</td></tr>
+<tr><td>Scores and weights</td><td>Scores 0–100; criterion weights &gt; 0 and total 100%.</td><td>OK</td></tr>
+<tr><td>Money</td><td>Prices &gt; 0, award values ≥ 0, sold date inside the exhibition dates.</td><td>OK</td></tr>
+<tr><td>Permissions</td><td>Pages of another role return 403; another student's entry returns 404.</td><td>OK</td></tr>
+<tr><td>Security</td><td>Anti-forgery token on every form; rich text is sanitised; passwords hashed.</td><td>OK</td></tr>
+<tr><td>Concurrent changes</td><td>Saving a record changed by someone else is refused with a message.</td><td>OK</td></tr>
+</table>
+<p>Testing: 113 manual test cases (file <code>docs/testing/TestCases_FineArts.xlsx</code>) and automated unit tests (xUnit for the server, Flutter tests for the app).</p>
+
+<h2>7.2 Submission Checklist</h2>
+<table>
+<tr><th>Item</th><th>Done</th></tr>
+<tr><td>Source code (solution, mobile app) with comments in every code block</td><td>☐</td></tr>
+<tr><td>Database script <code>database/01_schema.sql</code>, sample data <code>02_seed_data.sql</code> and backup <code>IFA_DB.bak</code></td><td>☐</td></tr>
+<tr><td>This report, user guide and installation guide</td><td>☐</td></tr>
+<tr><td>Test cases and test results</td><td>☐</td></tr>
+<tr><td>Demo accounts listed in the user guide</td><td>☐</td></tr>
+<tr><td>Installed and run on a clean machine</td><td>☐</td></tr>
+<tr><td>ZIP named <code>Batch_Group_ProjectTitle</code>, checked by two members</td><td>☐</td></tr>
+</table>
+
+<h1>8. Screenshots</h1>
+<!--SCREENSHOTS-->
+
+<h1>9. Coding Convention</h1>
+<p>We follow the Microsoft C# coding conventions (<a href="https://learn.microsoft.com/dotnet/csharp/fundamentals/coding-style/coding-conventions">learn.microsoft.com</a>) and Effective Dart for the app, with these team rules:</p>
+<table>
+<tr><th>Item</th><th>Rule</th><th>Example</th></tr>
+<tr><td>Class, method, property</td><td>PascalCase</td><td><code>SubmissionService</code>, <code>CreateAsync</code></td></tr>
+<tr><td>Interface</td><td>Prefix I</td><td><code>ISubmissionService</code></td></tr>
+<tr><td>Async method</td><td>Suffix Async</td><td><code>GetByIdAsync</code></td></tr>
+<tr><td>Local variable, parameter</td><td>camelCase</td><td><code>competitionId</code></td></tr>
+<tr><td>Private field</td><td>_camelCase</td><td><code>_db</code></td></tr>
+<tr><td>View</td><td>Same name as the action</td><td><code>Views/Submissions/Create.cshtml</code></td></tr>
+<tr><td>Table, column</td><td>snake_case, singular</td><td><code>submission.submitted_at</code></td></tr>
+<tr><td>Comments</td><td>Every class and public method has a <code>/// &lt;summary&gt;</code>; every block of logic has a <code>//</code> comment saying why</td><td></td></tr>
+<tr><td>Layers</td><td>Controllers call services; only services write to the database</td><td></td></tr>
+<tr><td>UI text</td><td>English; money in USD</td><td></td></tr>
+<tr><td>Git</td><td>Branch per task (<code>feature/…</code>), pull request into <code>develop</code>, <code>main</code> for releases</td><td></td></tr>
+</table>
+
+<h1>10. User Guide</h1>
+<h2>10.1 Running the system</h2>
+<ol>
+<li>Install .NET SDK 10 and SQL Server (or Docker Desktop).</li>
+<li>Restore the database from <code>database/IFA_DB.bak</code>, or let the application create it: <code>dotnet ef database update --project src/InstituteOfFineArts.Web</code>.</li>
+<li>Run <code>dotnet run --project src/InstituteOfFineArts.Web</code> and open <code>http://localhost:5000</code>.</li>
+<li>Mobile app: install the APK on an Android phone and set the server address.</li>
+</ol>
+<h2>10.2 Demo accounts</h2>
+<table>
+<tr><th>Role</th><th>Username</th><th>Password</th></tr>
+<tr><td>Admin</td><td>admin01</td><td>Admin@123</td></tr>
+<tr><td>Staff</td><td>staff01, staff02</td><td>Staff@123</td></tr>
+<tr><td>Teacher</td><td>teacher01 – teacher03</td><td>Teacher@123</td></tr>
+<tr><td>Student</td><td>student01 – student10 (student10 is locked)</td><td>Student@123</td></tr>
+</table>
+<h2>10.3 Main tasks</h2>
+<table>
+<tr><th>Role</th><th>How to</th></tr>
+<tr><td>Guest</td><td>Home page → Competitions to see the competitions and their winners; Gallery for the best works; Exhibitions for upcoming exhibitions.</td></tr>
+<tr><td>Student</td><td><b>Submit:</b> Competitions → open an ongoing competition → Submit an entry → fill in the text, add 1–5 pictures → Submit.<br/>
+<b>Edit / delete:</b> My entries → open the entry → Edit or Delete (only before the deadline).<br/>
+<b>Results:</b> My results (marks and remarks), Awards, Best works.<br/>
+<b>Exhibitions:</b> Exhibitions → propose a painting with a price; Exhibition offers → allow the staff to add a painting; My artworks on show → status, invitations, sale and payment.</td></tr>
+<tr><td>Teacher</td><td>Entries → open an entry → score each criterion, write remarks → Save. Grading opens after the deadline.</td></tr>
+<tr><td>Staff</td><td><b>Competition:</b> Competitions → New → title, timeline, rules, awards, jury (with a chair) and criteria → Save.<br/>
+<b>Results:</b> open a closed competition → Results → check the ranking → Publish results.<br/>
+<b>Exhibition:</b> Exhibitions → New; open it → Add from the pool / Invite students; Artworks → accept or reject proposals; mark Sold (price, date, customer) and Paid.<br/>
+<b>Reports:</b> Reports → choose a report and filters → Print, Excel or PDF.</td></tr>
+<tr><td>Admin</td><td>Staff / Students → New, Edit, Lock; Students → Import (CSV). Grading → criteria and rating thresholds. Published results → Reopen results (with a reason). Audit log.</td></tr>
+</table>
+
+<h1>11. Other Concerns</h1>
+<p>Possible improvements: online payment at exhibitions, live updates of pages without reloading, and more languages.</p>
+
+<h1>Appendix</h1>
+<h2>Glossary</h2>
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>Entry / Submission</td><td>A student's painting (1–5 pictures + text) in a competition</td></tr>
+<tr><td>Jury / Judge / Chair</td><td>Teachers who grade a competition; the chair leads the jury</td></tr>
+<tr><td>Criterion / Weight</td><td>Aspect scored by the judges and its share of the total (%)</td></tr>
+<tr><td>Rating</td><td>BEST, BETTER, GOOD, MODERATE, NORMAL or DISQUALIFIED</td></tr>
+<tr><td>Publish results</td><td>Makes the results public and gives the awards (status GRADED)</td></tr>
+<tr><td>Exhibition pool</td><td>Paintings that students allow the staff to add to exhibitions without asking</td></tr>
+<tr><td>File I/O</td><td>Reading and writing files on the server disk (System.IO)</td></tr>
+<tr><td>BR-xx</td><td>Business rule number</td></tr>
+<tr><td>MVC, EF Core, JWT</td><td>Model-View-Controller; Entity Framework Core (database access); JSON Web Token (login of the mobile app)</td></tr>
+</table>
+<h2>References</h2>
+<ul>
+<li>Institute of Fine Arts – customer requirement specification (eProject).</li>
+<li>ASP.NET Core MVC documentation – learn.microsoft.com/aspnet/core</li>
+<li>Entity Framework Core documentation – learn.microsoft.com/ef/core</li>
+<li>Bootstrap 5.3 documentation – getbootstrap.com</li>
+<li>Flutter documentation – docs.flutter.dev</li>
+</ul>
+
+<script type="module">
+  // Renders the mermaid diagrams, then turns each one into a PNG <img> so it can be copied into Google Docs
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: false, theme: "default", flowchart: { useMaxWidth: false } });
+  const blocks = [...document.querySelectorAll("pre.mermaid, .svgdiagram > svg")];
+  let i = 0;
+  for (const pre of blocks) {
+    const svg = pre.tagName === "PRE" ? (await mermaid.render("m" + (i++), pre.textContent)).svg : pre.outerHTML;
+    const holder = document.createElement("div");
+    holder.innerHTML = svg;
+    const el = holder.querySelector("svg");
+    const vb = el.viewBox.baseVal;
+    const scale = 2, w = Math.ceil(vb.width), h = Math.ceil(vb.height);
+    el.setAttribute("width", w); el.setAttribute("height", h);
+    const url = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(new XMLSerializer().serializeToString(el))));
+    const img = new Image();
+    await new Promise(r => { img.onload = r; img.src = url; });
+    const canvas = document.createElement("canvas");
+    canvas.width = w * scale; canvas.height = h * scale;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const png = document.createElement("img");
+    png.src = canvas.toDataURL("image/png");
+    png.style.width = Math.min(w, 860) + "px";
+    pre.replaceWith(png);
+  }
+  document.body.dataset.ready = "1";
+</script>
+</body>
+</html>

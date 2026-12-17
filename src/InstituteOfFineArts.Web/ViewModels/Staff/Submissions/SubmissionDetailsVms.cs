@@ -162,7 +162,7 @@ public class ExhibitionEntryInfoVm
     public DateOnly EndDate { get; set; }
 
     /// <summary>Price asked by the student (USD).</summary>
-    public decimal AskingPrice { get; set; }
+    public decimal? AskingPrice { get; set; }
 
     /// <summary>PENDING / ACCEPTED / REJECTED / SOLD / UNSOLD.</summary>
     public EntryStatus Status { get; set; }

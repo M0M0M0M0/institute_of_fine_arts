@@ -84,5 +84,5 @@ public class StudentExhibitionDetailsVm
 /// <param name="Status">Entry status</param>
 /// <param name="SoldPrice">Sale price when SOLD</param>
 /// <param name="PaidToStudent">Whether the sale money was paid to the student (BR-45)</param>
-public record StudentExhibitionEntryRowVm(long EntryId, string ArtworkTitle, decimal AskingPrice, EntryStatus Status,
+public record StudentExhibitionEntryRowVm(long EntryId, string ArtworkTitle, decimal? AskingPrice, EntryStatus Status,
     decimal? SoldPrice, bool PaidToStudent);

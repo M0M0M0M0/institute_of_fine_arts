@@ -153,7 +153,7 @@ class _BodyState extends ConsumerState<_Body> {
         InfoRow('Dates', dateRange(e.exhibitionStartDate, e.exhibitionEndDate)),
         InfoRow('Exhibition status', e.exhibitionStatus.label),
         const SectionHeader('Price', padding: sectionPad),
-        InfoRow('Asking price', formatMoney(e.askingPrice)),
+        InfoRow('Asking price', askingText(e.askingPrice)),
         if (e.priceSourceNote != null) InfoRow('Price source', e.priceSourceNote!),
         if (e.statusReason != null) NoticeCard(text: e.statusReason!, error: e.status == EntryStatus.rejected || e.status == EntryStatus.withdrawn),
         if (e.status == EntryStatus.sold) ...[
@@ -204,7 +204,7 @@ class _SaleDialog extends ConsumerStatefulWidget {
 }
 
 class _SaleDialogState extends ConsumerState<_SaleDialog> {
-  late final _price = TextEditingController(text: moneyText(e.soldPrice ?? e.askingPrice));
+  late final _price = TextEditingController(text: moneyText(e.soldPrice ?? e.askingPrice ?? 0));
   final _custName = TextEditingController();
   final _custPhone = TextEditingController();
   final _custEmail = TextEditingController();
@@ -268,7 +268,7 @@ class _SaleDialogState extends ConsumerState<_SaleDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Asking price: ${formatMoney(e.askingPrice)}'),
+              Text('Asking price: ${askingText(e.askingPrice)}'),
               const SizedBox(height: 8),
               MoneyField(controller: _price, label: 'Sold price *'),
               const SizedBox(height: 12),

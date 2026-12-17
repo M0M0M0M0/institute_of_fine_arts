@@ -66,10 +66,11 @@ public class StatusSyncService : IStatusSyncService
             }
         }
 
-        // Entries of finished exhibitions: accepted artworks that were not sold become UNSOLD
+        // Entries of finished exhibitions: accepted artworks for sale that were not sold become UNSOLD (a painting shown
+        // only stays ACCEPTED: it was shown as agreed, BR-55)
         var finishedIds = exhibitions.Where(x => x.Status == ExhibitionStatus.FINISHED).Select(x => x.Id).ToList();
         var entries = await _db.ExhibitionEntries
-            .Where(e => finishedIds.Contains(e.ExhibitionId) && e.Status == EntryStatus.ACCEPTED)
+            .Where(e => finishedIds.Contains(e.ExhibitionId) && e.Status == EntryStatus.ACCEPTED && e.AskingPrice != null)
             .ToListAsync(cancellationToken);
         foreach (var entry in entries)
         {

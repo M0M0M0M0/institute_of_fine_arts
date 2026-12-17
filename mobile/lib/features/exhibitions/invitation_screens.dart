@@ -60,6 +60,7 @@ class _InvitationBody extends ConsumerStatefulWidget {
 
 class _InvitationBodyState extends ConsumerState<_InvitationBody> {
   final _price = TextEditingController();
+  bool _notForSale = false;
   final _reason = TextEditingController();
   bool _busy = false;
 
@@ -86,11 +87,11 @@ class _InvitationBodyState extends ConsumerState<_InvitationBody> {
   }
 
   Future<void> _accept() async {
-    final error = validatePrice(_price.text, label: 'an asking price');
+    final error = _notForSale ? null : validatePrice(_price.text, label: 'an asking price');
     if (error != null) return _toast(error);
     final container = ProviderScope.containerOf(context);
     await _run(() async {
-      final entryId = await ref.read(exhibitionRepositoryProvider).acceptInvitation(widget.invitation.id, parseMoney(_price.text)!);
+      final entryId = await ref.read(exhibitionRepositoryProvider).acceptInvitation(widget.invitation.id, parseMoney(_price.text), notForSale: _notForSale);
       if (!mounted) return;
       _toast('Thank you! Your painting is now in the exhibition.');
       context.pushReplacement('/student/exhibition-entries/$entryId');
@@ -155,7 +156,14 @@ class _InvitationBodyState extends ConsumerState<_InvitationBody> {
         if (i.declineReason != null) InfoRow('Your reason', i.declineReason!),
         const SizedBox(height: AppSpacing.md),
         if (i.isOpen) ...[
-          MoneyField(controller: _price, label: 'Your asking price'),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: _notForSale,
+            onChanged: (v) => setState(() => _notForSale = v),
+            title: const Text('Show it only, not for sale'),
+            subtitle: const Text('Lend the painting for the exhibition only: no price is needed and it cannot be sold.'),
+          ),
+          if (!_notForSale) MoneyField(controller: _price, label: 'Your asking price'),
           const SizedBox(height: AppSpacing.xs),
           Text(
             'You decide the price and receive the whole sale price. The painting is in the exhibition as soon as you agree.',

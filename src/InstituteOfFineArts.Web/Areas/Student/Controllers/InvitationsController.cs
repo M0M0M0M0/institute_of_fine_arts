@@ -37,7 +37,7 @@ public class InvitationsController : StudentBaseController
         {
             if (ModelState.IsValid)
             {
-                var entryId = await _invitations.AcceptAsync(id, form.AskingPrice, User.GetProfileId(), User.GetAccountId());
+                var entryId = await _invitations.AcceptAsync(id, form.AskingPrice, User.GetProfileId(), User.GetAccountId(), form.NotForSale);
                 TempData["Success"] = "Thank you! Your painting is now in the exhibition.";
                 return RedirectToAction("Details", "ExhibitionEntries", new { id = entryId });
             }

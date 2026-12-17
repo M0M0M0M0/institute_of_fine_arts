@@ -433,6 +433,10 @@ html.has-zoom-viewer { overflow: hidden; }
 .ledger dd, .ledger .ledger-value { margin: .15rem 0 0; font-family: var(--ifa-font-display); font-size: 2rem; line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; color: var(--ifa-text); }
 .ledger .ledger-value a { color: inherit; text-decoration: none; }
 .ledger .ledger-value a:hover { text-decoration: underline; }
+/* A figure that opens a filtered list: the whole cell is the link */
+.ledger > .ledger-link dd a { color: inherit; text-decoration: none; }
+.ledger > .ledger-link:hover { background: var(--ifa-mist, rgba(0, 0, 0, .03)); }
+.ledger > .ledger-link:hover dd a { text-decoration: underline; }
 .ledger .ledger-sub { font-size: .8125rem; color: var(--ifa-muted); }
 
 /* Key/value details */
@@ -547,6 +551,8 @@ html.has-zoom-viewer { overflow: hidden; }
     scrollbar-color: rgba(169, 190, 197, .4) transparent;
 }
 .rail .wordmark { color: var(--ifa-on-ink); padding: .25rem .6rem 1.25rem; }
+/* The public site's stacked logo (white version) at the top of the rail */
+.rail .wordmark.rail-logo img { height: 4.5rem; width: auto; }
 .rail-role { font-size: .8125rem; color: var(--ifa-on-ink-muted); padding: 0 .6rem .75rem; }
 .rail-nav { list-style: none; margin: 0; padding: 0; display: grid; gap: .1rem; }
 .rail-nav a {

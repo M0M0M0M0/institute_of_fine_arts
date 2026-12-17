@@ -379,8 +379,9 @@ Mã luật lấy **đúng theo tài liệu BA** (`01_Phan_tich_nghiep_vu_BA.md`,
 | BR-30, BR-31 | Trao giải tự động khi công bố: xếp hạng dense theo trung bình, mỗi giải lấy hạng tiếp theo đến đủ `quantity` (không tách nhóm đồng hạng), đủ giá trị mỗi người; bài DISQUALIFIED không xếp hạng; **tối đa 1 giải / học viên / cuộc thi** | `GradingMath.Awards`, `CompetitionResultService` + UNIQUE `award_issued.submission_id` |
 | BR-32, BR-33 | Xếp hạng dự kiến trước khi công bố; giải chỉ công khai khi GRADED; Staff chỉ sửa ngày/ghi chú, thu hồi phải ghi lý do (suất để trống) | `CompetitionResultService.GetRankingAsync`, `AwardIssuedService` |
 | BR-48, BR-49 | Nhật ký mọi thay đổi + lượt mở/tải bài của Staff/Teacher/Admin, gắn cuộc thi / triển lãm / bài / tài khoản | `AuditActionFilter`, `AuditTargetService`, `AuditLogService` |
-| BR-40 | Chỉ bài **BEST/BETTER** của cuộc thi **GRADED** được gửi triển lãm | `ExhibitionEntryService` |
-| BR-41 | `asking_price` > 0 do học viên quyết định; Staff tạo trực tiếp phải nhập đúng giá học viên báo | `ExhibitionEntryService` + CHECK |
+| BR-40 | Mọi bài có kết quả của cuộc thi **GRADED** (mọi xếp loại, trừ DISQUALIFIED) được gửi triển lãm | `ExhibitionEntryRules` |
+| BR-41 | `asking_price` > 0 do học viên quyết định, NULL = chỉ trưng bày (BR-55); Staff không nhập giá | `ExhibitionEntryRules` + CHECK |
+| BR-55 | Kho tranh: `submission.exhibition_offer` (NONE/DISPLAY/SALE) + `offer_price`; Staff thêm từ kho → ACCEPTED | `ExhibitionOfferService` + CHECK |
 | BR-42 | Chỉ gửi tới triển lãm **UPCOMING**; trạng thái triển lãm tính tự động UPCOMING/ONGOING/FINISHED, hoặc CANCELLED (hủy trước khi bắt đầu, có lý do, entry PENDING/ACCEPTED → WITHDRAWN); chỉ xóa triển lãm khi chưa có entry | `ExhibitionService` + CHECK `CK_exhibition_cancel` |
 | BR-43 | Đề xuất tới nhiều triển lãm cùng lúc; không gửi tới triển lãm trùng thời gian với nơi tranh đã ACCEPTED; không gửi 2 lần tới cùng triển lãm; đã SOLD thì không gửi nữa; duyệt → rút đề xuất trùng thời gian, bán → rút mọi entry khác (WITHDRAWN); Admin hủy bán chưa trả | `ExhibitionEntryRules` dưới `SubmissionWriteLock` + UNIQUE (`submission_id`, `exhibition_id`) |
 | BR-44 | SOLD bắt buộc `sold_price` > 0, `sold_date` (trong khoảng ngày triển lãm), `customer_id`; bán muộn từ UNSOLD | CHECK + `ExhibitionEntryService` |
@@ -846,6 +847,8 @@ Index: `IX_competition_status_dates (status, start_date, end_date)`.
 | submitted_at | DATETIME2(0) | ✘ | DEFAULT SYSDATETIME() | Ngày đăng |
 | disqualified_reason | NVARCHAR(1000) | ✔ | | Lý do Staff/Admin loại bài **sau khi công bố** (BR-32); có giá trị thì kết quả luôn DISQUALIFIED, kể cả khi công bố lại (migration `PostPublishCorrections`) |
 | disqualified_at | DATETIME2(0) | ✔ | | Thời điểm loại bài sau công bố |
+| exhibition_offer | VARCHAR(10) | ✘ | DEFAULT `NONE`, CHECK (`NONE`,`DISPLAY`,`SALE`) | Lựa chọn của học viên cho triển lãm (BR-55) |
+| offer_price | DECIMAL(18,2) | ✔ | CHECK: có và > 0 khi `SALE`, NULL khi khác | Giá khi cho bán (BR-55) |
 | created_at / updated_at | DATETIME2(0) | | | `updated_at` = lần sửa gần nhất |
 
 > Không có cột `status`: trạng thái hiển thị (SUBMITTED/LOCKED/EVALUATED/AWARDED/DISQUALIFIED) được suy ra (mục 4.4).
@@ -911,9 +914,9 @@ CONSTRAINT CK_evaluation_dq_reason CHECK (rating <> 'DISQUALIFIED' OR negative_p
 |---|---|---|---|---|
 | id | BIGINT IDENTITY | ✘ | **PK** | |
 | exhibition_id | BIGINT | ✘ | **FK → exhibition(id)** | |
-| submission_id | BIGINT | ✘ | **FK → submission(id)** | Chỉ bài BEST/BETTER của cuộc thi GRADED (BR-40) |
-| asking_price | DECIMAL(18,2) | ✘ | CHECK (> 0) | **Giá do học viên quyết định** (BR-41) |
-| status | VARCHAR(20) | ✘ | CHECK (`PENDING`,`ACCEPTED`,`REJECTED`,`SOLD`,`UNSOLD`,`WITHDRAWN`) | HV đề xuất → `PENDING`; Staff tạo trực tiếp → `ACCEPTED`; triển lãm kết thúc không bán → `UNSOLD`; triển lãm hủy / duyệt ở nơi trùng thời gian / bán ở nơi khác / chưa duyệt khi bắt đầu → `WITHDRAWN` |
+| submission_id | BIGINT | ✘ | **FK → submission(id)** | Bài có kết quả của cuộc thi GRADED, không bị loại (BR-40) |
+| asking_price | DECIMAL(18,2) | ✔ | CHECK (NULL hoặc > 0); CHECK: SOLD/UNSOLD phải có giá | **Giá do học viên quyết định** (BR-41); NULL = chỉ trưng bày, không bán (BR-55) |
+| status | VARCHAR(20) | ✘ | CHECK (`PENDING`,`ACCEPTED`,`REJECTED`,`SOLD`,`UNSOLD`,`WITHDRAWN`) | HV đề xuất → `PENDING`; Staff thêm từ kho hoặc HV đồng ý lời mời → `ACCEPTED`; triển lãm kết thúc không bán → `UNSOLD`; triển lãm hủy / duyệt ở nơi trùng thời gian / bán ở nơi khác / chưa duyệt khi bắt đầu → `WITHDRAWN` |
 | reject_reason | NVARCHAR(500) | ✔ | | Bắt buộc khi `REJECTED` hoặc `WITHDRAWN` |
 | sold_price | DECIMAL(18,2) | ✔ | CHECK (> 0) | **Giá bán thực tế** (mặc định = `asking_price`) |
 | sold_date | DATE | ✔ | | Trong khoảng ngày triển lãm (BR-44) |
@@ -1354,7 +1357,7 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET` + `POST
 | GET | `/student/best` | STUDENT | Tất cả bài BEST (mọi HV, cuộc thi GRADED) + nhận xét của giám khảo, không tên, không điểm (BR-24) |
 | GET | `/student/exhibitions`, `/student/exhibitions/{id}` | STUDENT | Triển lãm + tranh của tôi ở triển lãm đó |
 | GET | `/student/exhibition-entries`, `/{id}` | STUDENT | Tất cả tranh đã gửi triển lãm kèm trạng thái |
-| GET/POST | `/student/exhibition-entries/new?exhibitionId=` | STUDENT | Gửi tranh BEST/BETTER (cuộc thi GRADED) + `asking_price` → entry `PENDING` (BR-40..43) |
+| GET/POST | `/student/exhibition-entries/new?exhibitionId=` | STUDENT | Gửi tranh (cuộc thi GRADED, không bị loại) + `asking_price` → entry `PENDING` (BR-40..43) |
 | GET | `/student/invitations/{id}`, POST `/accept`, `/decline` | STUDENT (own) | Xem và trả lời lời mời triển lãm (BR-51) |
 | GET/POST | `/student/exhibition-entries/{id}/edit`, POST `/delete` | STUDENT | Sửa giá / rút đề xuất – chỉ khi `PENDING` (BR-46) |
 
@@ -1383,8 +1386,9 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET` + `POST
 | GET/POST | `/staff/exhibitions/new`, `/{id}`, `/{id}/edit`, `/{id}/delete` | STAFF | Thêm/sửa/xóa triển lãm |
 | POST | `/staff/exhibitions/{id}/cancel` | STAFF | Hủy triển lãm chưa bắt đầu (lý do bắt buộc) → CANCELLED, entry PENDING/ACCEPTED → WITHDRAWN (BR-42) |
 | GET | `/staff/exhibition-entries?exhibitionId=`, `/{id}` | STAFF | Tranh của triển lãm + giá + trạng thái |
-| GET | `/staff/submissions/by-rating` | STAFF | Tìm bài theo xếp loại bất kỳ (mặc định BEST) của cuộc thi CLOSED hoặc GRADED; chỉ BEST/BETTER của cuộc thi GRADED mới gửi triển lãm được (BR-40) |
-| GET/POST | `/staff/exhibition-entries/new?exhibitionId=` | STAFF | Thêm tranh trực tiếp → `ACCEPTED` (nhập `asking_price` học viên đã báo – BR-41) |
+| GET | `/staff/submissions/by-rating` | STAFF | Tìm bài theo xếp loại bất kỳ (mặc định BEST) của cuộc thi CLOSED hoặc GRADED; bài của cuộc thi GRADED không bị loại thì gửi triển lãm được (BR-40) |
+| GET/POST | `/staff/exhibitions/{id}/pool` | STAFF | Kho tranh: lọc, phân trang, tích chọn → thêm vào triển lãm `ACCEPTED` (BR-55) |
+| GET, POST | `/student/exhibition-offers`, `/student/exhibition-offers/{submissionId}` | STUDENT | Cấu hình tranh cho triển lãm: không cho / chỉ trưng bày / bán với giá (BR-55) |
 | GET/POST | `/staff/exhibitions/{id}/invitations/new`, POST `/staff/invitations/{id}/withdraw` | STAFF | Mời học viên vào triển lãm, thu hồi lời mời (BR-51) |
 | POST | `/staff/exhibition-entries/{id}/accept` | STAFF | Duyệt đề xuất PENDING → `ACCEPTED` |
 | POST | `/staff/exhibition-entries/{id}/reject` | STAFF | Từ chối → `REJECTED` + `reject_reason` |
@@ -1444,7 +1448,8 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET` + `POST
 | GET | `/api/staff/dashboard`, `/api/staff/customers`, `/api/staff/eligible-submissions` | STAFF | Việc chờ; khách mua; tranh đủ điều kiện gửi |
 | GET/POST | `/api/staff/awarding/competitions`, `/api/staff/awarding/competitions/{id}`, `/api/staff/awarding/competitions/{id}/candidates`, POST `/api/staff/awarding/competitions/{id}/publish` | STAFF | Xếp hạng dự kiến; công bố (`resultRemarks`: nhận xét chung; không gửi thì giữ nhận xét lần trước, chuỗi rỗng thì xóa) |
 | PUT/DELETE/POST | `/api/staff/awarding/awards/{id}`, POST `/api/staff/awarding/awards/{id}/revoke` | STAFF | Sửa ghi chú, xóa giải, thu hồi (có lý do) |
-| GET/POST/PUT/DELETE | `/api/staff/exhibitions`, `/api/staff/exhibitions/{id}`, POST `/api/staff/exhibitions/{id}/cancel`, `/api/staff/exhibitions/{id}/finish`, `/api/staff/exhibitions/{id}/entries` | STAFF | Triển lãm; thêm tranh trực tiếp |
+| GET/POST/PUT/DELETE | `/api/staff/exhibitions`, `/api/staff/exhibitions/{id}`, POST `/api/staff/exhibitions/{id}/cancel`, `/api/staff/exhibitions/{id}/finish`; GET/POST `/api/staff/exhibitions/{id}/pool` | STAFF | Triển lãm; thêm tranh từ kho (BR-55) |
+| GET/PUT | `/api/student/exhibition-offers`, `/api/student/exhibition-offers/{submissionId}` | STUDENT | Cấu hình tranh cho triển lãm (BR-55) |
 | GET/POST/PUT | `/api/staff/exhibition-entries`, `/api/staff/exhibition-entries/{id}`, POST `/api/staff/exhibition-entries/{id}/review`, `/api/staff/exhibition-entries/{id}/sell`, `/api/staff/exhibition-entries/{id}/pay` | STAFF | Duyệt, bán, trả tiền (mọi lệnh ghi kèm `rowVersion`, thiếu hoặc cũ → 409) |
 
 > Giữ để app cũ không lỗi: `GET /api/competitions/{id}/result-adjustment` (luôn trống). Các API chỉ còn để trả lỗi rõ ràng: trao tay (`POST /api/staff/awarding/competitions/{id}/awards` → từ chối, giải do hệ thống trao), phát thưởng (`PUT /api/staff/awarding/awards/{id}/delivery`) , sửa giao dịch bán (`PUT /api/staff/exhibition-entries/{id}/sale`) và sửa điểm sau công bố (`PUT /api/staff/awarding/submissions/{id}/adjust-evaluation`) → 409.

@@ -85,7 +85,7 @@
                     {
                         <tr>
                             <td><a class="row-title" href="/student/exhibition-entries/@x.EntryId"><em>@x.ArtworkTitle</em></a></td>
-                            <td class="text-end">@x.AskingPrice.ToString("$#,##0.00")</td>
+                            <td class="text-end">@InstituteOfFineArts.Web.Helpers.AskingPriceText.Of(x.AskingPrice)</td>
                             <td>@x.Status</td>
                             <td class="text-end">@(x.SoldPrice?.ToString("$#,##0.00") ?? "–")</td>
                             <td>

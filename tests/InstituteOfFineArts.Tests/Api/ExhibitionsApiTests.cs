@@ -131,7 +131,7 @@ public class ExhibitionsApiTests : IDisposable
     {
         var mine = _data.AddPainting(_data.Student1, Rating.BEST, title: "Mine");
         _data.AddPainting(_data.Student2, Rating.BEST, title: "Theirs");
-        _data.AddPainting(_data.Student1, Rating.GOOD, title: "Too weak");
+        _data.AddPainting(_data.Student1, Rating.DISQUALIFIED, title: "Disqualified");
 
         var list = Body(await Student().Eligible(null));
         Assert.Equal(1, list.GetArrayLength());
@@ -331,31 +331,6 @@ public class ExhibitionsApiTests : IDisposable
 
         var v2b = await Ver(e2.Id);
         await Assert.ThrowsAsync<BusinessException>(() => api.Review(e2.Id, new StaffExhibitionsApiController.ReviewRequest { Decision = "Maybe", RowVersion = v2b }));
-    }
-
-    [Fact]
-    public async Task Staff_create_entry_directly_with_price_source_note()
-    {
-        var s = _data.AddPainting(_data.Student1, Rating.BEST);
-        var api = Staff();
-
-        var eligible = Body(await api.Eligible("Rice", null));
-        Assert.Equal(1, eligible.GetArrayLength());
-
-        var created = await api.CreateEntry(_data.Upcoming.Id, new StaffExhibitionsApiController.DirectEntryRequest
-        {
-            SubmissionId = s.Id, AskingPrice = 300m, PriceSourceNote = "Email of the student",
-        });
-        Assert.Equal(201, Assert.IsAssignableFrom<ObjectResult>(created).StatusCode);
-        var json = Body(created);
-        Assert.Equal("ACCEPTED", json.GetProperty("status").GetString());
-        Assert.Equal("Email of the student", json.GetProperty("priceSourceNote").GetString());
-        // BR-43 (29/11/2026): no longer offered for this exhibition, still offered for the others
-        Assert.Equal(0, Body(await api.Eligible(null, _data.Upcoming.Id)).GetArrayLength());
-        Assert.Equal(1, Body(await api.Eligible(null, _data.Upcoming2.Id)).GetArrayLength());
-
-        await Assert.ThrowsAsync<BusinessException>(() => api.CreateEntry(_data.Upcoming.Id,
-            new StaffExhibitionsApiController.DirectEntryRequest { SubmissionId = s.Id, AskingPrice = 300m, PriceSourceNote = "x" }));
     }
 
     [Fact]

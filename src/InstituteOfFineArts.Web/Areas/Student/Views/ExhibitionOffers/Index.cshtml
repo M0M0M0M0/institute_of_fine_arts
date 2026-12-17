@@ -1,0 +1,109 @@
+@model InstituteOfFineArts.Web.ViewModels.Common.PagedResult<InstituteOfFineArts.Web.ViewModels.Exhibitions.MyOfferRowVm>
+@using InstituteOfFineArts.Web.Models.Enums
+@*
+    Student – exhibition offers (/student/exhibition-offers, BR-55): for each of their paintings that can go to
+    exhibitions (results published, not disqualified, not sold) the student chooses what the institute may do without
+    asking: nothing (the staff must invite them), show it only, or show and sell it at a price. 20 paintings a page.
+*@
+@{
+    ViewData["Title"] = "Exhibition offers";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Exhibition offers</h1>
+        <p class="page-sub">
+            Choose, for each painting, whether the institute may put it in an exhibition without asking you first.
+            "Not offered" means the staff will send you an invitation instead. Your choice applies to the exhibitions the
+            staff add it to from now on.
+        </p>
+    </div>
+</div>
+
+<partial name="_Alerts" />
+
+@if (Model.TotalCount == 0)
+{
+    <div class="empty">
+        <i class="bi bi-easel2" aria-hidden="true"></i>
+        <p>You have no painting that can go to an exhibition yet. Paintings of competitions with published results appear here, unless they were disqualified or sold.</p>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr><th scope="col">Painting</th><th scope="col" class="text-end">Jury score</th><th scope="col">At exhibitions</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model.Items)
+                {
+                    <tr id="painting-@p.Id">
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                @if (p.HasThumbnail)
+                                {
+                                    <img src="/files/submissions/@p.Id/thumb" alt="" width="56" height="56" loading="lazy" style="object-fit: cover" />
+                                }
+                                <div>
+                                    <a href="/student/submissions/@p.Id" class="wl-title">@p.Title</a>
+                                    <div class="text-muted small">@p.CompetitionTitle</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            @if (p.Score is { } score)
+                            {
+                                <strong class="num">@score.ToString("0.00")</strong>
+                            }
+                            <span class="tag tag-@p.Rating ms-1 small">@p.Rating</span>
+                        </td>
+                        <td>
+                            <form method="post" action="/student/exhibition-offers/@p.Id?page=@Model.Page" class="d-flex flex-wrap align-items-center gap-2 m-0" data-offer-form asp-antiforgery="true">
+                                <label class="visually-hidden" for="offer-@p.Id">At exhibitions</label>
+                                <select class="form-select form-select-sm w-auto" id="offer-@p.Id" name="Offer" data-offer-choice>
+                                    <option value="NONE" selected="@(p.Offer == ExhibitionOffer.NONE)">Not offered (invite me)</option>
+                                    <option value="DISPLAY" selected="@(p.Offer == ExhibitionOffer.DISPLAY)">Show it, not for sale</option>
+                                    <option value="SALE" selected="@(p.Offer == ExhibitionOffer.SALE)">Show and sell it</option>
+                                </select>
+                                <div class="input-group input-group-sm w-auto" data-offer-price @(p.Offer == ExhibitionOffer.SALE ? "" : "hidden")>
+                                    <span class="input-group-text">$</span>
+                                    <label class="visually-hidden" for="price-@p.Id">Asking price (USD)</label>
+                                    <input class="form-control" id="price-@p.Id" name="OfferPrice" type="number" min="0.01" step="0.01" style="max-width: 8rem"
+                                           value="@p.OfferPrice?.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" placeholder="Price" />
+                                </div>
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <nav class="pager" aria-label="Pages">
+        <span>@Model.TotalCount painting(s), page @Model.Page of @Model.TotalPages</span>
+        <div class="pager-links">
+            @if (Model.HasPrevious)
+            {
+                <a class="btn btn-sm btn-outline-primary" href="/student/exhibition-offers?page=@(Model.Page - 1)"><i class="bi bi-chevron-left" aria-hidden="true"></i>Previous</a>
+            }
+            @if (Model.HasNext)
+            {
+                <a class="btn btn-sm btn-outline-primary" href="/student/exhibition-offers?page=@(Model.Page + 1)">Next<i class="bi bi-chevron-right ms-1" aria-hidden="true"></i></a>
+            }
+        </div>
+    </nav>
+}
+
+@section Scripts {
+    <script>
+        // The price is only asked for a painting for sale
+        document.querySelectorAll('[data-offer-form]').forEach(function (form) {
+            var choice = form.querySelector('[data-offer-choice]');
+            var price = form.querySelector('[data-offer-price]');
+            choice.addEventListener('change', function () { price.hidden = choice.value !== 'SALE'; });
+        });
+    </script>
+}

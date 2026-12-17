@@ -65,7 +65,7 @@
         <h2 class="h3">Entry</h2>
         <dl class="details">
             <dt>Asking price</dt>
-            <dd class="num">@Model.AskingPrice.ToString("$#,##0.00")</dd>
+            <dd class="num">@InstituteOfFineArts.Web.Helpers.AskingPriceText.Of(Model.AskingPrice)</dd>
             <dt>Status</dt>
             <dd><partial name="_Status" model="Model.Status" /></dd>
             <dt>Sent</dt>

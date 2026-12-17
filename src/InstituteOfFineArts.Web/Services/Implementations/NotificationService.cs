@@ -502,7 +502,8 @@ public class NotificationService : INotificationService
             return;
         }
         await NotifyAsync([e.AccountId], EntryAddedTitle,
-            $"The institute added your painting \"{e.SubmissionTitle}\" to the exhibition \"{e.ExhibitionName}\" at the price you quoted: {e.AskingPrice:$#,##0.00}.",
+            $"The institute added your painting \"{e.SubmissionTitle}\" to the exhibition \"{e.ExhibitionName}\" "
+            + (e.AskingPrice is { } price ? $"at the price you quoted: {price:$#,##0.00}." : "to be shown only, not for sale, as you chose."),
             EntryLink(entryId), sendEmail: false);
     });
 
@@ -534,7 +535,8 @@ public class NotificationService : INotificationService
         var accepted = i.Status == InvitationStatus.ACCEPTED;
         await NotifyAsync([i.StaffAccount], accepted ? InvitationAcceptedTitle : InvitationDeclinedTitle,
             accepted
-                ? $"{i.Student} agreed to show \"{i.Title}\" at the exhibition \"{i.Exhibition}\" for {Money(i.Price)}."
+                ? $"{i.Student} agreed to show \"{i.Title}\" at the exhibition \"{i.Exhibition}\" "
+                  + (i.Price is { } price ? $"for {Money(price)}." : "(shown only, not for sale).")
                 : $"{i.Student} does not want to show \"{i.Title}\" at the exhibition \"{i.Exhibition}\"." + (i.Reason == null ? "" : $" Reason: {i.Reason}"),
             StaffExhibitionLink(i.ExhibitionId), sendEmail: false);
     });
@@ -635,5 +637,5 @@ public class NotificationService : INotificationService
 
     /// <summary>Exhibition entry data used in the messages of events 4 and 5.</summary>
     private sealed record EntryInfo(long AccountId, string SubmissionTitle, string ExhibitionName, EntryStatus Status,
-        string? RejectReason, decimal? SoldPrice, DateOnly? SoldDate, decimal? PaidAmount, DateOnly? PaidDate, decimal AskingPrice);
+        string? RejectReason, decimal? SoldPrice, DateOnly? SoldDate, decimal? PaidAmount, DateOnly? PaidDate, decimal? AskingPrice);
 }

@@ -1545,3 +1545,86 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261214111640_ExhibitionOffers'
+)
+BEGIN
+    ALTER TABLE [exhibition_entry] DROP CONSTRAINT [CK_entry_asking_price];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261214111640_ExhibitionOffers'
+)
+BEGIN
+    ALTER TABLE [submission] ADD [exhibition_offer] varchar(10) NOT NULL DEFAULT 'NONE';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261214111640_ExhibitionOffers'
+)
+BEGIN
+    ALTER TABLE [submission] ADD [offer_price] decimal(18,2) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261214111640_ExhibitionOffers'
+)
+BEGIN
+    DECLARE @var4 nvarchar(max);
+    SELECT @var4 = QUOTENAME([d].[name])
+    FROM [sys].[default_constraints] [d]
+    INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+    WHERE ([d].[parent_object_id] = OBJECT_ID(N'[exhibition_entry]') AND [c].[name] = N'asking_price');
+    IF @var4 IS NOT NULL EXEC(N'ALTER TABLE [exhibition_entry] DROP CONSTRAINT ' + @var4 + ';');
+    ALTER TABLE [exhibition_entry] ALTER COLUMN [asking_price] decimal(18,2) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261214111640_ExhibitionOffers'
+)
+BEGIN
+    EXEC(N'ALTER TABLE [submission] ADD CONSTRAINT [CK_submission_offer] CHECK ([exhibition_offer] IN (''NONE'',''DISPLAY'',''SALE''))');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261214111640_ExhibitionOffers'
+)
+BEGIN
+    EXEC(N'ALTER TABLE [submission] ADD CONSTRAINT [CK_submission_offer_price] CHECK (([exhibition_offer] = ''SALE'' AND [offer_price] > 0) OR ([exhibition_offer] <> ''SALE'' AND [offer_price] IS NULL))');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261214111640_ExhibitionOffers'
+)
+BEGIN
+    EXEC(N'ALTER TABLE [exhibition_entry] ADD CONSTRAINT [CK_entry_asking_price] CHECK ([asking_price] IS NULL OR [asking_price] > 0)');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261214111640_ExhibitionOffers'
+)
+BEGIN
+    EXEC(N'ALTER TABLE [exhibition_entry] ADD CONSTRAINT [CK_entry_for_sale] CHECK ([status] NOT IN (''SOLD'',''UNSOLD'') OR [asking_price] IS NOT NULL)');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261214111640_ExhibitionOffers'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([migration_id], [product_version])
+    VALUES (N'20261214111640_ExhibitionOffers', N'10.0.14');
+END;
+
+COMMIT;
+GO
+

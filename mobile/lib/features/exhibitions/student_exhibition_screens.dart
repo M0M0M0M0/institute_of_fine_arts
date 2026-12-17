@@ -29,6 +29,18 @@ class _StudentExhibitionsTabState extends State<StudentExhibitionsTab> {
     final width = MediaQuery.sizeOf(context).width;
     return Column(
       children: [
+        // BR-55: what the institute may do with each painting without an invitation
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: AppLayout.gutterFor(width)),
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => context.push('/student/exhibition-offers'),
+              icon: const Icon(Icons.thumb_up_alt_outlined, size: 18),
+              label: const Text('Exhibition offers'),
+            ),
+          ),
+        ),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: AppLayout.gutterFor(width)),
           child: SegmentTabs<_ExhibitionTab>(
@@ -232,7 +244,7 @@ class _EntryRow extends StatelessWidget {
                   const SizedBox(height: AppSpacing.xs),
                   StatusChip.entry(e.status, paid: e.paidToStudent),
                   const SizedBox(height: AppSpacing.xs),
-                  Text('Asking price ${formatMoney(e.askingPrice)}', style: text.bodySmall),
+                  Text('Asking price ${askingText(e.askingPrice)}', style: text.bodySmall),
                   if (e.soldPrice != null) Text('Sold for ${formatMoney(e.soldPrice!)}', style: text.bodySmall),
                 ],
               ),
@@ -293,7 +305,7 @@ class StudentExhibitionDetailScreen extends ConsumerWidget {
 
 // ===================== Propose a work =====================
 
-/// Pick an eligible BEST or BETTER entry and enter the asking price -> entry PENDING (F-M09-04, BR-40, BR-41).
+/// Pick an eligible entry (any rating, not disqualified) and enter the asking price -> entry PENDING (F-M09-04, BR-40, BR-41).
 class ProposeEntryScreen extends ConsumerStatefulWidget {
   const ProposeEntryScreen({super.key, required this.exhibitionId});
 
@@ -305,6 +317,7 @@ class ProposeEntryScreen extends ConsumerStatefulWidget {
 
 class _ProposeEntryScreenState extends ConsumerState<ProposeEntryScreen> {
   final _price = TextEditingController();
+  bool _notForSale = false;
   int? _submissionId;
   bool _busy = false;
 
@@ -321,7 +334,7 @@ class _ProposeEntryScreenState extends ConsumerState<ProposeEntryScreen> {
       _toast('Please choose the entry you want to propose');
       return;
     }
-    final error = validatePrice(_price.text, label: 'an asking price');
+    final error = _notForSale ? null : validatePrice(_price.text, label: 'an asking price');
     if (error != null) {
       _toast(error);
       return;
@@ -332,7 +345,8 @@ class _ProposeEntryScreenState extends ConsumerState<ProposeEntryScreen> {
       final entry = await ref.read(exhibitionRepositoryProvider).propose(
             exhibitionId: widget.exhibitionId,
             submissionId: _submissionId!,
-            askingPrice: parseMoney(_price.text)!,
+            askingPrice: parseMoney(_price.text),
+            notForSale: _notForSale,
           );
       if (!mounted) return;
       _toast('Proposal sent. The staff will review it.');
@@ -394,7 +408,14 @@ class _ProposeEntryScreenState extends ConsumerState<ProposeEntryScreen> {
                 ),
               ),
             const SizedBox(height: AppSpacing.md),
-            MoneyField(controller: _price, label: 'Asking price'),
+                        SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _notForSale,
+              onChanged: (v) => setState(() => _notForSale = v),
+              title: const Text('Show it only, not for sale'),
+              subtitle: const Text('Lend the painting for the exhibition only: no price is needed and it cannot be sold.'),
+            ),
+            if (!_notForSale) MoneyField(controller: _price, label: 'Asking price'),
             const SizedBox(height: AppSpacing.xs),
             Text('You decide the price. The whole sale price is paid to you.', style: text.bodySmall),
             const SizedBox(height: AppSpacing.md),
@@ -446,7 +467,8 @@ class _EntryBody extends ConsumerStatefulWidget {
 
 class _EntryBodyState extends ConsumerState<_EntryBody> {
   late final TextEditingController _price =
-      TextEditingController(text: moneyText(widget.entry.askingPrice));
+      TextEditingController(text: widget.entry.askingPrice == null ? '' : moneyText(widget.entry.askingPrice!));
+  late bool _notForSale = widget.entry.askingPrice == null;
   bool _busy = false;
 
   StudentEntry get _e => widget.entry;
@@ -468,7 +490,7 @@ class _EntryBodyState extends ConsumerState<_EntryBody> {
   }
 
   Future<void> _savePrice() async {
-    final error = validatePrice(_price.text, label: 'an asking price');
+    final error = _notForSale ? null : validatePrice(_price.text, label: 'an asking price');
     if (error != null) {
       _toast(error);
       return;
@@ -476,7 +498,8 @@ class _EntryBodyState extends ConsumerState<_EntryBody> {
     final container = ProviderScope.containerOf(context);
     setState(() => _busy = true);
     try {
-      await ref.read(exhibitionRepositoryProvider).updatePrice(_e.id, parseMoney(_price.text)!, _e.rowVersion);
+      await ref.read(exhibitionRepositoryProvider)
+          .updatePrice(_e.id, parseMoney(_price.text), _e.rowVersion, notForSale: _notForSale);
       if (!mounted) return;
       _toast('Asking price updated.');
       refreshExhibitionData(container);
@@ -551,7 +574,7 @@ class _EntryBodyState extends ConsumerState<_EntryBody> {
         InfoRow('Venue', '${e.venue}, ${e.city}'),
         InfoRow('Dates', dateRange(e.exhibitionStartDate, e.exhibitionEndDate)),
         const Divider(height: 24),
-        InfoRow('Asking price', formatMoney(e.askingPrice)),
+        InfoRow('Asking price', askingText(e.askingPrice)),
         if (e.status == EntryStatus.sold) ...[
           InfoRow('Sold for', formatMoney(e.soldPrice ?? 0)),
           if (e.soldDate != null) InfoRow('Sold on', formatDate(e.soldDate!)),
@@ -569,7 +592,14 @@ class _EntryBodyState extends ConsumerState<_EntryBody> {
           const NoticeCard(text: 'Waiting for the staff to review. You can change the price or withdraw.'),
         if (e.canEdit) ...[
           const Divider(height: 24),
-          MoneyField(controller: _price, label: 'Asking price', enabled: !_busy),
+                    SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: _notForSale,
+            onChanged: _busy ? null : (v) => setState(() => _notForSale = v),
+            title: const Text('Show it only, not for sale'),
+            subtitle: const Text('Lend the painting for the exhibition only: no price is needed and it cannot be sold.'),
+          ),
+          if (!_notForSale) MoneyField(controller: _price, label: 'Asking price', enabled: !_busy),
           const SizedBox(height: AppSpacing.md),
           Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
             FilledButton.icon(
@@ -584,6 +614,161 @@ class _EntryBodyState extends ConsumerState<_EntryBody> {
             ),
           ]),
         ],
+      ],
+    );
+  }
+}
+
+
+// ===================== Exhibition offers (BR-55) =====================
+
+/// The student's paintings that can go to exhibitions, with what the institute may do without asking: nothing (the
+/// staff must invite), show it only, or show and sell it at a price. Tap a painting to change it.
+class ExhibitionOffersScreen extends ConsumerStatefulWidget {
+  const ExhibitionOffersScreen({super.key});
+
+  @override
+  ConsumerState<ExhibitionOffersScreen> createState() => _ExhibitionOffersScreenState();
+}
+
+class _ExhibitionOffersScreenState extends ConsumerState<ExhibitionOffersScreen> {
+  int _page = 1;
+  int _version = 0;
+
+  Future<void> _edit(OfferItem item) async {
+    final saved = await showDialog<bool>(context: context, builder: (_) => _OfferDialog(item: item));
+    if (saved == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Your choice has been saved.')));
+      setState(() => _version++);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final repo = ref.read(exhibitionRepositoryProvider);
+    final text = Theme.of(context).textTheme;
+    return Scaffold(
+      appBar: AppBar(leading: const AppBackButton(), leadingWidth: 48, titleSpacing: 0, title: const Text('Exhibition offers')),
+      body: FutureBuilder<OfferPage>(
+        key: ValueKey('$_page/$_version'),
+        future: repo.myOffers(page: _page),
+        builder: (context, snap) {
+          if (snap.hasError) return Center(child: Text(ApiException.from(snap.error!).message));
+          if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+          final page = snap.data!;
+          return ListView(
+            padding: readingPadding(context, top: AppSpacing.gutter, bottom: AppSpacing.gutter),
+            children: [
+              Text('Choose, for each painting, whether the institute may put it in an exhibition without asking you first. '
+                  '"Not offered" means the staff will send you an invitation instead.', style: text.bodySmall),
+              const SizedBox(height: AppSpacing.sm),
+              if (page.items.isEmpty)
+                const EmptyState(
+                  icon: Icons.museum_outlined,
+                  title: 'No painting yet',
+                  message: 'Paintings of competitions with published results appear here, unless they were disqualified or sold.',
+                ),
+              for (final p in page.items)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  onTap: () => _edit(p),
+                  leading: SizedBox(
+                    width: 56,
+                    height: 56,
+                    child: ArtworkFrame(
+                      aspectRatio: null,
+                      matWidth: 3,
+                      child: p.hasThumbnail ? AuthImage(submissionId: p.id, semanticLabel: p.title) : const ImagePlaceholder(),
+                    ),
+                  ),
+                  title: Text(p.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+                  subtitle: Text('${p.competitionTitle}\n${p.offer == ExhibitionOffer.sale ? 'For sale, ${askingText(p.offerPrice)}' : p.offer.label}'),
+                  isThreeLine: true,
+                  trailing: const Icon(Icons.edit_outlined),
+                ),
+              if (page.totalPages > 1)
+                Row(children: [
+                  Expanded(child: Text('Page ${page.page} of ${page.totalPages}', style: text.bodySmall)),
+                  IconButton(
+                    tooltip: 'Previous page',
+                    onPressed: page.page > 1 ? () => setState(() => _page = page.page - 1) : null,
+                    icon: const Icon(Icons.chevron_left),
+                  ),
+                  IconButton(
+                    tooltip: 'Next page',
+                    onPressed: page.page < page.totalPages ? () => setState(() => _page = page.page + 1) : null,
+                    icon: const Icon(Icons.chevron_right),
+                  ),
+                ]),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Changes the choice of one painting; closes with true once saved.
+class _OfferDialog extends ConsumerStatefulWidget {
+  const _OfferDialog({required this.item});
+
+  final OfferItem item;
+
+  @override
+  ConsumerState<_OfferDialog> createState() => _OfferDialogState();
+}
+
+class _OfferDialogState extends ConsumerState<_OfferDialog> {
+  late ExhibitionOffer _offer = widget.item.offer;
+  late final _price = TextEditingController(text: widget.item.offerPrice == null ? '' : moneyText(widget.item.offerPrice!));
+  String? _error;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _price.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final error = _offer == ExhibitionOffer.sale ? validatePrice(_price.text, label: 'an asking price') : null;
+    if (error != null) return setState(() => _error = error);
+    setState(() => _busy = true);
+    try {
+      await ref.read(exhibitionRepositoryProvider).saveOffer(widget.item.id, _offer, price: parseMoney(_price.text));
+      if (mounted) Navigator.pop(context, true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = ApiException.from(e).message;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ArtDialog(
+      title: Text(widget.item.title),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          RadioGroup<ExhibitionOffer>(
+            groupValue: _offer,
+            onChanged: (v) => setState(() => _offer = v ?? _offer),
+            child: Column(children: [
+              for (final o in ExhibitionOffer.values)
+                RadioListTile<ExhibitionOffer>(contentPadding: EdgeInsets.zero, value: o, title: Text(o.label)),
+            ]),
+          ),
+          if (_offer == ExhibitionOffer.sale) MoneyField(controller: _price, label: 'Asking price'),
+          if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, style: const TextStyle(color: AppColors.danger))),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: _busy ? null : () => Navigator.pop(context, false), child: const Text('CANCEL')),
+        FilledButton(onPressed: _busy ? null : _save, child: const Text('SAVE')),
       ],
     );
   }

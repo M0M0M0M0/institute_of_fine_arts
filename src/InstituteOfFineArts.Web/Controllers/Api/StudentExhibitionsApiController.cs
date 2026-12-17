@@ -33,12 +33,16 @@ public class StudentExhibitionsApiController : ApiControllerBase
         public long? ExhibitionId { get; set; }
         public long? SubmissionId { get; set; }
         public decimal? AskingPrice { get; set; }
+
+        /// <summary>Shown only, not for sale (BR-55): no asking price.</summary>
+        public bool NotForSale { get; set; }
     }
 
     /// <summary>Request body of PUT /api/student/exhibition-entries/{id}.</summary>
     public sealed class UpdatePriceRequest
     {
         public decimal? AskingPrice { get; set; }
+        public bool NotForSale { get; set; }
         public string? RowVersion { get; set; }
     }
 
@@ -76,6 +80,7 @@ public class StudentExhibitionsApiController : ApiControllerBase
             ExhibitionId = request.ExhibitionId ?? 0,
             SubmissionId = request.SubmissionId,
             AskingPrice = request.AskingPrice,
+            NotForSale = request.NotForSale,
         };
         var id = await _entries.CreateAsync(form, User.GetProfileId(), User.GetAccountId());
         var dto = await ExhibitionApiQueries.StudentEntryAsync(_db, User.GetProfileId(), id);
@@ -92,7 +97,7 @@ public class StudentExhibitionsApiController : ApiControllerBase
         if (string.IsNullOrWhiteSpace(request.RowVersion)
             || !string.Equals(request.RowVersion.Trim(), current.RowVersion, StringComparison.OrdinalIgnoreCase)) return StaleVersion();
 
-        await _entries.UpdatePriceAsync(id, new EditPriceFormVm { Id = id, AskingPrice = request.AskingPrice }, profileId);
+        await _entries.UpdatePriceAsync(id, new EditPriceFormVm { Id = id, AskingPrice = request.AskingPrice, NotForSale = request.NotForSale }, profileId);
         return Ok(await ExhibitionApiQueries.StudentEntryAsync(_db, profileId, id));
     }
 

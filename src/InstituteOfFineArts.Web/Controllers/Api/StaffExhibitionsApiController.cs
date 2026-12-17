@@ -60,13 +60,6 @@ public class StaffExhibitionsApiController : ApiControllerBase
     }
 
     /// <summary>Body of POST /api/staff/exhibitions/{exhibitionId}/entries.</summary>
-    public sealed class DirectEntryRequest
-    {
-        public long? SubmissionId { get; set; }
-        public decimal? AskingPrice { get; set; }
-        public string? PriceSourceNote { get; set; }
-    }
-
     /// <summary>Body of POST /api/staff/exhibition-entries/{id}/review.</summary>
     public sealed class ReviewRequest
     {
@@ -197,21 +190,6 @@ public class StaffExhibitionsApiController : ApiControllerBase
     [HttpGet("eligible-submissions")]
     public async Task<IActionResult> Eligible([FromQuery] string? q, [FromQuery] long? exhibitionId)
         => Ok(await ExhibitionApiQueries.EligibleAsync(_db, null, q, exhibitionId));
-
-    /// <summary>POST /api/staff/exhibitions/{exhibitionId}/entries: staff create an ACCEPTED entry with the student's price.</summary>
-    [HttpPost("exhibitions/{exhibitionId:long}/entries")]
-    public async Task<IActionResult> CreateEntry(long exhibitionId, DirectEntryRequest request)
-    {
-        var form = new EntryCreateFormVm
-        {
-            ExhibitionId = exhibitionId,
-            SubmissionId = request.SubmissionId,
-            AskingPrice = request.AskingPrice,
-            Notes = request.PriceSourceNote,
-        };
-        var id = await _entries.CreateAsync(form, User.GetProfileId(), User.GetAccountId());
-        return StatusCode(StatusCodes.Status201Created, await ExhibitionApiQueries.StaffEntryAsync(_db, _entries, id));
-    }
 
     /// <summary>POST /api/staff/exhibition-entries/{id}/review: decision Accepted | Rejected (+ reason).</summary>
     [HttpPost("exhibition-entries/{id:long}/review")]

@@ -37,6 +37,9 @@ public class ExhibitionEntryService : IExhibitionEntryService
     /// <summary>Message when a sale is recorded for an entry that is not ACCEPTED (or UNSOLD after the exhibition).</summary>
     public const string SellNotAcceptedMessage = "Only an accepted painting can be marked as sold.";
 
+    /// <summary>The student shows the painting only (no asking price, BR-55).</summary>
+    public const string NotForSaleMessage = "This painting is shown only: the student did not put it up for sale.";
+
     /// <summary>Message when an UNSOLD painting has since been sold or shown at another exhibition (BR-43).</summary>
     public const string SellMovedOnMessage = "This painting has since been sold or shown at another exhibition, so this sale cannot be recorded.";
 
@@ -168,83 +171,6 @@ public class ExhibitionEntryService : IExhibitionEntryService
             .ToListAsync();
 
     /// <inheritdoc />
-    public async Task<EntryCreateFormVm> GetNewFormAsync(long exhibitionId)
-    {
-        var exhibition = await ExhibitionEntryRules.FindUpcomingExhibitionAsync(_db, exhibitionId);
-
-        // Every student's paintings that may be sent (BR-40, BR-43), BEST first (F-M07-06)
-        var candidates = await _db.Submissions.AsNoTracking()
-            .WhereEligible(exhibition)
-            .OrderBy(s => s.Evaluation!.Rating).ThenByDescending(s => s.Competition.EndDate).ThenBy(s => s.Title)
-            .Select(s => new EntryCandidateOptionVm(s.Id, s.Title, s.Student.Account.FullName, s.Student.StudentCode,
-                s.Competition.Title, s.Evaluation!.Rating))
-            .ToListAsync();
-        return new EntryCreateFormVm
-        {
-            ExhibitionId = exhibition.Id,
-            ExhibitionName = exhibition.Name,
-            StartDate = exhibition.StartDate,
-            EndDate = exhibition.EndDate,
-            Candidates = candidates,
-        };
-    }
-
-    /// <inheritdoc />
-    public async Task<long> CreateAsync(EntryCreateFormVm form, long staffProfileId, long accountId)
-    {
-        // 1. Exhibition still upcoming (BR-42)
-        var exhibition = await ExhibitionEntryRules.FindUpcomingExhibitionAsync(_db, form.ExhibitionId);
-
-        // 2. Painting: exists, BEST/BETTER of a GRADED competition, not sold, not accepted elsewhere at the same time (BR-40, BR-43)
-        if (form.SubmissionId is not { } submissionId)
-        {
-            throw new BusinessException("Please choose a painting", nameof(EntryCreateFormVm.SubmissionId));
-        }
-        await using var transaction = await SubmissionWriteLock.BeginAsync(_db, submissionId);
-        var submission = await _db.Submissions.AsNoTracking()
-            .Include(s => s.Competition)
-            .Include(s => s.Evaluation)
-            .FirstOrDefaultAsync(s => s.Id == submissionId)
-            ?? throw new BusinessException(ExhibitionEntryRules.NotEligibleMessage, nameof(EntryCreateFormVm.SubmissionId));
-        await ExhibitionEntryRules.EnsureCanSendAsync(_db, submission, exhibition, nameof(EntryCreateFormVm.SubmissionId));
-
-        // 3. The price is the one the student quoted (BR-41), with a note about where it comes from
-        var price = ExhibitionEntryRules.CheckAmount(form.AskingPrice, nameof(EntryCreateFormVm.AskingPrice),
-            ExhibitionEntryRules.PriceRequiredMessage, ExhibitionEntryRules.PriceMessage);
-        var notes = ExhibitionEntryRules.Clean(form.Notes)
-                    ?? throw new BusinessException(EntryCreateFormVm.NotesRequiredMessage, nameof(EntryCreateFormVm.Notes));
-        if (notes.Length > 500)
-        {
-            throw new BusinessException("The note must be at most 500 characters", nameof(EntryCreateFormVm.Notes));
-        }
-
-        // 4. Insert: created by staff means accepted at once (state diagram §4.7c)
-        var entry = new ExhibitionEntry
-        {
-            ExhibitionId = exhibition.Id,
-            SubmissionId = submission.Id,
-            AskingPrice = price,
-            Status = EntryStatus.ACCEPTED,
-            Notes = notes,
-            ProposedBy = accountId,
-            ReviewedBy = staffProfileId,
-        };
-        _db.ExhibitionEntries.Add(entry);
-        await _db.SaveChangesAsync();
-
-        // BR-43: its pending proposals for exhibitions held at the same time are withdrawn
-        var withdrawn = await ExhibitionEntryRules.WithdrawOverlappingProposalsAsync(_db, submission.Id, entry.Id, exhibition);
-        await _db.SaveChangesAsync();
-        await CompetitionWriteLock.CommitAsync(transaction);
-
-        _logger.LogInformation("Exhibition entry {EntryId} created by staff {StaffId}: submission {SubmissionId} to exhibition {ExhibitionId} at {Price}; {Withdrawn} overlapping proposal(s) withdrawn",
-            entry.Id, staffProfileId, submission.Id, exhibition.Id, price, withdrawn.Count);
-        await _notifications.EntryAddedAsync(entry.Id);
-        await _notifications.EntriesWithdrawnAsync(withdrawn);
-        return entry.Id;
-    }
-
-    /// <inheritdoc />
     public async Task<EntryDetailsVm> GetDetailsAsync(long id)
     {
         var vm = await _db.ExhibitionEntries.AsNoTracking()
@@ -292,9 +218,11 @@ public class ExhibitionEntryService : IExhibitionEntryService
         vm.CanAccept = vm.Status == EntryStatus.PENDING && exhibitionStatus == ExhibitionStatus.UPCOMING;
         vm.CanReject = vm.Status == EntryStatus.PENDING;
         // A sale can also be entered for an UNSOLD painting (late entry after the status job), unless it has moved on
-        vm.CanSell = (vm.Status == EntryStatus.ACCEPTED && exhibitionStatus is ExhibitionStatus.ONGOING or ExhibitionStatus.FINISHED)
-                     || (vm.Status == EntryStatus.UNSOLD && !await HasMovedOnAsync(vm.SubmissionId, vm.Id, today));
-        vm.CanMarkUnsold = vm.Status == EntryStatus.ACCEPTED && exhibitionStatus == ExhibitionStatus.FINISHED;
+        // A painting shown only (no asking price, BR-55) is never sold nor marked unsold
+        var forSale = vm.AskingPrice != null;
+        vm.CanSell = forSale && ((vm.Status == EntryStatus.ACCEPTED && exhibitionStatus is ExhibitionStatus.ONGOING or ExhibitionStatus.FINISHED)
+                     || (vm.Status == EntryStatus.UNSOLD && !await HasMovedOnAsync(vm.SubmissionId, vm.Id, today)));
+        vm.CanMarkUnsold = forSale && vm.Status == EntryStatus.ACCEPTED && exhibitionStatus == ExhibitionStatus.FINISHED;
         vm.CanPay = vm.Status == EntryStatus.SOLD && !vm.PaidToStudent;
         vm.CanDelete = CanDelete(vm.Status, exhibitionStatus);
 
@@ -382,6 +310,10 @@ public class ExhibitionEntryService : IExhibitionEntryService
         if (entry.Status is not (EntryStatus.ACCEPTED or EntryStatus.UNSOLD))
         {
             throw new BusinessException(SellNotAcceptedMessage);
+        }
+        if (!entry.ForSale)
+        {
+            throw new BusinessException(NotForSaleMessage);
         }
         RowVersion.EnsureUnchanged(version, entry.RowVersion, entry.CreatedAt, entry.UpdatedAt);
 
@@ -498,6 +430,10 @@ public class ExhibitionEntryService : IExhibitionEntryService
     {
         var entry = await FindAsync(id);
         EnsureStatus(entry, EntryStatus.ACCEPTED, UnsoldNotAcceptedMessage);
+        if (!entry.ForSale)
+        {
+            throw new BusinessException(NotForSaleMessage);
+        }
         RowVersion.EnsureUnchanged(version, entry.RowVersion, entry.CreatedAt, entry.UpdatedAt);
 
         // Same rule as StatusSyncService: an accepted painting is unsold only once the exhibition has finished
@@ -524,7 +460,7 @@ public class ExhibitionEntryService : IExhibitionEntryService
 
         // Review C3: every accepted, unsold painting in one save (not one query and one save per painting)
         var accepted = await _db.ExhibitionEntries
-            .Where(e => e.ExhibitionId == exhibitionId && e.Status == EntryStatus.ACCEPTED)
+            .Where(e => e.ExhibitionId == exhibitionId && e.Status == EntryStatus.ACCEPTED && e.AskingPrice != null)
             .ToListAsync();
         foreach (var entry in accepted)
         {

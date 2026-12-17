@@ -71,4 +71,13 @@ public class Submission : BaseEntity
 
     /// <summary>Pictures of the artwork (1–5); the cover is also in ImagePath / ThumbnailPath.</summary>
     public ICollection<SubmissionImage> Images { get; set; } = new List<SubmissionImage>();
+
+    /// <summary>
+    /// What the student allows at exhibitions (BR-55): NONE (the default: invitation needed), DISPLAY (shown, not for
+    /// sale) or SALE (shown and sold at <see cref="OfferPrice"/>). Offered paintings form the pool the staff add from.
+    /// </summary>
+    public ExhibitionOffer ExhibitionOffer { get; set; } = ExhibitionOffer.NONE;
+
+    /// <summary>Asking price of an offer for sale (USD, &gt; 0); null otherwise.</summary>
+    public decimal? OfferPrice { get; set; }
 }

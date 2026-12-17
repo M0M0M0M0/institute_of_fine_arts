@@ -7,12 +7,13 @@ using InstituteOfFineArts.Web.Models.Entities;
 using InstituteOfFineArts.Web.Models.Enums;
 using InstituteOfFineArts.Web.Services.Interfaces;
 using InstituteOfFineArts.Web.ViewModels.Invitations;
+using InstituteOfFineArts.Web.ViewModels.Common;
 using Microsoft.EntityFrameworkCore;
 
 namespace InstituteOfFineArts.Web.Services.Implementations;
 
 /// <summary>
-/// Staff invite students to put BEST/BETTER paintings in an upcoming exhibition (BR-51): PENDING → ACCEPTED (the student
+/// Staff invite students to put their paintings in an upcoming exhibition (BR-51): PENDING → ACCEPTED (the student
 /// gives a price, an ACCEPTED entry is made at once) or DECLINED; staff may withdraw an open one. Whether a PENDING
 /// invitation can still be answered is worked out when it is read (last day to answer, exhibition not started, painting
 /// still possible – ExhibitionEntryRules), and checked again when the student answers, with the painting locked.
@@ -21,6 +22,9 @@ public class ExhibitionInvitationService : IExhibitionInvitationService
 {
     /// <summary>Paintings listed at once on the form.</summary>
     public const int MaxCandidates = 60;
+
+    /// <summary>Paintings per page of the invitation form.</summary>
+    public const int PageSize = 20;
 
     /// <summary>Paintings invited at once.</summary>
     public const int MaxInvited = 50;
@@ -67,24 +71,35 @@ public class ExhibitionInvitationService : IExhibitionInvitationService
     // ------------------------------------------------------------------ staff
 
     /// <inheritdoc />
-    public async Task<InviteFormVm> GetNewFormAsync(long exhibitionId, string? q)
+    public async Task<InviteFormVm> GetNewFormAsync(long exhibitionId, InvitationCandidateFilter? filter = null, int page = 1)
     {
+        filter ??= new InvitationCandidateFilter();
         var exhibition = await ExhibitionEntryRules.FindUpcomingExhibitionAsync(_db, exhibitionId);
-        var rows = await CandidatesAsync(exhibition, q, MaxCandidates + 1);
+        var found = await PagedResult<InvitationCandidateVm>.CreateAsync(Candidates(exhibition, filter), page, PageSize);
+        var competitions = await Invitable(exhibition)
+            .Select(s => new { s.CompetitionId, s.Competition.Title, s.Competition.EndDate }).Distinct()
+            .OrderByDescending(c => c.EndDate).ThenBy(c => c.Title)
+            .Select(c => new InvitationCompetitionOption(c.CompetitionId, c.Title))
+            .ToListAsync();
         var today = DateTimeHelper.Today;
         var inAWeek = today.AddDays(7);
         var last = exhibition.StartDate.AddDays(-1);
         return new InviteFormVm
         {
             ExhibitionId = exhibition.Id, ExhibitionName = exhibition.Name, StartDate = exhibition.StartDate, EndDate = exhibition.EndDate,
-            Q = q, Candidates = rows.Take(MaxCandidates).ToList(), HasMore = rows.Count > MaxCandidates,
+            Painting = filter.Painting, Student = filter.Student, CompetitionId = filter.CompetitionId, Competitions = competitions,
+            Candidates = new PagedResult<InvitationCandidateVm>
+            {
+                Items = Rounded(found.Items), Page = found.Page, PageSize = found.PageSize, TotalCount = found.TotalCount,
+            },
             RespondBy = inAWeek < last ? inAWeek : last,
         };
     }
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<InvitationCandidateVm>> GetCandidatesAsync(long exhibitionId, string? q)
-        => await CandidatesAsync(await ExhibitionEntryRules.FindUpcomingExhibitionAsync(_db, exhibitionId), q, MaxCandidates);
+        => Rounded(await Candidates(await ExhibitionEntryRules.FindUpcomingExhibitionAsync(_db, exhibitionId), new InvitationCandidateFilter(Q: q))
+            .Take(MaxCandidates).ToListAsync());
 
     /// <summary>
     /// Paintings that can be invited: possible at the exhibition (BR-40, BR-43), the student can sign in, no open invitation
@@ -94,28 +109,48 @@ public class ExhibitionInvitationService : IExhibitionInvitationService
     {
         var today = DateTimeHelper.Today;
         return _db.Submissions.AsNoTracking().WhereEligible(exhibition)
-            .Where(s => s.Student.Account.Active
+            // A painting in the pool (BR-55) is added directly: only the others are invited
+            .Where(s => s.Student.Account.Active && s.ExhibitionOffer == ExhibitionOffer.NONE
                         && !_db.ExhibitionInvitations.Any(i => i.SubmissionId == s.Id && i.ExhibitionId == exhibition.Id
                                                                && (i.Status == InvitationStatus.DECLINED
                                                                    || (i.Status == InvitationStatus.PENDING && i.RespondBy >= today))));
     }
 
-    private async Task<List<InvitationCandidateVm>> CandidatesAsync(Exhibition exhibition, string? q, int max)
+    /// <summary>The invitable paintings that match the filter, highest jury score first.</summary>
+    private IQueryable<InvitationCandidateVm> Candidates(Exhibition exhibition, InvitationCandidateFilter filter)
     {
         var query = Invitable(exhibition);
-        if (!string.IsNullOrWhiteSpace(q))
+        if (!string.IsNullOrWhiteSpace(filter.Q))
         {
-            var keyword = q.Trim();
+            var keyword = filter.Q.Trim();
             query = query.Where(s => s.Title.Contains(keyword) || s.Student.Account.FullName.Contains(keyword)
                                      || s.Student.StudentCode.Contains(keyword) || s.Competition.Title.Contains(keyword));
         }
-        return await query
-            .OrderBy(s => s.Evaluation!.Rating == Rating.BEST ? 0 : 1).ThenByDescending(s => s.Competition.EndDate).ThenBy(s => s.Title)
-            .Take(max)
+        if (!string.IsNullOrWhiteSpace(filter.Painting))
+        {
+            var title = filter.Painting.Trim();
+            query = query.Where(s => s.Title.Contains(title));
+        }
+        if (!string.IsNullOrWhiteSpace(filter.Student))
+        {
+            var student = filter.Student.Trim();
+            query = query.Where(s => s.Student.Account.FullName.Contains(student) || s.Student.StudentCode.Contains(student));
+        }
+        if (filter.CompetitionId is { } competitionId)
+        {
+            query = query.Where(s => s.CompetitionId == competitionId);
+        }
+        return query
+            // The score leads (results graded before the jury existed have none: by rating after them)
+            .OrderBy(s => s.Evaluation!.TotalScore == null ? 1 : 0).ThenByDescending(s => s.Evaluation!.TotalScore)
+            .ThenBy(s => s.Evaluation!.Rating == Rating.BEST ? 0 : 1).ThenBy(s => s.Title).ThenBy(s => s.Id)
             .Select(s => new InvitationCandidateVm(s.Id, s.Title, s.Student.Account.FullName, s.Student.StudentCode, s.Competition.Title,
-                s.Evaluation!.Rating, s.ThumbnailPath != null))
-            .ToListAsync();
+                s.Evaluation!.Rating, s.ThumbnailPath != null, s.Evaluation!.TotalScore, s.CompetitionId));
     }
+
+    /// <summary>Scores are shown with 2 decimals, rounded once from the stored average (BR-28).</summary>
+    private static List<InvitationCandidateVm> Rounded(IEnumerable<InvitationCandidateVm> rows)
+        => rows.Select(r => r with { Score = r.Score is { } v ? Math.Round(v, 2, MidpointRounding.AwayFromZero) : null }).ToList();
 
     /// <inheritdoc />
     public async Task<int> InviteAsync(InviteFormVm form, long staffProfileId)
@@ -209,7 +244,7 @@ public class ExhibitionInvitationService : IExhibitionInvitationService
            ?? throw new NotFoundException($"Invitation {id} was not found.");
 
     /// <inheritdoc />
-    public async Task<long> AcceptAsync(long id, decimal? askingPrice, long studentProfileId, long accountId)
+    public async Task<long> AcceptAsync(long id, decimal? askingPrice, long studentProfileId, long accountId, bool notForSale = false)
     {
         var submissionId = await _db.ExhibitionInvitations.AsNoTracking()
             .Where(i => i.Id == id && i.Submission.StudentId == studentProfileId).Select(i => (long?)i.SubmissionId).FirstOrDefaultAsync()
@@ -221,8 +256,7 @@ public class ExhibitionInvitationService : IExhibitionInvitationService
         var submission = await _db.Submissions.AsNoTracking().Include(s => s.Competition).Include(s => s.Evaluation)
             .FirstAsync(s => s.Id == submissionId);
         await ExhibitionEntryRules.EnsureCanSendAsync(_db, submission, invitation.Exhibition, string.Empty);
-        var price = ExhibitionEntryRules.CheckAmount(askingPrice, nameof(AcceptInvitationVm.AskingPrice),
-            ExhibitionEntryRules.PriceRequiredMessage, ExhibitionEntryRules.PriceMessage);
+        var price = ExhibitionEntryRules.CheckAskingPrice(notForSale, askingPrice, nameof(AcceptInvitationVm.AskingPrice));
 
         var entry = new ExhibitionEntry
         {
@@ -324,7 +358,7 @@ public class ExhibitionInvitationService : IExhibitionInvitationService
         Cancelled = i.Exhibition.CancelledAt != null,
         Possible = i.Submission.Competition.Status == CompetitionStatus.GRADED
                    && i.Submission.Evaluation != null
-                   && (i.Submission.Evaluation.Rating == Rating.BEST || i.Submission.Evaluation.Rating == Rating.BETTER)
+                   && i.Submission.Evaluation.Rating != Rating.DISQUALIFIED
                    && !i.Submission.ExhibitionEntries.Any(e => e.Status == EntryStatus.SOLD || e.ExhibitionId == i.ExhibitionId
                                                                || (e.Status == EntryStatus.ACCEPTED
                                                                    && e.Exhibition.StartDate <= i.Exhibition.EndDate

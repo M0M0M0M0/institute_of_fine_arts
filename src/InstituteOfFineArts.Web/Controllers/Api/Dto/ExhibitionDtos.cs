@@ -32,18 +32,18 @@ public sealed record EligibleSubmissionDto(long Id, string Title, string Student
 /// <summary>StudentEntry.fromJson.</summary>
 public sealed record StudentEntryDto(long Id, long ExhibitionId, string ExhibitionName, string Venue, string City,
     DateOnly ExhibitionStartDate, DateOnly ExhibitionEndDate, ExhibitionStatus ExhibitionStatus, string SubmissionTitle,
-    string CompetitionTitle, decimal AskingPrice, EntryStatus Status, string? StatusReason, decimal? SoldPrice,
+    string CompetitionTitle, decimal? AskingPrice, EntryStatus Status, string? StatusReason, decimal? SoldPrice,
     DateOnly? SoldDate, bool PaidToStudent, decimal? PaidAmount, DateOnly? PaidDate, bool CanEdit, string RowVersion,
     long SubmissionId = 0, bool HasThumbnail = false);
 
 /// <summary>EntryListItem.fromJson.</summary>
 public sealed record EntryListItemDto(long Id, long ExhibitionId, string ExhibitionName, string SubmissionTitle, string StudentName,
-    string StudentCode, decimal AskingPrice, EntryStatus Status, bool PaidToStudent, decimal? SoldPrice, string? StatusReason, long SubmissionId = 0, bool HasThumbnail = false);
+    string StudentCode, decimal? AskingPrice, EntryStatus Status, bool PaidToStudent, decimal? SoldPrice, string? StatusReason, long SubmissionId = 0, bool HasThumbnail = false);
 
 /// <summary>EntryDetail.fromJson.</summary>
 public sealed record EntryDetailDto(long Id, long ExhibitionId, string ExhibitionName, ExhibitionStatus ExhibitionStatus,
     DateOnly ExhibitionStartDate, DateOnly ExhibitionEndDate, string SubmissionTitle, string StudentName, string StudentCode,
-    string CompetitionTitle, decimal AskingPrice, string? PriceSourceNote, EntryStatus Status, string? StatusReason,
+    string CompetitionTitle, decimal? AskingPrice, string? PriceSourceNote, EntryStatus Status, string? StatusReason,
     decimal? SoldPrice, DateOnly? SoldDate, long? CustomerId, string? CustomerName, DateOnly? ConsentDate, string? ConsentMethod,
     string? ConsentNote, bool PaidToStudent, decimal? PaidAmount, DateOnly? PaidDate, string? PaymentMethod,
     string? PaymentReference, DateOnly? PayDueDate, int OverdueDays, bool CanReview, bool CanSell, bool IsLateSale,
@@ -133,7 +133,7 @@ public static class ExhibitionApiQueries
     }
 
     /// <summary>
-    /// Paintings that can be sent (BEST/BETTER of a graded competition, never sold); with <paramref name="exhibitionId"/>
+    /// Paintings that can be sent (graded, not disqualified entry of a graded competition, never sold); with <paramref name="exhibitionId"/>
     /// only those that may go to that exhibition (not sent there yet, not accepted elsewhere at the same time – BR-43).
     /// </summary>
     public static async Task<List<EligibleSubmissionDto>> EligibleAsync(AppDbContext db, long? studentProfileId, string? q, long? exhibitionId = null)

@@ -8,7 +8,7 @@
     var locked = Model.HasSubmissions;
 }
 
-<div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+<div asp-validation-summary="All" class="text-danger mb-2" role="alert"></div>
 
 @if (locked)
 {

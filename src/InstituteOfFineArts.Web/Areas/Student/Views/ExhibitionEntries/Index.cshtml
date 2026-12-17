@@ -100,7 +100,7 @@ else
                     <span class="wl-title"><a asp-action="Details" asp-route-id="@e.Id">@e.Title</a></span>
                     <span class="wl-meta">@e.ExhibitionName</span>
                     <span class="wl-meta num">@e.StartDate.ToString("dd MMM yyyy") – @e.EndDate.ToString("dd MMM yyyy")</span>
-                    <span class="wl-artist num">Asking price @e.AskingPrice.ToString("$#,##0.00")</span>
+                    <span class="wl-artist num">@(e.AskingPrice != null ? "Asking price " + InstituteOfFineArts.Web.Helpers.AskingPriceText.Of(e.AskingPrice) : InstituteOfFineArts.Web.Helpers.AskingPriceText.NotForSale)</span>
                     <span class="wl-state">
                         <partial name="_Status" model="e.Status" />
                         @if (e.PaidToStudent)

@@ -16,7 +16,7 @@
                     <td class="row-title">@x.ExhibitionName</td>
                     <td>@x.City</td>
                     <td class="num text-nowrap">@x.StartDate.ToString("dd MMM yyyy") – @x.EndDate.ToString("dd MMM yyyy")</td>
-                    <td class="text-end">@x.AskingPrice.ToString("$#,##0.00")</td>
+                    <td class="text-end">@InstituteOfFineArts.Web.Helpers.AskingPriceText.Of(x.AskingPrice)</td>
                     <td><span class="tag tag-@x.Status">@x.Status</span></td>
                     <td class="text-end">@(x.SoldPrice?.ToString("$#,##0.00") ?? "–")</td>
                 </tr>

@@ -171,13 +171,12 @@ public class CompetitionResultService : ICompetitionResultService
             throw new BusinessException(NotGradedMessage(notGraded));
         }
 
-        // BR-40 (decided 30/11/2026): published again after a reopening, a painting that is no longer BEST / BETTER leaves
-        // the exhibitions where it has not been sold yet; a sale already made stays
+        // BR-40: published again after a reopening, a painting that is now disqualified (or has no result) leaves the
+        // exhibitions where it has not been sold yet; a sale already made stays. The rating itself is no condition.
         var dropped = await _db.ExhibitionEntries
             .Where(e => e.Submission.CompetitionId == competitionId
                         && (e.Status == EntryStatus.PENDING || e.Status == EntryStatus.ACCEPTED)
-                        && (e.Submission.Evaluation == null
-                            || (e.Submission.Evaluation.Rating != Rating.BEST && e.Submission.Evaluation.Rating != Rating.BETTER)))
+                        && (e.Submission.Evaluation == null || e.Submission.Evaluation.Rating == Rating.DISQUALIFIED))
             .ToListAsync();
         var withdrawn = ExhibitionEntryRules.Withdraw(dropped, ExhibitionEntryRules.RatingChangedReason(competition.Title));
 

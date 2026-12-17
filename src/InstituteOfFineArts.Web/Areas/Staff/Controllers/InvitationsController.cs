@@ -23,13 +23,16 @@ public class InvitationsController : StaffBaseController
 
     /// <summary>Form with the paintings that can be invited.</summary>
     /// <param name="exhibitionId">Exhibition id</param>
-    /// <param name="q">Part of the title, student or competition</param>
+    /// <param name="painting">Part of the painting's title</param>
+    /// <param name="student">Part of the student's name or code</param>
+    /// <param name="competitionId">Competition of the painting</param>
+    /// <param name="page">Page of the list</param>
     [HttpGet("staff/exhibitions/{exhibitionId:long}/invitations/new")]
-    public async Task<IActionResult> Create(long exhibitionId, string? q)
+    public async Task<IActionResult> Create(long exhibitionId, string? painting, string? student, long? competitionId, int page = 1)
     {
         try
         {
-            return View(await _invitations.GetNewFormAsync(exhibitionId, q));
+            return View(await _invitations.GetNewFormAsync(exhibitionId, new InvitationCandidateFilter(painting, student, competitionId), page));
         }
         catch (NotFoundException)
         {
@@ -77,12 +80,13 @@ public class InvitationsController : StaffBaseController
         // Show the form again with the data of the database; what was typed and chosen stays
         try
         {
-            var current = await _invitations.GetNewFormAsync(exhibitionId, form.Q);
+            var current = await _invitations.GetNewFormAsync(exhibitionId,
+                new InvitationCandidateFilter(form.Painting, form.Student, form.CompetitionId), form.Page);
             form.ExhibitionName = current.ExhibitionName;
             form.StartDate = current.StartDate;
             form.EndDate = current.EndDate;
             form.Candidates = current.Candidates;
-            form.HasMore = current.HasMore;
+            form.Competitions = current.Competitions;
             return View(form);
         }
         catch (BusinessException ex)

@@ -10,7 +10,7 @@ namespace InstituteOfFineArts.Web.Services.Implementations;
 /// <summary>
 /// Rules shared by the student proposal (StudentExhibitionEntryService) and the staff direct create / review / sale
 /// (ExhibitionEntryService), so "which painting may be sent to which exhibition" is decided in one place:
-/// BR-40 (BEST/BETTER of a GRADED competition), BR-41 (asking price &gt; 0 USD), BR-42 (UPCOMING exhibition only),
+/// BR-40 (graded, not disqualified entry of a GRADED competition), BR-41 (asking price &gt; 0 USD), BR-42 (UPCOMING exhibition only),
 /// BR-43 and TC-M09-04 (the same painting is never sent twice to the same exhibition).
 /// </summary>
 /// <remarks>
@@ -29,8 +29,8 @@ public static class ExhibitionEntryRules
     /// <summary>Message when the exhibition was cancelled (review B14).</summary>
     public const string CancelledMessage = "This exhibition was cancelled.";
 
-    /// <summary>Message when the painting is not BEST/BETTER of a competition with published results (BR-40, US-13 AC2).</summary>
-    public const string NotEligibleMessage = "Only paintings rated BEST or BETTER in a competition with published results can be sent to an exhibition.";
+    /// <summary>Message when the painting is not a graded entry of a competition with published results (BR-40, US-13 AC2).</summary>
+    public const string NotEligibleMessage = "Only paintings of a competition with published results, and not disqualified, can be sent to an exhibition.";
 
     /// <summary>Message when the painting was already sent to this exhibition, e.g. rejected before (TC-M09-04).</summary>
     public const string SameExhibitionMessage = "This painting has already been sent to this exhibition.";
@@ -74,14 +74,14 @@ public static class ExhibitionEntryRules
 
     /// <summary>Reason stored on the entries withdrawn because the published results were changed (BR-40).</summary>
     public static string RatingChangedReason(string competition)
-        => Fit($"The results of the competition \"{competition}\" were changed and this painting is no longer rated BEST or BETTER.");
+        => Fit($"The results of the competition \"{competition}\" were changed and this painting was disqualified.");
 
     /// <summary>Reason stored on the entries of a cancelled exhibition.</summary>
     public static string CancelledReason(string reason) => Fit($"The exhibition was cancelled: {reason}");
 
     /// <summary>
-    /// Keeps only the paintings that may be sent to <paramref name="exhibition"/>: rated BEST or BETTER in a GRADED
-    /// competition (BR-40), never sold, never sent to this exhibition before (TC-M09-04), and not accepted at an
+    /// Keeps only the paintings that may be sent to <paramref name="exhibition"/>: graded, not disqualified, in a GRADED
+    /// competition (BR-40, any rating: the rating is a title, not a condition – decided 14/12/2026), never sold, never sent to this exhibition before (TC-M09-04), and not accepted at an
     /// exhibition held at the same time (BR-43). Without an exhibition only the first two conditions apply.
     /// </summary>
     /// <param name="query">Submissions to filter</param>
@@ -90,7 +90,7 @@ public static class ExhibitionEntryRules
     {
         query = query.Where(s => s.Competition.Status == CompetitionStatus.GRADED
                                  && s.Evaluation != null
-                                 && (s.Evaluation.Rating == Rating.BEST || s.Evaluation.Rating == Rating.BETTER)
+                                 && s.Evaluation.Rating != Rating.DISQUALIFIED
                                  && !s.ExhibitionEntries.Any(e => e.Status == EntryStatus.SOLD));
         if (exhibition == null)
         {
@@ -141,9 +141,9 @@ public static class ExhibitionEntryRules
     /// <param name="field">Form field that gets the message</param>
     public static async Task EnsureCanSendAsync(AppDbContext db, Submission submission, Exhibition exhibition, string field)
     {
-        // BR-40: BEST / BETTER of a competition whose results are published
+        // BR-40: an entry of a competition whose results are published, not disqualified (any rating)
         if (submission.Competition.Status != CompetitionStatus.GRADED
-            || submission.Evaluation?.Rating is not (Rating.BEST or Rating.BETTER))
+            || submission.Evaluation is null or { Rating: Rating.DISQUALIFIED })
         {
             throw new BusinessException(NotEligibleMessage, field);
         }
@@ -168,8 +168,8 @@ public static class ExhibitionEntryRules
     }
 
     /// <summary>
-    /// Checks that the painting can be accepted for <paramref name="exhibition"/>: still BEST / BETTER of a competition
-    /// with published results (BR-40: they may have been reopened since the proposal), not sold, and not accepted at an
+    /// Checks that the painting can be accepted for <paramref name="exhibition"/>: still a graded, not disqualified entry
+    /// of a competition with published results (BR-40: they may have been reopened since the proposal), not sold, and not accepted at an
     /// exhibition held at the same time (BR-43). Call it under <see cref="SubmissionWriteLock"/>.
     /// </summary>
     /// <param name="db">Database</param>
@@ -180,7 +180,7 @@ public static class ExhibitionEntryRules
     {
         if (!await db.Submissions.AnyAsync(s => s.Id == submissionId && s.Competition.Status == CompetitionStatus.GRADED
                                                 && s.Evaluation != null
-                                                && (s.Evaluation.Rating == Rating.BEST || s.Evaluation.Rating == Rating.BETTER)))
+                                                && s.Evaluation.Rating != Rating.DISQUALIFIED))
         {
             throw new BusinessException(NotEligibleMessage);
         }
@@ -244,6 +244,16 @@ public static class ExhibitionEntryRules
         }
         return ids;
     }
+
+    /// <summary>
+    /// Asking price of an entry (BR-41, BR-55): none when the student shows the painting only, otherwise required and
+    /// checked like any amount.
+    /// </summary>
+    /// <param name="notForSale">Shown only, not for sale</param>
+    /// <param name="price">Asking price typed</param>
+    /// <param name="field">Form field that gets the message</param>
+    public static decimal? CheckAskingPrice(bool notForSale, decimal? price, string field)
+        => notForSale ? null : CheckAmount(price, field, PriceRequiredMessage, PriceMessage);
 
     /// <summary>
     /// Checks an amount again on the server (the form attributes can be skipped by a direct request):

@@ -23,7 +23,10 @@
             <h2 id="invitations-heading">Invitations</h2>
             @if (Model.Status == ExhibitionStatus.UPCOMING)
             {
-                <a href="/staff/exhibitions/@Model.Id/invitations/new" class="btn btn-sm btn-outline-primary"><i class="bi bi-envelope-plus" aria-hidden="true"></i>Invite students</a>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="/staff/exhibitions/@Model.Id/pool" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i>Add from the pool</a>
+                    <a href="/staff/exhibitions/@Model.Id/invitations/new" class="btn btn-sm btn-outline-primary"><i class="bi bi-envelope-plus" aria-hidden="true"></i>Invite students</a>
+                </div>
             }
         </div>
         @if (invitations.Count == 0)

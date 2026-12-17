@@ -88,7 +88,7 @@ public class ExhibitionReportService : IExhibitionReportService
                 g.Key.Status,
                 g.Key.PaidToStudent,
                 Count = g.Count(),
-                Asking = g.Sum(e => e.AskingPrice),
+                Asking = g.Sum(e => e.AskingPrice ?? 0),
                 Sold = g.Sum(e => e.SoldPrice ?? 0m),
                 Paid = g.Sum(e => e.PaidAmount ?? 0m),
             })

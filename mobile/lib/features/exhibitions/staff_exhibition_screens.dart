@@ -356,7 +356,7 @@ class EntryListCard extends StatelessWidget {
                     Text('${e.studentName} (${e.studentCode})', style: text.bodyMedium),
                     if (showExhibition) Text(e.exhibitionName, style: text.bodySmall),
                     Text(
-                      'Asking ${formatMoney(e.askingPrice)}'
+                      'Asking ${askingText(e.askingPrice)}'
                       '${e.soldPrice != null ? ' · sold ${formatMoney(e.soldPrice!)}' : ''}',
                       style: text.bodySmall,
                     ),
@@ -492,9 +492,9 @@ class _StaffExhibitionDetailScreenState extends ConsumerState<StaffExhibitionDet
             Wrap(spacing: AppSpacing.md, runSpacing: AppSpacing.sm, children: [
               if (e.canSubmitEntries)
                 FilledButton.icon(
-                  onPressed: _busy ? null : () => context.push('/staff/exhibitions/${e.id}/add-entry'),
+                  onPressed: _busy ? null : () => context.push('/staff/exhibitions/${e.id}/pool'),
                   icon: const Icon(Icons.add_photo_alternate),
-                  label: const Text('Add artwork'),
+                  label: const Text('Add from the pool'),
                 ),
               if (e.canSubmitEntries)
                 OutlinedButton.icon(
@@ -705,51 +705,44 @@ class _ExhibitionFormState extends ConsumerState<_ExhibitionForm> {
   }
 }
 
-// ===================== Staff adds an artwork directly =====================
+// ===================== Staff adds artworks from the pool =====================
 
-/// Staff searches BEST entries and creates an ACCEPTED entry with the price the student reported, plus the price source (F-M09-05, BR-41).
-class DirectEntryScreen extends ConsumerStatefulWidget {
-  const DirectEntryScreen({super.key, required this.exhibitionId});
+/// The pool (BR-55): paintings whose students allow the institute to show them (shown only, or for sale at their
+/// price). The staff tick paintings and add them: accepted at once, no price to type. The other paintings are invited.
+class PoolScreen extends ConsumerStatefulWidget {
+  const PoolScreen({super.key, required this.exhibitionId});
 
   final int exhibitionId;
 
   @override
-  ConsumerState<DirectEntryScreen> createState() => _DirectEntryScreenState();
+  ConsumerState<PoolScreen> createState() => _PoolScreenState();
 }
 
-class _DirectEntryScreenState extends ConsumerState<DirectEntryScreen> {
+class _PoolScreenState extends ConsumerState<PoolScreen> {
   final _search = TextEditingController();
-  final _price = TextEditingController();
-  final _note = TextEditingController();
   String _q = '';
-  int? _submissionId;
+  int _page = 1;
+  final Set<int> _chosen = {};
   bool _busy = false;
 
   @override
   void dispose() {
     _search.dispose();
-    _price.dispose();
-    _note.dispose();
     super.dispose();
   }
 
   void _toast(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
-  Future<void> _submit() async {
-    if (_submissionId == null) return _toast('Please choose an artwork');
-    final priceError = validatePrice(_price.text, label: 'the price reported by the student');
-    if (priceError != null) return _toast(priceError);
-    if (_note.text.trim().isEmpty) return _toast('Please note where the student reported the price');
-
+  Future<void> _add() async {
+    if (_chosen.isEmpty) return _toast('Please choose at least one painting');
     final container = ProviderScope.containerOf(context);
     setState(() => _busy = true);
     try {
-      final entry = await ref.read(exhibitionRepositoryProvider).createDirectEntry(widget.exhibitionId,
-          submissionId: _submissionId!, askingPrice: parseMoney(_price.text)!, priceSourceNote: _note.text.trim());
+      final added = await ref.read(exhibitionRepositoryProvider).addFromPool(widget.exhibitionId, _chosen.toList());
       if (!mounted) return;
-      _toast('Artwork added (accepted).');
-      context.pushReplacement('/staff/exhibition-entries/${entry.id}');
+      _toast(added == 1 ? '1 painting added to the exhibition.' : '$added paintings added to the exhibition.');
       refreshExhibitionData(container);
+      context.pop();
     } catch (e) {
       if (!mounted) return;
       _toast(ApiException.from(e).message);
@@ -759,71 +752,85 @@ class _DirectEntryScreenState extends ConsumerState<DirectEntryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // The list depends on the search text; a plain FutureBuilder is enough since only this screen uses it
     final repo = ref.read(exhibitionRepositoryProvider);
+    final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(leading: const AppBackButton(), leadingWidth: 48, titleSpacing: 0, title: const Text('Add artwork')),
+      appBar: AppBar(leading: const AppBackButton(), leadingWidth: 48, titleSpacing: 0, title: const Text('Add from the pool')),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: FilledButton.icon(
+            onPressed: _busy || _chosen.isEmpty ? null : _add,
+            icon: const Icon(Icons.add),
+            label: Text(_chosen.isEmpty ? 'Add to the exhibition' : 'Add ${_chosen.length} to the exhibition'),
+          ),
+        ),
+      ),
       body: ListView(
         padding: readingPadding(context, top: AppSpacing.gutter, bottom: AppSpacing.gutter),
         children: [
+          Text('The students of these paintings allow the institute to show them, so they are added at once.', style: text.bodySmall),
+          const SizedBox(height: AppSpacing.sm),
           TextField(
             controller: _search,
-            decoration: const InputDecoration(
-                hintText: 'Search by student or title', prefixIcon: Icon(Icons.search)),
+            decoration: const InputDecoration(hintText: 'Painting, student or competition', prefixIcon: Icon(Icons.search)),
             onSubmitted: (v) => setState(() {
               _q = v.trim();
-              _submissionId = null;
+              _page = 1;
             }),
           ),
           const SizedBox(height: AppSpacing.sm),
-          FutureBuilder<List<EligibleSubmission>>(
-            key: ValueKey(_q),
-            future: repo.staffEligible(_q, widget.exhibitionId),
+          FutureBuilder<PoolPage>(
+            key: ValueKey('$_q/$_page'),
+            future: repo.pool(widget.exhibitionId, q: _q, page: _page),
             builder: (context, snap) {
               if (snap.hasError) return Text(ApiException.from(snap.error!).message);
               if (!snap.hasData) {
                 return const Padding(padding: EdgeInsets.all(AppSpacing.md), child: Center(child: CircularProgressIndicator()));
               }
-              final items = snap.data!;
-              if (items.isEmpty) return const NoticeCard(text: 'No painting that can be sent was found (rated Best or Better, not sold, not accepted elsewhere at the same time).');
-              return RadioGroup<int>(
-                groupValue: _submissionId,
-                onChanged: (v) => setState(() => _submissionId = v),
-                child: Column(children: [
-                  for (final s in items)
-                    RadioListTile<int>(
-                      contentPadding: EdgeInsets.zero,
-                      value: s.id,
-                      title: Text(s.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-                      subtitle: Text('${s.studentName} (${s.studentCode}) · ${s.competitionTitle}'),
-                      secondary: SizedBox(
-                        width: 56,
-                        height: 56,
-                        child: ArtworkFrame(
-                          aspectRatio: null,
-                          matWidth: 3,
-                          child: s.hasThumbnail
-                              ? AuthImage(submissionId: s.id, semanticLabel: s.title)
-                              : const ImagePlaceholder(),
-                        ),
+              final page = snap.data!;
+              if (page.items.isEmpty) {
+                return const NoticeCard(
+                    text: 'No painting in the pool can go to this exhibition. Invite the students of the other paintings instead.');
+              }
+              return Column(children: [
+                for (final s in page.items)
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: _chosen.contains(s.id),
+                    onChanged: _busy ? null : (v) => setState(() => v == true ? _chosen.add(s.id) : _chosen.remove(s.id)),
+                    title: Text(s.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+                    subtitle: Text('${s.studentName} (${s.studentCode}) · ${s.competitionTitle}\n'
+                        '${s.score != null ? '${s.score!.toStringAsFixed(2)} · ' : ''}${s.rating} · '
+                        '${s.offer == ExhibitionOffer.sale ? 'For sale, ${askingText(s.offerPrice)}' : 'Shown only, not for sale'}'),
+                    isThreeLine: true,
+                    secondary: SizedBox(
+                      width: 56,
+                      height: 56,
+                      child: ArtworkFrame(
+                        aspectRatio: null,
+                        matWidth: 3,
+                        child: s.hasThumbnail ? AuthImage(submissionId: s.id, semanticLabel: s.title) : const ImagePlaceholder(),
                       ),
                     ),
-                ]),
-              );
+                  ),
+                Row(
+                  children: [
+                    Expanded(child: Text('${page.totalCount} painting(s), page ${page.page} of ${page.totalPages}', style: text.bodySmall)),
+                    IconButton(
+                      tooltip: 'Previous page',
+                      onPressed: page.page > 1 ? () => setState(() => _page = page.page - 1) : null,
+                      icon: const Icon(Icons.chevron_left),
+                    ),
+                    IconButton(
+                      tooltip: 'Next page',
+                      onPressed: page.page < page.totalPages ? () => setState(() => _page = page.page + 1) : null,
+                      icon: const Icon(Icons.chevron_right),
+                    ),
+                  ],
+                ),
+              ]);
             },
-          ),
-          const SizedBox(height: AppSpacing.md),
-          MoneyField(controller: _price, label: 'Price reported by the student'),
-          const SizedBox(height: AppSpacing.md),
-          TextField(
-            controller: _note,
-            maxLength: 500,
-            decoration: const InputDecoration(labelText: 'Price source *', hintText: 'e.g. reported by phone on …'),
-          ),
-          FilledButton.icon(
-            onPressed: _busy ? null : _submit,
-            icon: const Icon(Icons.add),
-            label: const Text('Add artwork'),
           ),
         ],
       ),

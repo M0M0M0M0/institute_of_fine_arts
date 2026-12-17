@@ -38,7 +38,7 @@ public class ExhibitionInvitationServiceTests : IDisposable
     {
         var best = _data.AddPainting(_data.Student1, Rating.BEST, title: "Best");
         var better = _data.AddPainting(_data.Student2, Rating.BETTER, title: "Better");
-        _data.AddPainting(_data.Student1, Rating.GOOD, title: "Good");
+        _data.AddPainting(_data.Student1, Rating.DISQUALIFIED, title: "Disqualified");
         _data.AddPainting(_data.Student1, Rating.BEST, _data.Closed, "Not published");
         var sold = _data.AddPainting(_data.Student1, Rating.BEST, title: "Sold");
         _data.AddEntry(sold, _data.Finished, EntryStatus.SOLD);
@@ -56,12 +56,47 @@ public class ExhibitionInvitationServiceTests : IDisposable
         Assert.Equal(2, (await Service.GetCandidatesAsync(_data.Upcoming2.Id, "Be")).Count(c => c.Id == best.Id || c.Id == better.Id));
     }
 
+    /// <summary>
+    /// Invitation form: filters by painting, student (name or code) and competition; highest jury score first, the score
+    /// shown with 2 decimals; 20 paintings a page.
+    /// </summary>
+    [Fact]
+    public async Task Form_FiltersScoreOrderAndPages()
+    {
+        var low = _data.AddPainting(_data.Student1, Rating.BEST, title: "Morning Mist");
+        var high = _data.AddPainting(_data.Student2, Rating.BETTER, title: "River Song");
+        _data.Db.Evaluations.Single(e => e.SubmissionId == low.Id).TotalScore = 85.125m;
+        _data.Db.Evaluations.Single(e => e.SubmissionId == high.Id).TotalScore = 91.5m;
+        _data.Db.SaveChanges();
+
+        var all = await Service.GetNewFormAsync(_data.Upcoming.Id);
+        Assert.Equal(["River Song", "Morning Mist"], all.Candidates.Items.Select(c => c.Title));
+        Assert.Equal(85.13m, all.Candidates.Items[1].Score);
+        Assert.Equal([(_data.Graded.Id, _data.Graded.Title)], all.Competitions.Select(c => (c.Id, c.Title)));
+
+        Task<IEnumerable<string>> Titles(InvitationCandidateFilter f) => Service.GetNewFormAsync(_data.Upcoming.Id, f)
+            .ContinueWith(t => t.Result.Candidates.Items.Select(c => c.Title));
+        Assert.Equal(["Morning Mist"], await Titles(new InvitationCandidateFilter(Painting: "Mist")));
+        Assert.Equal(["River Song"], await Titles(new InvitationCandidateFilter(Student: "HV0002")));
+        Assert.Equal(["River Song"], await Titles(new InvitationCandidateFilter(Student: "Binh")));
+        Assert.Empty(await Titles(new InvitationCandidateFilter(CompetitionId: -1)));
+        Assert.Equal(2, (await Titles(new InvitationCandidateFilter(CompetitionId: _data.Graded.Id))).Count());
+
+        for (var i = 0; i < ExhibitionInvitationService.PageSize; i++)
+        {
+            _data.AddPainting(_data.Student1, Rating.BEST, title: $"Extra {i:00}");
+        }
+        var page2 = await Service.GetNewFormAsync(_data.Upcoming.Id, page: 2);
+        Assert.Equal((2, 2, 22), (page2.Candidates.Page, page2.Candidates.TotalPages, page2.Candidates.TotalCount));
+        Assert.Equal(2, page2.Candidates.Items.Count);
+    }
+
     [Fact]
     public async Task Invite_SavesAndTells_LeavesOutImpossible()
     {
         var a = _data.AddPainting(_data.Student1, Rating.BEST);
         var b = _data.AddPainting(_data.Student2, Rating.BETTER);
-        var good = _data.AddPainting(_data.Student2, Rating.GOOD);
+        var good = _data.AddPainting(_data.Student2, Rating.DISQUALIFIED);
 
         Assert.Equal(2, await Service.InviteAsync(Form(a.Id, b.Id, b.Id, good.Id), _data.StaffId));
 

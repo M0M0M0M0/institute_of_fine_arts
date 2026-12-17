@@ -1,0 +1,142 @@
+@model InstituteOfFineArts.Web.ViewModels.Exhibitions.PoolFormVm
+@using InstituteOfFineArts.Web.Helpers
+@using InstituteOfFineArts.Web.Models.Enums
+@*
+    Staff – add paintings from the pool to an upcoming exhibition (/staff/exhibitions/{id}/pool, BR-55): the students
+    allowed the staff to show these paintings (shown only, or for sale at their price), so they are accepted at once.
+    Filters: painting, student (name or code), competition; 20 paintings a page; highest jury score first.
+    The other paintings can only be invited (/staff/exhibitions/{id}/invitations/new).
+*@
+@{
+    ViewData["Title"] = "Add from the pool";
+    var url = $"/staff/exhibitions/{Model.ExhibitionId}/pool";
+    var list = Model.Candidates;
+    // A page link keeps the filters
+    string PageUrl(int page) => url + Microsoft.AspNetCore.Http.QueryString.Create(new Dictionary<string, string?>
+    {
+        ["painting"] = Model.Painting, ["student"] = Model.Student, ["competitionId"] = Model.CompetitionId?.ToString(), ["page"] = page.ToString(),
+    }.Where(p => !string.IsNullOrEmpty(p.Value)));
+}
+
+<a href="/staff/exhibitions/@Model.ExhibitionId" class="back-link"><i class="bi bi-arrow-left" aria-hidden="true"></i>Back to the exhibition</a>
+<div class="page-head">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/staff/exhibitions">Exhibitions</a></li>
+                <li class="breadcrumb-item"><a href="/staff/exhibitions/@Model.ExhibitionId">@Model.ExhibitionName</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Add from the pool</li>
+            </ol>
+        </nav>
+        <h1>Add from the pool</h1>
+        <p class="page-sub">@Model.ExhibitionName, @Model.StartDate.ToString("dd MMM yyyy") – @Model.EndDate.ToString("dd MMM yyyy"). The students of these paintings allow the institute to show them, so they are added at once.</p>
+    </div>
+    <div class="page-actions">
+        <a href="/staff/exhibitions/@Model.ExhibitionId/invitations/new" class="btn btn-outline-primary"><i class="bi bi-envelope-plus" aria-hidden="true"></i>Invite students</a>
+    </div>
+</div>
+
+<partial name="_Alerts" />
+
+<form method="get" action="@url" class="filters">
+    <div class="filter">
+        <label class="form-label" for="painting">Painting</label>
+        <input class="form-control" id="painting" name="painting" value="@Model.Painting" maxlength="100" placeholder="Title" />
+    </div>
+    <div class="filter">
+        <label class="form-label" for="student">Student</label>
+        <input class="form-control" id="student" name="student" value="@Model.Student" maxlength="100" placeholder="Name or student code" />
+    </div>
+    <div class="filter">
+        <label class="form-label" for="competitionId">Competition</label>
+        <select class="form-select" id="competitionId" name="competitionId">
+            <option value="">All competitions</option>
+            @foreach (var c in Model.Competitions)
+            {
+                <option value="@c.Id" selected="@(Model.CompetitionId == c.Id)">@c.Title</option>
+            }
+        </select>
+    </div>
+    <div class="filter-actions">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-search" aria-hidden="true"></i>Search</button>
+        <a href="@url" class="btn btn-link">Clear</a>
+    </div>
+</form>
+
+@if (list.TotalCount == 0)
+{
+    <div class="empty">
+        <i class="bi bi-easel2" aria-hidden="true"></i>
+        <p>
+            No painting in the pool can go to this exhibition. A painting is in the pool when its student allows the institute
+            to show it (on the student's page "Exhibition offers"); it must not be sold, sent to this exhibition already or
+            accepted for an exhibition held at the same time. Invite the students of the other paintings instead.
+        </p>
+        <a href="/staff/exhibitions/@Model.ExhibitionId/invitations/new" class="btn btn-outline-primary">Invite students</a>
+    </div>
+}
+else
+{
+    <form method="post" action="@url" novalidate asp-antiforgery="true">
+        <input type="hidden" asp-for="Painting" />
+        <input type="hidden" asp-for="Student" />
+        <input type="hidden" asp-for="CompetitionId" />
+        <input type="hidden" asp-for="Page" value="@list.Page" />
+        <span asp-validation-for="SubmissionIds" class="text-danger d-block mb-2"></span>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr><th scope="col"><span class="visually-hidden">Add</span></th><th scope="col">Painting</th><th scope="col">Student</th><th scope="col">Competition</th><th scope="col" class="text-end">Jury score</th><th scope="col" class="text-end">Student's choice</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in list.Items)
+                    {
+                        <tr>
+                            <td><input type="checkbox" class="form-check-input" id="add-@c.Id" name="SubmissionIds" value="@c.Id" checked="@Model.SubmissionIds.Contains(c.Id)" /></td>
+                            <td>
+                                <label for="add-@c.Id" class="d-flex align-items-center gap-2">
+                                    @if (c.HasThumbnail)
+                                    {
+                                        <img src="/files/submissions/@c.Id/thumb" alt="" width="56" height="56" loading="lazy" style="object-fit: cover" />
+                                    }
+                                    <span class="wl-title">@c.Title</span>
+                                </label>
+                            </td>
+                            <td>@c.StudentName <span class="text-muted small">@c.StudentCode</span></td>
+                            <td>@c.CompetitionTitle</td>
+                            <td class="text-end text-nowrap">
+                                @if (c.Score is { } score)
+                                {
+                                    <strong class="num">@score.ToString("0.00")</strong>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">–</span>
+                                }
+                                <span class="tag tag-@c.Rating ms-1 small">@c.Rating</span>
+                            </td>
+                            <td class="text-end text-nowrap">@(c.Offer == ExhibitionOffer.SALE ? "For sale, " + AskingPriceText.Of(c.OfferPrice) : "Shown only, not for sale")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <nav class="pager" aria-label="Pages">
+            <span>@list.TotalCount painting(s), page @list.Page of @list.TotalPages. The paintings ticked on this page are added.</span>
+            <div class="pager-links">
+                @if (list.HasPrevious)
+                {
+                    <a class="btn btn-sm btn-outline-primary" href="@PageUrl(list.Page - 1)"><i class="bi bi-chevron-left" aria-hidden="true"></i>Previous</a>
+                }
+                @if (list.HasNext)
+                {
+                    <a class="btn btn-sm btn-outline-primary" href="@PageUrl(list.Page + 1)">Next<i class="bi bi-chevron-right ms-1" aria-hidden="true"></i></a>
+                }
+            </div>
+        </nav>
+        <div class="form-actions mt-3">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i>Add to the exhibition</button>
+            <a href="/staff/exhibitions/@Model.ExhibitionId" class="btn btn-link">Cancel</a>
+        </div>
+    </form>
+}

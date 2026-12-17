@@ -41,7 +41,7 @@ else if (asWall)
                 <figcaption class="wall-label">
                     <span class="wl-title"><a asp-action="Details" asp-route-id="@e.Id">@e.Title</a></span>
                     <span class="wl-artist">@e.StudentName <span class="text-muted">(@e.StudentCode)</span></span>
-                    <span class="wl-meta num">Asking price @e.AskingPrice.ToString("$#,##0.00")</span>
+                    <span class="wl-meta num">@(e.AskingPrice != null ? "Asking price " + InstituteOfFineArts.Web.Helpers.AskingPriceText.Of(e.AskingPrice) : InstituteOfFineArts.Web.Helpers.AskingPriceText.NotForSale)</span>
                     @if (e.SoldPrice is { } sold)
                     {
                         <span class="wl-meta num">Sold for @sold.ToString("$#,##0.00")</span>
@@ -85,7 +85,7 @@ else
                         <td class="row-title"><a asp-action="Details" asp-route-id="@e.Id">@e.Title</a></td>
                         <td>@e.StudentName <span class="small text-muted">(@e.StudentCode)</span></td>
                         <td><a asp-controller="Exhibitions" asp-action="Details" asp-route-id="@e.ExhibitionId">@e.ExhibitionName</a></td>
-                        <td class="text-end">@e.AskingPrice.ToString("$#,##0.00")</td>
+                        <td class="text-end">@InstituteOfFineArts.Web.Helpers.AskingPriceText.Of(e.AskingPrice)</td>
                         <td><span class="tag tag-@e.Status">@e.Status</span></td>
                         <td class="text-end">@(e.SoldPrice?.ToString("$#,##0.00") ?? "–")</td>
                         <td>

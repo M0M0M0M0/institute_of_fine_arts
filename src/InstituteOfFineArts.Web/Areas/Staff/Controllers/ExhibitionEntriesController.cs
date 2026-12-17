@@ -10,7 +10,7 @@ namespace InstituteOfFineArts.Web.Areas.Staff.Controllers;
 /// <summary>
 /// Staff – exhibition entries (tasks BE1-12, BE1-13; F-M09-05, 06, 08, 09; screens SCR-30, SCR-31):
 /// GET /staff/exhibition-entries (list + filters, ?exhibitionId= from the exhibition page) ·
-/// GET/POST /staff/exhibition-entries/new?exhibitionId={id} (direct create) · GET /staff/exhibition-entries/{id} (details + actions)
+/// GET /staff/exhibition-entries/{id} (details + actions); paintings are added from the pool (PoolController, BR-55)
 /// POST /staff/exhibition-entries/{id}/accept | reject | sold | unsold | paid | delete.
 /// Every action posts back to the details page (Post/Redirect/Get); a field error shows the page again with the
 /// message next to the field.
@@ -35,76 +35,6 @@ public class ExhibitionEntriesController : StaffBaseController
         ViewBag.Search = search;
         ViewBag.Exhibitions = await _entries.GetExhibitionOptionsAsync();
         return View(await _entries.SearchAsync(search));
-    }
-
-    /// <summary>Direct-create form for an upcoming exhibition (UC-07 3b).</summary>
-    /// <param name="exhibitionId">Exhibition id from the query string</param>
-    [HttpGet("new")]
-    public async Task<IActionResult> Create(long exhibitionId)
-    {
-        try
-        {
-            return View(await _entries.GetNewFormAsync(exhibitionId));
-        }
-        catch (NotFoundException)
-        {
-            return NotFound();
-        }
-        catch (BusinessException ex)
-        {
-            // Exhibition already started (BR-42): back to its entries with the reason
-            TempData["Error"] = ex.Message;
-            return RedirectToAction(nameof(Index), new { exhibitionId });
-        }
-    }
-
-    /// <summary>Creates the ACCEPTED entry, then opens its details.</summary>
-    /// <param name="form">Form data (exhibitionId also comes from the query string)</param>
-    [HttpPost("new")]
-    public async Task<IActionResult> Create(EntryCreateFormVm form)
-    {
-        try
-        {
-            if (ModelState.IsValid)
-            {
-                var id = await _entries.CreateAsync(form, User.GetProfileId(), User.GetAccountId());
-                TempData["Success"] = "The painting has been added to the exhibition (accepted).";
-                return RedirectToAction(nameof(Details), new { id });
-            }
-        }
-        catch (NotFoundException)
-        {
-            return NotFound();
-        }
-        catch (BusinessException ex) when (ex.Field != null)
-        {
-            ModelState.AddModelError(ex.Field, ex.Message);
-        }
-        catch (BusinessException ex)
-        {
-            TempData["Error"] = ex.Message;
-            return RedirectToAction(nameof(Index), new { exhibitionId = form.ExhibitionId });
-        }
-
-        // Show the form again; exhibition and paintings come from the database, not from the browser
-        try
-        {
-            var current = await _entries.GetNewFormAsync(form.ExhibitionId);
-            form.ExhibitionName = current.ExhibitionName;
-            form.StartDate = current.StartDate;
-            form.EndDate = current.EndDate;
-            form.Candidates = current.Candidates;
-        }
-        catch (NotFoundException)
-        {
-            return NotFound();
-        }
-        catch (BusinessException ex)
-        {
-            TempData["Error"] = ex.Message;
-            return RedirectToAction(nameof(Index), new { exhibitionId = form.ExhibitionId });
-        }
-        return View(form);
     }
 
     /// <summary>Details with the action forms allowed in the current state.</summary>

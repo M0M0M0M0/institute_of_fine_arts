@@ -12,7 +12,7 @@ namespace InstituteOfFineArts.Web.Services.Implementations;
 
 /// <summary>
 /// A student's own exhibition entries (task BE1-12; F-M09-04, F-M09-10, F-M09-12; UC-07 steps 1, 2 and 6).
-/// The student proposes one of their own BEST/BETTER paintings of a GRADED competition (BR-40) to an UPCOMING
+/// The student proposes one of their own paintings of a GRADED competition, not disqualified (BR-40) to an UPCOMING
 /// exhibition (BR-42) at their own asking price (BR-41); the entry starts PENDING. While it is PENDING the student
 /// may change the price or withdraw it; after that every change is made by staff (BR-46). Other students' entries
 /// look exactly like unknown ids (404).
@@ -118,9 +118,8 @@ public class StudentExhibitionEntryService : IStudentExhibitionEntryService
             ?? throw new BusinessException(NotOwnMessage, nameof(ProposeEntryFormVm.SubmissionId));
         await ExhibitionEntryRules.EnsureCanSendAsync(_db, submission, exhibition, nameof(ProposeEntryFormVm.SubmissionId));
 
-        // 3. Asking price decided by the student, > 0 USD (BR-41)
-        var price = ExhibitionEntryRules.CheckAmount(form.AskingPrice, nameof(ProposeEntryFormVm.AskingPrice),
-            ExhibitionEntryRules.PriceRequiredMessage, ExhibitionEntryRules.PriceMessage);
+        // 3. Asking price decided by the student, > 0 USD (BR-41), or shown only, not for sale (BR-55)
+        var price = ExhibitionEntryRules.CheckAskingPrice(form.NotForSale, form.AskingPrice, nameof(ProposeEntryFormVm.AskingPrice));
 
         // 4. Insert the PENDING proposal (state diagram §4.7c)
         var entry = new ExhibitionEntry
@@ -190,6 +189,7 @@ public class StudentExhibitionEntryService : IStudentExhibitionEntryService
             Title = entry.Submission.Title,
             ExhibitionName = entry.Exhibition.Name,
             AskingPrice = entry.AskingPrice,
+            NotForSale = entry.AskingPrice == null,
         };
     }
 
@@ -199,8 +199,7 @@ public class StudentExhibitionEntryService : IStudentExhibitionEntryService
         // Owner + still PENDING at the moment of the request (BR-46), price > 0 (BR-41)
         var entry = await FindPendingAsync(id, studentProfileId);
         RowVersion.EnsureUnchanged(form.Version, entry.RowVersion, entry.CreatedAt, entry.UpdatedAt);
-        var price = ExhibitionEntryRules.CheckAmount(form.AskingPrice, nameof(EditPriceFormVm.AskingPrice),
-            ExhibitionEntryRules.PriceRequiredMessage, ExhibitionEntryRules.PriceMessage);
+        var price = ExhibitionEntryRules.CheckAskingPrice(form.NotForSale, form.AskingPrice, nameof(EditPriceFormVm.AskingPrice));
 
         var old = entry.AskingPrice;
         entry.AskingPrice = price;

@@ -55,7 +55,7 @@ public class EntryDetailsVm
     public DateTime? ExhibitionCancelledAt { get; set; }
 
     /// <summary>Asking price (BR-41).</summary>
-    public decimal AskingPrice { get; set; }
+    public decimal? AskingPrice { get; set; }
 
     /// <summary>Entry status.</summary>
     public EntryStatus Status { get; set; }

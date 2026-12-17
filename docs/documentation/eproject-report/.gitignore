@@ -1,0 +1,4 @@
+# Generated or temporary files: rebuild with build.py / the browser, never commit
+edge-profile/
+report.html
+rendered.html

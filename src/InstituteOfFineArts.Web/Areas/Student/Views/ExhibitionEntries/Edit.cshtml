@@ -34,6 +34,11 @@
             <span class="input-group-text">USD</span>
         </div>
         <span asp-validation-for="AskingPrice" class="text-danger"></span>
+        <div class="form-check mt-2">
+            <input asp-for="NotForSale" class="form-check-input" />
+            <label asp-for="NotForSale" class="form-check-label"></label>
+            <div class="form-text">Tick it to lend the painting for the exhibition only: no price is needed and it cannot be sold.</div>
+        </div>
     </div>
     <div class="form-actions">
         <button type="submit" class="btn btn-primary"><i class="bi bi-check2" aria-hidden="true"></i>Save</button>

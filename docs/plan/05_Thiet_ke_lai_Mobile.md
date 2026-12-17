@@ -70,7 +70,7 @@ Không thêm nghiệp vụ mới: mọi thao tác ghi đi qua API hiện có (PR
 | M-T2 | Grading | Danh sách cuộc thi + tiến độ; danh sách bài (lọc đã / chưa chấm, xếp loại, tìm kiếm) **có ảnh thu nhỏ**. |
 | M-T3 | **Grade entry** | (Teacher) Tranh lớn phóng to được ở đầu; thông tin bài + phần chữ; form chấm: điểm 0–100 + nhận xét cho từng tiêu chí, tổng tính ngay, ba ô nhận xét chung, hoặc "Disqualify" + lý do; danh sách ban giám khảo đã chấm; Save / Save & next; xoá phần chấm. (Staff: chỉ xem bảng điểm đã công bố.) |
 | M-T4 | Awards | Giải được trao **tự động** khi công bố (Staff bấm công bố hoặc hệ thống tự công bố theo mốc Results announcement; không trao tay): xem xếp hạng và giải dự kiến, công bố, sửa ghi chú, thu hồi (bắt buộc lý do, sau công bố); **thẻ giải có ảnh tranh** của người nhận. |
-| M-T5 | Exhibitions | Như hiện tại, thêm ảnh tranh ở danh sách đề xuất và chi tiết; nút "Invite students" mời tranh BEST/BETTER vào triển lãm sắp tới, xem trạng thái và thu hồi lời mời (BR-51). |
+| M-T5 | Exhibitions | Như hiện tại, thêm ảnh tranh ở danh sách đề xuất và chi tiết; nút "Invite students" mời tranh (mọi xếp loại, trừ bài bị loại) vào triển lãm sắp tới, xem trạng thái và thu hồi lời mời (BR-51). |
 | M-T6 | Account | Như M-S7 (mã nhân viên, chức vụ). |
 
 ### 4.3b Teacher – giám khảo (thanh dưới: Grading · Account) (cập nhật 11/2026)

@@ -261,6 +261,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       // Exhibitions and sales – student (F-M09-03, 04, 10, 12)
       GoRoute(
+        path: '/student/exhibition-offers',
+        builder: (context, state) => const ExhibitionOffersScreen(),
+      ),
+      GoRoute(
         path: '/student/exhibitions/:id',
         builder: (context, state) => StudentExhibitionDetailScreen(id: int.parse(state.pathParameters['id']!)),
       ),
@@ -287,8 +291,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => ExhibitionFormScreen(id: int.parse(state.pathParameters['id']!)),
       ),
       GoRoute(
-        path: '/staff/exhibitions/:id/add-entry',
-        builder: (context, state) => DirectEntryScreen(exhibitionId: int.parse(state.pathParameters['id']!)),
+        path: '/staff/exhibitions/:id/pool',
+        builder: (context, state) => PoolScreen(exhibitionId: int.parse(state.pathParameters['id']!)),
       ),
       GoRoute(
         path: '/staff/exhibitions/:id/invite',

@@ -46,7 +46,7 @@ public class ExhibitionSalesRowVm
     public Rating? Rating { get; set; }
 
     /// <summary>Asking price set by the student.</summary>
-    public decimal AskingPrice { get; set; }
+    public decimal? AskingPrice { get; set; }
 
     /// <summary>Entry status.</summary>
     public EntryStatus Status { get; set; }

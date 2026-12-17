@@ -64,7 +64,8 @@ public class StudentExhibitionEntryServiceTests : IDisposable
     {
         var best = _data.AddPainting(_data.Student1, Rating.BEST, title: "Best");
         var better = _data.AddPainting(_data.Student1, Rating.BETTER, title: "Better");
-        _data.AddPainting(_data.Student1, Rating.GOOD, title: "Good");
+        var good = _data.AddPainting(_data.Student1, Rating.GOOD, title: "Good"); // any rating may go (14/12/2026)
+        _data.AddPainting(_data.Student1, Rating.DISQUALIFIED, title: "Disqualified");
         _data.AddPainting(_data.Student1, Rating.BEST, _data.Closed, "Not published");
         _data.AddPainting(_data.Student2, Rating.BEST, title: "Other student");
         var pending = _data.AddPainting(_data.Student1, Rating.BEST, title: "Pending elsewhere");
@@ -80,14 +81,14 @@ public class StudentExhibitionEntryServiceTests : IDisposable
 
         Assert.Equal(_data.Upcoming.Name, form.ExhibitionName);
         // BR-43 (29/11/2026): a proposal pending elsewhere no longer hides the painting
-        Assert.Equal(new[] { best.Id, better.Id, pending.Id, unsold.Id }.Order(), form.Candidates.Select(c => c.Id).Order());
+        Assert.Equal(new[] { best.Id, better.Id, good.Id, pending.Id, unsold.Id }.Order(), form.Candidates.Select(c => c.Id).Order());
     }
 
     /// <summary>US-13 AC2: a GOOD painting sent with a direct request is refused.</summary>
     [Fact]
-    public async Task Create_Good_Refused()
+    public async Task Create_Disqualified_Refused()
     {
-        var s = _data.AddPainting(_data.Student1, Rating.GOOD);
+        var s = _data.AddPainting(_data.Student1, Rating.DISQUALIFIED);
 
         var ex = await Assert.ThrowsAsync<BusinessException>(() => Service.CreateAsync(Form(s.Id), _data.Student1, _data.Student1Account));
 

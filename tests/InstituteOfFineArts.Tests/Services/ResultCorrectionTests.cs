@@ -100,11 +100,12 @@ public class ResultCorrectionTests
     private ResultCorrectionService Corrections(AppDbContext db) => new(db, _notifications.Object, NullLogger<ResultCorrectionService>.Instance);
 
     /// <summary>
-    /// BR-40 after a reopening: while the results are not published a proposal cannot be accepted; published again with a
-    /// lower rating, the paintings not sold yet leave their exhibitions and the student is told; a sale stays.
+    /// BR-40 after a reopening: while the results are not published a proposal cannot be accepted; published again with
+    /// the entry disqualified by the jury, the paintings not sold yet leave their exhibitions and the student is told; a
+    /// sale stays. A lower rating alone changes nothing (any rating may be shown, 14/12/2026).
     /// </summary>
     [Fact]
-    public async Task Reopen_LowerRating_LeavesExhibitions()
+    public async Task Reopen_Disqualified_LeavesExhibitions()
     {
         using var db = CreateDb();
         var (c, s) = await PublishedAsync(db);
@@ -135,13 +136,14 @@ public class ResultCorrectionTests
         {
             await grading.SaveAsync(s.Id, judge, new EvaluationFormVm
             {
-                PositivePoints = "Nice", Scores = [new CriterionScoreVm { CompetitionCriterionId = criterion, Score = 60m }],
+                Disqualified = true, NegativePoints = "Copied from a book",
+                Scores = [new CriterionScoreVm { CompetitionCriterionId = criterion, Score = 60m }],
             });
         }
         await Results(db).PublishAsync(c.Id, null, _staff);
 
         Assert.Equal([EntryStatus.WITHDRAWN, EntryStatus.WITHDRAWN, EntryStatus.SOLD], entries.Select(e => e.Status));
-        Assert.Contains("no longer rated BEST or BETTER", entries[0].RejectReason);
+        Assert.Contains("was disqualified", entries[0].RejectReason);
         _notifications.Verify(n => n.EntriesWithdrawnAsync(It.Is<IReadOnlyCollection<long>>(ids => ids.Count == 2)), Times.Once);
     }
 

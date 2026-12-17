@@ -1,7 +1,7 @@
 @model InstituteOfFineArts.Web.ViewModels.Common.PagedResult<InstituteOfFineArts.Web.ViewModels.Staff.ExhibitionEntries.EntryListItemVm>
 @*
     Staff – exhibition entries (/staff/exhibition-entries, SCR-30; F-M09-05, F-M09-09): filters exhibition / status /
-    paid to student / student, paging; "Add a painting" for an upcoming exhibition (direct create, UC-07 3b).
+    paid to student / student, paging; for an upcoming exhibition "Add from the pool" (BR-55) and "Invite students" (BR-51).
     Filters and results are shared partials (Views/Shared/Exhibitions/_EntryFilters, _EntryList).
     Created by BE1 (BE1-12, BE1-13); styled by FE1-08 / FE1-09.
 *@
@@ -13,6 +13,12 @@
     // Direct create only for the chosen exhibition when it has not started yet (BR-42)
     var chosen = exhibitions.FirstOrDefault(x => x.Id == search.ExhibitionId);
     var canAdd = chosen != null && chosen.StartDate > InstituteOfFineArts.Web.Helpers.DateTimeHelper.Today;
+}
+
+@* Opened from an exhibition (its "Artworks" link or one of its counts): back to that exhibition, at the top of the page *@
+@if (chosen != null)
+{
+    <a asp-controller="Exhibitions" asp-action="Details" asp-route-id="@chosen.Id" class="back-link"><i class="bi bi-arrow-left" aria-hidden="true"></i>Back to the exhibition</a>
 }
 
 <div class="page-head">
@@ -42,7 +48,8 @@
     @if (canAdd)
     {
         <div class="page-actions">
-            <a asp-action="Create" asp-route-exhibitionId="@chosen!.Id" class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i>Add a painting</a>
+            <a href="/staff/exhibitions/@chosen!.Id/pool" class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i>Add from the pool</a>
+            <a href="/staff/exhibitions/@chosen.Id/invitations/new" class="btn btn-outline-primary"><i class="bi bi-envelope-plus" aria-hidden="true"></i>Invite students</a>
         </div>
     }
 </div>

@@ -963,7 +963,7 @@ namespace InstituteOfFineArts.Web.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
-                    b.Property<decimal>("AskingPrice")
+                    b.Property<decimal?>("AskingPrice")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)")
                         .HasColumnName("asking_price");
@@ -1066,7 +1066,9 @@ namespace InstituteOfFineArts.Web.Data.Migrations
 
                     b.ToTable("exhibition_entry", null, t =>
                         {
-                            t.HasCheckConstraint("CK_entry_asking_price", "[asking_price] > 0");
+                            t.HasCheckConstraint("CK_entry_asking_price", "[asking_price] IS NULL OR [asking_price] > 0");
+
+                            t.HasCheckConstraint("CK_entry_for_sale", "[status] NOT IN ('SOLD','UNSOLD') OR [asking_price] IS NOT NULL");
 
                             t.HasCheckConstraint("CK_entry_paid", "[paid_to_student] = 0 OR ([status] = 'SOLD' AND [paid_amount] IS NOT NULL AND [paid_date] IS NOT NULL)");
 
@@ -1704,6 +1706,15 @@ namespace InstituteOfFineArts.Web.Data.Migrations
                         .HasColumnType("nvarchar(1000)")
                         .HasColumnName("disqualified_reason");
 
+                    b.Property<string>("ExhibitionOffer")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(10)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(10)")
+                        .HasDefaultValue("NONE")
+                        .HasColumnName("exhibition_offer");
+
                     b.Property<long>("FileSize")
                         .HasColumnType("bigint")
                         .HasColumnName("file_size");
@@ -1714,6 +1725,11 @@ namespace InstituteOfFineArts.Web.Data.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(500)")
                         .HasColumnName("image_path");
+
+                    b.Property<decimal?>("OfferPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("offer_price");
 
                     b.Property<string>("OriginalFileName")
                         .IsRequired()
@@ -1776,6 +1792,10 @@ namespace InstituteOfFineArts.Web.Data.Migrations
 
                     b.ToTable("submission", null, t =>
                         {
+                            t.HasCheckConstraint("CK_submission_offer", "[exhibition_offer] IN ('NONE','DISPLAY','SALE')");
+
+                            t.HasCheckConstraint("CK_submission_offer_price", "([exhibition_offer] = 'SALE' AND [offer_price] > 0) OR ([exhibition_offer] <> 'SALE' AND [offer_price] IS NULL)");
+
                             t.HasCheckConstraint("CK_submission_size", "[file_size] > 0");
 
                             t.HasCheckConstraint("CK_submission_text_type", "[text_type] IN ('POEM','QUOTATION','STORY','OTHER')");

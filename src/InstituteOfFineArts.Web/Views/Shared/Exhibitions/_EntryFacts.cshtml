@@ -55,7 +55,7 @@
         <div class="small text-muted num">@Model.StartDate.ToString("dd MMM yyyy") – @Model.EndDate.ToString("dd MMM yyyy") <partial name="~/Views/Shared/Exhibitions/_ExhibitionStatus.cshtml" model="Model.ExhibitionStatus" /></div>
     </dd>
     <dt>Asking price</dt>
-    <dd class="money">@Model.AskingPrice.ToString("$#,##0.00")</dd>
+    <dd class="money">@InstituteOfFineArts.Web.Helpers.AskingPriceText.Of(Model.AskingPrice)</dd>
     <dt>Created</dt>
     <dd>
         @Model.CreatedAt.ToString("dd MMM yyyy HH:mm") by @Model.ProposedByName

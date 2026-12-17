@@ -11,7 +11,7 @@ public class ExhibitionInvitation : BaseEntity
     /// <summary>Foreign key to the exhibition.</summary>
     public long ExhibitionId { get; set; }
 
-    /// <summary>Foreign key to the painting (BEST/BETTER of a graded competition – BR-40).</summary>
+    /// <summary>Foreign key to the painting (graded, not disqualified entry of a graded competition – BR-40).</summary>
     public long SubmissionId { get; set; }
 
     /// <summary>Id of the staff profile that invited.</summary>

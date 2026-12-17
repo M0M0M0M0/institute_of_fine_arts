@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api_client.dart';
+import '../../core/format.dart';
 
 // ---------------- Enums and labels ----------------
 
@@ -64,6 +65,9 @@ String apiDate(DateTime d) =>
 DateTime? _date(Object? v) => v == null ? null : DateTime.parse(v as String);
 
 double? _num(Object? v) => (v as num?)?.toDouble();
+
+/// The asking price as shown: "$1,200.00", or "Not for sale" for a painting shown only (BR-55).
+String askingText(double? price) => price == null ? 'Not for sale' : formatMoney(price);
 
 /// Checks the price in the app; the server still decides (BR-41).
 String? validatePrice(String text, {String label = 'a price'}) =>
@@ -217,7 +221,7 @@ class ExhibitionInput {
       };
 }
 
-/// A painting that may be sent to the exhibition (BEST or BETTER of a published competition – BR-40, BR-43).
+/// A painting that may be sent to the exhibition (any rating of a published competition, not disqualified – BR-40, BR-43).
 class EligibleSubmission {
   const EligibleSubmission({
     required this.id,
@@ -356,7 +360,8 @@ class EntryListItem {
   final String submissionTitle;
   final String studentName;
   final String studentCode;
-  final double askingPrice;
+  /// Null = shown only, not for sale (BR-55).
+  final double? askingPrice;
   final EntryStatus status;
   final bool paidToStudent;
   final double? soldPrice;
@@ -369,7 +374,7 @@ class EntryListItem {
         submissionTitle: json['submissionTitle'] as String,
         studentName: json['studentName'] as String,
         studentCode: json['studentCode'] as String,
-        askingPrice: _num(json['askingPrice'])!,
+        askingPrice: _num(json['askingPrice']),
         status: entryStatusFromJson(json['status'] as String),
         paidToStudent: json['paidToStudent'] as bool,
         soldPrice: _num(json['soldPrice']),
@@ -423,7 +428,8 @@ class EntryDetail {
   final String studentName;
   final String studentCode;
   final String competitionTitle;
-  final double askingPrice;
+  /// Null = shown only, not for sale (BR-55).
+  final double? askingPrice;
   final String? priceSourceNote;
   final EntryStatus status;
   final String? statusReason;
@@ -451,7 +457,7 @@ class EntryDetail {
         studentName: json['studentName'] as String,
         studentCode: json['studentCode'] as String,
         competitionTitle: json['competitionTitle'] as String,
-        askingPrice: _num(json['askingPrice'])!,
+        askingPrice: _num(json['askingPrice']),
         priceSourceNote: json['priceSourceNote'] as String?,
         status: entryStatusFromJson(json['status'] as String),
         statusReason: json['statusReason'] as String?,
@@ -527,7 +533,8 @@ class StudentEntry {
   final ExhibitionStatus exhibitionStatus;
   final String submissionTitle;
   final String competitionTitle;
-  final double askingPrice;
+  /// Null = shown only, not for sale (BR-55).
+  final double? askingPrice;
   final EntryStatus status;
   final String? statusReason;
   final double? soldPrice;
@@ -551,7 +558,7 @@ class StudentEntry {
         exhibitionStatus: exhibitionStatusFromJson(json['exhibitionStatus'] as String),
         submissionTitle: json['submissionTitle'] as String,
         competitionTitle: json['competitionTitle'] as String,
-        askingPrice: _num(json['askingPrice'])!,
+        askingPrice: _num(json['askingPrice']),
         status: entryStatusFromJson(json['status'] as String),
         statusReason: json['statusReason'] as String?,
         soldPrice: _num(json['soldPrice']),
@@ -596,6 +603,113 @@ class EntryFilter {
 
 // ---------------- Repository ----------------
 
+/// What the student allows the institute to do with a painting at exhibitions (BR-55).
+enum ExhibitionOffer { none, display, sale }
+
+extension ExhibitionOfferView on ExhibitionOffer {
+  String get apiName => name.toUpperCase();
+
+  String get label => switch (this) {
+        ExhibitionOffer.none => 'Not offered (invite me)',
+        ExhibitionOffer.display => 'Show it, not for sale',
+        ExhibitionOffer.sale => 'Show and sell it',
+      };
+
+  static ExhibitionOffer parse(Object? v) =>
+      ExhibitionOffer.values.firstWhere((o) => o.apiName == (v as String?)?.toUpperCase(), orElse: () => ExhibitionOffer.none);
+}
+
+/// One of the student's paintings with the choice for exhibitions.
+class OfferItem {
+  const OfferItem({required this.id, required this.title, required this.competitionTitle, required this.rating,
+      required this.score, required this.hasThumbnail, required this.offer, required this.offerPrice});
+
+  final int id;
+  final String title;
+  final String competitionTitle;
+  final String rating;
+  final double? score;
+  final bool hasThumbnail;
+  final ExhibitionOffer offer;
+  final double? offerPrice;
+
+  factory OfferItem.fromJson(Map<String, dynamic> json) => OfferItem(
+        id: json['id'] as int,
+        title: json['title'] as String,
+        competitionTitle: json['competitionTitle'] as String,
+        rating: json['rating'] as String,
+        score: _num(json['score']),
+        hasThumbnail: (json['hasThumbnail'] as bool?) ?? true,
+        offer: ExhibitionOfferView.parse(json['offer']),
+        offerPrice: _num(json['offerPrice']),
+      );
+}
+
+/// One page of the student's offers.
+class OfferPage {
+  const OfferPage({required this.items, required this.page, required this.totalPages, required this.totalCount});
+
+  final List<OfferItem> items;
+  final int page;
+  final int totalPages;
+  final int totalCount;
+
+  factory OfferPage.fromJson(Map<String, dynamic> json) => OfferPage(
+        items: (json['items'] as List).map((e) => OfferItem.fromJson(e as Map<String, dynamic>)).toList(),
+        page: json['page'] as int,
+        totalPages: json['totalPages'] as int,
+        totalCount: json['totalCount'] as int,
+      );
+}
+
+/// A pooled painting the staff can add to an exhibition without an invitation (BR-55).
+class PoolItem {
+  const PoolItem({required this.id, required this.title, required this.studentName, required this.studentCode,
+      required this.competitionTitle, required this.rating, required this.score, required this.hasThumbnail,
+      required this.offer, required this.offerPrice});
+
+  final int id;
+  final String title;
+  final String studentName;
+  final String studentCode;
+  final String competitionTitle;
+  final String rating;
+  final double? score;
+  final bool hasThumbnail;
+  final ExhibitionOffer offer;
+  final double? offerPrice;
+
+  factory PoolItem.fromJson(Map<String, dynamic> json) => PoolItem(
+        id: json['id'] as int,
+        title: json['title'] as String,
+        studentName: json['studentName'] as String,
+        studentCode: json['studentCode'] as String,
+        competitionTitle: json['competitionTitle'] as String,
+        rating: json['rating'] as String,
+        score: _num(json['score']),
+        hasThumbnail: (json['hasThumbnail'] as bool?) ?? true,
+        offer: ExhibitionOfferView.parse(json['offer']),
+        offerPrice: _num(json['offerPrice']),
+      );
+}
+
+/// One page of the pool.
+class PoolPage {
+  const PoolPage({required this.items, required this.page, required this.totalPages, required this.totalCount});
+
+  final List<PoolItem> items;
+  final int page;
+  final int totalPages;
+  final int totalCount;
+
+  factory PoolPage.fromJson(Map<String, dynamic> json) => PoolPage(
+        items: (json['items'] as List).map((e) => PoolItem.fromJson(e as Map<String, dynamic>)).toList(),
+        page: json['page'] as int,
+        totalPages: json['totalPages'] as int,
+        totalCount: json['totalCount'] as int,
+      );
+}
+
 class ExhibitionRepository {
   ExhibitionRepository(this._dio);
 
@@ -633,17 +747,23 @@ class ExhibitionRepository {
       });
 
   /// POST /api/student/exhibition-entries → entry PENDING.
-  Future<StudentEntry> propose({required int exhibitionId, required int submissionId, required double askingPrice}) =>
+  Future<StudentEntry> propose(
+          {required int exhibitionId, required int submissionId, double? askingPrice, bool notForSale = false}) =>
       guardApi(() async {
-        final res = await _dio.post<Map<String, dynamic>>('/api/student/exhibition-entries',
-            data: {'exhibitionId': exhibitionId, 'submissionId': submissionId, 'askingPrice': askingPrice});
+        final res = await _dio.post<Map<String, dynamic>>('/api/student/exhibition-entries', data: {
+          'exhibitionId': exhibitionId,
+          'submissionId': submissionId,
+          'askingPrice': notForSale ? null : askingPrice,
+          'notForSale': notForSale,
+        });
         return StudentEntry.fromJson(res.data!);
       });
 
   /// PUT /api/student/exhibition-entries/{id}: change the price while PENDING (with the RowVersion).
-  Future<StudentEntry> updatePrice(int id, double askingPrice, String rowVersion) => guardApi(() async {
+  Future<StudentEntry> updatePrice(int id, double? askingPrice, String rowVersion, {bool notForSale = false}) =>
+      guardApi(() async {
         final res = await _dio.put<Map<String, dynamic>>('/api/student/exhibition-entries/$id',
-            data: {'askingPrice': askingPrice, 'rowVersion': rowVersion});
+            data: {'askingPrice': notForSale ? null : askingPrice, 'notForSale': notForSale, 'rowVersion': rowVersion});
         return StudentEntry.fromJson(res.data!);
       });
 
@@ -664,8 +784,9 @@ class ExhibitionRepository {
       });
 
   /// POST /api/student/invitations/{id}/accept → id of the new exhibition entry.
-  Future<int> acceptInvitation(int id, double askingPrice) => guardApi(() async {
-        final res = await _dio.post<Map<String, dynamic>>('/api/student/invitations/$id/accept', data: {'askingPrice': askingPrice});
+  Future<int> acceptInvitation(int id, double? askingPrice, {bool notForSale = false}) => guardApi(() async {
+        final res = await _dio.post<Map<String, dynamic>>('/api/student/invitations/$id/accept',
+            data: {'askingPrice': notForSale ? null : askingPrice, 'notForSale': notForSale});
         return res.data!['entryId'] as int;
       });
 
@@ -759,13 +880,32 @@ class ExhibitionRepository {
           queryParameters: {if (q.trim().isNotEmpty) 'q': q.trim(), 'exhibitionId': exhibitionId}),
       EligibleSubmission.fromJson));
 
-  /// POST /api/staff/exhibitions/{id}/entries: creates an ACCEPTED entry with the price the student gave (BR-41).
-  Future<EntryDetail> createDirectEntry(int exhibitionId,
-          {required int submissionId, required double askingPrice, required String priceSourceNote}) =>
-      guardApi(() async {
-        final res = await _dio.post<Map<String, dynamic>>('/api/staff/exhibitions/$exhibitionId/entries',
-            data: {'submissionId': submissionId, 'askingPrice': askingPrice, 'priceSourceNote': priceSourceNote});
-        return EntryDetail.fromJson(res.data!);
+  // ----- Exhibition pool (BR-55) -----
+
+  /// GET /api/student/exhibition-offers?page=: the student's paintings that can go to exhibitions, with their choice.
+  Future<OfferPage> myOffers({int page = 1}) => guardApi(() async {
+        final res = await _dio.get<Map<String, dynamic>>('/api/student/exhibition-offers', queryParameters: {'page': page});
+        return OfferPage.fromJson(res.data!);
+      });
+
+  /// PUT /api/student/exhibition-offers/{submissionId}: what the institute may do with the painting.
+  Future<void> saveOffer(int submissionId, ExhibitionOffer offer, {double? price}) => guardApi(() async {
+        await _dio.put<void>('/api/student/exhibition-offers/$submissionId',
+            data: {'offer': offer.apiName, 'offerPrice': offer == ExhibitionOffer.sale ? price : null});
+      });
+
+  /// GET /api/staff/exhibitions/{id}/pool?q=&page=: pooled paintings that can go to the exhibition, best score first.
+  Future<PoolPage> pool(int exhibitionId, {String q = '', int page = 1}) => guardApi(() async {
+        final res = await _dio.get<Map<String, dynamic>>('/api/staff/exhibitions/$exhibitionId/pool',
+            queryParameters: {if (q.trim().isNotEmpty) 'q': q.trim(), 'page': page});
+        return PoolPage.fromJson(res.data!);
+      });
+
+  /// POST /api/staff/exhibitions/{id}/pool → how many paintings were added (ACCEPTED at once).
+  Future<int> addFromPool(int exhibitionId, List<int> submissionIds) => guardApi(() async {
+        final res = await _dio.post<Map<String, dynamic>>('/api/staff/exhibitions/$exhibitionId/pool',
+            data: {'submissionIds': submissionIds});
+        return res.data!['added'] as int;
       });
 
   /// POST /api/staff/exhibition-entries/{id}/review; the API refuses a missing or outdated [rowVersion] (BR-46, BR-52)

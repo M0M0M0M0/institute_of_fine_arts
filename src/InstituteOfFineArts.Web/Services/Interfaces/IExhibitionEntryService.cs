@@ -19,16 +19,6 @@ public interface IExhibitionEntryService
     /// <summary>Every exhibition, newest first (options of the exhibition filter).</summary>
     Task<List<EntryExhibitionOptionVm>> GetExhibitionOptionsAsync();
 
-    /// <summary>Empty direct-create form with the paintings that may be sent. Throws BusinessException when the exhibition is not UPCOMING.</summary>
-    /// <param name="exhibitionId">Exhibition id</param>
-    Task<EntryCreateFormVm> GetNewFormAsync(long exhibitionId);
-
-    /// <summary>Creates an ACCEPTED entry with the student's price and the note about its source (BR-40..BR-43); returns its id.</summary>
-    /// <param name="form">Form data</param>
-    /// <param name="staffProfileId">staff_profile.id of the signed-in staff member (ReviewedBy)</param>
-    /// <param name="accountId">account.id of the signed-in staff member (ProposedBy)</param>
-    Task<long> CreateAsync(EntryCreateFormVm form, long staffProfileId, long accountId);
-
     /// <summary>Details with the allowed actions and default form values.</summary>
     /// <param name="id">Entry id</param>
     Task<EntryDetailsVm> GetDetailsAsync(long id);

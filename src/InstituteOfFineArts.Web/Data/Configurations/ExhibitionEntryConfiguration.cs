@@ -18,7 +18,9 @@ public class ExhibitionEntryConfiguration : IEntityTypeConfiguration<ExhibitionE
         b.ToTable("exhibition_entry", t =>
         {
             t.HasCheckConstraint("CK_entry_status", "[status] IN ('PENDING','ACCEPTED','REJECTED','SOLD','UNSOLD','WITHDRAWN')");
-            t.HasCheckConstraint("CK_entry_asking_price", "[asking_price] > 0");
+            // BR-41 / BR-55: no price = shown only, not for sale; such a painting is never sold
+            t.HasCheckConstraint("CK_entry_asking_price", "[asking_price] IS NULL OR [asking_price] > 0");
+            t.HasCheckConstraint("CK_entry_for_sale", "[status] NOT IN ('SOLD','UNSOLD') OR [asking_price] IS NOT NULL");
             t.HasCheckConstraint("CK_entry_sold_price", "[sold_price] IS NULL OR [sold_price] > 0");
             t.HasCheckConstraint("CK_entry_paid_amount", "[paid_amount] IS NULL OR [paid_amount] >= 0");
             t.HasCheckConstraint("CK_entry_paid_date", "[paid_date] IS NULL OR [sold_date] IS NULL OR [paid_date] >= [sold_date]");
@@ -38,6 +40,7 @@ public class ExhibitionEntryConfiguration : IEntityTypeConfiguration<ExhibitionE
         b.Property(x => x.RejectReason).HasMaxLength(500);
         b.Property(x => x.Notes).HasMaxLength(500);
         b.Property(x => x.RowVersion).IsRowVersion();
+        b.Ignore(x => x.ForSale);
 
         // TC-M09-04: a painting is sent at most once to the same exhibition. BR-43 (decided 29/11/2026): it may be
         // proposed to several exhibitions at once; only acceptances at exhibitions held at the same time exclude each
