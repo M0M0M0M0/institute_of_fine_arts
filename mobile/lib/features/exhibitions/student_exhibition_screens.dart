@@ -184,7 +184,7 @@ class _MyEntriesList extends ConsumerWidget {
         child: items.isEmpty && invitations.isEmpty
             ? _emptyList(
                 'No proposals yet',
-                message: 'Entries rated Best or Better can be proposed from an exhibition page.',
+                message: 'Entries of a competition with published results can be proposed from an exhibition page.',
                 icon: Icons.image_outlined,
               )
             : ListView.separated(
