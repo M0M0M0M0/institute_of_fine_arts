@@ -29,8 +29,11 @@ public static class DateTimeHelper
     /// <summary>Institute time zone (UTC+7).</summary>
     private static readonly TimeZoneInfo VietnamZone = FindVietnamZone();
 
+    /// <summary>How far the demo clock is ahead of the real time; always zero outside the demo mode (Infrastructure/Demo).</summary>
+    public static TimeSpan DemoShift { get; internal set; } = TimeSpan.Zero;
+
     /// <summary>Current time in the institute time zone.</summary>
-    public static DateTime Now => TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, VietnamZone);
+    public static DateTime Now => TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, VietnamZone) + DemoShift;
 
     /// <summary>Current date in the institute time zone.</summary>
     public static DateOnly Today => DateOnly.FromDateTime(Now);

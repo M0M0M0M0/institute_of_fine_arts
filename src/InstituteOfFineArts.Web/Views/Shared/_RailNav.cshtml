@@ -1,5 +1,6 @@
 @inject Microsoft.Extensions.Localization.IStringLocalizer<InstituteOfFineArts.Web.SharedResource> L
 @using InstituteOfFineArts.Web.Helpers
+@inject InstituteOfFineArts.Web.Infrastructure.Demo.DemoClock DemoClock
 @*
     Role menu of the working screens (FE2-01): one list per role, grouped, with Bootstrap Icons.
     The link whose URL is the longest prefix of the current path is marked aria-current="page".
@@ -21,6 +22,10 @@
             ("Exhibitions", "Void a sale", "/admin/sales", "bi-receipt"),
             ("Insight", "Reports", "/reports", "bi-file-earmark-bar-graph"),
         ]);
+        if (DemoClock.Enabled)
+        {
+            items.Add(("Demo", "Demo clock", "/admin/demo-clock", "bi-clock-history"));
+        }
     }
     else if (User.IsInRole(RoleNames.Teacher))
     {

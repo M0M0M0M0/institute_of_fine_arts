@@ -98,6 +98,14 @@ institute-of-fine-arts/
 - Chỉ **BE** tạo migration để tránh xung đột.
 - Cuối ngày: push code + chạy `scripts/backup-db.cmd`.
 
+## Chế độ demo (trình bày sản phẩm)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/demo.ps1 -Reset
+```
+
+Chạy web bằng profile `demo` (chỉ môi trường Development) với CSDL riêng `IFA_DEMO` và thư mục ảnh riêng `uploads-demo`, không đụng tới dữ liệu thường. `-Reset` tạo lại dữ liệu demo theo ngày hôm nay (khoảng 3 phút); bỏ `-Reset` để chạy tiếp dữ liệu đang có. Admin có thêm trang **Demo clock** để chuyển sang ngày kế tiếp, xem cuộc thi tự mở, tự đóng và tự công bố kết quả. Điện thoại nối qua adb gọi được web ở `http://localhost:5000` (`-Phone` để nối lại).
+
 ## Tài khoản demo
 Chỉ dùng cho môi trường Development – dữ liệu mẫu do `DbSeeder` tạo khi CSDL trống (xóa CSDL để seed lại).
 

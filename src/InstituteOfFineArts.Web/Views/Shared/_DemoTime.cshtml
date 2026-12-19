@@ -1,0 +1,8 @@
+@using InstituteOfFineArts.Web.Helpers
+@* Label of the demo mode while its clock is ahead of the real time (Infrastructure/Demo), so the date is never mistaken for the real one *@
+@if (DateTimeHelper.DemoShift != TimeSpan.Zero)
+{
+    <div class="badge text-bg-warning position-fixed bottom-0 start-0 m-2 d-print-none" style="z-index: 1900; pointer-events: none" role="note">
+        <i class="bi bi-clock-history me-1" aria-hidden="true"></i>Demo time: @DateTimeHelper.Today.ToString("dd MMM yyyy")
+    </div>
+}

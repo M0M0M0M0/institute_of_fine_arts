@@ -1,3 +1,4 @@
+using InstituteOfFineArts.Web.Infrastructure.Demo;
 using Microsoft.EntityFrameworkCore;
 
 namespace InstituteOfFineArts.Web.Data.Seed;
@@ -10,6 +11,7 @@ namespace InstituteOfFineArts.Web.Data.Seed;
 /// <item><c>DbSeeder.SampleData.cs</c> – competitions, submissions, grading, awards, exhibitions (task BE2-01)</item>
 /// <item><c>DbSeeder.Archive.cs</c> – two years of past competitions with ~1,500 real paintings (downloaded separately)</item>
 /// <item><c>DbSeeder.Grading.cs</c> – criteria library, juries, judges' scores, results, awards and pictures (11/2026)</item>
+/// <item><c>DbSeeder.Demo.cs</c> – what a presentation needs, only in demo mode (Infrastructure/Demo)</item>
 /// </list>
 /// </summary>
 public static partial class DbSeeder
@@ -59,5 +61,11 @@ public static partial class DbSeeder
         // Step 4: jury grading of the competitions seeded above (criteria, juries, scores, awards, pictures)
         var added = await db.Competitions.Where(c => !before.Contains(c.Id)).Select(c => c.Id).ToListAsync();
         await SeedGradingAsync(db, scope.ServiceProvider, upgraded ? null : added);
+
+        // Step 5: extra competitions and an exhibition ready to be presented (demo mode only, once)
+        if (DemoMode.IsOn(scope.ServiceProvider.GetRequiredService<IConfiguration>(), scope.ServiceProvider.GetRequiredService<IHostEnvironment>()))
+        {
+            await SeedDemoAsync(db, scope.ServiceProvider);
+        }
     }
 }

@@ -6,6 +6,7 @@ using InstituteOfFineArts.Web.Data;
 using InstituteOfFineArts.Web.Data.Seed;
 using InstituteOfFineArts.Web.Infrastructure.Api;
 using InstituteOfFineArts.Web.Infrastructure.Configuration;
+using InstituteOfFineArts.Web.Infrastructure.Demo;
 using InstituteOfFineArts.Web.Infrastructure.DependencyInjection;
 using InstituteOfFineArts.Web.Infrastructure.FileStorage;
 using InstituteOfFineArts.Web.Infrastructure.Live;
@@ -138,6 +139,10 @@ builder.Services.Configure<FormOptions>(options => options.MultipartBodyLengthLi
 // reads), so a fresh clone runs with "docker compose up -d" + "dotnet run" and no User Secrets.
 // User Secrets / environment variables still override it; without a .env, appsettings.json applies.
 builder.AddDockerEnvConnectionString();
+
+// Demo mode (launch profile "demo", Development only): its own database and uploads, and a clock the admin can move
+builder.UseDemoMode();
+builder.Services.AddSingleton<DemoClock>();
 
 // Live updates (SignalR): every successful save tells the open pages and app screens what changed (Infrastructure/Live)
 builder.Services.AddSignalR();
