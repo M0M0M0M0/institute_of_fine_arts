@@ -18,6 +18,7 @@ public class CompetitionMilestoneConfiguration : IEntityTypeConfiguration<Compet
         b.HasIndex(x => new { x.CompetitionId, x.Type }).IsUnique().HasFilter("[type] <> 'OTHER'").HasDatabaseName("UX_competition_milestone_type");
         b.Property(x => x.Title).HasMaxLength(CompetitionMilestone_TitleMax).IsRequired();
         b.Property(x => x.Content).HasMaxLength(CompetitionMilestone_ContentMax);
+        b.Property(x => x.Date).HasPrecision(0);
         b.HasIndex(x => new { x.CompetitionId, x.Date, x.SortOrder }).HasDatabaseName("IX_competition_milestone_date");
         b.HasOne(x => x.Competition).WithMany(c => c.Milestones).HasForeignKey(x => x.CompetitionId).OnDelete(DeleteBehavior.Cascade);
     }

@@ -12,24 +12,24 @@
 @{
     string? RowError(int i, string field)
         => ViewData.ModelState.TryGetValue($"Milestones[{i}].{field}", out var entry) && entry.Errors.Count > 0 ? entry.Errors[0].ErrorMessage : null;
-    var fields = new[] { "Date", "Title", "Content" };
-    // Name of the form field, icon, label, what happens, last moment of the day (own milestones of that day come before it)
-    var fixedRows = new (string Field, string Icon, string Label, string Help, DateOnly? Date, bool EndOfDay)[]
+    var fields = new[] { "Date", "Time", "Title", "Content" };
+    // Name of the form field, icon, label, what happens, date and time, whether it ends something (no time = 23:59, otherwise 00:00)
+    var fixedRows = new (string Field, string Icon, string Label, string Help, DateOnly? Date, TimeOnly? Time, bool Ends)[]
     {
-        ("AnnouncedDate", "bi-megaphone", "Competition announced", "Shown on the website from this day; before it only the staff and the jury see it.", Model.AnnouncedDate, false),
-        ("StartDate", "bi-unlock", "Submissions open", "From 00:00: the details and rules are public and students can submit.", Model.StartDate, false),
-        ("EndDate", "bi-lock", "Submissions close", "Entries are accepted until 23:59:59 on this day.", Model.EndDate, true),
-        ("GradingStartDate", "bi-pencil-square", "Grading starts", "The jury can grade from this day.", Model.GradingStartDate, false),
-        ("GradingEndDate", "bi-hourglass-bottom", "Grading ends", "The jury can grade until 23:59:59 on this day.", Model.GradingEndDate, true),
-        ("ResultsDate", "bi-trophy", "Results announcement", "Published automatically once the whole jury has graded every entry.", Model.ResultsDate, false),
+        ("AnnouncedDate", "bi-megaphone", "Competition announced", "Shown on the website from then on; before it only the staff and the jury see it.", Model.AnnouncedDate, Model.AnnouncedTime, false),
+        ("StartDate", "bi-unlock", "Submissions open", "Students can submit from then on.", Model.StartDate, Model.StartTime, false),
+        ("EndDate", "bi-lock", "Submissions close", "Entries are accepted until then.", Model.EndDate, Model.EndTime, true),
+        ("GradingStartDate", "bi-pencil-square", "Grading starts", "The jury can grade from then on.", Model.GradingStartDate, Model.GradingStartTime, false),
+        ("GradingEndDate", "bi-hourglass-bottom", "Grading ends", "The jury can grade until then.", Model.GradingEndDate, Model.GradingEndTime, true),
+        ("ResultsDate", "bi-trophy", "Results announcement", "Published automatically once the whole jury has graded every entry.", Model.ResultsDate, Model.ResultsTime, false),
     };
     // Own milestones at the place of their date: after the last fixed row that is before them (-1 = before the first)
     // – or where it was dragged to, when the form comes back with an error (then in the order it was sent)
     int PlaceOf(InstituteOfFineArts.Web.ViewModels.Staff.Competitions.CompetitionMilestoneRowVm m)
-        => m.Place ?? (m.Date is { } d ? Model.PlaceOf(d) : fixedRows.Length - 1);
+        => m.Place ?? (m.Moment is { } d ? Model.PlaceOf(d) : fixedRows.Length - 1);
     var dragged = Model.Milestones.Any(m => m.Place != null);
     var own = Enumerable.Range(0, Model.Milestones.Count).Select(i => (Index: i, Place: PlaceOf(Model.Milestones[i])))
-        .OrderBy(x => dragged ? null : Model.Milestones[x.Index].Date).ThenBy(x => x.Index).ToList();
+        .OrderBy(x => dragged ? null : Model.Milestones[x.Index].Moment).ThenBy(x => x.Index).ToList();
 
     void OwnRow(int i)
     {
@@ -45,7 +45,10 @@
             }
             <button type="button" class="btn btn-sm btn-link milestone-handle" data-milestone-handle title="Drag to move" aria-label="Move this milestone: drag it, or press the up and down arrow keys"><i class="bi bi-grip-vertical" aria-hidden="true"></i></button>
             <input class="form-control" name="@(key).Title" value="@m.Title" maxlength="100" placeholder="e.g. Award ceremony" aria-label="Title of the milestone" />
-            <input class="form-control" name="@(key).Date" value="@m.Date?.ToString("yyyy-MM-dd")" type="date" aria-label="Date of the milestone" />
+            <div class="milestone-when">
+                <input class="form-control" name="@(key).Date" value="@m.Date?.ToString("yyyy-MM-dd")" type="date" aria-label="Date of the milestone" />
+                <input class="form-control" name="@(key).Time" value="@m.Time?.ToString("HH:mm")" type="time" aria-label="Time of the milestone (optional)" title="Optional, 00:00 when left empty" />
+            </div>
             <input class="form-control" name="@(key).Content" value="@m.Content" maxlength="1000" placeholder="What happens that day (optional)" aria-label="Description of the milestone" />
             <button type="button" class="btn btn-sm btn-link text-danger" data-milestone-remove aria-label="@(m.Remove ? "Keep this milestone" : "Remove this milestone")">
                 <i class="bi @(m.Remove ? "bi-arrow-counterclockwise" : "bi-x-lg")" aria-hidden="true"></i>
@@ -60,11 +63,11 @@
         </div>
     }
 }
-<fieldset class="milestone-rows mb-3" data-milestone-rows data-earliest="@DateTimeHelper.Today.AddDays(1).ToString("yyyy-MM-dd")">
+<fieldset class="milestone-rows mb-3" data-milestone-rows data-earliest="@DateTimeHelper.Today.ToString("yyyy-MM-dd")">
     <legend class="form-label fw-semibold mb-1">Timeline</legend>
     <p class="form-text mt-0 mb-2">
-        These six dates are always there, in this order, and the system follows them by itself. A new date is tomorrow at the
-        earliest. Use
+        These six dates are always there, in this order, and the system follows them by itself. A new date is today at the
+        earliest. The time is optional: without it a date counts from 00:00, and submissions and grading close at 23:59. Use
         <i class="bi bi-plus-lg" aria-hidden="true"></i> to add a milestone of your own anywhere between them (workshop, award
         ceremony…): it is information only and is placed by its date. Drag
         <i class="bi bi-grip-vertical" aria-hidden="true"></i> to move it; its date must then fit the new place.
@@ -80,10 +83,14 @@
         {
             var row = fixedRows[f];
             var locked = row.Field == "StartDate" && Model.HasSubmissions;
-            var error = ViewData.ModelState.TryGetValue(row.Field, out var state) && state.Errors.Count > 0 ? state.Errors[0].ErrorMessage : null;
-            <div class="milestone-row milestone-fixed" data-milestone-fixed data-end-of-day="@(row.EndOfDay ? "true" : "false")">
+            var timeField = row.Field[..^4] + "Time";
+            var error = new[] { row.Field, timeField }.Select(k => ViewData.ModelState.TryGetValue(k, out var state) && state.Errors.Count > 0 ? state.Errors[0].ErrorMessage : null).FirstOrDefault(e => e != null);
+            <div class="milestone-row milestone-fixed" data-milestone-fixed data-ends="@(row.Ends ? "true" : "false")">
                 <label class="milestone-kind" for="@row.Field"><i class="bi @row.Icon" aria-hidden="true"></i>@row.Label <span class="text-danger" aria-hidden="true">*</span></label>
-                <input class="form-control @(error != null ? "input-validation-error" : "")" id="@row.Field" name="@row.Field" type="date" value="@row.Date?.ToString("yyyy-MM-dd")" readonly="@locked" required aria-describedby="@(row.Field)-help" />
+                <div class="milestone-when">
+                    <input class="form-control @(error != null ? "input-validation-error" : "")" id="@row.Field" name="@row.Field" type="date" value="@row.Date?.ToString("yyyy-MM-dd")" readonly="@locked" required aria-describedby="@(row.Field)-help" />
+                    <input class="form-control" name="@timeField" type="time" value="@row.Time?.ToString("HH:mm")" readonly="@locked" aria-label="@row.Label: time (optional)" title="Optional, @(row.Ends ? "23:59" : "00:00") when left empty" />
+                </div>
                 <span class="form-text m-0" id="@(row.Field)-help">@row.Help</span>
                 <button type="button" class="btn btn-sm btn-link" data-milestone-insert title="Add a milestone after this date" aria-label="Add a milestone after “@row.Label”"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
                 @if (error != null)
@@ -107,7 +114,10 @@
             <input type="hidden" name="Milestones[__i__].Place" value="" data-milestone-place />
             <button type="button" class="btn btn-sm btn-link milestone-handle" data-milestone-handle title="Drag to move" aria-label="Move this milestone: drag it, or press the up and down arrow keys"><i class="bi bi-grip-vertical" aria-hidden="true"></i></button>
             <input class="form-control" name="Milestones[__i__].Title" maxlength="100" placeholder="e.g. Award ceremony" aria-label="Title of the milestone" />
-            <input class="form-control" name="Milestones[__i__].Date" type="date" aria-label="Date of the milestone" />
+            <div class="milestone-when">
+                <input class="form-control" name="Milestones[__i__].Date" type="date" aria-label="Date of the milestone" />
+                <input class="form-control" name="Milestones[__i__].Time" type="time" aria-label="Time of the milestone (optional)" title="Optional, 00:00 when left empty" />
+            </div>
             <input class="form-control" name="Milestones[__i__].Content" maxlength="1000" placeholder="What happens that day (optional)" aria-label="Description of the milestone" />
             <button type="button" class="btn btn-sm btn-link text-danger" data-milestone-remove aria-label="Remove this milestone"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
         </div>

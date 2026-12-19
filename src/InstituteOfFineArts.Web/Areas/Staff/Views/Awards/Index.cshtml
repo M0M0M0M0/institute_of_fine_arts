@@ -94,7 +94,7 @@ else
                         <td><a asp-controller="Students" asp-action="Details" asp-route-id="@a.StudentId">@a.StudentName</a> <span class="text-muted small">@a.StudentCode</span></td>
                         <td><a asp-controller="Competitions" asp-action="Details" asp-route-id="@a.CompetitionId">@a.CompetitionTitle</a> <span class="text-muted small">@a.CompetitionCode</span></td>
                         <td><span class="tag tag-award"><i class="bi bi-award-fill" aria-hidden="true"></i>@a.AwardName</span> <span class="text-muted small text-nowrap">(rank @a.Rank)</span></td>
-                        <td class="text-end">@a.PrizeValue.ToString("$#,##0.00")</td>
+                        <td class="text-end">@PrizeText.Cell(a.PrizeValue)</td>
                         <td class="num text-nowrap">@a.IssuedDate.ToString("dd MMM yyyy")<div class="text-muted small">by @a.IssuedByName</div></td>
                         @* Remarks (rich text, BR-50): plain text in the table, encoded by Razor *@
                         <td style="white-space: pre-line">@(RichText.Excerpt(a.Remarks, 300) ?? "–")</td>

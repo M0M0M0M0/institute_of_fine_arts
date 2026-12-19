@@ -73,8 +73,8 @@
                         <li class="list-group-item">
                             <a href="/competitions/@c.Id" class="fw-semibold">@c.Title</a>
                             <div class="small text-muted">
-                                @c.StartDate.ToString("dd MMM yyyy") – @c.EndDate.ToString("dd MMM yyyy") ·
-                                @(c.DaysLeft == 0 ? "last day" : c.DaysLeft == 1 ? "1 day left" : $"{c.DaysLeft} days left") ·
+                                @CompetitionTime.Period(c.StartDate, c.EndDate) ·
+                                @CompetitionTime.Left(c.EndDate, DateTimeHelper.Now) ·
                                 <span class="submission-count">@c.SubmissionCount</span> entr@(c.SubmissionCount == 1 ? "y" : "ies")
                             </div>
                         </li>
@@ -97,7 +97,7 @@
                     {
                         <li class="list-group-item">
                             <a href="/competitions/@c.Id" class="fw-semibold">@c.Title</a>
-                            <div class="small text-muted">@c.StartDate.ToString("dd MMM yyyy") – @c.EndDate.ToString("dd MMM yyyy")</div>
+                            <div class="small text-muted">@CompetitionTime.Period(c.StartDate, c.EndDate)</div>
                         </li>
                     }
                 </ul>

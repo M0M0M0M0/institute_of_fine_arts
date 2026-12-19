@@ -30,6 +30,8 @@ public class CompetitionConfiguration : IEntityTypeConfiguration<Competition>
 
         // Unique code; index used by the home page (filter by status and dates)
         b.HasIndex(x => x.Code).IsUnique().HasDatabaseName("UX_competition_code");
+        b.Property(x => x.StartDate).HasPrecision(0);
+        b.Property(x => x.EndDate).HasPrecision(0);
         b.HasIndex(x => new { x.Status, x.StartDate, x.EndDate }).HasDatabaseName("IX_competition_status_dates");
 
         // Creator and publisher are staff members

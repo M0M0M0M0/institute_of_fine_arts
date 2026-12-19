@@ -34,6 +34,6 @@ public class CompetitionTimelineViewComponent : ViewComponent
         }
         competition.Status = CompetitionStatusResolver.Resolve(competition);
         ViewData["Heading"] = heading;
-        return View(CompetitionTimeline.Of(competition, DateTimeHelper.Today));
+        return View(CompetitionTimeline.Of(competition, DateTimeHelper.Now));
     }
 }

@@ -127,7 +127,7 @@ public class EvaluationService : IEvaluationService
         page.ReadOnlyReason = !isJudge ? NotJudgeMessage
             : status == CompetitionStatus.GRADED ? GradedReadOnlyMessage
             : criteria.Count == 0 ? NoCriteriaMessage
-            : (await CompetitionSchedule.LoadAsync(_db, data.Competition.Id)).GradingBlockedReason(DateTimeHelper.Today);
+            : (await CompetitionSchedule.LoadAsync(_db, data.Competition.Id)).GradingBlockedReason(DateTimeHelper.Now);
         page.CanEvaluate = page.ReadOnlyReason == null;
 
         // The judge's own grade in the form
@@ -154,7 +154,7 @@ public class EvaluationService : IEvaluationService
                 }).ToList(),
             };
             var closedReason = status == CompetitionStatus.CLOSED
-                ? (await CompetitionSchedule.LoadAsync(_db, data.Competition.Id)).GradingBlockedReason(DateTimeHelper.Today) : null;
+                ? (await CompetitionSchedule.LoadAsync(_db, data.Competition.Id)).GradingBlockedReason(DateTimeHelper.Now) : null;
             page.CanDelete = isJudge && status == CompetitionStatus.CLOSED && closedReason == null;
             page.DeleteBlockedReason = page.CanDelete ? null : status == CompetitionStatus.GRADED ? GradedReadOnlyMessage : closedReason ?? NotJudgeMessage;
         }
@@ -168,7 +168,7 @@ public class EvaluationService : IEvaluationService
             {
                 // F-M07-08: a late entry is suggested disqualified with the reason already written
                 page.Form.Disqualified = true;
-                page.Form.NegativePoints = $"Submitted after the submission deadline ({data.Competition.EndDate:dd MMM yyyy}, 23:59:59).";
+                page.Form.NegativePoints = $"Submitted after the submission deadline ({CompetitionTime.End(data.Competition.EndDate)}).";
             }
         }
         page.Form.Version = mine == null ? NotGradedVersion : RowVersion.Of(mine.RowVersion, mine.CreatedAt, mine.UpdatedAt);
@@ -301,7 +301,7 @@ public class EvaluationService : IEvaluationService
 
     /// <summary>Why the jury cannot grade today because of the timeline (BR-29), or null.</summary>
     private async Task<string?> ScheduleBlockedReasonAsync(long competitionId)
-        => (await CompetitionSchedule.LoadAsync(_db, competitionId)).GradingBlockedReason(DateTimeHelper.Today);
+        => (await CompetitionSchedule.LoadAsync(_db, competitionId)).GradingBlockedReason(DateTimeHelper.Now);
 
     /// <summary>Competition of an entry (to lock it before reading anything else), or 404.</summary>
     private async Task<long> CompetitionIdAsync(long submissionId)

@@ -47,15 +47,15 @@
                         var percent = c.Total == 0 ? 100 : (int)Math.Round(100.0 * c.Evaluated / c.Total);
                         <tr>
                             <td class="row-title"><a href="/teacher/competitions/@c.Id">@c.Title</a> <span class="text-muted small num">@c.Code</span></td>
-                            <td class="num">@c.EndDate.ToString("dd MMM yyyy")</td>
+                            <td class="num">@CompetitionTime.ShortEnd(c.EndDate)</td>
                             <td class="num">
-                                @if (c.GradingStart > DateTimeHelper.Today)
+                                @if (c.GradingStart > DateTimeHelper.Now)
                                 {
-                                    <text>from @c.GradingStart!.Value.ToString("dd MMM yyyy")</text>
+                                    <text>from @CompetitionTime.Start(c.GradingStart!.Value)</text>
                                 }
                                 else if (c.GradingEnd is { } last)
                                 {
-                                    <span class="@(last < DateTimeHelper.Today ? "text-danger" : "")">@(last < DateTimeHelper.Today ? "ended" : "until") @last.ToString("dd MMM yyyy")</span>
+                                    <span class="@(last < DateTimeHelper.Now ? "text-danger" : "")">@(last < DateTimeHelper.Now ? "ended" : "until") @CompetitionTime.ShortEnd(last)</span>
                                 }
                                 else
                                 {
@@ -92,11 +92,11 @@
     }
     else
     {
-        <p class="text-muted small">Entries become visible the day after the deadline, so no painting is seen before the competition closes.</p>
+        <p class="text-muted small">Entries become visible after the deadline, so no painting is seen before the competition closes.</p>
         <ul class="list-unstyled">
             @foreach (var c in Model.ClosingSoon)
             {
-                <li class="mb-2"><a href="/teacher/competitions/@c.Id">@c.Title</a> <span class="text-muted small">closes <span class="num">@c.EndDate.ToString("dd MMM yyyy")</span></span></li>
+                <li class="mb-2"><a href="/teacher/competitions/@c.Id">@c.Title</a> <span class="text-muted small">closes <span class="num">@CompetitionTime.ShortEnd(c.EndDate)</span></span></li>
             }
         </ul>
     }

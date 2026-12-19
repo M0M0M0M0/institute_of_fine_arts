@@ -65,13 +65,13 @@ GO
 -- competition : 7 row(s)
 SET IDENTITY_INSERT [competition] ON;
 INSERT INTO [competition] ([id], [code], [title], [description], [rules], [start_date], [end_date], [status], [published_at], [published_by], [cover_image_path], [result_remarks], [created_by], [created_at], [updated_at]) VALUES
-(1, N'CT2026-01', N'Hometown Landscapes', N'Paint the landscape of the place where you grew up: rivers, rice fields, hills or streets.', N'One artwork per student: 1 to 5 pictures (JPG, PNG or WebP, up to 10 MB each). A short poem, quotation or story must accompany the painting.', '2026-10-08T00:00:00.0000000', '2026-11-07T00:00:00.0000000', N'GRADED', '2026-11-12T09:00:00.0000000', 2, N'competitions/1/cover-e0f7477d-6241-41e5-9a1d-a3b0d0e05450.jpg', N'Thank you to all 8 participants. The level this year was very high.', 2, '2026-12-07T19:21:16.0000000', '2026-12-07T19:21:17.0000000'),
-(2, N'CT2026-02', N'Wildlife', N'Animals in their natural habitat. Any medium: oil, watercolor, digital.', N'Original work only. No photos traced or copied. One painting per student.', '2026-10-23T00:00:00.0000000', '2026-11-22T00:00:00.0000000', N'GRADED', '2026-11-26T09:00:00.0000000', 3, N'competitions/2/cover-36d3ef34-6dbd-43b2-bded-d8c9262a03fd.jpg', N'Congratulations to the winners and to everyone who took part.', 3, '2026-12-07T19:21:16.0000000', '2026-12-07T19:21:17.0000000'),
-(3, N'CT2026-03', N'City at Night', N'Lights, streets and buildings after sunset.', N'One painting per student. Evaluation starts after the deadline.', '2026-11-12T00:00:00.0000000', '2026-12-06T00:00:00.0000000', N'CLOSED', NULL, NULL, N'competitions/3/cover-1f6920e0-5bb8-4b06-9910-577226383d8f.jpg', NULL, 3, '2026-12-07T19:21:16.0000000', '2026-12-07T19:21:16.0000000'),
-(4, N'CT2026-04', N'Colors of Autumn', N'<p>The warm colors of autumn: falling leaves, harvest and golden light.</p><p>Our sponsor:</p><p><img src="/files/content/73c71a05-7b79-4e02-aade-81028135972d.png" alt="Logo of the sponsor Lotus Art Supplies" width="280"></p>', N'One painting per student. You may edit or replace your entry until the deadline.', '2026-11-27T00:00:00.0000000', '2026-12-17T00:00:00.0000000', N'ONGOING', NULL, NULL, N'competitions/4/cover-937f8de4-53a1-45ff-81f0-b30c2903e2eb.jpg', NULL, 3, '2026-12-07T19:21:16.0000000', '2026-12-07T19:21:16.0000000'),
-(5, N'CT2026-05', N'Deadline Today', N'A quick sketch challenge – today is the last day to submit.', N'Entries are accepted until 23:59:59 today.', '2026-11-30T00:00:00.0000000', '2026-12-07T00:00:00.0000000', N'ONGOING', NULL, NULL, N'competitions/5/cover-e6604612-ad9b-4ef4-923e-bca4bec0fc61.jpg', NULL, 2, '2026-12-07T19:21:16.0000000', '2026-12-07T19:21:16.0000000'),
-(6, N'CT2026-06', N'Lunar New Year 2027', N'Celebrate Tet: lanterns, peach blossoms, family reunions and fireworks.', N'One painting per student. Traditional or modern styles are welcome.', '2026-12-12T00:00:00.0000000', '2027-01-06T00:00:00.0000000', N'UPCOMING', NULL, NULL, N'competitions/6/cover-61b7c341-a5db-47d5-984a-277358e49b20.jpg', NULL, 2, '2026-12-07T19:21:16.0000000', '2026-12-07T19:21:16.0000000'),
-(7, N'CT2026-07', N'Family Portrait', N'A portrait of your family or of someone you love.', N'One painting per student. Do not use photos of real faces as the final work.', '2026-12-22T00:00:00.0000000', '2027-01-21T00:00:00.0000000', N'UPCOMING', NULL, NULL, NULL, NULL, 3, '2026-12-07T19:21:16.0000000', NULL);
+(1, N'CT2026-01', N'Hometown Landscapes', N'Paint the landscape of the place where you grew up: rivers, rice fields, hills or streets.', N'One artwork per student: 1 to 5 pictures (JPG, PNG or WebP, up to 10 MB each). A short poem, quotation or story must accompany the painting.', '2026-10-08T00:00:00.0000000', '2026-11-07T23:59:59.0000000', N'GRADED', '2026-11-12T09:00:00.0000000', 2, N'competitions/1/cover-e0f7477d-6241-41e5-9a1d-a3b0d0e05450.jpg', N'Thank you to all 8 participants. The level this year was very high.', 2, '2026-12-07T19:21:16.0000000', '2026-12-07T19:21:17.0000000'),
+(2, N'CT2026-02', N'Wildlife', N'Animals in their natural habitat. Any medium: oil, watercolor, digital.', N'Original work only. No photos traced or copied. One painting per student.', '2026-10-23T00:00:00.0000000', '2026-11-22T23:59:59.0000000', N'GRADED', '2026-11-26T09:00:00.0000000', 3, N'competitions/2/cover-36d3ef34-6dbd-43b2-bded-d8c9262a03fd.jpg', N'Congratulations to the winners and to everyone who took part.', 3, '2026-12-07T19:21:16.0000000', '2026-12-07T19:21:17.0000000'),
+(3, N'CT2026-03', N'City at Night', N'Lights, streets and buildings after sunset.', N'One painting per student. Evaluation starts after the deadline.', '2026-11-12T00:00:00.0000000', '2026-12-06T23:59:59.0000000', N'CLOSED', NULL, NULL, N'competitions/3/cover-1f6920e0-5bb8-4b06-9910-577226383d8f.jpg', NULL, 3, '2026-12-07T19:21:16.0000000', '2026-12-07T19:21:16.0000000'),
+(4, N'CT2026-04', N'Colors of Autumn', N'<p>The warm colors of autumn: falling leaves, harvest and golden light.</p><p>Our sponsor:</p><p><img src="/files/content/73c71a05-7b79-4e02-aade-81028135972d.png" alt="Logo of the sponsor Lotus Art Supplies" width="280"></p>', N'One painting per student. You may edit or replace your entry until the deadline.', '2026-11-27T00:00:00.0000000', '2026-12-17T23:59:59.0000000', N'ONGOING', NULL, NULL, N'competitions/4/cover-937f8de4-53a1-45ff-81f0-b30c2903e2eb.jpg', NULL, 3, '2026-12-07T19:21:16.0000000', '2026-12-07T19:21:16.0000000'),
+(5, N'CT2026-05', N'Deadline Today', N'A quick sketch challenge – today is the last day to submit.', N'Entries are accepted until 23:59:59 today.', '2026-11-30T00:00:00.0000000', '2026-12-07T23:59:59.0000000', N'ONGOING', NULL, NULL, N'competitions/5/cover-e6604612-ad9b-4ef4-923e-bca4bec0fc61.jpg', NULL, 2, '2026-12-07T19:21:16.0000000', '2026-12-07T19:21:16.0000000'),
+(6, N'CT2026-06', N'Lunar New Year 2027', N'Celebrate Tet: lanterns, peach blossoms, family reunions and fireworks.', N'One painting per student. Traditional or modern styles are welcome.', '2026-12-12T00:00:00.0000000', '2027-01-06T23:59:59.0000000', N'UPCOMING', NULL, NULL, N'competitions/6/cover-61b7c341-a5db-47d5-984a-277358e49b20.jpg', NULL, 2, '2026-12-07T19:21:16.0000000', '2026-12-07T19:21:16.0000000'),
+(7, N'CT2026-07', N'Family Portrait', N'A portrait of your family or of someone you love.', N'One painting per student. Do not use photos of real faces as the final work.', '2026-12-22T00:00:00.0000000', '2027-01-21T23:59:59.0000000', N'UPCOMING', NULL, NULL, NULL, NULL, 3, '2026-12-07T19:21:16.0000000', NULL);
 GO
 SET IDENTITY_INSERT [competition] OFF;
 GO
@@ -160,37 +160,37 @@ SET IDENTITY_INSERT [competition_milestone] ON;
 INSERT INTO [competition_milestone] ([id], [competition_id], [date], [title], [content], [sort_order], [created_at], [updated_at], [type]) VALUES
 (1, 1, '2026-09-24T00:00:00.0000000', N'Competition announced', NULL, 0, '2026-12-07T19:21:18.0000000', NULL, N'ANNOUNCED'),
 (2, 1, '2026-11-08T00:00:00.0000000', N'Grading starts', NULL, 0, '2026-12-07T19:21:18.0000000', NULL, N'GRADING_START'),
-(3, 1, '2026-11-11T00:00:00.0000000', N'Grading ends', NULL, 0, '2026-12-07T19:21:18.0000000', NULL, N'GRADING_END'),
+(3, 1, '2026-11-11T23:59:59.0000000', N'Grading ends', NULL, 0, '2026-12-07T19:21:18.0000000', NULL, N'GRADING_END'),
 (4, 1, '2026-11-12T00:00:00.0000000', N'Results announcement', NULL, 0, '2026-12-07T19:21:18.0000000', NULL, N'RESULTS'),
 (5, 1, '2026-11-19T00:00:00.0000000', N'Award ceremony', N'Main hall of the institute, 17:00. Winners and their families are invited.', 0, '2026-12-07T19:21:18.0000000', NULL, N'OTHER'),
 (6, 2, '2026-10-09T00:00:00.0000000', N'Competition announced', NULL, 0, '2026-12-07T19:21:18.0000000', NULL, N'ANNOUNCED'),
 (7, 2, '2026-11-23T00:00:00.0000000', N'Grading starts', NULL, 0, '2026-12-07T19:21:18.0000000', NULL, N'GRADING_START'),
-(8, 2, '2026-11-25T00:00:00.0000000', N'Grading ends', NULL, 0, '2026-12-07T19:21:18.0000000', NULL, N'GRADING_END'),
+(8, 2, '2026-11-25T23:59:59.0000000', N'Grading ends', NULL, 0, '2026-12-07T19:21:18.0000000', NULL, N'GRADING_END'),
 (9, 2, '2026-11-26T00:00:00.0000000', N'Results announcement', NULL, 0, '2026-12-07T19:21:18.0000000', NULL, N'RESULTS'),
 (10, 2, '2026-12-03T00:00:00.0000000', N'Award ceremony', N'Main hall of the institute, 17:00. Winners and their families are invited.', 0, '2026-12-07T19:21:18.0000000', NULL, N'OTHER'),
 (11, 3, '2026-10-29T00:00:00.0000000', N'Competition announced', NULL, 0, '2026-12-07T19:21:19.0000000', NULL, N'ANNOUNCED'),
 (12, 3, '2026-12-07T00:00:00.0000000', N'Grading starts', NULL, 0, '2026-12-07T19:21:19.0000000', NULL, N'GRADING_START'),
-(13, 3, '2027-01-05T00:00:00.0000000', N'Grading ends', NULL, 0, '2026-12-07T19:21:19.0000000', NULL, N'GRADING_END'),
+(13, 3, '2027-01-05T23:59:59.0000000', N'Grading ends', NULL, 0, '2026-12-07T19:21:19.0000000', NULL, N'GRADING_END'),
 (14, 3, '2027-01-06T00:00:00.0000000', N'Results announcement', NULL, 0, '2026-12-07T19:21:19.0000000', NULL, N'RESULTS'),
 (15, 3, '2027-01-13T00:00:00.0000000', N'Award ceremony', N'Main hall of the institute, 17:00. Winners and their families are invited.', 0, '2026-12-07T19:21:19.0000000', NULL, N'OTHER'),
 (16, 4, '2026-11-13T00:00:00.0000000', N'Competition announced', NULL, 0, '2026-12-07T19:21:19.0000000', NULL, N'ANNOUNCED'),
 (17, 4, '2026-12-18T00:00:00.0000000', N'Grading starts', NULL, 0, '2026-12-07T19:21:19.0000000', NULL, N'GRADING_START'),
-(18, 4, '2027-01-16T00:00:00.0000000', N'Grading ends', NULL, 0, '2026-12-07T19:21:19.0000000', NULL, N'GRADING_END'),
+(18, 4, '2027-01-16T23:59:59.0000000', N'Grading ends', NULL, 0, '2026-12-07T19:21:19.0000000', NULL, N'GRADING_END'),
 (19, 4, '2027-01-17T00:00:00.0000000', N'Results announcement', NULL, 0, '2026-12-07T19:21:19.0000000', NULL, N'RESULTS'),
 (20, 4, '2027-01-24T00:00:00.0000000', N'Award ceremony', N'Main hall of the institute, 17:00. Winners and their families are invited.', 0, '2026-12-07T19:21:19.0000000', NULL, N'OTHER'),
 (21, 5, '2026-11-16T00:00:00.0000000', N'Competition announced', NULL, 0, '2026-12-07T19:21:19.0000000', NULL, N'ANNOUNCED'),
 (22, 5, '2026-12-08T00:00:00.0000000', N'Grading starts', NULL, 0, '2026-12-07T19:21:19.0000000', NULL, N'GRADING_START'),
-(23, 5, '2027-01-06T00:00:00.0000000', N'Grading ends', NULL, 0, '2026-12-07T19:21:19.0000000', NULL, N'GRADING_END'),
+(23, 5, '2027-01-06T23:59:59.0000000', N'Grading ends', NULL, 0, '2026-12-07T19:21:19.0000000', NULL, N'GRADING_END'),
 (24, 5, '2027-01-07T00:00:00.0000000', N'Results announcement', NULL, 0, '2026-12-07T19:21:19.0000000', NULL, N'RESULTS'),
 (25, 5, '2027-01-14T00:00:00.0000000', N'Award ceremony', N'Main hall of the institute, 17:00. Winners and their families are invited.', 0, '2026-12-07T19:21:19.0000000', NULL, N'OTHER'),
 (26, 6, '2026-11-28T00:00:00.0000000', N'Competition announced', NULL, 0, '2026-12-07T19:21:19.0000000', NULL, N'ANNOUNCED'),
 (27, 6, '2027-01-07T00:00:00.0000000', N'Grading starts', NULL, 0, '2026-12-07T19:21:19.0000000', NULL, N'GRADING_START'),
-(28, 6, '2027-02-05T00:00:00.0000000', N'Grading ends', NULL, 0, '2026-12-07T19:21:19.0000000', NULL, N'GRADING_END'),
+(28, 6, '2027-02-05T23:59:59.0000000', N'Grading ends', NULL, 0, '2026-12-07T19:21:19.0000000', NULL, N'GRADING_END'),
 (29, 6, '2027-02-06T00:00:00.0000000', N'Results announcement', NULL, 0, '2026-12-07T19:21:19.0000000', NULL, N'RESULTS'),
 (30, 6, '2027-02-13T00:00:00.0000000', N'Award ceremony', N'Main hall of the institute, 17:00. Winners and their families are invited.', 0, '2026-12-07T19:21:19.0000000', NULL, N'OTHER'),
 (31, 7, '2026-12-07T00:00:00.0000000', N'Competition announced', NULL, 0, '2026-12-07T19:21:19.0000000', NULL, N'ANNOUNCED'),
 (32, 7, '2027-01-22T00:00:00.0000000', N'Grading starts', NULL, 0, '2026-12-07T19:21:19.0000000', NULL, N'GRADING_START'),
-(33, 7, '2027-02-20T00:00:00.0000000', N'Grading ends', NULL, 0, '2026-12-07T19:21:19.0000000', NULL, N'GRADING_END'),
+(33, 7, '2027-02-20T23:59:59.0000000', N'Grading ends', NULL, 0, '2026-12-07T19:21:19.0000000', NULL, N'GRADING_END'),
 (34, 7, '2027-02-21T00:00:00.0000000', N'Results announcement', NULL, 0, '2026-12-07T19:21:19.0000000', NULL, N'RESULTS'),
 (35, 7, '2027-02-28T00:00:00.0000000', N'Award ceremony', N'Main hall of the institute, 17:00. Winners and their families are invited.', 0, '2026-12-07T19:21:19.0000000', NULL, N'OTHER');
 GO

@@ -49,8 +49,8 @@ public class DeadlineReminderServiceTests : IDisposable
     {
         var c = new Competition
         {
-            Code = "X" + Guid.NewGuid().ToString("N")[..8], Title = title, StartDate = Today.AddDays(startIn),
-            EndDate = Today.AddDays(endIn), Status = stored, CreatedBy = _data.StaffId,
+            Code = "X" + Guid.NewGuid().ToString("N")[..8], Title = title, StartDate = Today.AddDays(startIn).Opens(),
+            EndDate = Today.AddDays(endIn).Closes(), Status = stored, CreatedBy = _data.StaffId,
         };
         _data.Db.Competitions.Add(c);
         _data.Db.SaveChanges();
@@ -116,8 +116,8 @@ public class DeadlineReminderServiceTests : IDisposable
     {
         AddCompetition("Later", -10, 3);
 
-        Assert.Equal(0, await Service().SendRemindersAsync(Today));
-        Assert.Equal(2, await Service().SendRemindersAsync(Today.AddDays(2)));
+        Assert.Equal(0, await Service().SendRemindersAsync(Today.Noon()));
+        Assert.Equal(2, await Service().SendRemindersAsync(Today.AddDays(2).Noon()));
     }
 
     /// <summary>The job runs the service in its own scope and a failing run is logged, not thrown.</summary>
@@ -132,7 +132,7 @@ public class DeadlineReminderServiceTests : IDisposable
         await job.RunOnceAsync(CancellationToken.None);
         reminders.Verify(r => r.SendRemindersAsync(null, It.IsAny<CancellationToken>()), Times.Once);
 
-        reminders.Setup(r => r.SendRemindersAsync(It.IsAny<DateOnly?>(), It.IsAny<CancellationToken>()))
+        reminders.Setup(r => r.SendRemindersAsync(It.IsAny<DateOnly?>().Noon(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("Database down"));
         await job.RunOnceAsync(CancellationToken.None);
         Assert.Equal(TimeSpan.FromDays(1), DeadlineReminderBackgroundService.Interval);

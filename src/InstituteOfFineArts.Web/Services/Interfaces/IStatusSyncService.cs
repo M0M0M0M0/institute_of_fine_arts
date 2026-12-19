@@ -8,9 +8,9 @@ namespace InstituteOfFineArts.Web.Services.Interfaces;
 public interface IStatusSyncService
 {
     /// <summary>Synchronises all statuses and returns how many rows were changed.</summary>
-    /// <param name="today">Current date (default: today in the institute time zone); tests pass a fixed date</param>
+    /// <param name="now">Current time (default: now in the institute time zone)</param>
     /// <param name="cancellationToken">Stops the work when the application shuts down</param>
-    Task<StatusSyncResult> SyncAsync(DateOnly? today = null, CancellationToken cancellationToken = default);
+    Task<StatusSyncResult> SyncAsync(DateTime? now = null, CancellationToken cancellationToken = default);
 }
 
 /// <summary>Number of rows changed by one synchronisation run.</summary>

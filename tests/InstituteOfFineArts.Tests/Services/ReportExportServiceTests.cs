@@ -57,7 +57,7 @@ public class ReportExportServiceTests : IDisposable
         _data.Db.SaveChanges();
         _data.Db.AwardsIssued.Add(new AwardIssued
         {
-            CompetitionAwardId = award.Id, SubmissionId = best.Id, IssuedBy = _data.StaffId, IssuedDate = _data.Graded.EndDate.AddDays(5),
+            CompetitionAwardId = award.Id, SubmissionId = best.Id, IssuedBy = _data.StaffId, IssuedDate = _data.Graded.EndDate.AddDays(5).Day(),
         });
         _data.Db.SaveChanges();
         _data.Db.ChangeTracker.Clear();

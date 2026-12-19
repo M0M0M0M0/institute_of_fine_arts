@@ -90,7 +90,7 @@ public sealed class MobileRedesignApiTests : IDisposable
         var c = new Competition
         {
             Code = "C" + Guid.NewGuid().ToString("N")[..8], Title = title, Description = "About", Rules = "Rules text",
-            StartDate = Today.AddDays(startIn), EndDate = Today.AddDays(endIn), Status = stored, CreatedBy = 1,
+            StartDate = Today.AddDays(startIn).Opens(), EndDate = Today.AddDays(endIn).Closes(), Status = stored, CreatedBy = 1,
             CoverImagePath = cover ? "competitions/cover.jpg" : null, PublishedAt = publishedAt,
         };
         _db.Competitions.Add(c);
@@ -466,7 +466,7 @@ public sealed class MobileRedesignApiTests : IDisposable
         Assert.Equal("Partly graded", toGrade[0].GetProperty("title").GetString());
         Assert.Equal(2, toGrade[0].GetProperty("total").GetInt32());
         Assert.Equal(1, toGrade[0].GetProperty("evaluated").GetInt32());
-        Assert.Equal(Today.AddDays(-10).ToString("yyyy-MM-dd"), toGrade[0].GetProperty("endDate").GetString());
+        Assert.Equal(Today.AddDays(-10).ToString("yyyy-MM-dd'T23:59:59'"), toGrade[0].GetProperty("endDate").GetString());
 
         var toPublish = json.GetProperty("toPublish");
         Assert.Equal(1, toPublish.GetArrayLength());

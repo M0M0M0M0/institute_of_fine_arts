@@ -20,7 +20,7 @@ public class CompetitionTimelineTests
 {
     private static readonly DateOnly Today = DateTimeHelper.Today;
 
-    private static CompetitionMilestone M(int days, string title, int order = 0) => new() { Date = Today.AddDays(days), Title = title, SortOrder = order };
+    private static CompetitionMilestone M(int days, string title, int order = 0) => new() { Date = Today.AddDays(days).Opens(), Title = title, SortOrder = order };
 
     // ------------------------------------------------------------------ builder
 
@@ -28,8 +28,8 @@ public class CompetitionTimelineTests
     [Fact]
     public void Build_OrdersAndMarksCurrent()
     {
-        var items = CompetitionTimeline.Build(Today.AddDays(-5), Today.AddDays(5), null,
-            [M(12, "Award ceremony"), M(-20, "Competition announced"), M(0, "Half way")], Today);
+        var items = CompetitionTimeline.Build(Today.AddDays(-5).Opens(), Today.AddDays(5).Closes(), null,
+            [M(12, "Award ceremony"), M(-20, "Competition announced"), M(0, "Half way")], Today.Noon());
 
         Assert.Equal(["Competition announced", CompetitionTimeline.OpenTitle, "Half way", CompetitionTimeline.CloseTitle, "Award ceremony"],
             items.Select(i => i.Title));
@@ -43,7 +43,7 @@ public class CompetitionTimelineTests
     [Fact]
     public void Build_SameDayAsDeadline_BeforeClose()
     {
-        var items = CompetitionTimeline.Build(Today.AddDays(-10), Today.AddDays(-1), null, [M(-1, "Last workshop")], Today);
+        var items = CompetitionTimeline.Build(Today.AddDays(-10).Opens(), Today.AddDays(-1).Closes(), null, [M(-1, "Last workshop")], Today.Noon());
         Assert.Equal(["Last workshop", CompetitionTimeline.CloseTitle], items.Skip(1).Select(i => i.Title));
         Assert.Equal(MilestoneState.Current, items[^1].State);
     }
@@ -52,11 +52,11 @@ public class CompetitionTimelineTests
     [Fact]
     public void Build_PublishedAndNotStarted()
     {
-        var published = CompetitionTimeline.Build(Today.AddDays(-30), Today.AddDays(-10), Today.AddDays(-3).ToDateTime(new TimeOnly(9, 0)), [], Today);
+        var published = CompetitionTimeline.Build(Today.AddDays(-30).Opens(), Today.AddDays(-10).Closes(), Today.AddDays(-3).ToDateTime(new TimeOnly(9, 0)), [], Today.Noon());
         Assert.Equal(CompetitionTimeline.PublishedTitle, published[^1].Title);
         Assert.Equal(MilestoneState.Current, published[^1].State);
 
-        var upcoming = CompetitionTimeline.Build(Today.AddDays(3), Today.AddDays(20), null, [], Today);
+        var upcoming = CompetitionTimeline.Build(Today.AddDays(3).Opens(), Today.AddDays(20).Closes(), null, [], Today.Noon());
         Assert.All(upcoming, i => Assert.Equal(MilestoneState.Upcoming, i.State));
     }
 
@@ -108,7 +108,7 @@ public class CompetitionTimelineTests
         Assert.Equal(["Planning", "Award ceremony"], saved.Select(m => m.Title));
         Assert.Equal("On the website", saved[0].Content);
         var c = await db.Competitions.Include(x => x.Milestones).SingleAsync();
-        Assert.Equal(8, CompetitionTimeline.Of(c, Today).Count);   // the six fixed dates and the two own ones
+        Assert.Equal(8, CompetitionTimeline.Of(c, Today.Noon()).Count);   // the six fixed dates and the two own ones
     }
 
     /// <summary>A row needs a date and a title, and the date must be within a year of the competition.</summary>

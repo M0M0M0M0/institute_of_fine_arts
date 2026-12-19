@@ -55,9 +55,9 @@
     <div>
         <dl class="details">
             <dt>Start date</dt>
-            <dd class="num">@Model.StartDate.ToString("dd MMM yyyy")</dd>
+            <dd class="num">@CompetitionTime.Start(Model.StartDate)</dd>
             <dt>End date (deadline)</dt>
-            <dd class="num">@Model.EndDate.ToString("dd MMM yyyy"), 23:59:59</dd>
+            <dd class="num">@CompetitionTime.End(Model.EndDate)</dd>
             <dt>Entries</dt>
             <dd>
                 @Model.SubmissionCount
@@ -103,13 +103,13 @@
 @* BR-29: what the timeline makes the system do *@
 @if (Model.Schedule is { } schedule && Model.Status != CompetitionStatus.GRADED)
 {
-    if (schedule.IsHidden(DateTimeHelper.Today))
+    if (schedule.IsHidden(DateTimeHelper.Now))
     {
-        <div class="alert alert-info"><i class="bi bi-eye-slash" aria-hidden="true"></i><div>Not public yet: students and visitors see this competition from @schedule.Announced!.Value.ToString("dd MMM yyyy").</div></div>
+        <div class="alert alert-info"><i class="bi bi-eye-slash" aria-hidden="true"></i><div>Not public yet: students and visitors see this competition from @CompetitionTime.Start(schedule.Announced!.Value).</div></div>
     }
     if (schedule.Results is { } results)
     {
-        <div class="alert alert-info"><i class="bi bi-calendar-check" aria-hidden="true"></i><div>The results are published automatically on @results.ToString("dd MMM yyyy") once the whole jury has graded every entry. You can also publish them earlier.</div></div>
+        <div class="alert alert-info"><i class="bi bi-calendar-check" aria-hidden="true"></i><div>The results are published automatically on @CompetitionTime.Start(results) once the whole jury has graded every entry. You can also publish them earlier.</div></div>
     }
 }
 
@@ -156,7 +156,7 @@
                         <tr>
                             <td class="text-end">@a.Rank</td>
                             <td class="row-title">@a.Name</td>
-                            <td class="text-end">@a.PrizeValue.ToString("$#,##0.00")</td>
+                            <td class="text-end">@PrizeText.Cell(a.PrizeValue)</td>
                             <td class="text-end">@a.Quantity</td>
                             <td class="text-end">@a.IssuedCount</td>
                             <td>@a.Description</td>

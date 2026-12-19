@@ -31,11 +31,11 @@ public class ChartDataService : IChartDataService
     }
 
     /// <inheritdoc />
-    public async Task<ChartDataVm> GetSubmissionsByCompetitionAsync(CompetitionStatus? status = null, DateOnly? today = null, int? year = null, int take = 12)
+    public async Task<ChartDataVm> GetSubmissionsByCompetitionAsync(CompetitionStatus? status = null, DateTime? now = null, int? year = null, int take = 12)
     {
-        var day = today ?? DateTimeHelper.Today;
+        var moment = now ?? DateTimeHelper.Now;
 
-        var competitions = _db.Competitions.AsNoTracking().WhereStatus(status, day);
+        var competitions = _db.Competitions.AsNoTracking().WhereStatus(status, moment);
         if (year is { } y)
         {
             competitions = competitions.Where(c => c.StartDate.Year == y);
@@ -76,9 +76,9 @@ public class ChartDataService : IChartDataService
     }
 
     /// <inheritdoc />
-    public async Task<ChartDataVm> GetRatingsAsync(long? competitionId = null, CompetitionStatus? status = null, DateOnly? today = null)
+    public async Task<ChartDataVm> GetRatingsAsync(long? competitionId = null, CompetitionStatus? status = null, DateTime? now = null)
     {
-        var day = today ?? DateTimeHelper.Today;
+        var moment = now ?? DateTimeHelper.Now;
 
         // A chosen competition must exist (404 for a wrong id)
         if (competitionId is { } id && !await _db.Competitions.AnyAsync(c => c.Id == id))
@@ -87,7 +87,7 @@ public class ChartDataService : IChartDataService
         }
 
         // Submissions of the matching competitions, grouped by rating (null = not evaluated yet)
-        var competitions = _db.Competitions.AsNoTracking().WhereStatus(status, day);
+        var competitions = _db.Competitions.AsNoTracking().WhereStatus(status, moment);
         if (competitionId is { } chosen)
         {
             competitions = competitions.Where(c => c.Id == chosen);

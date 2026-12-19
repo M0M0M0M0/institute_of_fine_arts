@@ -44,7 +44,7 @@
 {
     <div class="alert alert-danger late-warning" role="alert">
         <i class="bi bi-clock-history" aria-hidden="true"></i>
-        <div><strong>Late entry.</strong> Submitted after the deadline (@Model.EndDate.ToString("dd MMM yyyy"), 23:59:59), so it can only be disqualified.</div>
+        <div><strong>Late entry.</strong> Submitted after the deadline (@CompetitionTime.End(Model.EndDate)), so it can only be disqualified.</div>
     </div>
 }
 @if (Model.ReadOnlyReason != null)

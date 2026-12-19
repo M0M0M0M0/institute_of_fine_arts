@@ -94,7 +94,7 @@ public class AwardIssuedServiceTests
         };
         var c = new Competition
         {
-            Code = "X" + Guid.NewGuid().ToString("N")[..8], Title = title, StartDate = start, EndDate = end, CreatedBy = _staffId,
+            Code = "X" + Guid.NewGuid().ToString("N")[..8], Title = title, StartDate = start.Opens(), EndDate = end.Closes(), CreatedBy = _staffId,
             Status = status == CompetitionStatus.GRADED ? CompetitionStatus.GRADED : CompetitionStatus.UPCOMING,
         };
         db.Competitions.Add(c);
@@ -108,7 +108,7 @@ public class AwardIssuedServiceTests
         var s = new Submission
         {
             CompetitionId = c.Id, StudentId = studentId, Title = title, ImagePath = "p.jpg", OriginalFileName = "p.jpg",
-            FileSize = 10, TextContent = "A poem", Description = "Why", SubmittedAt = c.StartDate.ToDateTime(new TimeOnly(hour % 24, 0)),
+            FileSize = 10, TextContent = "A poem", Description = "Why", SubmittedAt = c.StartDate.At(new TimeOnly(hour % 24, 0)),
         };
         db.Submissions.Add(s);
         db.SaveChanges();
@@ -207,7 +207,7 @@ public class AwardIssuedServiceTests
         Assert.Equal(AwardIssuedService.AutomaticAwardsMessage, await Refused(Form(d, d.Mention, "best1")));
         Assert.Equal(AwardIssuedService.AutomaticAwardsMessage, await Refused(Form(d, d.First, "best2")));
         Assert.Equal(AwardIssuedService.FutureDateMessage, await Refused(Form(d, d.Mention, "best2", Today.AddDays(1))));
-        Assert.Equal(AwardIssuedService.DateBeforeEndMessage, await Refused(Form(d, d.Mention, "best2", d.Competition.EndDate)));
+        Assert.Equal(AwardIssuedService.DateBeforeEndMessage, await Refused(Form(d, d.Mention, "best2", d.Competition.EndDate.Day().AddDays(-1))));
         Assert.Equal(AwardIssuedFormVm.RemarksTooLongMessage, await Refused(Form(d, d.Mention, "best2", remarks: new string('a', 1001))));
 
         var saved = await db.AwardsIssued.AsNoTracking().SingleAsync(a => a.Id == mine.Id);

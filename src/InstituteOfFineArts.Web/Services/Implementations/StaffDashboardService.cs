@@ -24,9 +24,10 @@ public class StaffDashboardService : IStaffDashboardService
     }
 
     /// <inheritdoc />
-    public async Task<StaffDashboardVm> GetAsync(DateOnly? today = null, DashboardPeriod period = DashboardPeriod.All)
+    public async Task<StaffDashboardVm> GetAsync(DateTime? now = null, DashboardPeriod period = DashboardPeriod.All)
     {
-        var day = today ?? DateTimeHelper.Today;
+        var moment = now ?? DateTimeHelper.Now;
+        var day = DateOnly.FromDateTime(moment);
         var vm = new StaffDashboardVm { Period = period };
 
         // Students grouped by enrollment status and account state: one small query for three numbers
@@ -52,7 +53,7 @@ public class StaffDashboardService : IStaffDashboardService
         var competitions = await _db.Competitions.AsNoTracking()
             .Select(c => new Competition { Id = c.Id, Status = c.Status, StartDate = c.StartDate, EndDate = c.EndDate })
             .ToListAsync();
-        var statuses = competitions.Select(c => CompetitionStatusResolver.Resolve(c, day)).ToList();
+        var statuses = competitions.Select(c => CompetitionStatusResolver.Resolve(c, moment)).ToList();
         vm.CompetitionsByStatus = Enum.GetValues<CompetitionStatus>()
             .ToDictionary(s => s, s => statuses.Count(v => v == s));
         vm.CompetitionYears = competitions.Select(c => c.StartDate.Year).Distinct().OrderDescending().ToList();
@@ -71,7 +72,7 @@ public class StaffDashboardService : IStaffDashboardService
             vm.PreviousLabel = period == DashboardPeriod.Month ? "last month" : "last year";
         }
 
-        vm.Attention = await AttentionItems.BuildAsync(_db, day);
+        vm.Attention = await AttentionItems.BuildAsync(_db, moment);
         return vm;
     }
 

@@ -75,7 +75,7 @@ public class CompetitionResultServiceTests
         };
         var c = new Competition
         {
-            Code = "X" + Guid.NewGuid().ToString("N")[..8], Title = "City at Night", StartDate = start, EndDate = end, CreatedBy = _staffId,
+            Code = "X" + Guid.NewGuid().ToString("N")[..8], Title = "City at Night", StartDate = start.Opens(), EndDate = end.Closes(), CreatedBy = _staffId,
             Status = status == CompetitionStatus.GRADED ? CompetitionStatus.GRADED : CompetitionStatus.UPCOMING,
         };
         c.Awards.Add(new CompetitionAward { AwardName = "First Prize", Rank = 1, PrizeValue = 250m, Quantity = 1 });

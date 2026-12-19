@@ -12,7 +12,7 @@ namespace InstituteOfFineArts.Web.Controllers.Api.Dto;
 // JSON shapes read by the mobile app (mobile/lib/features/competitions + submissions). Property names become camelCase.
 
 /// <summary>CompetitionSummary of the app. Topic does not exist in this system, so it is always null.</summary>
-public sealed record CompetitionSummaryDto(long Id, string Title, string? Topic, DateOnly StartDate, DateOnly EndDate,
+public sealed record CompetitionSummaryDto(long Id, string Title, string? Topic, DateTime StartDate, DateTime EndDate,
     CompetitionStatus Status, int DaysLeft, int DaysUntilStart, int SubmissionCount, bool HasCover = false);
 
 /// <summary>Award definition of a competition.</summary>
@@ -20,7 +20,7 @@ public sealed record CompetitionAwardDto(string Name, int Rank, decimal PrizeVal
 
 /// <summary>CompetitionDetail of the app: the summary fields plus description, conditions (= rules), deadline and awards.
 /// Description and conditions are sanitized HTML (BR-50; older plain text is sent as paragraphs).</summary>
-public sealed record CompetitionDetailDto(long Id, string Title, string? Topic, DateOnly StartDate, DateOnly EndDate,
+public sealed record CompetitionDetailDto(long Id, string Title, string? Topic, DateTime StartDate, DateTime EndDate,
     CompetitionStatus Status, int DaysLeft, int DaysUntilStart, int SubmissionCount,
     string? Description, string? Conditions, DateTime Deadline, IReadOnlyList<CompetitionAwardDto> Awards, bool HasCover = false)
 {
@@ -29,7 +29,7 @@ public sealed record CompetitionDetailDto(long Id, string Title, string? Topic, 
 }
 
 /// <summary>One line of a competition's timeline. State: "Past", "Current" or "Upcoming".</summary>
-public sealed record TimelineItemDto(DateOnly Date, string Title, string? Content, bool IsSystem, string State);
+public sealed record TimelineItemDto(DateTime Date, string Title, string? Content, bool IsSystem, string State);
 
 /// <summary>Winner of the home page.</summary>
 public sealed record WinnerDto(string StudentName, string AwardName, int Rank, string PaintingTitle, long SubmissionId = 0,
@@ -109,23 +109,23 @@ public sealed class SubmissionApiForm
 public static class PublicAndSubmissionQueries
 {
     /// <summary>Days left (ongoing only) and days until the start (upcoming only).</summary>
-    public static (int DaysLeft, int DaysUntilStart) Days(CompetitionStatus status, DateOnly start, DateOnly end, DateOnly today)
-        => (status == CompetitionStatus.ONGOING ? Math.Max(0, end.DayNumber - today.DayNumber) : 0,
-            status == CompetitionStatus.UPCOMING ? Math.Max(0, start.DayNumber - today.DayNumber) : 0);
+    public static (int DaysLeft, int DaysUntilStart) Days(CompetitionStatus status, DateTime start, DateTime end, DateTime now)
+        => (status == CompetitionStatus.ONGOING ? Math.Max(0, (end.Date - now.Date).Days) : 0,
+            status == CompetitionStatus.UPCOMING ? Math.Max(0, (start.Date - now.Date).Days) : 0);
 
     /// <summary>Summary row from raw values.</summary>
-    public static CompetitionSummaryDto Summary(long id, string title, DateOnly start, DateOnly end, CompetitionStatus stored,
-        int submissionCount, DateOnly today, bool hasCover = false)
+    public static CompetitionSummaryDto Summary(long id, string title, DateTime start, DateTime end, CompetitionStatus stored,
+        int submissionCount, DateTime now, bool hasCover = false)
     {
-        var status = CompetitionStatusResolver.Resolve(new Competition { Status = stored, StartDate = start, EndDate = end }, today);
-        var (left, until) = Days(status, start, end, today);
+        var status = CompetitionStatusResolver.Resolve(new Competition { Status = stored, StartDate = start, EndDate = end }, now);
+        var (left, until) = Days(status, start, end, now);
         return new CompetitionSummaryDto(id, title, null, start, end, status, left, until, submissionCount, hasCover);
     }
 
     /// <summary>Home page blocks from the existing public service result.</summary>
-    public static HomeDto Home(HomeVm vm, DateOnly today, ISet<long>? coverIds = null)
+    public static HomeDto Home(HomeVm vm, DateTime now, ISet<long>? coverIds = null)
     {
-        CompetitionSummaryDto Map(HomeCompetitionVm c) => Summary(c.Id, c.Title, c.StartDate, c.EndDate, c.Status, c.SubmissionCount, today,
+        CompetitionSummaryDto Map(HomeCompetitionVm c) => Summary(c.Id, c.Title, c.StartDate, c.EndDate, c.Status, c.SubmissionCount, now,
             coverIds?.Contains(c.Id) ?? false);
         return new HomeDto(
             vm.Upcoming.Select(Map).ToList(),
@@ -138,30 +138,30 @@ public static class PublicAndSubmissionQueries
     /// <summary>All competitions, newest first.</summary>
     public static async Task<List<CompetitionSummaryDto>> CompetitionsAsync(AppDbContext db)
     {
-        var today = DateTimeHelper.Today;
+        var now = DateTimeHelper.Now;
         var rows = await db.Competitions.AsNoTracking()
-            .WhereAnnounced(today)
+            .WhereAnnounced(now)
             .OrderByDescending(c => c.StartDate).ThenByDescending(c => c.Id)
             .Select(c => new { c.Id, c.Title, c.StartDate, c.EndDate, c.Status, Count = c.Submissions.Count, HasCover = c.CoverImagePath != null })
             .ToListAsync();
-        return rows.Select(c => Summary(c.Id, c.Title, c.StartDate, c.EndDate, c.Status, c.Count, today, c.HasCover)).ToList();
+        return rows.Select(c => Summary(c.Id, c.Title, c.StartDate, c.EndDate, c.Status, c.Count, now, c.HasCover)).ToList();
     }
 
     /// <summary>One competition with its award definitions.</summary>
     public static async Task<CompetitionDetailDto> CompetitionAsync(AppDbContext db, long id)
     {
-        var today = DateTimeHelper.Today;
-        var c = await db.Competitions.AsNoTracking().Include(x => x.Awards).Include(x => x.Milestones).WhereAnnounced(today).FirstOrDefaultAsync(x => x.Id == id)
+        var now = DateTimeHelper.Now;
+        var c = await db.Competitions.AsNoTracking().Include(x => x.Awards).Include(x => x.Milestones).WhereAnnounced(now).FirstOrDefaultAsync(x => x.Id == id)
                 ?? throw new NotFoundException($"Competition {id} was not found.");
         var count = await db.Submissions.CountAsync(s => s.CompetitionId == id);
-        var s = Summary(c.Id, c.Title, c.StartDate, c.EndDate, c.Status, count, today);
+        var s = Summary(c.Id, c.Title, c.StartDate, c.EndDate, c.Status, count, now);
         return new CompetitionDetailDto(s.Id, s.Title, null, s.StartDate, s.EndDate, s.Status, s.DaysLeft, s.DaysUntilStart,
-            s.SubmissionCount, RichText.ToHtml(c.Description), RichText.ToHtml(c.Rules), CompetitionStatusResolver.SubmissionDeadline(c.EndDate),
+            s.SubmissionCount, RichText.ToHtml(c.Description), RichText.ToHtml(c.Rules), c.EndDate,
             c.Awards.OrderBy(a => a.Rank).ThenBy(a => a.AwardName)
                 .Select(a => new CompetitionAwardDto(a.AwardName, a.Rank, a.PrizeValue, a.Quantity, a.PrizeDescription)).ToList(),
             c.CoverImagePath != null)
         {
-            Timeline = CompetitionTimeline.Of(c, today)
+            Timeline = CompetitionTimeline.Of(c, now)
                 .Select(t => new TimelineItemDto(t.Date, t.Title, t.Content, t.IsSystem, t.State.ToString())).ToList(),
         };
     }
@@ -190,7 +190,7 @@ public static class PublicAndSubmissionQueries
         string? q, DateOnly? from, DateOnly? to, Rating? rating)
     {
         DateTimeHelper.EnsureValidRange(from, to);
-        var today = DateTimeHelper.Today;
+        var now = DateTimeHelper.Now;
         var query = db.Submissions.AsNoTracking().Where(s => s.StudentId == studentProfileId);
         if (competitionId is { } cid) query = query.Where(s => s.CompetitionId == cid);
         if (!string.IsNullOrWhiteSpace(q))
@@ -216,7 +216,7 @@ public static class PublicAndSubmissionQueries
 
         return rows.Select(s =>
         {
-            var status = CompetitionStatusResolver.Resolve(new Competition { Status = s.Stored, StartDate = s.StartDate, EndDate = s.EndDate }, today);
+            var status = CompetitionStatusResolver.Resolve(new Competition { Status = s.Stored, StartDate = s.StartDate, EndDate = s.EndDate }, now);
             return new SubmissionListItemDto(s.Id, s.CompetitionId, s.CompetitionTitle, status, s.Title, s.SubmittedAt, s.UpdatedAt,
                 status == CompetitionStatus.ONGOING, status == CompetitionStatus.GRADED ? s.Rating : null, s.Id, s.HasThumbnail);
         }).ToList();

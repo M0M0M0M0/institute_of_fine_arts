@@ -48,12 +48,12 @@ public sealed class ExhibitionEntryTestData : IDisposable
         // Competitions: results published (GRADED) and closed but not published yet
         Graded = new Competition
         {
-            Code = "C1", Title = "Hometown Landscapes", StartDate = Today.AddDays(-60), EndDate = Today.AddDays(-40),
+            Code = "C1", Title = "Hometown Landscapes", StartDate = Today.AddDays(-60).Opens(), EndDate = Today.AddDays(-40).Closes(),
             Status = CompetitionStatus.GRADED, CreatedBy = StaffId,
         };
         Closed = new Competition
         {
-            Code = "C2", Title = "City at Night", StartDate = Today.AddDays(-30), EndDate = Today.AddDays(-10),
+            Code = "C2", Title = "City at Night", StartDate = Today.AddDays(-30).Opens(), EndDate = Today.AddDays(-10).Closes(),
             Status = CompetitionStatus.CLOSED, CreatedBy = StaffId,
         };
         Db.Competitions.AddRange(Graded, Closed);

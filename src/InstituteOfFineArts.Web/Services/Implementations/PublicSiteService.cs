@@ -29,12 +29,12 @@ public class PublicSiteService : IPublicSiteService
     /// <inheritdoc />
     public async Task<HomeVm> GetHomeAsync()
     {
-        var today = DateTimeHelper.Today;
+        var now = DateTimeHelper.Now;
 
         // Not graded and the deadline not passed = UPCOMING or ONGOING (same rule as CompetitionStatusResolver, run in SQL)
         var open = await _db.Competitions.AsNoTracking()
-            .Where(c => c.Status != CompetitionStatus.GRADED && c.EndDate >= today)
-            .WhereAnnounced(today)
+            .Where(c => c.Status != CompetitionStatus.GRADED && c.EndDate >= now)
+            .WhereAnnounced(now)
             .Select(c => new HomeCompetitionVm
             {
                 Id = c.Id,
@@ -50,10 +50,11 @@ public class PublicSiteService : IPublicSiteService
         foreach (var c in open)
         {
             c.Status = CompetitionStatusResolver.Resolve(
-                new Competition { Status = c.Status, StartDate = c.StartDate, EndDate = c.EndDate }, today);
-            c.DaysLeft = c.Status == CompetitionStatus.ONGOING ? c.EndDate.DayNumber - today.DayNumber : 0;
+                new Competition { Status = c.Status, StartDate = c.StartDate, EndDate = c.EndDate }, now);
+            c.DaysLeft = c.Status == CompetitionStatus.ONGOING ? (c.EndDate.Date - now.Date).Days : 0;
         }
 
+        var today = DateOnly.FromDateTime(now);
         // Upcoming exhibitions: start date after today (BR-42), checked again with the resolver
         var exhibitions = await _db.Exhibitions.AsNoTracking()
             .Where(e => e.StartDate > today && e.CancelledAt == null)
@@ -78,8 +79,8 @@ public class PublicSiteService : IPublicSiteService
     /// <inheritdoc />
     public async Task<PagedResult<PublicCompetitionListItemVm>> SearchCompetitionsAsync(PublicCompetitionSearchVm search, int pageSize = 10)
     {
-        var today = DateTimeHelper.Today;
-        var query = _db.Competitions.AsNoTracking().WhereAnnounced(today);
+        var now = DateTimeHelper.Now;
+        var query = _db.Competitions.AsNoTracking().WhereAnnounced(now);
 
         // Part of the title or the code
         if (!string.IsNullOrWhiteSpace(search.Keyword))
@@ -89,7 +90,7 @@ public class PublicSiteService : IPublicSiteService
         }
 
         // Status for today: same rule as CompetitionStatusResolver, run in SQL (GRADED is stored)
-        query = query.WhereStatus(search.Status, today);
+        query = query.WhereStatus(search.Status, now);
 
         // Newest competitions first; summary only (no entries, no results)
         var rows = query
@@ -112,7 +113,7 @@ public class PublicSiteService : IPublicSiteService
         foreach (var item in page.Items)
         {
             item.Status = CompetitionStatusResolver.Resolve(
-                new Competition { Status = item.Status, StartDate = item.StartDate, EndDate = item.EndDate }, today);
+                new Competition { Status = item.Status, StartDate = item.StartDate, EndDate = item.EndDate }, now);
         }
         return page;
     }
@@ -122,7 +123,7 @@ public class PublicSiteService : IPublicSiteService
     {
         var c = await _db.Competitions.AsNoTracking()
             .Include(x => x.Awards)
-            .WhereAnnounced(DateTimeHelper.Today)
+            .WhereAnnounced(DateTimeHelper.Now)
             .FirstOrDefaultAsync(x => x.Id == id)
             ?? throw new NotFoundException($"Competition {id} was not found.");
         var status = CompetitionStatusResolver.Resolve(c);

@@ -71,7 +71,7 @@ public class JuryChangeTests
     {
         var c = new Competition
         {
-            Code = "CT2026-09", Title = "City at Night", StartDate = Today.AddDays(-30), EndDate = Today.AddDays(-5),
+            Code = "CT2026-09", Title = "City at Night", StartDate = Today.AddDays(-30).Opens(), EndDate = Today.AddDays(-5).Closes(),
             Status = CompetitionStatus.CLOSED, CreatedBy = _staff,
         };
         db.Competitions.Add(c);
@@ -89,7 +89,7 @@ public class JuryChangeTests
         var s = new Submission
         {
             CompetitionId = c.Id, StudentId = _studentId, Title = "Neon Street", ImagePath = "p.jpg", OriginalFileName = "p.jpg",
-            FileSize = 10, TextContent = "A poem", Description = "Why I painted it", SubmittedAt = c.StartDate.ToDateTime(new TimeOnly(10, 0)),
+            FileSize = 10, TextContent = "A poem", Description = "Why I painted it", SubmittedAt = c.StartDate.At(new TimeOnly(10, 0)),
         };
         db.Submissions.Add(s);
         db.SaveChanges();
@@ -110,7 +110,7 @@ public class JuryChangeTests
     /// <summary>The edit form of the competition with the given jury (dates unchanged, criteria left as they are).</summary>
     private static CompetitionFormVm JuryForm(Competition c, params long[] judges) => new CompetitionFormVm
     {
-        Title = c.Title, StartDate = c.StartDate, EndDate = c.EndDate, JudgeIds = judges.ToList(),
+        Title = c.Title, StartDate = c.StartDate.Day(), EndDate = c.EndDate.Day(), JudgeIds = judges.ToList(),
         ChairId = judges.Length > 0 ? judges[0] : null,
     }.WithSchedule();
 

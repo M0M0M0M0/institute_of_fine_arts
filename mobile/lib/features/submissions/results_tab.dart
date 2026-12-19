@@ -39,7 +39,7 @@ class AwardResultsList extends ConsumerWidget {
                       foregroundColor: AppColors.brassText,
                       child: Text('${a.rank}'),
                     ),
-                    title: Text('${a.awardName} • ${formatMoney(a.prizeValue)}'),
+                    title: Text('${a.awardName}${prizeText(a.prizeValue, before: ' • ')}'),
                     subtitle: Text('${a.studentName} – ${a.paintingTitle}'),
                   ),
               ],

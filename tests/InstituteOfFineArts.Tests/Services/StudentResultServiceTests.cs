@@ -70,7 +70,7 @@ public class StudentResultServiceTests
         };
         var c = new Competition
         {
-            Code = "X" + Guid.NewGuid().ToString("N")[..8], Title = title, StartDate = start, EndDate = end,
+            Code = "X" + Guid.NewGuid().ToString("N")[..8], Title = title, StartDate = start.Opens(), EndDate = end.Closes(),
             Status = status == CompetitionStatus.GRADED ? CompetitionStatus.GRADED : CompetitionStatus.UPCOMING,
             PublishedAt = status == CompetitionStatus.GRADED ? DateTime.Now.AddDays(-publishedDaysAgo) : null,
             CreatedBy = _staffId,
@@ -88,7 +88,7 @@ public class StudentResultServiceTests
         {
             CompetitionId = c.Id, StudentId = studentId, Title = title, ImagePath = "p.jpg", ThumbnailPath = "t.jpg",
             OriginalFileName = "p.jpg", FileSize = 10, TextContent = "A poem", Description = "Why I painted it",
-            SubmittedAt = c.StartDate.ToDateTime(new TimeOnly(10, 0)),
+            SubmittedAt = c.StartDate.At(new TimeOnly(10, 0)),
         };
         db.Submissions.Add(s);
         db.SaveChanges();

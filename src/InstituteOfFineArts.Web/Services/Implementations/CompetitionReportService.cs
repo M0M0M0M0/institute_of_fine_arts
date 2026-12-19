@@ -110,20 +110,22 @@ public class CompetitionReportService : ICompetitionReportService
     }
 
     /// <inheritdoc />
-    public async Task<Rpt02ResultVm> GetParticipationAsync(Rpt02FilterVm filter, DateOnly? today = null, int maxRows = MaxRows)
+    public async Task<Rpt02ResultVm> GetParticipationAsync(Rpt02FilterVm filter, DateTime? now = null, int maxRows = MaxRows)
     {
         DateTimeHelper.EnsureValidRange(filter.From, filter.To);
-        var day = today ?? DateTimeHelper.Today;
+        var moment = now ?? DateTimeHelper.Now;
 
         // Competitions whose period overlaps the chosen period, with the actual status
-        var competitionQuery = _db.Competitions.AsNoTracking().WhereStatus(filter.Status, day);
+        var competitionQuery = _db.Competitions.AsNoTracking().WhereStatus(filter.Status, moment);
         if (filter.From is { } from)
         {
-            competitionQuery = competitionQuery.Where(c => c.EndDate >= from);
+            var first = DateTimeHelper.StartOfDay(from);
+            competitionQuery = competitionQuery.Where(c => c.EndDate >= first);
         }
         if (filter.To is { } to)
         {
-            competitionQuery = competitionQuery.Where(c => c.StartDate <= to);
+            var after = DateTimeHelper.StartOfNextDay(to);
+            competitionQuery = competitionQuery.Where(c => c.StartDate < after);
         }
         var competitions = await competitionQuery
             .OrderByDescending(c => c.StartDate).ThenByDescending(c => c.Id)
@@ -158,7 +160,7 @@ public class CompetitionReportService : ICompetitionReportService
                 Title = c.Title,
                 StartDate = c.StartDate,
                 EndDate = c.EndDate,
-                Status = CompetitionStatusResolver.Resolve(c, day),
+                Status = CompetitionStatusResolver.Resolve(c, moment),
                 ActiveStudents = activeStudents,
                 Submissions = list.Count,
                 Participants = participants,

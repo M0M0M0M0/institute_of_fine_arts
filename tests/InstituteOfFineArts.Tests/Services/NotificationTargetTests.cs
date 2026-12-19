@@ -35,9 +35,9 @@ public class NotificationTargetTests : IDisposable
         var c = new Competition
         {
             Code = "N" + Guid.NewGuid().ToString("N")[..8], Title = "To delete", CreatedBy = Db.StaffProfiles.First().Id,
-            StartDate = DateTimeHelper.Today.AddDays(5), EndDate = DateTimeHelper.Today.AddDays(9),
+            StartDate = DateTimeHelper.Today.AddDays(5).Opens(), EndDate = DateTimeHelper.Today.AddDays(9).Closes(),
         };
-        c.Milestones.Add(new CompetitionMilestone { Type = MilestoneType.ANNOUNCED, Date = DateTimeHelper.Today.AddDays(announcedIn), Title = "Competition announced" });
+        c.Milestones.Add(new CompetitionMilestone { Type = MilestoneType.ANNOUNCED, Date = DateTimeHelper.Today.AddDays(announcedIn).Opens(), Title = "Competition announced" });
         Db.Competitions.Add(c);
         Db.SaveChanges();
         return c;

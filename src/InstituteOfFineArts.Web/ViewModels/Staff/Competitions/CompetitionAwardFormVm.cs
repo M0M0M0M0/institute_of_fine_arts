@@ -41,8 +41,7 @@ public class CompetitionAwardFormVm
     [Display(Name = "Rank")]
     public int? Rank { get; set; }
 
-    /// <summary>Prize value in USD.</summary>
-    [Required(ErrorMessage = "Please enter the prize value")]
+    /// <summary>Prize value in USD; left empty = no money (saved as 0).</summary>
     [Range(0d, 9999999999999999d, ErrorMessage = PrizeMessage)]
     [Display(Name = "Prize value (USD)")]
     public decimal? PrizeValue { get; set; }

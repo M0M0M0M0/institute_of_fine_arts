@@ -16,7 +16,7 @@ public class CompetitionAwardRowVm
     /// <summary>Rank (1 = highest).</summary>
     public int? Rank { get; set; }
 
-    /// <summary>Prize value in USD.</summary>
+    /// <summary>Prize value in USD; left empty = no money (saved as 0).</summary>
     public decimal? PrizeValue { get; set; }
 
     /// <summary>Number of winners of this award.</summary>

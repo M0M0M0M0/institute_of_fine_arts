@@ -8,10 +8,13 @@ namespace InstituteOfFineArts.Web.Services.Interfaces;
 /// </summary>
 public interface IScheduleService
 {
-    /// <summary>Does what is due on <paramref name="today"/>.</summary>
-    /// <param name="today">Current date (default: today in the institute time zone); tests pass a fixed date</param>
+    /// <summary>Does what is due on <paramref name="now"/>.</summary>
+    /// <param name="now">Current time (default: now in the institute time zone)</param>
     /// <param name="cancellationToken">Stops the work when the application shuts down</param>
-    Task<ScheduleResult> RunAsync(DateOnly? today = null, CancellationToken cancellationToken = default);
+    Task<ScheduleResult> RunAsync(DateTime? now = null, CancellationToken cancellationToken = default);
+
+    /// <summary>The next moment after <paramref name="now"/> at which a date of a competition is reached, or null.</summary>
+    Task<DateTime?> NextMomentAsync(DateTime now, CancellationToken cancellationToken = default);
 }
 
 /// <summary>What one run did.</summary>

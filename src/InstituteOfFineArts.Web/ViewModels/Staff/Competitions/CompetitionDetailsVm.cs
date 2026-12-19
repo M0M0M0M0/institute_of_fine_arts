@@ -23,10 +23,10 @@ public class CompetitionDetailsVm
     public string? Rules { get; set; }
 
     /// <summary>Start date.</summary>
-    public DateOnly StartDate { get; set; }
+    public DateTime StartDate { get; set; }
 
-    /// <summary>End date (deadline 23:59:59).</summary>
-    public DateOnly EndDate { get; set; }
+    /// <summary>End date (see Helpers/CompetitionTime).</summary>
+    public DateTime EndDate { get; set; }
 
     /// <summary>Status calculated for today.</summary>
     public CompetitionStatus Status { get; set; }

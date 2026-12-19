@@ -17,10 +17,10 @@ public class StudentCompetitionListItemVm
     public string Title { get; set; } = string.Empty;
 
     /// <summary>First day to submit.</summary>
-    public DateOnly StartDate { get; set; }
+    public DateTime StartDate { get; set; }
 
-    /// <summary>Last day to submit (deadline 23:59:59).</summary>
-    public DateOnly EndDate { get; set; }
+    /// <summary>Last day to submit (see Helpers/CompetitionTime).</summary>
+    public DateTime EndDate { get; set; }
 
     /// <summary>Status calculated for today (UPCOMING or ONGOING).</summary>
     public CompetitionStatus Status { get; set; }
@@ -59,10 +59,10 @@ public class StudentCompetitionDetailsVm
     public string? Rules { get; set; }
 
     /// <summary>First day to submit.</summary>
-    public DateOnly StartDate { get; set; }
+    public DateTime StartDate { get; set; }
 
-    /// <summary>Last day to submit (deadline 23:59:59).</summary>
-    public DateOnly EndDate { get; set; }
+    /// <summary>Last day to submit (see Helpers/CompetitionTime).</summary>
+    public DateTime EndDate { get; set; }
 
     /// <summary>Status calculated for today.</summary>
     public CompetitionStatus Status { get; set; }

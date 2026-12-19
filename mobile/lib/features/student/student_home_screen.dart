@@ -203,7 +203,7 @@ class _EntryList extends ConsumerWidget {
     final competitions = ref.watch(competitionListProvider).value ?? const <CompetitionSummary>[];
     String? closes(SubmissionListItem s) {
       for (final c in competitions) {
-        if (c.id == s.competitionId) return 'Closes ${formatDate(c.endDate)}';
+        if (c.id == s.competitionId) return 'Closes ${formatEnd(c.endDate)}';
       }
       return null;
     }

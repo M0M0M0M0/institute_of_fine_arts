@@ -221,7 +221,7 @@ public static partial class DbSeeder
                 await thumbnails.CreateAsync(files.ResolvePath(imagePath), files.ResolvePath(thumbPath), 400);
 
                 // Submission time: the given day after the start (late entry: the day after the deadline)
-                var day = e.Late ? competition.EndDate.AddDays(1) : competition.StartDate.AddDays(e.Day);
+                var day = (e.Late ? competition.EndDate.AddDays(1) : competition.StartDate.AddDays(e.Day)).Date;
                 var submission = new Submission
                 {
                     CompetitionId = competition.Id,
@@ -234,7 +234,7 @@ public static partial class DbSeeder
                     TextType = e.TextType,
                     TextContent = e.Text,
                     Description = e.Description,
-                    SubmittedAt = day.ToDateTime(new TimeOnly(e.Hour, 15 + imageNumber % 40)),
+                    SubmittedAt = day.AddHours(e.Hour).AddMinutes(15 + imageNumber % 40),
                 };
                 db.Submissions.Add(submission);
                 created[(competition, e.Student)] = submission;
@@ -248,7 +248,7 @@ public static partial class DbSeeder
             foreach (var e in entries.Where(x => x.Rating != null))
             {
                 db.Evaluations.Add(NewEvaluation(created[(competition, e.Student)], e.Rating!.Value,
-                    e.Student % 3 == 0 ? teacher02 : teacher01, competition.EndDate.AddDays(1 + e.Student % 3)));
+                    e.Student % 3 == 0 ? teacher02 : teacher01, DateOnly.FromDateTime(competition.EndDate).AddDays(1 + e.Student % 3)));
             }
         }
         await db.SaveChangesAsync();
@@ -333,9 +333,9 @@ public static partial class DbSeeder
         var c = new Competition
         {
             Title = title, Description = description, Rules = rules,
-            StartDate = today.AddDays(startIn), EndDate = today.AddDays(endIn), CreatedBy = createdBy,
+            StartDate = CompetitionTime.From(today.AddDays(startIn), null), EndDate = CompetitionTime.Until(today.AddDays(endIn), null), CreatedBy = createdBy,
         };
-        c.Status = CompetitionStatusResolver.Resolve(c, today);
+        c.Status = CompetitionStatusResolver.Resolve(c);
         foreach (var a in awards)
         {
             c.Awards.Add(new CompetitionAward { AwardName = a.Name, Rank = a.Rank, PrizeValue = a.Prize, Quantity = a.Quantity, PrizeDescription = a.Description });

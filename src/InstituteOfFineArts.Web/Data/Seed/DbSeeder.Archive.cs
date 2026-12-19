@@ -202,7 +202,7 @@ public static partial class DbSeeder
                 {
                     Title = spec.Title, Description = spec.Description,
                     Rules = "One original painting per student, 1 to 5 pictures of it (JPG, PNG or WebP, up to 10 MB each). A short poem, quotation or story must accompany the painting.",
-                    StartDate = end.AddDays(-30), EndDate = end, CreatedBy = staffId,
+                    StartDate = CompetitionTime.From(end.AddDays(-30), null), EndDate = CompetitionTime.Until(end, null), CreatedBy = staffId,
                     Code = NextArchiveCode(codes, end.AddDays(-30).Year),
                 };
                 foreach (var (name, rank, prize, quantity) in new[] { ("First Prize", 1, 300m, 1), ("Second Prize", 2, 200m, 1), ("Third Prize", 3, 100m, 1), ("Honorable Mention", 4, 50m, 3) })
@@ -233,7 +233,7 @@ public static partial class DbSeeder
                         FileSize = new FileInfo(files.ResolvePath(imagePath)).Length,
                         TextType = text.Type, TextContent = text.Text,
                         Description = p.Description,
-                        SubmittedAt = competition.StartDate.AddDays(i * 29 / Math.Max(1, entries.Count)).ToDateTime(new TimeOnly(8 + i % 13, i % 60)),
+                        SubmittedAt = competition.StartDate.AddDays(i * 29 / Math.Max(1, entries.Count)).AddHours(8 + i % 13).AddMinutes(i % 60),
                     };
                     db.Submissions.Add(submission);
                     submissions.Add(submission);

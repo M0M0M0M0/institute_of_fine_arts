@@ -33,7 +33,7 @@ public class StudentCompetitionServiceTests
         var c = new Competition
         {
             Code = "X" + Guid.NewGuid().ToString("N")[..8], Title = title, Rules = "One painting per student",
-            StartDate = Today.AddDays(startIn), EndDate = Today.AddDays(endIn), Status = stored, CreatedBy = 1,
+            StartDate = Today.AddDays(startIn).Opens(), EndDate = Today.AddDays(endIn).Closes(), Status = stored, CreatedBy = 1,
         };
         c.Awards.Add(new CompetitionAward { AwardName = "Second Prize", Rank = 2, PrizeValue = 200m, Quantity = 1 });
         c.Awards.Add(new CompetitionAward { AwardName = "First Prize", Rank = 1, PrizeValue = 300m, Quantity = 1 });

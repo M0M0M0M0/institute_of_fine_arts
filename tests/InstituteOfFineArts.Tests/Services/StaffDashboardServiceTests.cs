@@ -49,7 +49,7 @@ public class StaffDashboardServiceTests
         // Competitions: C4 is stored as UPCOMING but has ended (counts as CLOSED)
         Competition Competition(long id, int start, int end, CompetitionStatus stored) => new()
         {
-            Id = id, Code = $"C{id}", Title = $"C{id}", StartDate = Today.AddDays(start), EndDate = Today.AddDays(end), Status = stored, CreatedBy = 1,
+            Id = id, Code = $"C{id}", Title = $"C{id}", StartDate = Today.AddDays(start).Opens(), EndDate = Today.AddDays(end).Closes(), Status = stored, CreatedBy = 1,
         };
         db.Competitions.AddRange(
             Competition(1, 5, 10, CompetitionStatus.UPCOMING),
@@ -103,7 +103,7 @@ public class StaffDashboardServiceTests
     {
         using var db = CreateDb();
 
-        var vm = await new StaffDashboardService(db).GetAsync(Today);
+        var vm = await new StaffDashboardService(db).GetAsync(Today.Noon());
 
         Assert.Equal(4, vm.StudentsTotal);
         Assert.Equal(3, vm.StudentsActive);
@@ -119,7 +119,7 @@ public class StaffDashboardServiceTests
     {
         using var db = CreateDb();
 
-        var vm = await new StaffDashboardService(db).GetAsync(Today);
+        var vm = await new StaffDashboardService(db).GetAsync(Today.Noon());
 
         Assert.Equal(2, vm.StaffByRole[Role.STAFF]);
         Assert.Equal(1, vm.StaffByRole[Role.TEACHER]);
@@ -134,7 +134,7 @@ public class StaffDashboardServiceTests
     {
         using var db = CreateDb();
 
-        var vm = await new StaffDashboardService(db).GetAsync(Today);
+        var vm = await new StaffDashboardService(db).GetAsync(Today.Noon());
 
         Assert.Equal(1, vm.CompetitionsByStatus[CompetitionStatus.UPCOMING]);
         Assert.Equal(1, vm.CompetitionsByStatus[CompetitionStatus.ONGOING]);
@@ -149,7 +149,7 @@ public class StaffDashboardServiceTests
     {
         using var db = CreateDb();
 
-        var vm = await new StaffDashboardService(db).GetAsync(Today);
+        var vm = await new StaffDashboardService(db).GetAsync(Today.Noon());
 
         Assert.Equal(5, vm.SubmissionsTotal);
         Assert.Equal(3, vm.SubmissionsEvaluated);
@@ -161,7 +161,7 @@ public class StaffDashboardServiceTests
     {
         using var db = CreateDb();
 
-        var vm = await new StaffDashboardService(db).GetAsync(Today);
+        var vm = await new StaffDashboardService(db).GetAsync(Today.Noon());
 
         Assert.Equal(2, vm.AwardsIssued);
         Assert.Equal(800m, vm.AwardsPrizeTotal);
@@ -173,7 +173,7 @@ public class StaffDashboardServiceTests
     {
         using var db = CreateDb();
 
-        var vm = await new StaffDashboardService(db).GetAsync(Today);
+        var vm = await new StaffDashboardService(db).GetAsync(Today.Noon());
 
         Assert.Equal(2, vm.PaintingsSold);
         Assert.Equal(2000.50m, vm.TotalSales);
@@ -186,7 +186,7 @@ public class StaffDashboardServiceTests
     {
         using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
 
-        var vm = await new StaffDashboardService(db).GetAsync(Today);
+        var vm = await new StaffDashboardService(db).GetAsync(Today.Noon());
 
         Assert.Equal(0, vm.StudentsTotal);
         Assert.Equal(0, vm.StaffTotal);

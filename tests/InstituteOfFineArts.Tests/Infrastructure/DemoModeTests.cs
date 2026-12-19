@@ -3,7 +3,6 @@ using InstituteOfFineArts.Web.Data.Seed;
 using InstituteOfFineArts.Web.Helpers;
 using InstituteOfFineArts.Web.Infrastructure.Demo;
 using InstituteOfFineArts.Web.Infrastructure.FileStorage;
-using InstituteOfFineArts.Web.Infrastructure.Live;
 using InstituteOfFineArts.Web.Models.Enums;
 using InstituteOfFineArts.Web.Services.Implementations;
 using InstituteOfFineArts.Web.Services.Interfaces;
@@ -18,19 +17,13 @@ using Moq;
 
 namespace InstituteOfFineArts.Tests.Infrastructure;
 
-/// <summary>Runs on its own: these tests move the shared clock of <see cref="DateTimeHelper"/>.</summary>
-[CollectionDefinition("DemoClock", DisableParallelization = true)]
-public class DemoClockCollection;
-
-/// <summary>Demo mode (Infrastructure/Demo): when it is on, its database, its clock and its sample data.</summary>
-[Collection("DemoClock")]
+/// <summary>Demo mode (Infrastructure/Demo): when it is on, its database and its sample data.</summary>
 public sealed class DemoModeTests : IDisposable
 {
     private readonly string _contentRoot = Path.Combine(Path.GetTempPath(), "ifa-demo-" + Guid.NewGuid().ToString("N"));
 
     public void Dispose()
     {
-        DateTimeHelper.DemoShift = TimeSpan.Zero;
         if (Directory.Exists(_contentRoot)) Directory.Delete(_contentRoot, recursive: true);
     }
 
@@ -52,41 +45,6 @@ public sealed class DemoModeTests : IDisposable
         var demo = DemoMode.DemoConnection("Server=localhost,1433;Database=IFA_DB;User Id=sa;Password=x;TrustServerCertificate=True");
         Assert.Contains("IFA_DEMO", demo);
         Assert.DoesNotContain("IFA_DB", demo);
-    }
-
-    [Fact]
-    public async Task Clock_CannotBeMovedOutsideDemoMode()
-    {
-        var clock = new DemoClock(Mock.Of<IServiceScopeFactory>(), Mock.Of<ILiveSignals>(), Config("true"), Env("Production"));
-        Assert.False(clock.Enabled);
-        await Assert.ThrowsAsync<InvalidOperationException>(clock.NextDayAsync);
-        Assert.Throws<InvalidOperationException>(clock.Reset);
-        Assert.Equal(TimeSpan.Zero, DateTimeHelper.DemoShift);
-    }
-
-    [Fact]
-    public async Task NextDay_MovesTheClock_RunsTheDailyWork_AndSignals()
-    {
-        var sync = new Mock<IStatusSyncService>();
-        var schedule = new Mock<IScheduleService>();
-        var reminders = new Mock<IDeadlineReminderService>();
-        var signals = new Mock<ILiveSignals>();
-        await using var services = new ServiceCollection()
-            .AddSingleton(sync.Object).AddSingleton(schedule.Object).AddSingleton(reminders.Object).BuildServiceProvider();
-        var clock = new DemoClock(services.GetRequiredService<IServiceScopeFactory>(), signals.Object, Config("true"), Env("Development"));
-        var before = DateTimeHelper.Now;
-
-        await clock.NextDayAsync();
-
-        Assert.Equal(1, clock.DaysAhead);
-        Assert.InRange(DateTimeHelper.Now - before, TimeSpan.FromDays(1), TimeSpan.FromDays(1) + TimeSpan.FromMinutes(1));
-        sync.Verify(s => s.SyncAsync(null, default), Times.Once);
-        schedule.Verify(s => s.RunAsync(null, default), Times.Once);
-        reminders.Verify(s => s.SendRemindersAsync(null, default), Times.Once);
-        signals.Verify(s => s.Send(It.Is<IReadOnlyCollection<string>>(t => t.Single() == LiveTopics.Clock), It.IsAny<IReadOnlyCollection<long>>()), Times.Once);
-
-        clock.Reset();
-        Assert.Equal(0, clock.DaysAhead);
     }
 
     /// <summary>The state each step of the presentation starts from.</summary>
@@ -126,15 +84,15 @@ public sealed class DemoModeTests : IDisposable
         var left = Assert.Single(grading.Submissions, s => s.Evaluation == null);
         Assert.Equal("student01", left.Student.Account.Username);
         Assert.Equal("teacher03", Assert.Single(left.JudgeEvaluations).Judge.Account.Username);
-        Assert.True(CompetitionSchedule.Of(grading.Milestones).Results > today.AddDays(7)); // "next day" must not publish it
+        Assert.True(CompetitionSchedule.Of(grading.Milestones).Results > today.AddDays(7).Opens()); // not published by itself before it is shown
 
         // Automatic publishing: complete, due in two days
         var publish = all.Single(c => c.Title == DbSeeder.DemoPublishTitle);
         Assert.Equal(CompetitionStatus.CLOSED, publish.Status);
         Assert.All(publish.Submissions, s => Assert.NotNull(s.Evaluation));
-        Assert.Equal(today.AddDays(2), CompetitionSchedule.Of(publish.Milestones).Results);
+        Assert.Equal(today.AddDays(2).Opens(), CompetitionSchedule.Of(publish.Milestones).Results);
 
-        Assert.Equal(today.AddDays(1), all.Single(c => c.Title == DbSeeder.DemoOpeningTitle).StartDate);
+        Assert.Equal(CompetitionStatus.ONGOING, all.Single(c => c.Title == DbSeeder.DemoOpeningTitle).Status);
 
         var published = all.Single(c => c.Title == DbSeeder.DemoPublishedTitle);
         Assert.Equal(CompetitionStatus.GRADED, published.Status);

@@ -25,17 +25,17 @@ public class StudentDashboardService : IStudentDashboardService
     /// <inheritdoc />
     public async Task<StudentDashboardDto> GetAsync(long me)
     {
-        var today = DateTimeHelper.Today;
+        var now = DateTimeHelper.Now;
 
         var studying = await _db.StudentProfiles.AnyAsync(p => p.Id == me && p.EnrollmentStatus == EnrollmentStatus.STUDYING);
         var entered = await _db.Submissions.AsNoTracking().Where(s => s.StudentId == me).Select(s => s.CompetitionId).ToListAsync();
         var rows = !studying ? [] : await _db.Competitions.AsNoTracking()
-            .Where(c => c.Status != CompetitionStatus.GRADED && c.StartDate <= today && c.EndDate >= today)
+            .Where(c => c.Status != CompetitionStatus.GRADED && c.StartDate <= now && c.EndDate >= now)
             .Select(c => new { c.Id, c.Title, c.StartDate, c.EndDate, c.Status, Count = c.Submissions.Count, HasCover = c.CoverImagePath != null })
             .ToListAsync();
         var open = rows.Where(c => !entered.Contains(c.Id))
             .OrderBy(c => c.EndDate).ThenBy(c => c.Id)
-            .Select(c => PublicAndSubmissionQueries.Summary(c.Id, c.Title, c.StartDate, c.EndDate, c.Status, c.Count, today, c.HasCover))
+            .Select(c => PublicAndSubmissionQueries.Summary(c.Id, c.Title, c.StartDate, c.EndDate, c.Status, c.Count, now, c.HasCover))
             .Where(c => c.Status == CompetitionStatus.ONGOING)
             .ToList();
 

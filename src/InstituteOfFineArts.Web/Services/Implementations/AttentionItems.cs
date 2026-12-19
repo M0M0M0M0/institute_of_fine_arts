@@ -16,9 +16,9 @@ public static class AttentionItems
     /// <summary>Builds the cards.</summary>
     /// <param name="db">Database</param>
     /// <param name="day">Today (competition statuses come from the dates)</param>
-    public static async Task<List<AttentionItemVm>> BuildAsync(AppDbContext db, DateOnly day)
+    public static async Task<List<AttentionItemVm>> BuildAsync(AppDbContext db, DateTime now)
     {
-        var closed = db.Competitions.AsNoTracking().WhereStatus(CompetitionStatus.CLOSED, day);
+        var closed = db.Competitions.AsNoTracking().WhereStatus(CompetitionStatus.CLOSED, now);
         var toGrade = await db.Submissions.CountAsync(s => s.Evaluation == null && closed.Any(c => c.Id == s.CompetitionId));
         var closedCount = await closed.CountAsync();
         var pending = await db.ExhibitionEntries.CountAsync(e => e.Status == EntryStatus.PENDING);

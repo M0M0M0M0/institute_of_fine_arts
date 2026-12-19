@@ -9,6 +9,6 @@ namespace InstituteOfFineArts.Web.Services.Interfaces;
 public interface IAdminDashboardService
 {
     /// <summary>Builds all dashboard numbers. Competition and exhibition statuses are calculated from the dates.</summary>
-    /// <param name="today">Current date (default: today in the institute time zone); tests pass a fixed date</param>
-    Task<AdminDashboardVm> GetAsync(DateOnly? today = null);
+    /// <param name="now">Current time (default: now in the institute time zone)</param>
+    Task<AdminDashboardVm> GetAsync(DateTime? now = null);
 }

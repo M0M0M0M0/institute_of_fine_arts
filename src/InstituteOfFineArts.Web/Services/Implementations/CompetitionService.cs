@@ -73,14 +73,14 @@ public partial class CompetitionService : ICompetitionService
     /// <inheritdoc />
     public async Task<PagedResult<CompetitionListItemVm>> SearchAsync(CompetitionSearchVm search, int pageSize = 10, long? judgeId = null)
     {
-        var today = DateTimeHelper.Today;
+        var now = DateTimeHelper.Now;
         var query = _db.Competitions.AsNoTracking().AsQueryable();
 
         // A teacher sees a competition that is not announced yet only when they are on its jury (BR-29)
         if (judgeId is { } judge)
         {
             query = query.Where(c => c.Judges.Any(j => j.JudgeId == judge)
-                                     || !c.Milestones.Any(m => m.Type == MilestoneType.ANNOUNCED && m.Date > today));
+                                     || !c.Milestones.Any(m => m.Type == MilestoneType.ANNOUNCED && m.Date > now));
         }
 
         // Keyword: part of the title or the code
@@ -91,16 +91,18 @@ public partial class CompetitionService : ICompetitionService
         }
 
         // Status: the same rule as CompetitionStatusResolver, written as a query so SQL Server filters it
-        query = query.WhereStatus(search.Status, today);
+        query = query.WhereStatus(search.Status, now);
 
         // Date range: competitions whose period overlaps [From, To]
         if (search.From is { } from)
         {
-            query = query.Where(c => c.EndDate >= from);
+            var first = DateTimeHelper.StartOfDay(from);
+            query = query.Where(c => c.EndDate >= first);
         }
         if (search.To is { } to)
         {
-            query = query.Where(c => c.StartDate <= to);
+            var after = DateTimeHelper.StartOfNextDay(to);
+            query = query.Where(c => c.StartDate < after);
         }
 
         var rows = query
@@ -124,7 +126,7 @@ public partial class CompetitionService : ICompetitionService
         foreach (var item in page.Items)
         {
             item.Status = CompetitionStatusResolver.Resolve(
-                new Competition { Status = item.Status, StartDate = item.StartDate, EndDate = item.EndDate }, today);
+                new Competition { Status = item.Status, StartDate = item.StartDate, EndDate = item.EndDate }, now);
         }
         return page;
     }
@@ -133,7 +135,7 @@ public partial class CompetitionService : ICompetitionService
     public async Task<CompetitionDetailsVm> GetDetailsAsync(long id, long? judgeId = null)
     {
         var schedule = await CompetitionSchedule.LoadAsync(_db, id);
-        if (judgeId is { } judge && schedule.IsHidden(DateTimeHelper.Today)
+        if (judgeId is { } judge && schedule.IsHidden(DateTimeHelper.Now)
             && !await _db.CompetitionJudges.AnyAsync(j => j.CompetitionId == id && j.JudgeId == judge))
         {
             throw new NotFoundException($"Competition {id} was not found.");
@@ -241,8 +243,6 @@ public partial class CompetitionService : ICompetitionService
             // For the editor: older plain text becomes paragraphs, so its line breaks are not lost
             Description = RichText.ToHtml(c.Description),
             Rules = RichText.ToHtml(c.Rules),
-            StartDate = c.StartDate,
-            EndDate = c.EndDate,
             HasCover = c.CoverImagePath != null,
             HasSubmissions = await _db.Submissions.AnyAsync(s => s.CompetitionId == id),
             Awards = await AwardRowsAsync(id),
@@ -271,7 +271,7 @@ public partial class CompetitionService : ICompetitionService
     {
         var (start, end) = Dates(form);
 
-        // BR-06, BR-29: every date of a new competition is tomorrow or later
+        // BR-06, BR-29: every date of a new competition is today or later
         EnsureNotTooSoon(form, start, end, before: null, own: null);
 
         // Awards typed on the same form: checked before anything is saved, then inserted with the competition
@@ -323,8 +323,8 @@ public partial class CompetitionService : ICompetitionService
         _logger.LogInformation("Competition {Code} created by staff {StaffId}", competition.Code, staffProfileId);
 
         // M12: every active student hears about the new competition (in-app + e-mail; never fails the save), unless it is
-        // announced later: then the schedule job tells them on that day (BR-29)
-        if (!CompetitionSchedule.Of(competition.Milestones).IsHidden(DateTimeHelper.Today))
+        // announced later: then the schedule job tells them at that moment (BR-29)
+        if (!CompetitionSchedule.Of(competition.Milestones).IsHidden(DateTimeHelper.Now))
         {
             await _notifications.CompetitionCreatedAsync(competition.Id);
         }
@@ -368,7 +368,7 @@ public partial class CompetitionService : ICompetitionService
                 throw new BusinessException(ExtendAfterGradingMessage, nameof(CompetitionFormVm.EndDate));
             }
         }
-        // BR-29: a date that changes is tomorrow or later
+        // BR-29: a date that changes is today or later
         EnsureNotTooSoon(form, start, end, (c, await CurrentDatesAsync(c)),
             await _db.CompetitionMilestones.AsNoTracking().Where(m => m.CompetitionId == id && m.Type == MilestoneType.OTHER)
                 .ToDictionaryAsync(m => m.Id, m => m.Date));
@@ -383,8 +383,8 @@ public partial class CompetitionService : ICompetitionService
             }
         }
         Changed("Title", c.Title, form.Title.Trim());
-        Changed("Start date", c.StartDate.ToString(ChangeDate), start.ToString(ChangeDate));
-        Changed("End date", c.EndDate.ToString(ChangeDate), end.ToString(ChangeDate));
+        Changed("Start date", CompetitionTime.Start(c.StartDate), CompetitionTime.Start(start));
+        Changed("End date", CompetitionTime.End(c.EndDate), CompetitionTime.End(end));
         var description = CleanRich(form.Description, nameof(CompetitionFormVm.Description), "Description");
         var rules = CleanRich(form.Rules, nameof(CompetitionFormVm.Rules), "Rules & conditions");
         if (!RichText.SameContent(c.Description, description)) changes.Add("Description changed");
@@ -447,9 +447,6 @@ public partial class CompetitionService : ICompetitionService
         return changes;
     }
 
-    /// <summary>Date format of the change list.</summary>
-    private const string ChangeDate = "dd MMM yyyy";
-
     /// <summary>Value in the change list: "–" when empty, cut to 60 characters.</summary>
     private static string Short(string? value)
         => string.IsNullOrWhiteSpace(value) ? "–" : value.Length <= 60 ? value : value[..57] + "…";
@@ -478,7 +475,7 @@ public partial class CompetitionService : ICompetitionService
     /// <summary>
     /// Next code for the start year: CT{year}-{nn}, nn = highest existing number + 1 (CT2026-01, CT2026-02…).
     /// </summary>
-    private async Task<string> NextCodeAsync(DateOnly start)
+    private async Task<string> NextCodeAsync(DateTime start)
     {
         var prefix = $"CT{start.Year}-";
         var codes = await _db.Competitions.Where(c => c.Code.StartsWith(prefix)).Select(c => c.Code).ToListAsync();
@@ -539,13 +536,13 @@ public partial class CompetitionService : ICompetitionService
     }
 
     /// <summary>Both dates from a validated form; checked again here so no caller can skip BR-06.</summary>
-    private static (DateOnly Start, DateOnly End) Dates(CompetitionFormVm form)
+    private static (DateTime Start, DateTime End) Dates(CompetitionFormVm form)
     {
-        if (form.StartDate is not { } start || form.EndDate is not { } end)
+        if (form.Opens is not { } start || form.Closes is not { } end)
         {
             throw new BusinessException("Please choose the start and end dates.", nameof(CompetitionFormVm.StartDate));
         }
-        if (end < start)
+        if (end <= start)
         {
             throw new BusinessException(CompetitionFormVm.EndBeforeStartMessage, nameof(CompetitionFormVm.EndDate));
         }

@@ -20,8 +20,7 @@
     function pad(n) { return String(n).padStart(2, "0"); }
 
     function render() {
-        // data-clock-shift: milliseconds the demo clock is ahead (demo mode only)
-        const now = Date.now() + Number(document.body.dataset.clockShift || 0);
+        const now = Date.now();
         items.forEach(function (x) {
             const left = x.deadline.getTime() - now;
             x.el.classList.add("deadline");

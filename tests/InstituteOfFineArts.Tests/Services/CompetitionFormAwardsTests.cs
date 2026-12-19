@@ -66,6 +66,19 @@ public class CompetitionFormAwardsTests
         Assert.Equal(2, awards[1].Quantity);
     }
 
+    /// <summary>A named row without a prize is kept, as an award without money.</summary>
+    [Fact]
+    public async Task Create_EmptyPrize_SavedAsZero()
+    {
+        using var db = CreateDb();
+
+        var id = await Service(db).CreateAsync(Form(Row("Honorable Mention", null)), _staffId);
+
+        var award = await db.CompetitionAwards.SingleAsync(a => a.CompetitionId == id);
+        Assert.Equal("Honorable Mention", award.AwardName);
+        Assert.Equal(0m, award.PrizeValue);
+    }
+
     [Fact]
     public async Task Create_InvalidRow_ErrorOnThatRow_NothingSaved()
     {
@@ -73,7 +86,7 @@ public class CompetitionFormAwardsTests
 
         var ex = await Assert.ThrowsAsync<BusinessException>(() => Service(db).CreateAsync(Form(
             Row("First Prize", 500m),
-            Row("Second Prize", null, rank: 2)), _staffId));   // name typed, no prize
+            Row("Second Prize", -1m, rank: 2)), _staffId));
 
         Assert.Equal("Awards[1].PrizeValue", ex.Field);
         Assert.Empty(db.Competitions);
@@ -110,7 +123,7 @@ public class CompetitionFormAwardsTests
     {
         var c = new Competition
         {
-            Code = "CT2027-01", Title = "Lunar New Year 2027", StartDate = Today.AddDays(3), EndDate = Today.AddDays(20),
+            Code = "CT2027-01", Title = "Lunar New Year 2027", StartDate = Today.AddDays(3).Opens(), EndDate = Today.AddDays(20).Closes(),
             Status = CompetitionStatus.UPCOMING, CreatedBy = _staffId,
         };
         var first = new CompetitionAward { AwardName = "First Prize", Rank = 1, PrizeValue = 500m, Quantity = 1 };
@@ -152,7 +165,7 @@ public class CompetitionFormAwardsTests
             Row("Second Prize", 250m, rank: 2, id: second.Id, remove: true),
             Row("Honourable Mention", 0m, rank: 4, quantity: 5));     // new
         form.Title = c.Title;
-        form.StartDate = c.StartDate;
+        form.StartDate = c.StartDate.Day();
         form.AnnouncedDate = (await Service(db).GetForEditAsync(c.Id)).AnnouncedDate;
 
         await Service(db).UpdateAsync(c.Id, form);
@@ -170,7 +183,7 @@ public class CompetitionFormAwardsTests
         var (c, first, _, _) = await SeedAsync(db);
         var form = Form(Row("First Prize", 500m, id: first.Id, remove: true));
         form.Title = c.Title;
-        form.StartDate = c.StartDate;
+        form.StartDate = c.StartDate.Day();
 
         var ex = await Assert.ThrowsAsync<BusinessException>(() => Service(db).UpdateAsync(c.Id, form));
 
@@ -185,7 +198,7 @@ public class CompetitionFormAwardsTests
         var (c, first, _, _) = await SeedAsync(db);
         var form = Form(Row("First Prize", 500m, quantity: 0, id: first.Id));
         form.Title = c.Title;
-        form.StartDate = c.StartDate;
+        form.StartDate = c.StartDate.Day();
 
         // 0 is refused by the award rules first (quantity ≥ 1)
         var ex = await Assert.ThrowsAsync<BusinessException>(() => Service(db).UpdateAsync(c.Id, form));
@@ -199,7 +212,7 @@ public class CompetitionFormAwardsTests
         var (c, _, _, _) = await SeedAsync(db);
         var form = Form(Row("Third Prize", 50m, rank: 5));
         form.Title = c.Title;
-        form.StartDate = c.StartDate;
+        form.StartDate = c.StartDate.Day();
 
         var ex = await Assert.ThrowsAsync<BusinessException>(() => Service(db).UpdateAsync(c.Id, form));
 
@@ -211,14 +224,14 @@ public class CompetitionFormAwardsTests
     {
         using var db = CreateDb();
         var (c, _, _, _) = await SeedAsync(db);
-        var other = new Competition { Code = "CT2027-02", Title = "Other", StartDate = Today.AddDays(3), EndDate = Today.AddDays(9), CreatedBy = _staffId };
+        var other = new Competition { Code = "CT2027-02", Title = "Other", StartDate = Today.AddDays(3).Opens(), EndDate = Today.AddDays(9).Closes(), CreatedBy = _staffId };
         var foreign = new CompetitionAward { AwardName = "Foreign", Rank = 1, PrizeValue = 1m, Quantity = 1 };
         other.Awards.Add(foreign);
         db.Competitions.Add(other);
         await db.SaveChangesAsync();
         var form = Form(Row("Foreign", 1m, id: foreign.Id, remove: true));
         form.Title = c.Title;
-        form.StartDate = c.StartDate;
+        form.StartDate = c.StartDate.Day();
 
         await Assert.ThrowsAsync<BusinessException>(() => Service(db).UpdateAsync(c.Id, form));
         Assert.True(await db.CompetitionAwards.AnyAsync(a => a.Id == foreign.Id));

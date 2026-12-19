@@ -55,8 +55,8 @@ public class StaffSubmissionService : IStaffSubmissionService
         // Teacher view: entries of the competitions they judge, once the submission period is over (no leak before the deadline)
         if (judgeId is { } judge)
         {
-            var today = DateTimeHelper.Today;
-            query = query.Where(s => (s.Competition.Status == CompetitionStatus.GRADED || s.Competition.EndDate < today)
+            var now = DateTimeHelper.Now;
+            query = query.Where(s => (s.Competition.Status == CompetitionStatus.GRADED || s.Competition.EndDate < now)
                                      && s.Competition.Judges.Any(j => j.JudgeId == judge));
         }
 
@@ -69,7 +69,7 @@ public class StaffSubmissionService : IStaffSubmissionService
         // Status of the competition (same date rule as everywhere else, evaluated by SQL Server)
         if (search.CompetitionStatus is { } competitionStatus)
         {
-            var competitions = _db.Competitions.WhereStatus(competitionStatus, DateTimeHelper.Today);
+            var competitions = _db.Competitions.WhereStatus(competitionStatus, DateTimeHelper.Now);
             query = query.Where(s => competitions.Any(c => c.Id == s.CompetitionId));
         }
 
@@ -145,10 +145,10 @@ public class StaffSubmissionService : IStaffSubmissionService
     /// <inheritdoc />
     public async Task<IReadOnlyList<CompetitionOptionVm>> GetCompetitionOptionsAsync(long? judgeId = null)
     {
-        var today = DateTimeHelper.Today;
+        var now = DateTimeHelper.Now;
         return await _db.Competitions.AsNoTracking()
             .Where(c => judgeId == null
-                        || ((c.Status == CompetitionStatus.GRADED || c.EndDate < today) && c.Judges.Any(j => j.JudgeId == judgeId)))
+                        || ((c.Status == CompetitionStatus.GRADED || c.EndDate < now) && c.Judges.Any(j => j.JudgeId == judgeId)))
             .OrderByDescending(c => c.StartDate).ThenByDescending(c => c.Id)
             .Select(c => new CompetitionOptionVm(c.Id, c.Code, c.Title))
             .ToListAsync();
@@ -271,12 +271,12 @@ public class StaffSubmissionService : IStaffSubmissionService
     public async Task<PagedResult<SubmissionListItemVm>> SearchByRatingAsync(RatingSearchVm search, int pageSize = 10)
     {
         var rating = search.Rating ?? DefaultSearchRating;
-        var today = DateTimeHelper.Today;
+        var now = DateTimeHelper.Now;
 
         // Only CLOSED or GRADED competitions (same rule as CompetitionStatusResolver, written as a query)
         var query = _db.Submissions.AsNoTracking()
             .Where(s => s.Evaluation != null && s.Evaluation.Rating == rating)
-            .Where(s => s.Competition.Status == CompetitionStatus.GRADED || s.Competition.EndDate < today);
+            .Where(s => s.Competition.Status == CompetitionStatus.GRADED || s.Competition.EndDate < now);
         if (search.CompetitionId is { } competitionId)
         {
             query = query.Where(s => s.CompetitionId == competitionId);
@@ -293,9 +293,9 @@ public class StaffSubmissionService : IStaffSubmissionService
     /// <inheritdoc />
     public async Task<IReadOnlyList<CompetitionOptionVm>> GetEvaluatedCompetitionOptionsAsync()
     {
-        var today = DateTimeHelper.Today;
+        var now = DateTimeHelper.Now;
         return await _db.Competitions.AsNoTracking()
-            .Where(c => c.Status == CompetitionStatus.GRADED || c.EndDate < today)
+            .Where(c => c.Status == CompetitionStatus.GRADED || c.EndDate < now)
             .OrderByDescending(c => c.StartDate).ThenByDescending(c => c.Id)
             .Select(c => new CompetitionOptionVm(c.Id, c.Code, c.Title))
             .ToListAsync();

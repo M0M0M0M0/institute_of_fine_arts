@@ -63,7 +63,7 @@ public class CompetitionServiceTests
         var c = new Competition
         {
             Code = code == "" ? "X" + Guid.NewGuid().ToString("N")[..8] : code, Title = title,
-            StartDate = Today.AddDays(startIn), EndDate = Today.AddDays(endIn), Status = stored, CreatedBy = _staffId, CoverImagePath = cover,
+            StartDate = Today.AddDays(startIn).Opens(), EndDate = Today.AddDays(endIn).Closes(), Status = stored, CreatedBy = _staffId, CoverImagePath = cover,
         };
         for (var i = 0; i < submissions; i++)
         {
@@ -117,22 +117,22 @@ public class CompetitionServiceTests
         _notifications.Verify(n => n.CompetitionCreatedAsync(It.IsAny<long>()), Times.Never);
     }
 
-    /// <summary>BR-29: no date of a new competition is today or earlier; the error is on that date.</summary>
+    /// <summary>BR-29: no date of a new competition is before today; the error is on that date.</summary>
     [Theory]
-    [InlineData(nameof(CompetitionFormVm.AnnouncedDate), 0)]
+    [InlineData(nameof(CompetitionFormVm.AnnouncedDate), -1)]
     [InlineData(nameof(CompetitionFormVm.AnnouncedDate), -34)]
-    [InlineData(nameof(CompetitionFormVm.StartDate), 0)]
+    [InlineData(nameof(CompetitionFormVm.StartDate), -1)]
     [InlineData(nameof(CompetitionFormVm.StartDate), -18)]
-    [InlineData(nameof(CompetitionFormVm.EndDate), 0)]
-    [InlineData(nameof(CompetitionFormVm.GradingStartDate), 0)]
+    [InlineData(nameof(CompetitionFormVm.EndDate), -1)]
+    [InlineData(nameof(CompetitionFormVm.GradingStartDate), -1)]
     [InlineData(nameof(CompetitionFormVm.GradingEndDate), -1)]
-    [InlineData(nameof(CompetitionFormVm.ResultsDate), 0)]
-    public async Task Create_TodayOrPast_Refused(string field, int days)
+    [InlineData(nameof(CompetitionFormVm.ResultsDate), -1)]
+    public async Task Create_Past_Refused(string field, int days)
     {
         using var db = CreateDb();
         var form = Form();
         // Start first: an end before the start has its own message
-        if (field == nameof(CompetitionFormVm.EndDate)) form.StartDate = Today;
+        if (field == nameof(CompetitionFormVm.EndDate)) form.StartDate = Today.AddDays(-1);
         typeof(CompetitionFormVm).GetProperty(field)!.SetValue(form, Today.AddDays(days));
         var ex = await Assert.ThrowsAsync<BusinessException>(() => Service(db).CreateAsync(form, _staffId));
         Assert.Equal(CompetitionService.TooSoonMessage, ex.Message);
@@ -140,13 +140,13 @@ public class CompetitionServiceTests
         Assert.Empty(db.Competitions);
     }
 
-    /// <summary>The earliest day, tomorrow, is accepted for the announcement and the opening.</summary>
+    /// <summary>The earliest day, today, is accepted for the announcement and the opening.</summary>
     [Fact]
-    public async Task Create_Tomorrow_Accepted()
+    public async Task Create_Today_Accepted()
     {
         using var db = CreateDb();
-        var id = await Service(db).CreateAsync(Form(startIn: 1), _staffId);
-        Assert.Equal(Today.AddDays(1), (await db.Competitions.SingleAsync(c => c.Id == id)).StartDate);
+        var id = await Service(db).CreateAsync(Form(startIn: 0), _staffId);
+        Assert.Equal(Today.Opens(), (await db.Competitions.SingleAsync(c => c.Id == id)).StartDate);
     }
 
     /// <summary>TC-M05-02: end before start → rejected (form rule and service rule).</summary>
@@ -305,14 +305,14 @@ public class CompetitionServiceTests
         var saved = await db.Competitions.SingleAsync(x => x.Id == c.Id);
         Assert.Equal("Family Portraits", saved.Title);
         Assert.Equal("New rules", saved.Rules);
-        Assert.Equal((Today.AddDays(1), Today.AddDays(10)), (saved.StartDate, saved.EndDate));
+        Assert.Equal((Today.AddDays(1).Opens(), Today.AddDays(10).Closes()), (saved.StartDate, saved.EndDate));
         Assert.Equal(CompetitionStatus.UPCOMING, saved.Status);
 
-        // BR-29: a changed date is tomorrow or later, an unchanged one is kept whatever it is
+        // BR-29: a changed date is today or later, an unchanged one is kept whatever it is
         db.ChangeTracker.Clear();
         var ex = await Assert.ThrowsAsync<BusinessException>(() => Service(db).UpdateAsync(c.Id, new CompetitionFormVm
         {
-            Title = "Family Portraits", StartDate = Today, EndDate = Today.AddDays(10),
+            Title = "Family Portraits", StartDate = Today.AddDays(-1), EndDate = Today.AddDays(10),
         }.WithSchedule(Today)));
         Assert.Equal((CompetitionService.TooSoonMessage, nameof(CompetitionFormVm.StartDate)), (ex.Message, ex.Field));
     }
@@ -328,7 +328,7 @@ public class CompetitionServiceTests
         var c = Add(db, "Wildlife", -5, 10, CompetitionStatus.ONGOING, submissions: 1);
         var ex = await Assert.ThrowsAsync<BusinessException>(() => Service(db).UpdateAsync(c.Id, new CompetitionFormVm
         {
-            Title = title, StartDate = c.StartDate.AddDays(startShift), EndDate = c.EndDate.AddDays(endShift),
+            Title = title, StartDate = c.StartDate.AddDays(startShift).Day(), EndDate = c.EndDate.AddDays(endShift).Day(),
         }.WithSchedule()));
         Assert.Equal(message, ex.Message);
     }
@@ -341,10 +341,10 @@ public class CompetitionServiceTests
         var c = Add(db, "Wildlife", -5, 10, CompetitionStatus.ONGOING, submissions: 1);
         await Service(db).UpdateAsync(c.Id, new CompetitionFormVm
         {
-            Title = "Wildlife", Description = "Updated", StartDate = c.StartDate, EndDate = c.EndDate.AddDays(7),
+            Title = "Wildlife", Description = "Updated", StartDate = c.StartDate.Day(), EndDate = c.EndDate.AddDays(7).Day(),
         }.WithSchedule());
         var saved = await db.Competitions.SingleAsync(x => x.Id == c.Id);
-        Assert.Equal(Today.AddDays(17), saved.EndDate);
+        Assert.Equal(Today.AddDays(17).Closes(), saved.EndDate);
         Assert.Equal("Updated", saved.Description);
     }
 
@@ -360,17 +360,17 @@ public class CompetitionServiceTests
 
         var ex = await Assert.ThrowsAsync<BusinessException>(() => Service(db).UpdateAsync(c.Id, new CompetitionFormVm
         {
-            Title = c.Title, StartDate = c.StartDate, EndDate = Today.AddDays(5),
+            Title = c.Title, StartDate = c.StartDate.Day(), EndDate = Today.AddDays(5),
         }.WithSchedule()));
         Assert.Equal(CompetitionService.ExtendAfterGradingMessage, ex.Message);
         Assert.Equal(nameof(CompetitionFormVm.EndDate), ex.Field);
 
         await Service(db).UpdateAsync(c.Id, new CompetitionFormVm
         {
-            Title = c.Title, Description = "Updated", StartDate = c.StartDate, EndDate = c.EndDate,
+            Title = c.Title, Description = "Updated", StartDate = c.StartDate.Day(), EndDate = c.EndDate.Day(),
         }.WithSchedule());
         var saved = await db.Competitions.AsNoTracking().SingleAsync(x => x.Id == c.Id);
-        Assert.Equal(Today.AddDays(-1), saved.EndDate);
+        Assert.Equal(Today.AddDays(-1).Closes(), saved.EndDate);
         Assert.Equal("Updated", saved.Description);
     }
 
@@ -381,7 +381,7 @@ public class CompetitionServiceTests
         using var db = CreateDb();
         var c = Add(db, "City at Night", -25, -1, CompetitionStatus.CLOSED, submissions: 2);
 
-        await Service(db).UpdateAsync(c.Id, new CompetitionFormVm { Title = c.Title, StartDate = c.StartDate, EndDate = Today.AddDays(5) }.WithSchedule());
+        await Service(db).UpdateAsync(c.Id, new CompetitionFormVm { Title = c.Title, StartDate = c.StartDate.Day(), EndDate = Today.AddDays(5) }.WithSchedule());
 
         var saved = await db.Competitions.AsNoTracking().SingleAsync(x => x.Id == c.Id);
         Assert.Equal(CompetitionStatus.ONGOING, saved.Status);

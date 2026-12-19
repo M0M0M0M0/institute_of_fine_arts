@@ -62,7 +62,7 @@ else
                     <h2 class="cl-title"><a asp-action="Details" asp-route-id="@c.Id">@c.Title</a></h2>
                     <div class="cl-meta">
                         <span>@c.Code</span>
-                        <span><i class="bi bi-calendar3" aria-hidden="true"></i>@c.StartDate.ToString("dd MMM yyyy") – @c.EndDate.ToString("dd MMM yyyy")</span>
+                        <span><i class="bi bi-calendar3" aria-hidden="true"></i>@CompetitionTime.Period(c.StartDate, c.EndDate)</span>
                         <span><i class="bi bi-award" aria-hidden="true"></i>@c.AwardCount award@(c.AwardCount == 1 ? "" : "s")@if (c.TopPrize > 0)
                             {<text>, top prize <span class="num">@c.TopPrize.ToString("$#,##0.00")</span></text>}</span>
                     </div>

@@ -108,7 +108,7 @@ else
                                 @if (s.AwardName != null)
                                 {
                                     <span class="tag tag-award"><i class="bi bi-trophy" aria-hidden="true"></i>@s.AwardName</span>
-                                    <div class="small text-muted">Rank @s.AwardRank, @s.PrizeValue?.ToString("$#,##0.00")</div>
+                                    <div class="small text-muted">Rank @(s.AwardRank)@PrizeText.Inline(s.PrizeValue, before: ", ")</div>
                                 }
                                 else
                                 {

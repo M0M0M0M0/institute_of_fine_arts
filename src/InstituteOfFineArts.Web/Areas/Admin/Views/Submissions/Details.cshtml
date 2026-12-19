@@ -73,7 +73,7 @@
             <dt>Submitted</dt>
             <dd class="num">@Model.SubmittedAt.ToString("dd MMM yyyy HH:mm")</dd>
             <dt>Deadline</dt>
-            <dd class="num">@Model.CompetitionEndDate.ToString("dd MMM yyyy"), 23:59:59</dd>
+            <dd class="num">@CompetitionTime.End(Model.CompetitionEndDate)</dd>
             @if (Model.UpdatedAt is { } updated)
             {
                 <dt>Last modified</dt>
@@ -135,7 +135,7 @@
     {
         <p id="award" class="award-line">
             <span class="tag tag-award"><i class="bi bi-award-fill" aria-hidden="true"></i>@a.AwardName</span>
-            <span>(rank @a.Rank, <span class="num">@a.PrizeValue.ToString("$#,##0.00")</span>), given @a.IssuedDate.ToString("dd MMM yyyy")</span>
+            <span>(rank @a.Rank<span class="num">@PrizeText.Inline(a.PrizeValue, before: ", ")</span>), given @a.IssuedDate.ToString("dd MMM yyyy")</span>
             @if (a.Remarks != null)
             {
                 <br /><span class="text-muted">@RichText.Excerpt(a.Remarks, 500)</span>

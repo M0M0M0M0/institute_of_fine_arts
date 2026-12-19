@@ -37,8 +37,8 @@
                     {
                         <tr>
                             <td class="row-title"><a href="/student/competitions/@c.Id">@c.Title</a></td>
-                            <td>@c.EndDate.ToString("dd MMM yyyy"), 23:59:59</td>
-                            <td class="text-end num">@(c.DaysLeft == 0 ? "Last day" : c.DaysLeft.ToString())</td>
+                            <td>@CompetitionTime.End(c.EndDate)</td>
+                            <td class="text-end num">@(c.DaysLeft == 0 ? "Today" : c.DaysLeft.ToString())</td>
                         </tr>
                     }
                 </tbody>

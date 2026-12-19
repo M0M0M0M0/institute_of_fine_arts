@@ -48,7 +48,7 @@ public class ArtworkListVm
 }
 
 /// <summary>A competition on the "Open Art Competitions" page (FE101 Commissions).</summary>
-public record CompetitionShowcaseVm(long Id, string Title, string? Description, DateOnly StartDate, DateOnly EndDate,
+public record CompetitionShowcaseVm(long Id, string Title, string? Description, DateTime StartDate, DateTime EndDate,
     CompetitionStatus Status, bool HasCover, int SubmissionCount);
 
 /// <summary>Tab of the "Open Art Competitions" page (?Tab=open|past|all).</summary>

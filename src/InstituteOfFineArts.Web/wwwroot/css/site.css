@@ -1024,18 +1024,19 @@ h1, .h1, .hero-title, .band-title { letter-spacing: -0.02em; }
 .award-given .bi { margin-right: .2rem; }
 /* Timeline milestones of the competition form (_MilestoneRows.cshtml) */
 .milestone-rows { border: 0; padding: 0; margin-top: 1.5rem; min-width: 0; }
-.milestone-row { display: grid; grid-template-columns: 15rem 10.5rem minmax(0, 1fr) 2.5rem; gap: .5rem; align-items: center; padding: .6rem 0; border-top: 1px solid var(--ifa-line); }
+.milestone-row { display: grid; grid-template-columns: 14rem 17.5rem minmax(0, 1fr) 2.5rem; gap: .5rem; align-items: center; padding: .6rem 0; border-top: 1px solid var(--ifa-line); }
 .milestone-row .milestone-error { grid-column: 1 / -1; }
-.milestone-own { grid-template-columns: 1.5rem 13rem 10.5rem minmax(0, 1fr) 2.5rem; border-top-style: dashed; }
+.milestone-when { display: grid; grid-template-columns: minmax(0, 1fr) 7.25rem; gap: .35rem; }
+.milestone-own { grid-template-columns: 1.5rem 12rem 17.5rem minmax(0, 1fr) 2.5rem; border-top-style: dashed; }
 .milestone-handle { padding: .25rem 0; color: var(--ifa-muted); cursor: grab; touch-action: none; }
 .milestone-own.is-dragging { background: var(--ifa-surface, #fff); box-shadow: 0 4px 14px rgba(11, 42, 51, .18); position: relative; z-index: 2; }
 .milestone-own.is-dragging .milestone-handle { cursor: grabbing; }
 .milestone-kind { font-weight: 600; margin: 0; }
 .milestone-kind .bi { margin-right: .45rem; color: var(--ifa-muted); }
-.milestone-row.is-removed > input:not([type=hidden]) { opacity: .45; text-decoration: line-through; pointer-events: none; }
+.milestone-row.is-removed :is(input:not([type=hidden])) { opacity: .45; text-decoration: line-through; pointer-events: none; }
 @media (max-width: 767.98px) {
     .milestone-row, .milestone-own { grid-template-columns: minmax(0, 1fr) 2.5rem; }
-    .milestone-row > .milestone-kind, .milestone-row > input, .milestone-fixed .form-text { grid-column: 1; }
+    .milestone-row > .milestone-kind, .milestone-row > input, .milestone-row > .milestone-when, .milestone-fixed .form-text { grid-column: 1; }
     .milestone-row > .btn { grid-column: 2; grid-row: 1; }
     .milestone-row > .milestone-handle { grid-row: 2; }
 }

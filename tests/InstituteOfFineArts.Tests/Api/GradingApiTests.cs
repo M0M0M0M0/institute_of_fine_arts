@@ -86,7 +86,7 @@ public class GradingApiTests
         };
         var c = new Competition
         {
-            Code = "X" + Guid.NewGuid().ToString("N")[..8], Title = "City at Night", StartDate = start, EndDate = end,
+            Code = "X" + Guid.NewGuid().ToString("N")[..8], Title = "City at Night", StartDate = start.Opens(), EndDate = end.Closes(),
             Status = status == CompetitionStatus.GRADED ? CompetitionStatus.GRADED : CompetitionStatus.UPCOMING, CreatedBy = _staff1,
         };
         db.Competitions.Add(c);
@@ -109,7 +109,7 @@ public class GradingApiTests
         var s = new Submission
         {
             CompetitionId = c.Id, StudentId = _student, Title = title, ImagePath = "p.jpg", OriginalFileName = "p.jpg",
-            FileSize = 10, TextContent = "A poem", Description = "Why", SubmittedAt = c.StartDate.ToDateTime(new TimeOnly(hour, 0)),
+            FileSize = 10, TextContent = "A poem", Description = "Why", SubmittedAt = c.StartDate.At(new TimeOnly(hour, 0)),
         };
         db.Submissions.Add(s);
         db.SaveChanges();

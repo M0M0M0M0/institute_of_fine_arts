@@ -43,10 +43,10 @@ public class MyResultItemVm
     public string CompetitionTitle { get; set; } = string.Empty;
 
     /// <summary>First day of the competition (used to calculate the status).</summary>
-    public DateOnly StartDate { get; set; }
+    public DateTime StartDate { get; set; }
 
     /// <summary>Last day of the competition (used to calculate the status).</summary>
-    public DateOnly EndDate { get; set; }
+    public DateTime EndDate { get; set; }
 
     /// <summary>Competition status calculated for today (stored value until it is resolved).</summary>
     public CompetitionStatus CompetitionStatus { get; set; }

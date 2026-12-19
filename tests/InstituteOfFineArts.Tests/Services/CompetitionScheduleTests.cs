@@ -60,7 +60,7 @@ public class CompetitionScheduleTests : IDisposable
         var c = new Competition
         {
             Code = "CT" + Guid.NewGuid().ToString("N")[..8], Title = "Autumn", Description = "Secret theme", Rules = "Secret rules",
-            StartDate = Today.AddDays(start), EndDate = Today.AddDays(end), CreatedBy = _staff.Id, CoverImagePath = "c.jpg",
+            StartDate = Today.AddDays(start).Opens(), EndDate = Today.AddDays(end).Closes(), CreatedBy = _staff.Id, CoverImagePath = "c.jpg",
         };
         c.Status = CompetitionStatusResolver.Resolve(c);
         c.Judges.Add(new CompetitionJudge { JudgeId = _judge.Id, IsChair = true });
@@ -68,7 +68,7 @@ public class CompetitionScheduleTests : IDisposable
         c.Awards.Add(new CompetitionAward { AwardName = "First Prize", Rank = 1, PrizeValue = 100m, Quantity = 1 });
         foreach (var (type, days) in milestones)
         {
-            c.Milestones.Add(new CompetitionMilestone { Type = type, Date = Today.AddDays(days), Title = CompetitionSchedule.Label(type) });
+            c.Milestones.Add(new CompetitionMilestone { Type = type, Date = type == MilestoneType.GRADING_END ? Today.AddDays(days).Closes() : Today.AddDays(days).Opens(), Title = CompetitionSchedule.Label(type) });
         }
         if (start <= 0)
         {
@@ -118,9 +118,9 @@ public class CompetitionScheduleTests : IDisposable
         var id = await Competitions().CreateAsync(form, _staff.Id);
 
         var c = await _db.Competitions.Include(x => x.Milestones).SingleAsync(x => x.Id == id);
-        Assert.Equal(new CompetitionSchedule(Today.AddDays(2), Today.AddDays(11), Today.AddDays(11), Today.AddDays(12)), CompetitionSchedule.Of(c.Milestones));
+        Assert.Equal(new CompetitionSchedule(Today.AddDays(2).Opens(), Today.AddDays(11).Opens(), Today.AddDays(11).Closes(), Today.AddDays(12).Opens()), CompetitionSchedule.Of(c.Milestones));
         Assert.Equal(["Competition announced", CompetitionTimeline.OpenTitle, "Workshop", CompetitionTimeline.CloseTitle, "Grading starts", "Grading ends",
-            "Results announcement", "Award ceremony"], CompetitionTimeline.Of(c, Today).Select(t => t.Title));
+            "Results announcement", "Award ceremony"], CompetitionTimeline.Of(c, Today.Noon()).Select(t => t.Title));
         // Announced later: nobody is told yet
         Assert.Empty(_db.Notifications);
     }
@@ -140,7 +140,7 @@ public class CompetitionScheduleTests : IDisposable
         Assert.Empty(_db.Competitions);
     }
 
-    /// <summary>announced ≤ open ≤ close &lt; grading starts ≤ grading ends &lt; results; the error is on the date that breaks it.</summary>
+    /// <summary>announced ≤ open &lt; close ≤ grading starts &lt; grading ends ≤ results; the error is on the date that breaks it.</summary>
     [Theory]
     [InlineData(6, 11, 12, 13, nameof(CompetitionFormVm.AnnouncedDate), CompetitionService.AnnouncedAfterStartMessage)]
     [InlineData(2, 10, 12, 13, nameof(CompetitionFormVm.GradingStartDate), CompetitionService.GradingStartMessage)]
@@ -173,9 +173,9 @@ public class CompetitionScheduleTests : IDisposable
         var running = Add(-2, 3);
         Assert.Equal(CompetitionService.GradingStartMessage, await Refused(running, Form(-30, -2, 8, 4, 12, 13)));
         _db.ChangeTracker.Clear();
-        // Its own milestones too: a new one is tomorrow or later
+        // Its own milestones too: a new one is today or later
         var form = Form(-30, -2, 3, 4, 12, 13);
-        form.Milestones = [new() { Date = Today, Title = "Workshop" }];
+        form.Milestones = [new() { Date = Today.AddDays(-1), Title = "Workshop" }];
         Assert.Equal(CompetitionService.TooSoonMessage, await Refused(running, form));
     }
 
@@ -185,7 +185,7 @@ public class CompetitionScheduleTests : IDisposable
     {
         var c = Add(-20, -5);
         var form = await Competitions().GetForEditAsync(c.Id);
-        Assert.Equal((DateOnly.FromDateTime(c.CreatedAt), c.EndDate.AddDays(1), null, null),
+        Assert.Equal((DateOnly.FromDateTime(c.CreatedAt), c.EndDate.AddDays(1).Day(), null, null),
             (form.AnnouncedDate, form.GradingStartDate, form.GradingEndDate, form.ResultsDate));
     }
 
@@ -204,7 +204,103 @@ public class CompetitionScheduleTests : IDisposable
         Assert.Contains(changes, x => x.StartsWith("Milestone changed:") && x.EndsWith("Grading ends"));
         Assert.Contains(changes, x => x.StartsWith("Milestone added:") && x.EndsWith("Results announcement"));
         Assert.DoesNotContain(changes, x => x.Contains("Grading starts"));
-        Assert.Equal(Today.AddDays(4), (await CompetitionSchedule.LoadAsync(_db, c.Id)).GradingEnd);
+        Assert.Equal(Today.AddDays(4).Closes(), (await CompetitionSchedule.LoadAsync(_db, c.Id)).GradingEnd);
+    }
+
+    // ------------------------------------------------------------------ times
+
+    /// <summary>Everything on one day with times: saved to the minute, in order, and shown again on the edit form.</summary>
+    [Fact]
+    public async Task Times_OneDay_SavedAndShownAgain()
+    {
+        var form = Form(1, 1, 1, 1, 1, 1);
+        form.StartTime = new(8, 0);
+        form.EndTime = new(16, 30);
+        form.GradingStartTime = new(16, 30);
+        form.GradingEndTime = new(17, 0);
+        form.ResultsTime = new(17, 0);
+        var id = await Competitions().CreateAsync(form, _staff.Id);
+
+        var day = Today.AddDays(1);
+        var c = await _db.Competitions.Include(x => x.Milestones).SingleAsync(x => x.Id == id);
+        Assert.Equal((day.ToDateTime(new(8, 0)), day.ToDateTime(new(16, 30))), (c.StartDate, c.EndDate));
+        Assert.Equal(new CompetitionSchedule(day.Opens(), day.ToDateTime(new(16, 30)), day.ToDateTime(new(17, 0)), day.ToDateTime(new(17, 0))), CompetitionSchedule.Of(c.Milestones));
+        Assert.Equal(["Competition announced", CompetitionTimeline.OpenTitle, CompetitionTimeline.CloseTitle, "Grading starts", "Grading ends", "Results announcement"],
+            CompetitionTimeline.Of(c, DateTimeHelper.Now).Select(t => t.Title));
+
+        var edit = await Competitions().GetForEditAsync(id);
+        Assert.Equal((null, new TimeOnly(8, 0), new TimeOnly(16, 30)), (edit.AnnouncedTime, edit.StartTime, edit.EndTime));
+        Assert.Equal((new TimeOnly(16, 30), new TimeOnly(17, 0), new TimeOnly(17, 0)), (edit.GradingStartTime, edit.GradingEndTime, edit.ResultsTime));
+        // Saved again without a change: nothing to write in the history
+        Assert.Empty(await Competitions().UpdateAsync(id, edit));
+    }
+
+    /// <summary>The time breaks the order even on the same day; the error is on that date.</summary>
+    [Fact]
+    public async Task Times_WrongOrder_Refused()
+    {
+        var form = Form(1, 1, 2, 2, 3, 4);
+        form.EndTime = new(16, 30);   // grading starts at 00:00 of that day, before submissions close
+        var ex = await Assert.ThrowsAsync<BusinessException>(() => Competitions().CreateAsync(form, _staff.Id));
+        Assert.Equal((CompetitionService.GradingStartMessage, nameof(form.GradingStartDate)), (ex.Message, ex.Field));
+
+        form.EndDate = form.StartDate;
+        form.StartTime = form.EndTime;
+        Assert.Equal(CompetitionFormVm.EndBeforeStartMessage, (await Assert.ThrowsAsync<BusinessException>(() => Competitions().CreateAsync(form, _staff.Id))).Message);
+    }
+
+    /// <summary>Announced and opened today without a time: public at once, and the students are told by the form, not again by the job.</summary>
+    [Fact]
+    public async Task Today_PublicAtOnce()
+    {
+        var id = await Competitions().CreateAsync(Form(0, 0, 3, 4, 5, 6), _staff.Id);
+        Assert.Equal(CompetitionStatus.ONGOING, (await _db.Competitions.SingleAsync(c => c.Id == id)).Status);
+        Assert.Single(_db.Notifications, n => n.Title == NotificationService.NewCompetitionTitle);
+        Assert.Equal(0, (await Schedule.RunAsync()).Announced);
+    }
+
+    /// <summary>Announced a few minutes after it was saved: the job tells the students at that time, although it is new.</summary>
+    [Fact]
+    public async Task AnnouncedSoonAfterCreated_StudentsTold()
+    {
+        var c = Add(5, 10, (MilestoneType.ANNOUNCED, 1));
+        c.CreatedAt = DateTimeHelper.Now;
+        c.Milestones.Single().Date = c.CreatedAt.AddMinutes(2);
+        _db.SaveChanges();
+        Assert.Equal(0, (await Schedule.RunAsync(c.CreatedAt.AddMinutes(1))).Announced);
+        Assert.Equal(1, (await Schedule.RunAsync(c.CreatedAt.AddMinutes(2))).Announced);
+    }
+
+    /// <summary>Submissions cannot close at a time that has already passed.</summary>
+    [Fact]
+    public async Task ClosePassed_Refused()
+    {
+        var form = Form(0, 0, 0, 1, 2, 3);
+        form.EndTime = new(0, 1);
+        var ex = await Assert.ThrowsAsync<BusinessException>(() => Competitions().CreateAsync(form, _staff.Id));
+        Assert.Equal((CompetitionService.ClosePassedMessage, nameof(form.EndDate)), (ex.Message, ex.Field));
+    }
+
+    /// <summary>Status and automatic publishing follow the minute, not the day.</summary>
+    [Fact]
+    public async Task Times_StatusAndResults_ToTheMinute()
+    {
+        var c = Add(-20, -1, (MilestoneType.RESULTS, 1));
+        await GradeAsync(c);
+        var due = Today.AddDays(1).ToDateTime(new(16, 45));
+        c.Milestones.Single().Date = due;
+        _db.SaveChanges();
+        Assert.Equal(due, await Schedule.NextMomentAsync(DateTimeHelper.Now));
+        Assert.Equal(0, (await Schedule.RunAsync(due.AddSeconds(-1))).Published);
+        Assert.Equal(1, (await Schedule.RunAsync(due)).Published);
+        // Published: nothing is waited for any more
+        Assert.Null(await Schedule.NextMomentAsync(DateTimeHelper.Now));
+
+        var open = new Competition { StartDate = due, EndDate = due.AddMinutes(10) };
+        Assert.Equal(CompetitionStatus.UPCOMING, CompetitionStatusResolver.Resolve(open, due.AddSeconds(-1)));
+        Assert.Equal(CompetitionStatus.ONGOING, CompetitionStatusResolver.Resolve(open, due));
+        Assert.Equal(CompetitionStatus.ONGOING, CompetitionStatusResolver.Resolve(open, due.AddMinutes(10)));
+        Assert.Equal(CompetitionStatus.CLOSED, CompetitionStatusResolver.Resolve(open, due.AddMinutes(10).AddSeconds(1)));
     }
 
     // ------------------------------------------------------------------ announcement
@@ -237,7 +333,7 @@ public class CompetitionScheduleTests : IDisposable
 
         // Announced: listed with its description, rules and awards before submissions open (assignment: students see
         // the upcoming competitions with their awards, details and conditions)
-        c.Milestones.Single().Date = Today;
+        c.Milestones.Single().Date = Today.Opens();
         _db.SaveChanges();
         Assert.Single((await site.GetHomeAsync()).Upcoming);
         var details = await site.GetCompetitionDetailsAsync(c.Id);
@@ -259,8 +355,8 @@ public class CompetitionScheduleTests : IDisposable
     {
         var c = Add(5, 10, (MilestoneType.ANNOUNCED, 2));
         Assert.Equal(0, (await Schedule.RunAsync()).Announced);
-        Assert.Equal(1, (await Schedule.RunAsync(Today.AddDays(2))).Announced);
-        Assert.Equal(0, (await Schedule.RunAsync(Today.AddDays(3))).Announced);
+        Assert.Equal(1, (await Schedule.RunAsync(Today.AddDays(2).Noon())).Announced);
+        Assert.Equal(0, (await Schedule.RunAsync(Today.AddDays(3).Noon())).Announced);
         var told = Assert.Single(_db.Notifications);
         Assert.Equal((_student.AccountId, NotificationService.NewCompetitionTitle, NotificationService.CompetitionLink(c.Id)), (told.AccountId, told.Title, told.Link));
     }
@@ -297,7 +393,7 @@ public class CompetitionScheduleTests : IDisposable
     {
         var c = Add(-20, -5, (MilestoneType.GRADING_END, 0));
         await GradeAsync(c);
-        c.Milestones.Single().Date = Today.AddDays(-1);
+        c.Milestones.Single().Date = Today.AddDays(-1).Closes();
         _db.SaveChanges();
 
         var id = c.Submissions.Single().Id;
@@ -314,8 +410,8 @@ public class CompetitionScheduleTests : IDisposable
         Assert.Equal(0, (await Schedule.RunAsync()).Reminders);
         Assert.Equal((_judge.AccountId, ScheduleService.GradingReminderTitle), _db.Notifications.Select(n => ValueTuple.Create(n.AccountId, n.Title)).Single());
 
-        Assert.Equal(2, (await Schedule.RunAsync(Today.AddDays(2))).Reminders);
-        Assert.Equal(0, (await Schedule.RunAsync(Today.AddDays(2))).Reminders);
+        Assert.Equal(2, (await Schedule.RunAsync(Today.AddDays(2).Noon())).Reminders);
+        Assert.Equal(0, (await Schedule.RunAsync(Today.AddDays(2).Noon())).Reminders);
         Assert.Equal([_staff.AccountId, _judge.AccountId],
             _db.Notifications.Where(n => n.Title == ScheduleService.GradingEndedTitle).Select(n => n.AccountId).OrderBy(x => x).ToList());
     }
@@ -340,17 +436,17 @@ public class CompetitionScheduleTests : IDisposable
         await GradeAsync(c);
         Assert.Equal(0, (await Schedule.RunAsync()).Published);
 
-        Assert.Equal(1, (await Schedule.RunAsync(Today.AddDays(1))).Published);
+        Assert.Equal(1, (await Schedule.RunAsync(Today.AddDays(1).Noon())).Published);
         Assert.Equal((CompetitionStatus.GRADED, (long?)null), (c.Status, c.PublishedBy));
         Assert.Equal(_staff.Id, _db.AwardsIssued.Single().IssuedBy);
         Assert.Contains(_db.Notifications, n => n.AccountId == _student.AccountId && n.Title == NotificationService.ResultsPublishedTitle);
         // The winner is told about the award too (BR-53), once
         Assert.Single(_db.Notifications, n => n.AccountId == _student.AccountId && n.Title == NotificationService.AwardIssuedTitle);
-        Assert.Equal(0, (await Schedule.RunAsync(Today.AddDays(1))).Published);
+        Assert.Equal(0, (await Schedule.RunAsync(Today.AddDays(1).Noon())).Published);
 
         // The planned day is replaced by the real one on the timeline
-        Assert.DoesNotContain(CompetitionTimeline.Of(c, Today), t => t.Title == "Results announcement");
-        Assert.Contains(CompetitionTimeline.Of(c, Today), t => t.Title == CompetitionTimeline.PublishedTitle);
+        Assert.DoesNotContain(CompetitionTimeline.Of(c, Today.Noon()), t => t.Title == "Results announcement");
+        Assert.Contains(CompetitionTimeline.Of(c, Today.Noon()), t => t.Title == CompetitionTimeline.PublishedTitle);
     }
 
     /// <summary>Not every entry graded: nothing is published, the staff are told once, and it is published once the grades are in.</summary>
@@ -419,10 +515,10 @@ public class CompetitionScheduleTests : IDisposable
     public async Task Reopen_RemovesTheDates()
     {
         var c = Add(-20, -5, (MilestoneType.GRADING_START, -4), (MilestoneType.GRADING_END, -1), (MilestoneType.RESULTS, 0));
-        c.Milestones.Single(m => m.Type == MilestoneType.GRADING_END).Date = Today;
+        c.Milestones.Single(m => m.Type == MilestoneType.GRADING_END).Date = Today.Closes();
         _db.SaveChanges();
         await GradeAsync(c);
-        c.Milestones.Single(m => m.Type == MilestoneType.GRADING_END).Date = Today.AddDays(-1);
+        c.Milestones.Single(m => m.Type == MilestoneType.GRADING_END).Date = Today.AddDays(-1).Closes();
         _db.SaveChanges();
         Assert.Equal(1, (await Schedule.RunAsync()).Published);
 

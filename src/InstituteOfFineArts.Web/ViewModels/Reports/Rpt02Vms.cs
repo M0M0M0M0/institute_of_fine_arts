@@ -42,10 +42,10 @@ public class Rpt02RowVm
     public string Title { get; set; } = string.Empty;
 
     /// <summary>First day.</summary>
-    public DateOnly StartDate { get; set; }
+    public DateTime StartDate { get; set; }
 
     /// <summary>Last day.</summary>
-    public DateOnly EndDate { get; set; }
+    public DateTime EndDate { get; set; }
 
     /// <summary>Actual status today (CompetitionStatusResolver).</summary>
     public CompetitionStatus Status { get; set; }

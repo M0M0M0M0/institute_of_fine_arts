@@ -242,8 +242,8 @@ public class NotificationServiceTests : IDisposable
     {
         var c = new Competition
         {
-            Code = "C9", Title = "Sea & Sky", StartDate = ExhibitionEntryTestData.Today.AddDays(3),
-            EndDate = ExhibitionEntryTestData.Today.AddDays(20), CreatedBy = _data.StaffId,
+            Code = "C9", Title = "Sea & Sky", StartDate = ExhibitionEntryTestData.Today.AddDays(3).Opens(),
+            EndDate = ExhibitionEntryTestData.Today.AddDays(20).Closes(), CreatedBy = _data.StaffId,
         };
         _data.Db.Competitions.Add(c);
         _data.Db.SaveChanges();

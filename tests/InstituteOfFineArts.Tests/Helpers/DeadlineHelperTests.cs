@@ -7,21 +7,25 @@ namespace InstituteOfFineArts.Tests.Helpers;
 /// </summary>
 public class DeadlineHelperTests
 {
-    /// <summary>The deadline is 23:59:59 on the end date.</summary>
+    /// <summary>Without a time the deadline is 23:59:59 on the end date.</summary>
     [Fact]
-    public void SubmissionDeadline_IsEndOfLastDay()
+    public void Deadline_WithoutTime_IsEndOfLastDay()
     {
-        Assert.Equal(new DateTime(2026, 11, 14, 23, 59, 59), CompetitionStatusResolver.SubmissionDeadline(new DateOnly(2026, 11, 14)));
+        Assert.Equal(new DateTime(2026, 11, 14, 23, 59, 59), CompetitionTime.Until(new DateOnly(2026, 11, 14), null));
     }
 
     /// <summary>Submitting at 23:59:59 on the end date is on time; from 00:00 the next day it is late.</summary>
     [Fact]
     public void IsLateSubmission_Boundary()
     {
-        var end = new DateOnly(2026, 11, 14);
+        var end = CompetitionTime.Until(new DateOnly(2026, 11, 14), null);
         Assert.False(CompetitionStatusResolver.IsLateSubmission(new DateTime(2026, 11, 14, 23, 59, 59), end));
         Assert.True(CompetitionStatusResolver.IsLateSubmission(new DateTime(2026, 11, 15, 0, 0, 0), end));
         Assert.False(CompetitionStatusResolver.IsLateSubmission(new DateTime(2026, 11, 1, 9, 0, 0), end));
+
+        var chosen = CompetitionTime.Until(new DateOnly(2026, 11, 14), new TimeOnly(16, 30));
+        Assert.False(CompetitionStatusResolver.IsLateSubmission(new DateTime(2026, 11, 14, 16, 30, 0), chosen));
+        Assert.True(CompetitionStatusResolver.IsLateSubmission(new DateTime(2026, 11, 14, 16, 30, 1), chosen));
     }
 
     /// <summary>Date filters include the whole "To" day: [From 00:00, To+1 00:00).</summary>

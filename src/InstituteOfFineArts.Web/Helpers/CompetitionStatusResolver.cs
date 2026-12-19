@@ -11,14 +11,14 @@ namespace InstituteOfFineArts.Web.Helpers;
 public static class CompetitionStatusResolver
 {
     /// <summary>
-    /// Actual status of the competition on <paramref name="today"/>.
+    /// Actual status of the competition at <paramref name="now"/>.
     /// GRADED is set by staff when publishing results, so it is kept; the other statuses come from the dates.
     /// </summary>
     /// <param name="competition">Competition to evaluate</param>
-    /// <param name="today">Current date (default: today in the institute time zone)</param>
-    public static CompetitionStatus Resolve(Competition competition, DateOnly? today = null)
+    /// <param name="now">Current time (default: now in the institute time zone)</param>
+    public static CompetitionStatus Resolve(Competition competition, DateTime? now = null)
     {
-        var day = today ?? DateTimeHelper.Today;
+        var moment = now ?? DateTimeHelper.Now;
 
         // Results already published: never recalculate
         if (competition.Status == CompetitionStatus.GRADED)
@@ -26,34 +26,26 @@ public static class CompetitionStatusResolver
             return CompetitionStatus.GRADED;
         }
 
-        // Before the start date → upcoming
-        if (day < competition.StartDate)
+        // Before submissions open → upcoming
+        if (moment < competition.StartDate)
         {
             return CompetitionStatus.UPCOMING;
         }
 
-        // From the start date until the end of the end date (23:59:59) → ongoing
-        return day <= competition.EndDate ? CompetitionStatus.ONGOING : CompetitionStatus.CLOSED;
+        // From the opening until the deadline → ongoing
+        return moment <= competition.EndDate ? CompetitionStatus.ONGOING : CompetitionStatus.CLOSED;
     }
 
     /// <summary>
-    /// Submission deadline of a competition: 23:59:59 on its end date, institute time (BR-06).
-    /// </summary>
-    /// <param name="endDate">Last day of the competition</param>
-    public static DateTime SubmissionDeadline(DateOnly endDate) => endDate.ToDateTime(new TimeOnly(23, 59, 59));
-
-    /// <summary>
-    /// True when an entry was submitted after the deadline, i.e. on or after 00:00 of the day after the end date
-    /// (BR-14, TC-M07-05). Used by the staff submission pages and the evaluation rules.
+    /// True when an entry was submitted after the deadline (BR-14, TC-M07-05). Used by the staff submission pages and the evaluation rules.
     /// </summary>
     /// <param name="submittedAt">Submission time (institute time zone)</param>
-    /// <param name="endDate">Last day of the competition</param>
-    public static bool IsLateSubmission(DateTime submittedAt, DateOnly endDate)
-        => submittedAt >= DateTimeHelper.StartOfNextDay(endDate);
+    /// <param name="deadline">When submissions close</param>
+    public static bool IsLateSubmission(DateTime submittedAt, DateTime deadline) => submittedAt > deadline;
 
     /// <summary>Whether the competition still allows submitting / editing / deleting entries (BR-13).</summary>
-    public static bool IsOpenForSubmission(Competition competition, DateOnly? today = null)
-        => Resolve(competition, today) == CompetitionStatus.ONGOING;
+    public static bool IsOpenForSubmission(Competition competition, DateTime? now = null)
+        => Resolve(competition, now) == CompetitionStatus.ONGOING;
 
     /// <summary>Actual status of the exhibition on <paramref name="today"/>.</summary>
     /// <param name="exhibition">Exhibition to evaluate</param>
@@ -87,21 +79,21 @@ public static class CompetitionStatusResolver
     }
 
     /// <summary>
-    /// Keeps only the competitions whose actual status on <paramref name="today"/> is <paramref name="status"/>.
-    /// Same rule as <see cref="Resolve(Competition, DateOnly?)"/>, written as a query so SQL Server filters it
+    /// Keeps only the competitions whose actual status at <paramref name="now"/> is <paramref name="status"/>.
+    /// Same rule as <see cref="Resolve(Competition, DateTime?)"/>, written as a query so SQL Server filters it
     /// (and paging stays correct). No status = no filter.
     /// </summary>
     /// <param name="query">Competitions to filter</param>
     /// <param name="status">Wanted status, or null for all</param>
-    /// <param name="today">Current date in the institute time zone</param>
-    public static IQueryable<Competition> WhereStatus(this IQueryable<Competition> query, CompetitionStatus? status, DateOnly today)
+    /// <param name="now">Current time in the institute time zone</param>
+    public static IQueryable<Competition> WhereStatus(this IQueryable<Competition> query, CompetitionStatus? status, DateTime now)
         => status switch
         {
             // GRADED is stored when results are published; the other statuses come from the dates
             CompetitionStatus.GRADED => query.Where(c => c.Status == CompetitionStatus.GRADED),
-            CompetitionStatus.UPCOMING => query.Where(c => c.Status != CompetitionStatus.GRADED && c.StartDate > today),
-            CompetitionStatus.ONGOING => query.Where(c => c.Status != CompetitionStatus.GRADED && c.StartDate <= today && c.EndDate >= today),
-            CompetitionStatus.CLOSED => query.Where(c => c.Status != CompetitionStatus.GRADED && c.EndDate < today),
+            CompetitionStatus.UPCOMING => query.Where(c => c.Status != CompetitionStatus.GRADED && c.StartDate > now),
+            CompetitionStatus.ONGOING => query.Where(c => c.Status != CompetitionStatus.GRADED && c.StartDate <= now && c.EndDate >= now),
+            CompetitionStatus.CLOSED => query.Where(c => c.Status != CompetitionStatus.GRADED && c.EndDate < now),
             _ => query,
         };
 

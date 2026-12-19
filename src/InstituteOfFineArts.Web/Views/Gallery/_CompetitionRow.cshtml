@@ -27,11 +27,11 @@
             {
                 case CompetitionStatus.ONGOING:
                     <span class="badge bg-success fw-normal px-2 py-1" style="letter-spacing: 1px; font-size: 0.7rem;">OPEN</span>
-                    <span class="text-muted small"><i class="bi bi-clock me-1" aria-hidden="true"></i> Deadline: @c.EndDate.ToString("MMM d, yyyy")</span>
+                    <span class="text-muted small"><i class="bi bi-clock me-1" aria-hidden="true"></i> Deadline: @CompetitionTime.ShortEnd(c.EndDate)</span>
                     break;
                 case CompetitionStatus.UPCOMING:
                     <span class="badge bg-secondary fw-normal px-2 py-1" style="letter-spacing: 1px; font-size: 0.7rem;">UPCOMING</span>
-                    <span class="text-muted small"><i class="bi bi-calendar me-1" aria-hidden="true"></i> Opens: @c.StartDate.ToString("MMM d, yyyy")</span>
+                    <span class="text-muted small"><i class="bi bi-calendar me-1" aria-hidden="true"></i> Opens: @CompetitionTime.Start(c.StartDate)</span>
                     break;
                 case CompetitionStatus.CLOSED:
                     <span class="badge bg-warning text-dark fw-normal px-2 py-1" style="letter-spacing: 1px; font-size: 0.7rem;">CLOSED</span>
@@ -39,7 +39,7 @@
                     break;
                 default:
                     <span class="badge bg-dark fw-normal px-2 py-1" style="letter-spacing: 1px; font-size: 0.7rem;">RESULTS</span>
-                    <span class="text-muted small">@c.SubmissionCount entries · ended @c.EndDate.ToString("MMM d, yyyy")</span>
+                    <span class="text-muted small">@c.SubmissionCount entries · ended @CompetitionTime.ShortEnd(c.EndDate)</span>
                     break;
             }
         </div>

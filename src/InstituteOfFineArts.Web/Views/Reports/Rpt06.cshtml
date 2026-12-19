@@ -88,7 +88,7 @@
                             <td class="text-end text-nowrap">@row.SubmittedAt.ToString("dd MMM yyyy HH:mm")</td>
                             <td><span class="tag tag-@(row.Rating?.ToString() ?? "NOT_GRADED")">@(row.Rating?.ToString() ?? "Not graded")</span></td>
                             <td>@row.CommentSummary</td>
-                            <td>@(row.AwardName == null ? "" : row.AwardName + " (" + row.PrizeValue!.Value.ToString("$#,##0.00") + ")")</td>
+                            <td>@(row.AwardName == null ? "" : row.AwardName + PrizeText.Inline(row.PrizeValue, before: " (", after: ")"))</td>
                             <td>
                                 @foreach (var e in row.Exhibitions)
                                 {

@@ -46,7 +46,7 @@ public class CompetitionAwardServiceTests
         var c = new Competition
         {
             Code = "X" + Guid.NewGuid().ToString("N")[..8], Title = "Lunar New Year 2027",
-            StartDate = Today.AddDays(5), EndDate = Today.AddDays(30), Status = status, CreatedBy = _staffId,
+            StartDate = Today.AddDays(5).Opens(), EndDate = Today.AddDays(30).Closes(), Status = status, CreatedBy = _staffId,
         };
         c.Awards.Add(new CompetitionAward { AwardName = "First Prize", Rank = 1, PrizeValue = 300m, Quantity = 1 });
         db.Competitions.Add(c);
@@ -125,13 +125,17 @@ public class CompetitionAwardServiceTests
         Assert.Equal(1, await db.CompetitionAwards.CountAsync());
     }
 
-    /// <summary>Prize 0 is allowed (certificate only).</summary>
-    [Fact]
-    public async Task Create_ZeroPrize_Allowed()
+    /// <summary>An award without money (certificate only): prize 0 or left empty.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Create_WithoutMoney_SavedAsZero(bool empty)
     {
         using var db = CreateDb();
         var c = AddCompetition(db);
-        var id = await Service(db).CreateAsync(c.Id, Form(prize: 0m));
+        var form = Form(prize: 0m);
+        if (empty) form.PrizeValue = null;
+        var id = await Service(db).CreateAsync(c.Id, form);
         Assert.Equal(0m, (await db.CompetitionAwards.FindAsync(id))!.PrizeValue);
     }
 

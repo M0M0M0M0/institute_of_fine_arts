@@ -56,7 +56,7 @@ public class AwardingApiTests
         db.SaveChanges();
         var c = new Competition
         {
-            Code = "X1", Title = "City at Night", StartDate = Today.AddDays(-30), EndDate = Today.AddDays(-5), CreatedBy = staff.Id,
+            Code = "X1", Title = "City at Night", StartDate = Today.AddDays(-30).Opens(), EndDate = Today.AddDays(-5).Closes(), CreatedBy = staff.Id,
             Status = CompetitionStatus.UPCOMING,
         };
         db.Competitions.Add(c);
@@ -88,7 +88,7 @@ public class AwardingApiTests
             var s = new Submission
             {
                 CompetitionId = c.Id, StudentId = student.Id, Title = $"Painting {key}", ImagePath = "p.jpg", OriginalFileName = "p.jpg",
-                FileSize = 10, TextContent = "A poem", Description = "Why", SubmittedAt = c.StartDate.ToDateTime(new TimeOnly(10, 0)),
+                FileSize = 10, TextContent = "A poem", Description = "Why", SubmittedAt = c.StartDate.At(new TimeOnly(10, 0)),
             };
             db.Submissions.Add(s);
             db.SaveChanges();

@@ -34,9 +34,10 @@ public class StatusSyncService : IStatusSyncService
     }
 
     /// <inheritdoc />
-    public async Task<StatusSyncResult> SyncAsync(DateOnly? today = null, CancellationToken cancellationToken = default)
+    public async Task<StatusSyncResult> SyncAsync(DateTime? now = null, CancellationToken cancellationToken = default)
     {
-        var day = today ?? DateTimeHelper.Today;
+        var moment = now ?? DateTimeHelper.Now;
+        var day = DateOnly.FromDateTime(moment);
 
         // Competitions: GRADED is set by staff when publishing results and is never changed here
         var competitionsChanged = 0;
@@ -45,7 +46,7 @@ public class StatusSyncService : IStatusSyncService
             .ToListAsync(cancellationToken);
         foreach (var competition in competitions)
         {
-            var status = CompetitionStatusResolver.Resolve(competition, day);
+            var status = CompetitionStatusResolver.Resolve(competition, moment);
             if (competition.Status != status)
             {
                 competition.Status = status;

@@ -347,7 +347,7 @@ public class NotificationService : INotificationService
         return m.Groups["page"].Value switch
         {
             // Same visibility as the pages: students once announced (BR-29), the jury only its own competitions
-            "competitions" when role == Role.STUDENT => await _db.Competitions.WhereAnnounced(DateTimeHelper.Today).AnyAsync(c => c.Id == id) ? null : CompetitionGoneMessage,
+            "competitions" when role == Role.STUDENT => await _db.Competitions.WhereAnnounced(DateTimeHelper.Now).AnyAsync(c => c.Id == id) ? null : CompetitionGoneMessage,
             "competitions" => await _db.Competitions.AnyAsync(c => c.Id == id) ? null : CompetitionGoneMessage,
             "submissions?competitionId=" => await _db.CompetitionJudges.AnyAsync(j => j.CompetitionId == id && j.Judge.AccountId == accountId) ? null : CompetitionGoneMessage,
             "exhibition-entries" when role == Role.STUDENT => await _db.ExhibitionEntries.AnyAsync(e => e.Id == id && e.Submission.Student.AccountId == accountId) ? null : EntryGoneMessage,
@@ -399,7 +399,7 @@ public class NotificationService : INotificationService
         // Every student who can sign in (locked accounts are left out)
         var students = await ActiveStudentAccountIds().ToListAsync();
         await NotifyAsync(students, NewCompetitionTitle,
-            $"A new competition \"{c.Title}\" is open from {Date(c.StartDate)} to {Date(c.EndDate)}.",
+            $"A new competition \"{c.Title}\" is open from {CompetitionTime.Start(c.StartDate)} to {CompetitionTime.ShortEnd(c.EndDate)}.",
             CompetitionLink(c.Id), sendEmail: true);
     });
 

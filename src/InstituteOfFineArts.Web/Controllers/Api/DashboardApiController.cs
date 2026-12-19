@@ -27,7 +27,7 @@ public class DashboardApiController : ApiControllerBase
     }
 
     /// <summary>Competition the staff has to grade.</summary>
-    public sealed record ToGradeDto(long CompetitionId, string Title, DateOnly EndDate, int Total, int Evaluated, bool HasCover = false);
+    public sealed record ToGradeDto(long CompetitionId, string Title, DateTime EndDate, int Total, int Evaluated, bool HasCover = false);
 
     /// <summary>Fully graded competition waiting for its results to be published.</summary>
     public sealed record ToPublishDto(long CompetitionId, string Title, int EmptySlots, bool HasCover = false);
@@ -48,9 +48,9 @@ public class DashboardApiController : ApiControllerBase
     [Authorize(Roles = RoleNames.Staff)]
     public async Task<ActionResult<StaffDashboardDto>> Staff()
     {
-        var today = DateTimeHelper.Today;
+        var now = DateTimeHelper.Now;
         var closed = await _db.Competitions.AsNoTracking()
-            .Where(c => c.Status != CompetitionStatus.GRADED && c.EndDate < today)
+            .Where(c => c.Status != CompetitionStatus.GRADED && c.EndDate < now)
             .Select(c => new
             {
                 c.Id, c.Title, c.EndDate, HasCover = c.CoverImagePath != null, Total = c.Submissions.Count,

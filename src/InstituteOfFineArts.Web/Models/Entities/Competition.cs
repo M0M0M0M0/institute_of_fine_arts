@@ -20,10 +20,10 @@ public class Competition : BaseEntity
     public string? Rules { get; set; }
 
     /// <summary>First day submissions are accepted (from 00:00).</summary>
-    public DateOnly StartDate { get; set; }
+    public DateTime StartDate { get; set; }
 
-    /// <summary>End date – the submission deadline is 23:59:59 on this day (BR-06).</summary>
-    public DateOnly EndDate { get; set; }
+    /// <summary>Submissions close: the deadline, 23:59:59 of the day unless a time was chosen (BR-06).</summary>
+    public DateTime EndDate { get; set; }
 
     /// <summary>Status (BR-07, BR-08).</summary>
     public CompetitionStatus Status { get; set; } = CompetitionStatus.UPCOMING;

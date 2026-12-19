@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api_client.dart';
+import '../../core/format.dart';
 
 // ---------------- Models (same as the API DTOs) ----------------
 
@@ -54,7 +55,7 @@ class CompetitionSummary {
   String? get startCountdownLabel {
     if (status != CompetitionStatus.upcoming) return null;
     return daysUntilStart <= 0
-        ? 'Starts today'
+        ? startsToday(startDate)
         : 'Starts in $daysUntilStart ${daysUntilStart == 1 ? 'day' : 'days'}';
   }
 
@@ -62,7 +63,7 @@ class CompetitionSummary {
   String? get countdownLabel {
     if (status == CompetitionStatus.upcoming) return startCountdownLabel;
     if (status != CompetitionStatus.ongoing) return null;
-    if (daysLeft <= 0) return 'Last day';
+    if (daysLeft <= 0) return closesToday(endDate, otherwise: 'Last day');
     return daysLeft == 1 ? '1 day left' : '$daysLeft days left';
   }
 

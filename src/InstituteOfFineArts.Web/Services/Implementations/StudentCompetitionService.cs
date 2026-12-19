@@ -27,12 +27,12 @@ public class StudentCompetitionService : IStudentCompetitionService
     /// <inheritdoc />
     public async Task<List<StudentCompetitionListItemVm>> GetOpenCompetitionsAsync(long studentProfileId)
     {
-        var today = DateTimeHelper.Today;
+        var now = DateTimeHelper.Now;
 
         // Not graded and the deadline not passed = UPCOMING or ONGOING (same rule as CompetitionStatusResolver, run in SQL)
         var rows = await _db.Competitions.AsNoTracking()
-            .Where(c => c.Status != CompetitionStatus.GRADED && c.EndDate >= today)
-            .WhereAnnounced(today)
+            .Where(c => c.Status != CompetitionStatus.GRADED && c.EndDate >= now)
+            .WhereAnnounced(now)
             .Select(c => new StudentCompetitionListItemVm
             {
                 Id = c.Id,
@@ -52,7 +52,7 @@ public class StudentCompetitionService : IStudentCompetitionService
         foreach (var item in rows)
         {
             item.Status = CompetitionStatusResolver.Resolve(
-                new Competition { Status = item.Status, StartDate = item.StartDate, EndDate = item.EndDate }, today);
+                new Competition { Status = item.Status, StartDate = item.StartDate, EndDate = item.EndDate }, now);
         }
 
         // Ongoing first (nearest deadline first), then upcoming (soonest start first)
@@ -68,7 +68,7 @@ public class StudentCompetitionService : IStudentCompetitionService
     {
         var c = await _db.Competitions.AsNoTracking()
             .Include(x => x.Awards)
-            .WhereAnnounced(DateTimeHelper.Today)
+            .WhereAnnounced(DateTimeHelper.Now)
             .FirstOrDefaultAsync(x => x.Id == competitionId)
             ?? throw new NotFoundException($"Competition {competitionId} was not found.");
         var status = CompetitionStatusResolver.Resolve(c);

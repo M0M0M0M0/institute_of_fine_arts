@@ -88,7 +88,7 @@ public sealed class PublicAndSubmissionsApiTests : IDisposable
         var c = new Competition
         {
             Code = "C" + Guid.NewGuid().ToString("N")[..8], Title = title, Description = "About", Rules = "Rules text",
-            StartDate = Today.AddDays(startIn), EndDate = Today.AddDays(endIn), Status = stored, CreatedBy = 1,
+            StartDate = Today.AddDays(startIn).Opens(), EndDate = Today.AddDays(endIn).Closes(), Status = stored, CreatedBy = 1,
         };
         _db.Competitions.Add(c);
         _db.SaveChanges();
@@ -166,7 +166,7 @@ public sealed class PublicAndSubmissionsApiTests : IDisposable
         Assert.Equal(0, on.GetProperty("submissionCount").GetInt32());
         Assert.Equal(JsonValueKind.Null, on.GetProperty("topic").ValueKind);
         Assert.Equal(3, json.GetProperty("upcoming")[0].GetProperty("daysUntilStart").GetInt32());
-        Assert.Equal(Today.AddDays(5).ToString("yyyy-MM-dd"), on.GetProperty("endDate").GetString());
+        Assert.Equal(Today.AddDays(5).ToString("yyyy-MM-dd'T23:59:59'"), on.GetProperty("endDate").GetString());
     }
 
     [Fact]

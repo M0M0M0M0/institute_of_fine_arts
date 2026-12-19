@@ -12,7 +12,7 @@
     ViewData["Title"] = "Edit entry";
     var max = UploadOptions.MaxImagesPerSubmission;
     var left = Math.Max(0, max - Model.CurrentImages.Count);
-    var deadlineIso = CompetitionStatusResolver.SubmissionDeadline(Model.Deadline).ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
+    var deadlineIso = Model.Deadline.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
 }
 
 <div class="page-head">
@@ -25,7 +25,7 @@
             </ol>
         </nav>
         <h1>Edit entry</h1>
-        <p class="page-sub">@Model.CompetitionTitle: you can change your entry until @Model.Deadline.ToString("dd MMM yyyy"), 23:59:59.</p>
+        <p class="page-sub">@Model.CompetitionTitle: you can change your entry until @CompetitionTime.End(Model.Deadline).</p>
         <p class="deadline mt-2 mb-0" data-deadline="@deadlineIso"><i class="bi bi-hourglass-split" aria-hidden="true"></i><span data-countdown-text></span></p>
     </div>
 </div>

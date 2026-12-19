@@ -10,7 +10,7 @@
 @using InstituteOfFineArts.Web.Infrastructure.FileStorage
 @{
     ViewData["Title"] = "Submit an entry";
-    var deadlineIso = CompetitionStatusResolver.SubmissionDeadline(Model.Deadline).ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
+    var deadlineIso = Model.Deadline.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
 }
 
 <div class="page-head">
@@ -24,7 +24,7 @@
         </nav>
         <h1>Submit an entry</h1>
         <p class="page-sub">
-            @Model.CompetitionTitle, deadline @Model.Deadline.ToString("dd MMM yyyy"), 23:59:59.
+            @Model.CompetitionTitle, deadline @CompetitionTime.End(Model.Deadline).
             One entry per competition; you can edit or replace it until the deadline.
         </p>
         <p class="deadline mt-2 mb-0" data-deadline="@deadlineIso"><i class="bi bi-hourglass-split" aria-hidden="true"></i><span data-countdown-text></span></p>

@@ -5,9 +5,8 @@ namespace InstituteOfFineArts.Web.Infrastructure.BackgroundJobs;
 
 /// <summary>
 /// Sends the live signal <c>clock</c> at midnight (server time, Asia/Ho_Chi_Minh). The statuses calculated from the
-/// dates (a competition opens at 00:00 of its start date and closes after 23:59:59 of its end date; exhibitions
-/// likewise) all change at that moment without anything being saved, so the open pages and app screens are told then.
-/// It sleeps until midnight; it does not poll. Registered automatically by <c>AddBackgroundJobs</c>.
+/// day (exhibitions, days left) all change at that moment without anything being saved, so the open pages and app screens are
+/// told then. It sleeps until midnight; it does not poll. The moments of the competitions: ScheduleBackgroundService. Registered automatically by <c>AddBackgroundJobs</c>.
 /// </summary>
 public class LiveClockBackgroundService : BackgroundService
 {

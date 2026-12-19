@@ -11,6 +11,12 @@ public class CompetitionMilestoneRowVm
     /// <summary>Day.</summary>
     public DateOnly? Date { get; set; }
 
+    /// <summary>Optional time, 00:00 without one.</summary>
+    public TimeOnly? Time { get; set; }
+
+    /// <summary>Day and time, null without a day.</summary>
+    public DateTime? Moment => Date is { } date ? Helpers.CompetitionTime.From(date, Time) : null;
+
     /// <summary>Short title, e.g. "Award ceremony".</summary>
     public string? Title { get; set; }
 
@@ -27,5 +33,5 @@ public class CompetitionMilestoneRowVm
     public bool Remove { get; set; }
 
     /// <summary>True for a new row with nothing typed in.</summary>
-    public bool IsBlank => Id == 0 && Date == null && string.IsNullOrWhiteSpace(Title) && string.IsNullOrWhiteSpace(Content);
+    public bool IsBlank => Id == 0 && Date == null && Time == null && string.IsNullOrWhiteSpace(Title) && string.IsNullOrWhiteSpace(Content);
 }

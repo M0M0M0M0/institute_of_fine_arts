@@ -8,7 +8,7 @@
 @using InstituteOfFineArts.Web.Helpers
 @{
     ViewData["Title"] = Model.Title;
-    var deadlineIso = CompetitionStatusResolver.SubmissionDeadline(Model.EndDate).ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
+    var deadlineIso = Model.EndDate.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
 }
 
 @* Back to the list, at the top of the page *@
@@ -55,10 +55,10 @@
         <h2 id="entry-title" class="h3 mt-0">Your entry</h2>
         <dl class="details">
             <dt>Start date</dt>
-            <dd>@Model.StartDate.ToString("dd MMM yyyy")</dd>
+            <dd>@CompetitionTime.Start(Model.StartDate)</dd>
             <dt>Submission deadline</dt>
             <dd>
-                @Model.EndDate.ToString("dd MMM yyyy"), 23:59:59
+                @CompetitionTime.End(Model.EndDate)
                 @if (Model.Status == CompetitionStatus.ONGOING)
                 {
                     <div class="deadline" data-deadline="@deadlineIso"><i class="bi bi-hourglass-split" aria-hidden="true"></i><span data-countdown-text></span></div>
@@ -86,7 +86,7 @@
         }
         else if (Model.Status == CompetitionStatus.UPCOMING)
         {
-            <p class="text-muted">Entries open on @Model.StartDate.ToString("dd MMM yyyy").</p>
+            <p class="text-muted">Entries open on @CompetitionTime.Start(Model.StartDate).</p>
         }
         else
         {
@@ -112,7 +112,7 @@
                         <tr>
                             <td class="text-end">@a.Rank</td>
                             <td class="row-title">@a.Name</td>
-                            <td class="text-end">@a.PrizeValue.ToString("$#,##0.00")</td>
+                            <td class="text-end">@PrizeText.Cell(a.PrizeValue)</td>
                             <td class="text-end">@a.Quantity</td>
                             <td>@a.Description</td>
                         </tr>

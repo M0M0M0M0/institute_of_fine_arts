@@ -48,7 +48,7 @@ public class AuditHistoryTests : IDisposable
         _db.AddRange(_student, staff);
         _db.SaveChanges();
 
-        _competition = new Competition { Code = "CT01", Title = "Wildlife", StartDate = today.AddDays(-30), EndDate = today.AddDays(-10), CreatedBy = staff.Id };
+        _competition = new Competition { Code = "CT01", Title = "Wildlife", StartDate = today.AddDays(-30).Opens(), EndDate = today.AddDays(-10).Closes(), CreatedBy = staff.Id };
         _award = new CompetitionAward { AwardName = "First Prize", Rank = 1, PrizeValue = 100m, Quantity = 1 };
         _competition.Awards.Add(_award);
         _db.Competitions.Add(_competition);

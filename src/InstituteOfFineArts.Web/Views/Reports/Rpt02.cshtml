@@ -102,7 +102,7 @@
                     {
                         <tr data-competition-id="@row.CompetitionId">
                             <td>@row.Code – @row.Title</td>
-                            <td class="text-nowrap">@row.StartDate.ToString("dd MMM yyyy") – @row.EndDate.ToString("dd MMM yyyy")</td>
+                            <td class="text-nowrap">@CompetitionTime.Period(row.StartDate, row.EndDate)</td>
                             <td><partial name="_Status" model="row.Status" /></td>
                             <td class="text-end">@row.ActiveStudents</td>
                             <td class="text-end" data-col="submissions">@row.Submissions</td>

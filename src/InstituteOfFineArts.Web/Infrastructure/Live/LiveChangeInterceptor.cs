@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using InstituteOfFineArts.Web.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
@@ -16,8 +17,15 @@ public class LiveChangeInterceptor : SaveChangesInterceptor
 
     private readonly ILiveSignals _signals;
 
+    /// <summary>Wakes the schedule job when the dates of a competition may have changed; null in unit tests.</summary>
+    private readonly ScheduleAlarm? _alarm;
+
     /// <summary>Receives the required services through Dependency Injection.</summary>
-    public LiveChangeInterceptor(ILiveSignals signals) => _signals = signals;
+    public LiveChangeInterceptor(ILiveSignals signals, ScheduleAlarm? alarm = null)
+    {
+        _signals = signals;
+        _alarm = alarm;
+    }
 
     /// <inheritdoc />
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
@@ -73,6 +81,7 @@ public class LiveChangeInterceptor : SaveChangesInterceptor
     {
         if (context == null || !_pending.TryGetValue(context, out var changed)) return;
         _pending.Remove(context);
+        if (changed.Any(e => e is Competition or CompetitionMilestone)) _alarm?.Ring();
         var (topics, accounts) = LiveTopics.For(changed);
         if (topics.Count > 0 || accounts.Count > 0) _signals.Send(topics, accounts);
     }

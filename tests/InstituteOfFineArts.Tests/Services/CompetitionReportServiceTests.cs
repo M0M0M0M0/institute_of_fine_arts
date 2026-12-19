@@ -96,7 +96,7 @@ public class CompetitionReportServiceTests
                 s.Evaluation = new Evaluation
                 {
                     EvaluatedBy = staff.Id, Rating = r, PositivePoints = $"Good light in {key}",
-                    EvaluatedAt = c.EndDate.AddDays(2).ToDateTime(new TimeOnly(10, 0)),
+                    EvaluatedAt = c.EndDate.AddDays(2).At(new TimeOnly(10, 0)),
                 };
             }
             db.Submissions.Add(s);
@@ -147,7 +147,7 @@ public class CompetitionReportServiceTests
     /// <summary>Adds a competition with First Prize ($300) and Second Prize ($200).</summary>
     private static Competition AddCompetition(AppDbContext db, string code, string title, DateOnly start, DateOnly end, CompetitionStatus stored, long staffId)
     {
-        var c = new Competition { Code = code, Title = title, StartDate = start, EndDate = end, Status = stored, CreatedBy = staffId };
+        var c = new Competition { Code = code, Title = title, StartDate = start.Opens(), EndDate = end.Closes(), Status = stored, CreatedBy = staffId };
         c.Awards.Add(new CompetitionAward { AwardName = "First Prize", Rank = 1, PrizeValue = 300m, Quantity = 1 });
         c.Awards.Add(new CompetitionAward { AwardName = "Second Prize", Rank = 2, PrizeValue = 200m, Quantity = 1 });
         db.Competitions.Add(c);
@@ -300,7 +300,7 @@ public class CompetitionReportServiceTests
     public async Task Rpt02_CountsParticipationAndTotals()
     {
         var data = CreateData();
-        var result = await Service(data).GetParticipationAsync(new Rpt02FilterVm(), Today);
+        var result = await Service(data).GetParticipationAsync(new Rpt02FilterVm(), Today.Noon());
 
         Assert.Equal(4, result.ActiveStudents);
         Assert.Equal(new[] { "CT-C", "CT-B", "CT-A" }, result.Rows.Select(r => r.Code));
@@ -339,9 +339,9 @@ public class CompetitionReportServiceTests
         var data = CreateData();
         var service = Service(data);
 
-        var closed = await service.GetParticipationAsync(new Rpt02FilterVm { Status = CompetitionStatus.CLOSED }, Today);
-        var overlap = await service.GetParticipationAsync(new Rpt02FilterVm { From = new DateOnly(2026, 1, 31), To = new DateOnly(2026, 2, 1) }, Today);
-        var later = await service.GetParticipationAsync(new Rpt02FilterVm { From = new DateOnly(2026, 3, 1) }, Today);
+        var closed = await service.GetParticipationAsync(new Rpt02FilterVm { Status = CompetitionStatus.CLOSED }, Today.Noon());
+        var overlap = await service.GetParticipationAsync(new Rpt02FilterVm { From = new DateOnly(2026, 1, 31), To = new DateOnly(2026, 2, 1) }, Today.Noon());
+        var later = await service.GetParticipationAsync(new Rpt02FilterVm { From = new DateOnly(2026, 3, 1) }, Today.Noon());
 
         Assert.Equal(new[] { "CT-B" }, closed.Rows.Select(r => r.Code));
         Assert.Equal(new[] { "CT-B", "CT-A" }, overlap.Rows.Select(r => r.Code));
@@ -360,7 +360,7 @@ public class CompetitionReportServiceTests
         dung.EnrollmentStatus = EnrollmentStatus.GRADUATED;
         data.Db.SaveChanges();
 
-        var result = await Service(data).GetParticipationAsync(new Rpt02FilterVm { NotSubmittedCompetitionId = data.C.Id }, Today);
+        var result = await Service(data).GetParticipationAsync(new Rpt02FilterVm { NotSubmittedCompetitionId = data.C.Id }, Today.Noon());
 
         Assert.Equal(3, result.ActiveStudents);
         Assert.Equal(new[] { "HV0001", "HV0002", "HV0003" }, result.NotSubmitted!.Students.Select(s => s.StudentCode));
@@ -373,14 +373,14 @@ public class CompetitionReportServiceTests
         var data = CreateData();
         var service = Service(data);
 
-        var a = await service.GetParticipationAsync(new Rpt02FilterVm { NotSubmittedCompetitionId = data.A.Id }, Today);
-        var c = await service.GetParticipationAsync(new Rpt02FilterVm { NotSubmittedCompetitionId = data.C.Id }, Today);
+        var a = await service.GetParticipationAsync(new Rpt02FilterVm { NotSubmittedCompetitionId = data.A.Id }, Today.Noon());
+        var c = await service.GetParticipationAsync(new Rpt02FilterVm { NotSubmittedCompetitionId = data.C.Id }, Today.Noon());
 
         Assert.Equal(new[] { "HV0004" }, a.NotSubmitted!.Students.Select(s => s.StudentCode));
         Assert.Equal("CT-A", a.NotSubmitted.Code);
         Assert.Equal(new[] { "HV0001", "HV0002", "HV0003", "HV0004" }, c.NotSubmitted!.Students.Select(s => s.StudentCode));
         Assert.Equal(new[] { 1, 2, 3, 4 }, c.NotSubmitted.Students.Select(s => s.No));
-        await Assert.ThrowsAsync<BusinessException>(() => service.GetParticipationAsync(new Rpt02FilterVm { NotSubmittedCompetitionId = 9999 }, Today));
+        await Assert.ThrowsAsync<BusinessException>(() => service.GetParticipationAsync(new Rpt02FilterVm { NotSubmittedCompetitionId = 9999 }, Today.Noon()));
     }
 
     /// <summary>TC-M10-03 / TC-M10-04 for RPT-02: From after To refused; no competition in the year 2000 → empty totals.</summary>
@@ -391,8 +391,8 @@ public class CompetitionReportServiceTests
         var service = Service(data);
 
         var ex = await Assert.ThrowsAsync<BusinessException>(() =>
-            service.GetParticipationAsync(new Rpt02FilterVm { From = new DateOnly(2026, 2, 1), To = new DateOnly(2026, 1, 1) }, Today));
-        var empty = await service.GetParticipationAsync(new Rpt02FilterVm { From = new DateOnly(2000, 1, 1), To = new DateOnly(2000, 12, 31) }, Today);
+            service.GetParticipationAsync(new Rpt02FilterVm { From = new DateOnly(2026, 2, 1), To = new DateOnly(2026, 1, 1) }, Today.Noon()));
+        var empty = await service.GetParticipationAsync(new Rpt02FilterVm { From = new DateOnly(2000, 1, 1), To = new DateOnly(2000, 12, 31) }, Today.Noon());
 
         Assert.Equal(DateTimeHelper.InvalidDateRangeMessage, ex.Message);
         Assert.Empty(empty.Rows);

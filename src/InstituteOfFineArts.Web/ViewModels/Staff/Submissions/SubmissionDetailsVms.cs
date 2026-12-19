@@ -50,8 +50,8 @@ public class SubmissionDetailsVm
     /// <summary>Competition title.</summary>
     public string CompetitionTitle { get; set; } = string.Empty;
 
-    /// <summary>Last day of the competition (deadline 23:59:59).</summary>
-    public DateOnly CompetitionEndDate { get; set; }
+    /// <summary>Last day of the competition (see Helpers/CompetitionTime).</summary>
+    public DateTime CompetitionEndDate { get; set; }
 
     /// <summary>Competition status calculated for today (BR-07).</summary>
     public CompetitionStatus CompetitionStatus { get; set; }
@@ -219,8 +219,8 @@ public class StudentHistoryEntryVm
     /// <summary>Competition title.</summary>
     public string CompetitionTitle { get; set; } = string.Empty;
 
-    /// <summary>Last day of the competition (deadline 23:59:59).</summary>
-    public DateOnly CompetitionEndDate { get; set; }
+    /// <summary>Last day of the competition (see Helpers/CompetitionTime).</summary>
+    public DateTime CompetitionEndDate { get; set; }
 
     /// <summary>Competition status calculated for today.</summary>
     public CompetitionStatus CompetitionStatus { get; set; }

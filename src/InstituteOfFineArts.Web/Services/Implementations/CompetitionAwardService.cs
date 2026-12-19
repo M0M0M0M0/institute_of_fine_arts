@@ -182,8 +182,9 @@ public class CompetitionAwardService : ICompetitionAwardService
             throw new BusinessException(CompetitionAwardFormVm.RankMessage, nameof(CompetitionAwardFormVm.Rank));
         }
 
-        // Prize ≥ 0 USD, fits decimal(18,2)
-        if (prizeValue is not { } prize || prize < 0 || prize > MaxPrize)
+        // Prize ≥ 0 USD, fits decimal(18,2); left empty = an award without money
+        var prize = prizeValue ?? 0m;
+        if (prize < 0 || prize > MaxPrize)
         {
             throw new BusinessException(CompetitionAwardFormVm.PrizeMessage, nameof(CompetitionAwardFormVm.PrizeValue));
         }

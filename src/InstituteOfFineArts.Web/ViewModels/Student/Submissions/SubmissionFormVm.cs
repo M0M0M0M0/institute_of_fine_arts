@@ -25,8 +25,8 @@ public abstract class SubmissionFieldsVm
     /// <summary>Competition title (display only).</summary>
     public string CompetitionTitle { get; set; } = string.Empty;
 
-    /// <summary>Last day to submit / edit, deadline 23:59:59 (display only).</summary>
-    public DateOnly Deadline { get; set; }
+    /// <summary>Last day to submit / edit, see Helpers/CompetitionTime (display only).</summary>
+    public DateTime Deadline { get; set; }
 
     /// <summary>Painting title.</summary>
     [Required(ErrorMessage = "Please enter a title")]

@@ -34,7 +34,7 @@ public class EvaluationPageVm
     public CompetitionStatus CompetitionStatus { get; set; }
 
     /// <summary>Last day for entries.</summary>
-    public DateOnly EndDate { get; set; }
+    public DateTime EndDate { get; set; }
 
     /// <summary>When the entry was submitted.</summary>
     public DateTime SubmittedAt { get; set; }

@@ -5,8 +5,7 @@ namespace InstituteOfFineArts.Web.Infrastructure.Demo;
 /// <summary>
 /// Demo mode: started with the launch profile "demo" (<c>Demo:Enabled</c> = true) and only in Development; anywhere
 /// else the setting is ignored. The site then uses its own database and upload folder, so a presentation or a
-/// rehearsal never touches the normal data, adds the demo sample data (Data/Seed/DbSeeder.Demo.cs) and lets the
-/// administrator move the clock to the next day (<see cref="DemoClock"/>).
+/// rehearsal never touches the normal data, and adds the demo sample data (Data/Seed/DbSeeder.Demo.cs).
 /// </summary>
 public static class DemoMode
 {

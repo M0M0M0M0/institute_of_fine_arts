@@ -37,7 +37,7 @@ class _CompetitionCardState extends State<CompetitionCard> {
 
     // Facts as one quiet line, separated by dots: dates · time left · entries
     final facts = [
-      '${formatDate(c.startDate)} – ${formatDate(c.endDate)}',
+      '${formatStart(c.startDate)} – ${formatEnd(c.endDate)}',
       ?countdown,
       if (showEntries) '${c.submissionCount} ${c.submissionCount == 1 ? 'entry' : 'entries'}',
     ];

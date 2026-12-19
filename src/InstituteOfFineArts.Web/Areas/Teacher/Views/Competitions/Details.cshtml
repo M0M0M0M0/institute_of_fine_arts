@@ -49,9 +49,9 @@
     <div>
         <dl class="details">
             <dt>Start date</dt>
-            <dd class="num">@Model.StartDate.ToString("dd MMM yyyy")</dd>
+            <dd class="num">@CompetitionTime.Start(Model.StartDate)</dd>
             <dt>End date (deadline)</dt>
-            <dd class="num">@Model.EndDate.ToString("dd MMM yyyy"), 23:59:59</dd>
+            <dd class="num">@CompetitionTime.End(Model.EndDate)</dd>
             <dt>Entries</dt>
             <dd>
                 <span id="entry-count" class="num">@Model.SubmissionCount</span>
@@ -61,7 +61,7 @@
                 }
                 else
                 {
-                    <span class="text-muted small ms-2">Entries are shown once the competition closes, on @Model.EndDate.AddDays(1).ToString("dd MMM yyyy").</span>
+                    <span class="text-muted small ms-2">Entries are shown once the competition closes, after @CompetitionTime.End(Model.EndDate).</span>
                 }
             </dd>
             @* Grading progress (F-M07-09): shown for every status, so the teachers can follow it at any time *@
@@ -116,7 +116,7 @@
                         <tr>
                             <td class="text-end">@a.Rank</td>
                             <td class="row-title">@a.Name</td>
-                            <td class="text-end">@a.PrizeValue.ToString("$#,##0.00")</td>
+                            <td class="text-end">@PrizeText.Cell(a.PrizeValue)</td>
                             <td class="text-end">@a.Quantity</td>
                             <td class="text-end">@a.IssuedCount</td>
                             <td>@a.Description</td>

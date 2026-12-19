@@ -17,10 +17,10 @@ public class CompetitionListItemVm
     public string Title { get; set; } = string.Empty;
 
     /// <summary>Start date.</summary>
-    public DateOnly StartDate { get; set; }
+    public DateTime StartDate { get; set; }
 
     /// <summary>End date (deadline).</summary>
-    public DateOnly EndDate { get; set; }
+    public DateTime EndDate { get; set; }
 
     /// <summary>Status calculated for today (BR-07).</summary>
     public CompetitionStatus Status { get; set; }

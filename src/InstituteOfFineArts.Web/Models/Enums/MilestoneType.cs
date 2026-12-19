@@ -16,7 +16,7 @@ public enum MilestoneType
     /// <summary>First day the jury can grade.</summary>
     GRADING_START,
 
-    /// <summary>Last day the jury can grade (until 23:59:59).</summary>
+    /// <summary>The jury can no longer grade after it (23:59:59 of the day unless a time was chosen).</summary>
     GRADING_END,
 
     /// <summary>Day the results are published automatically, once the whole jury has graded every entry.</summary>

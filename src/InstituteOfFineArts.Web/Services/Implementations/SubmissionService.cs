@@ -131,7 +131,7 @@ public class SubmissionService : ISubmissionService
     /// <inheritdoc />
     public async Task<PagedResult<MySubmissionListItemVm>> SearchMineAsync(long studentProfileId, MySubmissionSearchVm search, int pageSize = 10)
     {
-        var today = DateTimeHelper.Today;
+        var now = DateTimeHelper.Now;
 
         // Only the signed-in student's entries (BR-20)
         var query = _db.Submissions.AsNoTracking().Where(s => s.StudentId == studentProfileId);
@@ -190,7 +190,7 @@ public class SubmissionService : ISubmissionService
         foreach (var item in page.Items)
         {
             item.CompetitionStatus = CompetitionStatusResolver.Resolve(
-                new Competition { Status = item.CompetitionStatus, StartDate = item.StartDate, EndDate = item.EndDate }, today);
+                new Competition { Status = item.CompetitionStatus, StartDate = item.StartDate, EndDate = item.EndDate }, now);
             item.CanEdit = item.CompetitionStatus == CompetitionStatus.ONGOING;
         }
         return page;
@@ -373,7 +373,7 @@ public class SubmissionService : ISubmissionService
     /// </summary>
     private async Task<Competition> FindOpenCompetitionAsync(long competitionId, long studentProfileId)
     {
-        var competition = await _db.Competitions.AsNoTracking().WhereAnnounced(DateTimeHelper.Today).FirstOrDefaultAsync(c => c.Id == competitionId)
+        var competition = await _db.Competitions.AsNoTracking().WhereAnnounced(DateTimeHelper.Now).FirstOrDefaultAsync(c => c.Id == competitionId)
                           ?? throw new NotFoundException($"Competition {competitionId} was not found.");
         EnsureOpen(competition);
 

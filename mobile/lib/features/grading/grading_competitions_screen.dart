@@ -89,7 +89,7 @@ class _CompetitionTile extends StatelessWidget {
       title: item.title,
       hasCover: item.hasCover,
       status: item.status,
-      dateLine: '${ongoing ? 'Closes' : 'Closed'} ${formatDate(item.endDate)}',
+      dateLine: '${ongoing ? 'Closes' : 'Closed'} ${formatEnd(item.endDate)}',
       progressLabel: 'Graded',
       progressValue: item.evaluatedCount,
       progressTotal: item.submissionCount,

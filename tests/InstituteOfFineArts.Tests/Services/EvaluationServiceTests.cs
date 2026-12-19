@@ -71,7 +71,7 @@ public class EvaluationServiceTests
         };
         var c = new Competition
         {
-            Code = "X" + Guid.NewGuid().ToString("N")[..8], Title = "City at Night", StartDate = start, EndDate = end,
+            Code = "X" + Guid.NewGuid().ToString("N")[..8], Title = "City at Night", StartDate = start.Opens(), EndDate = end.Closes(),
             Status = status == CompetitionStatus.GRADED ? CompetitionStatus.GRADED : CompetitionStatus.UPCOMING, CreatedBy = _staff,
         };
         db.Competitions.Add(c);

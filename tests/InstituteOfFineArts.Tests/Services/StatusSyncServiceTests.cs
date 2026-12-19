@@ -27,7 +27,7 @@ public class StatusSyncServiceTests
     /// <summary>Competition with the given dates (relative to <see cref="Today"/>) and stored status.</summary>
     private static Competition Competition(string code, int startOffset, int endOffset, CompetitionStatus stored) => new()
     {
-        Code = code, Title = code, StartDate = Today.AddDays(startOffset), EndDate = Today.AddDays(endOffset), Status = stored, CreatedBy = 1,
+        Code = code, Title = code, StartDate = Today.AddDays(startOffset).Opens(), EndDate = Today.AddDays(endOffset).Closes(), Status = stored, CreatedBy = 1,
     };
 
     /// <summary>Exhibition with the given dates (relative to <see cref="Today"/>) and stored status.</summary>
@@ -56,7 +56,7 @@ public class StatusSyncServiceTests
             Competition("C-OK", 3, 10, CompetitionStatus.UPCOMING));
         db.SaveChanges();
 
-        var result = await Service(db).SyncAsync(Today);
+        var result = await Service(db).SyncAsync(Today.Noon());
 
         Assert.Equal(3, result.Competitions);
         var status = db.Competitions.ToDictionary(c => c.Code, c => c.Status);
@@ -77,7 +77,7 @@ public class StatusSyncServiceTests
             Competition("C-GRADED-FUTURE", 5, 10, CompetitionStatus.GRADED));
         db.SaveChanges();
 
-        var result = await Service(db).SyncAsync(Today);
+        var result = await Service(db).SyncAsync(Today.Noon());
 
         Assert.Equal(0, result.Competitions);
         Assert.All(db.Competitions, c => Assert.Equal(CompetitionStatus.GRADED, c.Status));
@@ -95,7 +95,7 @@ public class StatusSyncServiceTests
             Exhibition("X-OK", -9, -2, ExhibitionStatus.FINISHED));
         db.SaveChanges();
 
-        var result = await Service(db).SyncAsync(Today);
+        var result = await Service(db).SyncAsync(Today.Noon());
 
         Assert.Equal(3, result.Exhibitions);
         var status = db.Exhibitions.ToDictionary(x => x.Name, x => x.Status);
@@ -125,7 +125,7 @@ public class StatusSyncServiceTests
             Entry(ongoing, 7, EntryStatus.ACCEPTED));
         db.SaveChanges();
 
-        var result = await Service(db).SyncAsync(Today);
+        var result = await Service(db).SyncAsync(Today.Noon());
 
         Assert.Equal(2, result.EntriesUnsold);
         Assert.Equal(1, result.EntriesWithdrawn); // never reviewed before the start
@@ -150,8 +150,8 @@ public class StatusSyncServiceTests
         db.SaveChanges();
         var service = Service(db);
 
-        var first = await service.SyncAsync(Today);
-        var second = await service.SyncAsync(Today);
+        var first = await service.SyncAsync(Today.Noon());
+        var second = await service.SyncAsync(Today.Noon());
 
         Assert.Equal(new StatusSyncResult(1, 1, 1), first);
         Assert.Equal(new StatusSyncResult(0, 0, 0), second);

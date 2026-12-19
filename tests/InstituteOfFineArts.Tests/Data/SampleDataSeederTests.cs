@@ -142,7 +142,7 @@ public sealed class SampleDataSeederTests : IAsyncLifetime
         Assert.Equal(14, evaluations.Count);
         Assert.All(evaluations, e => Assert.Equal(CompetitionStatus.GRADED, e.Submission.Competition.Status));
         Assert.Equal(Enum.GetValues<Rating>().Length, evaluations.Select(e => e.Rating).Distinct().Count());
-        var late = evaluations.Single(e => e.Submission.SubmittedAt > e.Submission.Competition.EndDate.ToDateTime(new TimeOnly(23, 59, 59)));
+        var late = evaluations.Single(e => e.Submission.SubmittedAt > e.Submission.Competition.EndDate.At(new TimeOnly(23, 59, 59)));
         Assert.Equal(Rating.DISQUALIFIED, late.Rating);                                                    // TC-M07-05
         Assert.NotNull(late.NegativePoints);
         Assert.Equal(3, evaluations.Count(e => e.Rating == Rating.BEST && e.Submission.Competition.Title == "Hometown Landscapes"));

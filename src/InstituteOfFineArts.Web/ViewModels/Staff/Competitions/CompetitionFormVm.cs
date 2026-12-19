@@ -8,8 +8,8 @@ namespace InstituteOfFineArts.Web.ViewModels.Staff.Competitions;
 /// </summary>
 public class CompetitionFormVm : IValidatableObject
 {
-    /// <summary>Message when the end date is before the start date (TC-M05-02).</summary>
-    public const string EndBeforeStartMessage = "End date must be on or after the start date";
+    /// <summary>Message when submissions close before they open (TC-M05-02).</summary>
+    public const string EndBeforeStartMessage = "Submissions must close after they open";
 
     /// <summary>Competition id (0 when creating).</summary>
     public long Id { get; set; }
@@ -46,17 +46,32 @@ public class CompetitionFormVm : IValidatableObject
     [Display(Name = "Competition announced")]
     public DateOnly? AnnouncedDate { get; set; }
 
+    /// <summary>Optional time of <see cref="AnnouncedDate"/> (Helpers/CompetitionTime).</summary>
+    [DataType(DataType.Time)]
+    [Display(Name = "Time the competition is announced")]
+    public TimeOnly? AnnouncedTime { get; set; }
+
     /// <summary>First day students can submit.</summary>
     [Required(ErrorMessage = "Please choose the start date")]
     [DataType(DataType.Date)]
     [Display(Name = "Submissions open")]
     public DateOnly? StartDate { get; set; }
 
-    /// <summary>Last day to submit (deadline 23:59:59 that day, BR-06).</summary>
+    /// <summary>Optional time of <see cref="StartDate"/> (Helpers/CompetitionTime).</summary>
+    [DataType(DataType.Time)]
+    [Display(Name = "Time submissions open")]
+    public TimeOnly? StartTime { get; set; }
+
+    /// <summary>Last day to submit (BR-06).</summary>
     [Required(ErrorMessage = "Please choose the end date")]
     [DataType(DataType.Date)]
     [Display(Name = "Submissions close")]
     public DateOnly? EndDate { get; set; }
+
+    /// <summary>Optional time of <see cref="EndDate"/> (Helpers/CompetitionTime).</summary>
+    [DataType(DataType.Time)]
+    [Display(Name = "Time submissions close")]
+    public TimeOnly? EndTime { get; set; }
 
     /// <summary>First day the jury can grade (BR-29).</summary>
     [Required(ErrorMessage = GradingStartRequiredMessage)]
@@ -64,17 +79,32 @@ public class CompetitionFormVm : IValidatableObject
     [Display(Name = "Grading starts")]
     public DateOnly? GradingStartDate { get; set; }
 
-    /// <summary>Last day the jury can grade, until 23:59:59 (BR-29).</summary>
+    /// <summary>Optional time of <see cref="GradingStartDate"/> (Helpers/CompetitionTime).</summary>
+    [DataType(DataType.Time)]
+    [Display(Name = "Time grading starts")]
+    public TimeOnly? GradingStartTime { get; set; }
+
+    /// <summary>Last day the jury can grade (BR-29).</summary>
     [Required(ErrorMessage = GradingEndRequiredMessage)]
     [DataType(DataType.Date)]
     [Display(Name = "Grading ends")]
     public DateOnly? GradingEndDate { get; set; }
+
+    /// <summary>Optional time of <see cref="GradingEndDate"/> (Helpers/CompetitionTime).</summary>
+    [DataType(DataType.Time)]
+    [Display(Name = "Time grading ends")]
+    public TimeOnly? GradingEndTime { get; set; }
 
     /// <summary>Day the results are published automatically (BR-29).</summary>
     [Required(ErrorMessage = ResultsRequiredMessage)]
     [DataType(DataType.Date)]
     [Display(Name = "Results announcement")]
     public DateOnly? ResultsDate { get; set; }
+
+    /// <summary>Optional time of <see cref="ResultsDate"/> (Helpers/CompetitionTime).</summary>
+    [DataType(DataType.Time)]
+    [Display(Name = "Time the results are announced")]
+    public TimeOnly? ResultsTime { get; set; }
 
     /// <summary>Optional cover image (JPG, PNG or WebP ≤ 10 MB).</summary>
     [Display(Name = "Cover image")]
@@ -118,16 +148,32 @@ public class CompetitionFormVm : IValidatableObject
         return rows ?? new();
     }
 
-    /// <summary>The six fixed dates in order; "end of day" ones count until 23:59:59.</summary>
-    private (DateOnly? Date, bool EndOfDay)[] FixedDates =>
-    [
-        (AnnouncedDate, false), (StartDate, false), (EndDate, true), (GradingStartDate, false), (GradingEndDate, true), (ResultsDate, false),
-    ];
+    /// <summary>Moment the competition is announced: without a time 00:00, like everything that begins (BR-29).</summary>
+    public DateTime? Announced => From(AnnouncedDate, AnnouncedTime);
 
-    /// <summary>Place of an own milestone with this date: the number of the last fixed date before it (-1 = before the first).</summary>
-    /// <param name="date">Date of the milestone</param>
-    public int PlaceOf(DateOnly date)
-        => Array.FindLastIndex(FixedDates, f => f.Date is { } d && (f.EndOfDay ? d < date : d <= date));
+    /// <summary>Moment submissions open.</summary>
+    public DateTime? Opens => From(StartDate, StartTime);
+
+    /// <summary>Moment submissions close: without a time 23:59:59, like the end of grading (BR-06).</summary>
+    public DateTime? Closes => Until(EndDate, EndTime);
+
+    /// <summary>Moment grading starts.</summary>
+    public DateTime? GradingStarts => From(GradingStartDate, GradingStartTime);
+
+    /// <summary>Moment grading ends.</summary>
+    public DateTime? GradingEnds => Until(GradingEndDate, GradingEndTime);
+
+    /// <summary>Moment the results are announced.</summary>
+    public DateTime? Results => From(ResultsDate, ResultsTime);
+
+    private static DateTime? From(DateOnly? date, TimeOnly? time) => date is { } d ? CompetitionTime.From(d, time) : null;
+
+    private static DateTime? Until(DateOnly? date, TimeOnly? time) => date is { } d ? CompetitionTime.Until(d, time) : null;
+
+    /// <summary>Place of an own milestone at this moment: the number of the last fixed date that is not after it (-1 = before the first).</summary>
+    /// <param name="moment">Date and time of the milestone</param>
+    public int PlaceOf(DateTime moment)
+        => Array.FindLastIndex([Announced, Opens, Closes, GradingStarts, GradingEnds, Results], d => d <= moment);
 
     /// <summary>Display only: teachers that can be put on the jury.</summary>
     public IReadOnlyList<JudgeOptionVm> JudgeOptions { get; set; } = [];
@@ -141,7 +187,7 @@ public class CompetitionFormVm : IValidatableObject
     /// <summary>Checks rules that involve two fields.</summary>
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        if (StartDate is { } start && EndDate is { } end && end < start)
+        if (Opens is { } start && Closes is { } end && end <= start)
         {
             yield return new ValidationResult(EndBeforeStartMessage, new[] { nameof(EndDate) });
         }

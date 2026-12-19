@@ -212,7 +212,7 @@ class _ToGradeRow extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(item.title, style: text.titleMedium, maxLines: 2, overflow: TextOverflow.ellipsis),
-            if (item.endDate != null) Text('Closed ${formatDate(item.endDate!)}', style: text.bodySmall),
+            if (item.endDate != null) Text('Closed ${formatEnd(item.endDate!)}', style: text.bodySmall),
             const SizedBox(height: AppSpacing.sm),
             ProgressBarRow(label: '${item.remaining} left to grade', value: item.evaluated, total: item.total),
           ],

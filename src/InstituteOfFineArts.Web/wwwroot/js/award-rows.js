@@ -21,6 +21,15 @@
             row.querySelector("input[name$='.AwardName']").focus();
         });
 
+        // The browser sends a number it cannot read (e.g. "-") as empty, and an empty prize is allowed: stop it here
+        const form = box.closest("form");
+        if (form) {
+            form.addEventListener("submit", function (e) {
+                const bad = [...list.querySelectorAll("input[type='number']")].find(function (i) { return i.validity.badInput; });
+                if (bad) { e.preventDefault(); bad.reportValidity(); }
+            });
+        }
+
         list.addEventListener("click", function (e) {
             const button = e.target.closest("[data-award-remove]");
             if (!button) { return; }

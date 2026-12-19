@@ -14,7 +14,7 @@ public class GradingCompetitionDto
 {
     public long Id { get; set; }
     public string Title { get; set; } = string.Empty;
-    public DateOnly EndDate { get; set; }
+    public DateTime EndDate { get; set; }
     public CompetitionStatus Status { get; set; }
     public int SubmissionCount { get; set; }
 
@@ -225,13 +225,13 @@ public static class GradingQueries
     public static async Task<List<GradingCompetitionDto>> CompetitionsAsync(AppDbContext db, IReadOnlySet<CompetitionStatus> visible, long? judgeId = null)
     {
         // Only the competitions of these statuses are read, and only their entries are counted (in SQL)
-        var today = DateTimeHelper.Today;
+        var now = DateTimeHelper.Now;
         var result = new List<GradingCompetitionDto>();
         foreach (var status in new[] { CompetitionStatus.CLOSED, CompetitionStatus.GRADED }.Where(visible.Contains))
         {
             var items = await db.Competitions.AsNoTracking()
                 .Where(c => judgeId == null || c.Judges.Any(j => j.JudgeId == judgeId))
-                .WhereStatus(status, today)
+                .WhereStatus(status, now)
                 .OrderByDescending(c => c.EndDate).ThenByDescending(c => c.Id)
                 .Select(c => new GradingCompetitionDto
                 {

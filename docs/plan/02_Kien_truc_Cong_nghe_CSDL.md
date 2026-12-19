@@ -234,7 +234,7 @@ sequenceDiagram
     Auth->>C: chuyển tiếp request
     C->>C: ModelState.IsValid (SubmissionFormVm: Title, TextType, TextContent, Description, 1–5 ảnh, ảnh đại diện)
     C->>S: CreateAsync(form, currentStudentId)
-    S->>DB: Lấy Competition; kiểm tra start_date ≤ now ≤ end_date 23:59:59 (BR-13)
+    S->>DB: Lấy Competition; kiểm tra start_date ≤ now ≤ end_date (BR-13)
     S->>DB: Kiểm tra học viên đang STUDYING (BR-04a) và chưa nộp cuộc thi này (BR-15)
     loop từng ảnh (1–5)
     S->>FS: SaveSubmissionImageAsync(file, competitionId)
@@ -356,11 +356,11 @@ Mã luật lấy **đúng theo tài liệu BA** (`01_Phan_tich_nghiep_vu_BA.md`,
 | BR-02 | Mật khẩu 8–72 ký tự, có chữ và số; lưu BCrypt | `StrongPasswordAttribute` trên form + `BCrypt.Net.BCrypt` (BCrypt.Net-Next) |
 | BR-03 | 1 Account = 1 role; không tự đổi role; không khóa/xóa ADMIN cuối cùng, không tự xóa mình | `StaffService`, `StudentService` |
 | BR-04, BR-05 | Account đã phát sinh dữ liệu → **không xóa cứng**, chỉ `active = 0`; account bị khóa không đăng nhập được | `StaffService`, `StudentService` + `AuthService` (đăng nhập) |
-| BR-06 | `start_date ≤ end_date`; hạn nộp = **23:59:59 ngày `end_date`** | `CompetitionFormVm.Validate` + `CompetitionService` + CHECK |
+| BR-06 | `start_date < end_date` (ngày kèm giờ); không chọn giờ: mở 00:00, hạn nộp **23:59:59** | `CompetitionTime`, `CompetitionFormVm.Validate` + `CompetitionService` + CHECK |
 | BR-07 | Trạng thái **UPCOMING / ONGOING / CLOSED tính từ ngày** (không nhập tay); **GRADED** chỉ khi công bố (Staff, hoặc tự động theo mốc) | `CompetitionStatusResolver` (dùng khi đọc) + `StatusSyncBackgroundService` (đồng bộ cột `status`) |
 | BR-08 | Công bố (→ GRADED) chỉ khi đang CLOSED, **có ban giám khảo** và **mọi bài đã được mọi giám khảo chấm**; tính lại kết quả, tự trao giải | `CompetitionResultService.PublishAsync()` |
-| BR-09 | Nên có ≥ 1 CompetitionAward (chỉ cảnh báo, không chặn); `rank ≥ 1`, `prize_value ≥ 0`, `quantity ≥ 1` | `CompetitionService` + CHECK |
-| BR-10 | Không có bản nháp; hiện công khai từ ngày Competition announced (BR-29), sớm nhất là ngày mai. Đã có bài: không sửa `start_date` và `title`, chỉ **gia hạn** `end_date`; GRADED: chỉ xem | `CompetitionService` |
+| BR-09 | Nên có ≥ 1 CompetitionAward (chỉ cảnh báo, không chặn); `rank ≥ 1`, `prize_value ≥ 0` (bỏ trống = 0), `quantity ≥ 1` | `CompetitionService` + CHECK |
+| BR-10 | Không có bản nháp; hiện công khai từ ngày Competition announced (BR-29), sớm nhất là hôm nay. Đã có bài: không sửa `start_date` và `title`, chỉ **gia hạn** `end_date`; GRADED: chỉ xem | `CompetitionService` |
 | BR-11 | Chỉ xóa cuộc thi khi **chưa có Submission** (xóa kèm CompetitionAward) | `CompetitionService` + FK CASCADE award |
 | BR-13, BR-14 | Chỉ nộp/sửa/thay ảnh/xóa khi cuộc thi **ONGOING** (kiểm tra ở server); quá hạn → từ chối. DISQUALIFIED dùng cho bài vi phạm thể lệ hoặc dữ liệu cũ có ngày nộp sau hạn (không có chức năng nhập bù) | `SubmissionService`, `EvaluationService` |
 | BR-15 | Mỗi học viên **tối đa 1 bài / 1 cuộc thi** | UNIQUE (`competition_id`, `student_id`) |
@@ -446,7 +446,7 @@ institute-of-fine-arts/                         ← thư mục gốc repo
 │       │   ├── Audit/, Filters/                ← AuditEntry, [AuditView], AuditActionFilter (nhật ký)
 │       │   ├── Security/                       ← ClaimsPrincipal extensions (lấy Id người dùng), SessionValidator, LoginRateLimit
 │       │   ├── Api/, Email/, Push/             ← JWT + cấu hình API, SMTP, Firebase (tùy chọn)
-│       │   └── BackgroundJobs/                 ← StatusSync, DeadlineReminder, Schedule, NotificationDelivery (+ hàng đợi), ContentImage (dọn ảnh mô tả không còn dùng)
+│       │   └── BackgroundJobs/                 ← StatusSync, DeadlineReminder, Schedule (chạy đúng giờ của mốc kế tiếp, chậm nhất 10 phút một lần), NotificationDelivery (+ hàng đợi), ContentImage (dọn ảnh mô tả không còn dùng)
 │       ├── Helpers/                            ← ImageValidator, GradingMath, DateTimeHelper, CompetitionStatusResolver, RichText, RowVersion, RoleNames…
 │       ├── Validation/                         ← attribute tự viết: [RichTextLength], [StrongPassword]
 │       ├── Exceptions/                         ← BusinessException, NotFoundException, ConcurrencyException
@@ -553,8 +553,8 @@ erDiagram
         nvarchar title
         nvarchar description
         nvarchar rules
-        date start_date
-        date end_date "han nop 23:59:59"
+        datetime2 start_date
+        datetime2 end_date "han nop"
         varchar status "UPCOMING ONGOING CLOSED GRADED"
         datetime2 published_at
         bigint published_by FK
@@ -806,8 +806,8 @@ Index: `IX_student_profile_class_name`.
 | title | NVARCHAR(200) | ✘ | | |
 | description | NVARCHAR(MAX) | ✔ | | Chi tiết – HTML đã lọc từ trình soạn thảo rich text (BR-50), ≤ 4000 ký tự chữ; dữ liệu cũ có thể là chữ thường |
 | rules | NVARCHAR(MAX) | ✔ | | Thể lệ/điều kiện – như `description` |
-| start_date | DATE | ✘ | | Mở nhận bài từ 00:00 |
-| end_date | DATE | ✘ | CHECK (`end_date >= start_date`) (BR-06) | **Hạn nộp = 23:59:59 ngày này** |
+| start_date | DATETIME2(0) | ✘ | | Mở nhận bài từ lúc này (không chọn giờ: 00:00) |
+| end_date | DATETIME2(0) | ✘ | CHECK (`end_date >= start_date`) (BR-06) | **Hạn nộp** (không chọn giờ: 23:59:59) |
 | status | VARCHAR(20) | ✘ | CHECK (`UPCOMING`,`ONGOING`,`CLOSED`,`GRADED`) | UPCOMING/ONGOING/CLOSED **tính từ ngày** (BR-07), `StatusSyncBackgroundService` chỉ đồng bộ cột; **GRADED** khi Staff công bố hoặc hệ thống tự công bố vào ngày Results announcement (BR-08, BR-29) |
 | published_at | DATETIME2(0) | ✔ | | Thời điểm công bố kết quả |
 | published_by | BIGINT | ✔ | **FK → staff_profile(id)** | Staff công bố |
@@ -1045,7 +1045,7 @@ Index `IX_submission_image_order` (`submission_id`, `sort_order`).
 | id | BIGINT IDENTITY | ✘ | **PK** | |
 | competition_id | BIGINT | ✘ | **FK → competition(id)** ON DELETE CASCADE | Index `(competition_id, date, sort_order)` |
 | type | VARCHAR(20) | ✘ | CHECK (`OTHER`,`ANNOUNCED`,`GRADING_START`,`GRADING_END`,`RESULTS`), mặc định `OTHER`; UNIQUE `UX_competition_milestone_type (competition_id, type)` với `type <> 'OTHER'` | Mốc cố định nào (hệ thống làm gì vào ngày đó); `OTHER` = mốc tự đặt |
-| date | DATE | ✘ | | Ngày của mốc |
+| date | DATETIME2(0) | ✘ | | Ngày giờ của mốc (không chọn giờ: 00:00; `GRADING_END`: 23:59:59) |
 | title | NVARCHAR(100) | ✘ | | Vd "Award ceremony"; mốc cố định lấy tên cố định |
 | content | NVARCHAR(1000) | ✔ | | Nội dung, tùy chọn |
 | sort_order | INT | ✘ | | Thứ tự trong cùng ngày |
@@ -1513,7 +1513,7 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET` + `POST
   ```powershell
   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Database=IFA_DB;User Id=ifa_app;Password=<mật khẩu>;TrustServerCertificate=True" --project src/InstituteOfFineArts.Web
   ```
-- Múi giờ: lưu thời gian theo giờ của học viện (Asia/Ho_Chi_Minh – `DateTimeHelper.Now`) để hạn nộp 23:59:59 đúng ngày.
+- Múi giờ: lưu thời gian theo giờ của học viện (Asia/Ho_Chi_Minh – `DateTimeHelper.Now`) để các mốc đúng giờ.
 - Ngôn ngữ & định dạng: giao diện **tiếng Anh**; văn hóa cố định `en-US` (`UseRequestLocalization` trong `Program.cs`) để số thập phân, ngày, tiền (USD) không phụ thuộc ngôn ngữ Windows của máy chạy. Giao diện tiếng Việt (M19) đã bỏ.
 
 ### 9.4. Xử lý lỗi toàn cục

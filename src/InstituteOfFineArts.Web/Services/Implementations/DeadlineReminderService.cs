@@ -32,22 +32,22 @@ public class DeadlineReminderService : IDeadlineReminderService
         _logger = logger;
     }
 
-    /// <summary>Message of the reminder for the competition <paramref name="title"/> ending on <paramref name="endDate"/>.</summary>
-    public static string ReminderMessage(string title, DateOnly endDate)
-        => $"The competition \"{title}\" closes tomorrow ({endDate.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)} at 23:59) "
+    /// <summary>Message of the reminder for the competition <paramref name="title"/> closing at <paramref name="endDate"/>.</summary>
+    public static string ReminderMessage(string title, DateTime endDate)
+        => $"The competition \"{title}\" closes tomorrow ({endDate.ToString("dd MMM yyyy 'at' HH:mm", CultureInfo.InvariantCulture)}) "
            + "and you have not submitted an entry yet.";
 
     /// <inheritdoc />
-    public async Task<int> SendRemindersAsync(DateOnly? today = null, CancellationToken cancellationToken = default)
+    public async Task<int> SendRemindersAsync(DateTime? now = null, CancellationToken cancellationToken = default)
     {
-        var day = today ?? DateTimeHelper.Today;
-        var tomorrow = day.AddDays(1);
+        var moment = now ?? DateTimeHelper.Now;
+        DateTime tomorrow = moment.Date.AddDays(1), dayAfter = moment.Date.AddDays(2);
 
         // Competitions ending tomorrow; the resolver decides that they are still ONGOING today (BR-07)
         var competitions = (await _db.Competitions.AsNoTracking()
-                .Where(c => c.EndDate == tomorrow)
+                .Where(c => c.EndDate >= tomorrow && c.EndDate < dayAfter)
                 .ToListAsync(cancellationToken))
-            .Where(c => CompetitionStatusResolver.Resolve(c, day) == CompetitionStatus.ONGOING)
+            .Where(c => CompetitionStatusResolver.Resolve(c, moment) == CompetitionStatus.ONGOING)
             .ToList();
 
         var total = 0;

@@ -7,8 +7,8 @@ namespace InstituteOfFineArts.Web.Services.Interfaces;
 /// </summary>
 public interface IDeadlineReminderService
 {
-    /// <summary>Sends the reminders due on <paramref name="today"/> and returns how many notifications were created.</summary>
-    /// <param name="today">Current date (default: today in the institute time zone); tests pass a fixed date</param>
+    /// <summary>Sends the reminders due on <paramref name="now"/> and returns how many notifications were created.</summary>
+    /// <param name="now">Current time (default: now in the institute time zone)</param>
     /// <param name="cancellationToken">Stops the work when the application shuts down</param>
-    Task<int> SendRemindersAsync(DateOnly? today = null, CancellationToken cancellationToken = default);
+    Task<int> SendRemindersAsync(DateTime? now = null, CancellationToken cancellationToken = default);
 }

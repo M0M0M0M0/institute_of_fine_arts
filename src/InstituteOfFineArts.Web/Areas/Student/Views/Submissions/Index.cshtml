@@ -120,8 +120,8 @@ else
                     </span>
                     @if (s.CanEdit)
                     {
-                        <span class="wl-note deadline" data-deadline="@CompetitionStatusResolver.SubmissionDeadline(s.EndDate).ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture)">
-                            <i class="bi bi-hourglass-split" aria-hidden="true"></i><span data-countdown-text>until @s.EndDate.ToString("dd MMM yyyy")</span>
+                        <span class="wl-note deadline" data-deadline="@s.EndDate.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture)">
+                            <i class="bi bi-hourglass-split" aria-hidden="true"></i><span data-countdown-text>until @CompetitionTime.ShortEnd(s.EndDate)</span>
                         </span>
                         <span class="wl-actions">
                             <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil" aria-hidden="true"></i>Edit</a>

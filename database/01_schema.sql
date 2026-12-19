@@ -1628,3 +1628,96 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261219115452_CompetitionTimes'
+)
+BEGIN
+    ALTER TABLE [competition] DROP CONSTRAINT [CK_competition_dates];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261219115452_CompetitionTimes'
+)
+BEGIN
+    DROP INDEX [IX_competition_milestone_date] ON [competition_milestone];
+    DECLARE @var5 nvarchar(max);
+    SELECT @var5 = QUOTENAME([d].[name])
+    FROM [sys].[default_constraints] [d]
+    INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+    WHERE ([d].[parent_object_id] = OBJECT_ID(N'[competition_milestone]') AND [c].[name] = N'date');
+    IF @var5 IS NOT NULL EXEC(N'ALTER TABLE [competition_milestone] DROP CONSTRAINT ' + @var5 + ';');
+    ALTER TABLE [competition_milestone] ALTER COLUMN [date] datetime2(0) NOT NULL;
+    CREATE INDEX [IX_competition_milestone_date] ON [competition_milestone] ([competition_id], [date], [sort_order]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261219115452_CompetitionTimes'
+)
+BEGIN
+    DROP INDEX [IX_competition_status_dates] ON [competition];
+    DECLARE @var6 nvarchar(max);
+    SELECT @var6 = QUOTENAME([d].[name])
+    FROM [sys].[default_constraints] [d]
+    INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+    WHERE ([d].[parent_object_id] = OBJECT_ID(N'[competition]') AND [c].[name] = N'start_date');
+    IF @var6 IS NOT NULL EXEC(N'ALTER TABLE [competition] DROP CONSTRAINT ' + @var6 + ';');
+    ALTER TABLE [competition] ALTER COLUMN [start_date] datetime2(0) NOT NULL;
+    CREATE INDEX [IX_competition_status_dates] ON [competition] ([status], [start_date], [end_date]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261219115452_CompetitionTimes'
+)
+BEGIN
+    DROP INDEX [IX_competition_status_dates] ON [competition];
+    DECLARE @var7 nvarchar(max);
+    SELECT @var7 = QUOTENAME([d].[name])
+    FROM [sys].[default_constraints] [d]
+    INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+    WHERE ([d].[parent_object_id] = OBJECT_ID(N'[competition]') AND [c].[name] = N'end_date');
+    IF @var7 IS NOT NULL EXEC(N'ALTER TABLE [competition] DROP CONSTRAINT ' + @var7 + ';');
+    ALTER TABLE [competition] ALTER COLUMN [end_date] datetime2(0) NOT NULL;
+    CREATE INDEX [IX_competition_status_dates] ON [competition] ([status], [start_date], [end_date]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261219115452_CompetitionTimes'
+)
+BEGIN
+    UPDATE [competition] SET [end_date] = DATEADD(second, 86399, [end_date]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261219115452_CompetitionTimes'
+)
+BEGIN
+    UPDATE [competition_milestone] SET [date] = DATEADD(second, 86399, [date]) WHERE [type] = 'GRADING_END';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261219115452_CompetitionTimes'
+)
+BEGIN
+    EXEC(N'ALTER TABLE [competition] ADD CONSTRAINT [CK_competition_dates] CHECK ([end_date] >= [start_date])');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261219115452_CompetitionTimes'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([migration_id], [product_version])
+    VALUES (N'20261219115452_CompetitionTimes', N'10.0.14');
+END;
+
+COMMIT;
+GO
+

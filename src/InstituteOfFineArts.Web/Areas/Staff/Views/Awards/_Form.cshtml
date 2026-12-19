@@ -8,7 +8,7 @@
 
 <dl class="row mb-3">
     <dt class="col-sm-3">Award</dt>
-    <dd class="col-sm-9">@Model.AwardName (rank @Model.AwardRank, @Model.PrizeValue.ToString("$#,##0.00"))</dd>
+    <dd class="col-sm-9">@Model.AwardName (rank @(Model.AwardRank)@InstituteOfFineArts.Web.Helpers.PrizeText.Inline(Model.PrizeValue, before: ", "))</dd>
     <dt class="col-sm-3">Winning entry</dt>
     <dd class="col-sm-9">@Model.EntryTitle – @Model.StudentName (@Model.StudentCode)</dd>
 </dl>

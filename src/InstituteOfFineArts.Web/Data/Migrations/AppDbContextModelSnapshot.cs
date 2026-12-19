@@ -356,8 +356,9 @@ namespace InstituteOfFineArts.Web.Data.Migrations
                         .HasColumnType("nvarchar(max)")
                         .HasColumnName("description");
 
-                    b.Property<DateOnly>("EndDate")
-                        .HasColumnType("date")
+                    b.Property<DateTime>("EndDate")
+                        .HasPrecision(0)
+                        .HasColumnType("datetime2(0)")
                         .HasColumnName("end_date");
 
                     b.Property<DateTime?>("PublishedAt")
@@ -377,8 +378,9 @@ namespace InstituteOfFineArts.Web.Data.Migrations
                         .HasColumnType("nvarchar(max)")
                         .HasColumnName("rules");
 
-                    b.Property<DateOnly>("StartDate")
-                        .HasColumnType("date")
+                    b.Property<DateTime>("StartDate")
+                        .HasPrecision(0)
+                        .HasColumnType("datetime2(0)")
                         .HasColumnName("start_date");
 
                     b.Property<string>("Status")
@@ -614,8 +616,9 @@ namespace InstituteOfFineArts.Web.Data.Migrations
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("SYSDATETIME()");
 
-                    b.Property<DateOnly>("Date")
-                        .HasColumnType("date")
+                    b.Property<DateTime>("Date")
+                        .HasPrecision(0)
+                        .HasColumnType("datetime2(0)")
                         .HasColumnName("date");
 
                     b.Property<int>("SortOrder")

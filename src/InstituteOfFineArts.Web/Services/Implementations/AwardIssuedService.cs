@@ -33,7 +33,7 @@ public class AwardIssuedService : IAwardIssuedService
     public const string FutureDateMessage = "The issued date cannot be in the future.";
 
     /// <summary>Message when the issued date is not after the end date (entries are evaluated after the deadline).</summary>
-    public const string DateBeforeEndMessage = "The issued date must be after the competition end date.";
+    public const string DateBeforeEndMessage = "The issued date must not be before the day the competition closed.";
 
     /// <summary>Database access.</summary>
     private readonly AppDbContext _db;
@@ -125,9 +125,9 @@ public class AwardIssuedService : IAwardIssuedService
     public async Task<IReadOnlyList<CompetitionOptionVm>> GetCompetitionOptionsAsync()
     {
         // CLOSED or GRADED (same rule as CompetitionStatusResolver, written as a query)
-        var today = DateTimeHelper.Today;
+        var now = DateTimeHelper.Now;
         return await _db.Competitions.AsNoTracking()
-            .Where(c => c.Status == CompetitionStatus.GRADED || c.EndDate < today)
+            .Where(c => c.Status == CompetitionStatus.GRADED || c.EndDate < now)
             .OrderByDescending(c => c.StartDate).ThenByDescending(c => c.Id)
             .Select(c => new CompetitionOptionVm(c.Id, c.Code, c.Title))
             .ToListAsync();
@@ -206,7 +206,7 @@ public class AwardIssuedService : IAwardIssuedService
         {
             throw new BusinessException(FutureDateMessage, nameof(AwardIssuedFormVm.IssuedDate));
         }
-        if (date <= competition.EndDate)
+        if (date < DateOnly.FromDateTime(competition.EndDate))
         {
             throw new BusinessException(DateBeforeEndMessage, nameof(AwardIssuedFormVm.IssuedDate));
         }

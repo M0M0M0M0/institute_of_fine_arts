@@ -10,7 +10,7 @@ namespace InstituteOfFineArts.Web.Controllers.Api.Dto;
 
 /// <summary>Row of the "Awarding" tab (mobile AwardingCompetition).</summary>
 public sealed record AwardingCompetitionDto(
-    long Id, string Title, DateOnly EndDate, CompetitionStatus Status, int SubmissionCount, int EvaluatedCount,
+    long Id, string Title, DateTime EndDate, CompetitionStatus Status, int SubmissionCount, int EvaluatedCount,
     int TotalSlots, int IssuedSlots, DateTime? AdjustedAt, bool HasCover = false);
 
 /// <summary>One issued award (mobile IssuedAward). The system deletes revoked awards, so Status is always "Active".</summary>
@@ -95,9 +95,9 @@ public static class AwardingQueries
     /// <summary>Competitions of the Awarding tab: CLOSED or GRADED, newest deadline first.</summary>
     public static async Task<List<AwardingCompetitionDto>> CompetitionsAsync(AppDbContext db)
     {
-        var today = DateTimeHelper.Today;
+        var now = DateTimeHelper.Now;
         var rows = await db.Competitions.AsNoTracking()
-            .Where(c => c.Status == CompetitionStatus.GRADED || c.EndDate < today)
+            .Where(c => c.Status == CompetitionStatus.GRADED || c.EndDate < now)
             .OrderByDescending(c => c.EndDate).ThenByDescending(c => c.Id)
             .Select(c => new
             {

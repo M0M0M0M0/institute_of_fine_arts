@@ -17,13 +17,13 @@ public interface IChartDataService
     /// <param name="today">Day used for the status (default: today)</param>
     /// <param name="year">Only competitions starting in this year (null = all years)</param>
     /// <param name="take">Most recent competitions kept (default 12, so the chart stays readable)</param>
-    Task<ChartDataVm> GetSubmissionsByCompetitionAsync(CompetitionStatus? status = null, DateOnly? today = null, int? year = null, int take = 12);
+    Task<ChartDataVm> GetSubmissionsByCompetitionAsync(CompetitionStatus? status = null, DateTime? now = null, int? year = null, int take = 12);
 
     /// <summary>Number of submissions per rating plus "Not graded". Unknown competition → NotFoundException.</summary>
     /// <param name="competitionId">Only this competition (null = all)</param>
     /// <param name="status">Only competitions with this actual status (null = all)</param>
     /// <param name="today">Day used for the status (default: today)</param>
-    Task<ChartDataVm> GetRatingsAsync(long? competitionId = null, CompetitionStatus? status = null, DateOnly? today = null);
+    Task<ChartDataVm> GetRatingsAsync(long? competitionId = null, CompetitionStatus? status = null, DateTime? now = null);
 
     /// <summary>
     /// Revenue (sum of sold prices), paintings sold and paintings shown (accepted, sold or unsold) per exhibition,

@@ -86,7 +86,7 @@ public sealed class SubmissionServiceTests : IDisposable
         var c = new Competition
         {
             Code = "X" + Guid.NewGuid().ToString("N")[..8], Title = title,
-            StartDate = Today.AddDays(startIn), EndDate = Today.AddDays(endIn), Status = stored, CreatedBy = 1,
+            StartDate = Today.AddDays(startIn).Opens(), EndDate = Today.AddDays(endIn).Closes(), Status = stored, CreatedBy = 1,
         };
         db.Competitions.Add(c);
         db.SaveChanges();

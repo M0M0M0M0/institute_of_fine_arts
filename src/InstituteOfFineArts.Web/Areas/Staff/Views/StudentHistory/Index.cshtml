@@ -91,7 +91,7 @@
 
                 @if (s.Award is { } a)
                 {
-                    <p class="award-line">Award: <span class="tag tag-award"><i class="bi bi-award-fill" aria-hidden="true"></i>@a.AwardName</span> (<span class="num">@a.PrizeValue.ToString("$#,##0.00")</span>, @a.IssuedDate.ToString("dd MMM yyyy"))</p>
+                    <p class="award-line">Award: <span class="tag tag-award"><i class="bi bi-award-fill" aria-hidden="true"></i>@a.AwardName</span> (<span class="num">@PrizeText.Inline(a.PrizeValue, after: ", ")</span>@a.IssuedDate.ToString("dd MMM yyyy"))</p>
                 }
 
                 @if (s.ExhibitionEntries.Count > 0)

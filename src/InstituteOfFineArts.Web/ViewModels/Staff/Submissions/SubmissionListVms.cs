@@ -90,8 +90,8 @@ public class SubmissionListItemVm
     /// <summary>Competition title.</summary>
     public string CompetitionTitle { get; set; } = string.Empty;
 
-    /// <summary>Last day of the competition (deadline 23:59:59), used for the late flag.</summary>
-    public DateOnly CompetitionEndDate { get; set; }
+    /// <summary>Last day of the competition (see Helpers/CompetitionTime), used for the late flag.</summary>
+    public DateTime CompetitionEndDate { get; set; }
 
     /// <summary>When the entry was submitted.</summary>
     public DateTime SubmittedAt { get; set; }

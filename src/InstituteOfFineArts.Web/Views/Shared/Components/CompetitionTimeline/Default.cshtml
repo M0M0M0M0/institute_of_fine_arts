@@ -18,7 +18,7 @@
             var state = item.State switch { MilestoneState.Past => "is-past", MilestoneState.Current => "is-current", _ => "is-upcoming" };
             <li class="timeline-item @state" aria-current="@(item.State == MilestoneState.Current ? "step" : null)">
                 <span class="timeline-dot" aria-hidden="true"></span>
-                <time class="timeline-date" datetime="@item.Date.ToString("yyyy-MM-dd")">@item.Date.ToString("dddd, dd MMM yyyy")</time>
+                <time class="timeline-date" datetime="@item.Date.ToString("yyyy-MM-dd'T'HH:mm")">@item.Date.ToString("dddd, dd MMM yyyy")@(item.Date.TimeOfDay == TimeSpan.Zero ? "" : item.Date.ToString(", HH:mm"))</time>
                 <span class="timeline-title">
                     @item.Title
                     @if (item.State == MilestoneState.Current)

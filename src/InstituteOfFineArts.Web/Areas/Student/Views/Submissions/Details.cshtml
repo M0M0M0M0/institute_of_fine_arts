@@ -62,7 +62,7 @@
             }
             <dt>Deadline</dt>
             <dd>
-                @Model.EndDate.ToString("dd MMM yyyy"), 23:59:59
+                @CompetitionTime.End(Model.EndDate)
                 @if (Model.CanEdit)
                 {
                     @* Countdown target (ISO 8601, institute local time), filled by countdown.js *@

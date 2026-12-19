@@ -26,22 +26,22 @@ public class TeacherDashboardService : ITeacherDashboardService
     }
 
     /// <inheritdoc />
-    public async Task<TeacherDashboardVm> GetAsync(long judgeId, DateOnly? today = null)
+    public async Task<TeacherDashboardVm> GetAsync(long judgeId, DateTime? now = null)
     {
-        var day = today ?? DateTimeHelper.Today;
+        var moment = now ?? DateTimeHelper.Now;
 
         // Only the competitions this teacher judges; "graded" = the entries they graded themselves
         var closed = await _db.Competitions.AsNoTracking()
-            .WhereStatus(CompetitionStatus.CLOSED, day)
+            .WhereStatus(CompetitionStatus.CLOSED, moment)
             .Where(c => c.Judges.Any(j => j.JudgeId == judgeId))
             .Select(c => new GradingCompetitionVm(c.Id, c.Code, c.Title, c.EndDate,
                 c.Submissions.Count, c.Submissions.Count(s => s.JudgeEvaluations.Any(e => e.JudgeId == judgeId)),
-                c.Milestones.Where(m => m.Type == MilestoneType.GRADING_START).Select(m => (DateOnly?)m.Date).FirstOrDefault(),
-                c.Milestones.Where(m => m.Type == MilestoneType.GRADING_END).Select(m => (DateOnly?)m.Date).FirstOrDefault()))
+                c.Milestones.Where(m => m.Type == MilestoneType.GRADING_START).Select(m => (DateTime?)m.Date).FirstOrDefault(),
+                c.Milestones.Where(m => m.Type == MilestoneType.GRADING_END).Select(m => (DateTime?)m.Date).FirstOrDefault()))
             .ToListAsync();
 
         var closing = await _db.Competitions.AsNoTracking()
-            .WhereStatus(CompetitionStatus.ONGOING, day)
+            .WhereStatus(CompetitionStatus.ONGOING, moment)
             .Where(c => c.Judges.Any(j => j.JudgeId == judgeId))
             .OrderBy(c => c.EndDate).ThenBy(c => c.Id)
             .Take(ClosingSoonCount)

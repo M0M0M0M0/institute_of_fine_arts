@@ -44,7 +44,7 @@ DESC = {
     "student_profile.enrollment_status": "STUDYING, GRADUATED, SUSPENDED, DROPPED",
     "competition.code": "Generated unique code", "competition.description": "Rich text (sanitised)",
     "competition.rules": "Conditions of the competition (rich text)", "competition.start_date": "Submissions open",
-    "competition.end_date": "Submissions close at 23:59:59 of this day", "competition.status": "UPCOMING, ONGOING, CLOSED, GRADED",
+    "competition.end_date": "Submissions close", "competition.status": "UPCOMING, ONGOING, CLOSED, GRADED",
     "competition.created_by": "FK staff_profile", "competition.published_by": "FK staff_profile who published the results",
     "competition.published_at": "When the results were published", "competition.result_remarks": "Remarks on the competition results",
     "competition.cover_image_path": "Cover picture (relative path)",

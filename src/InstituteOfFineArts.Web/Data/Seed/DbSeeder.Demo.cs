@@ -15,7 +15,7 @@ namespace InstituteOfFineArts.Web.Data.Seed;
 /// <item><b>Fruit and Flowers</b>: closed, 4 of 5 entries graded by both judges; teacher01 still has to grade student01's
 /// entry. Grade it, then publish.</item>
 /// <item><b>Faces and Characters</b>: closed, every entry graded, results published automatically two days later.</item>
-/// <item><b>Sketchbook Challenge</b>: opens the next day.</item>
+/// <item><b>Sketchbook Challenge</b>: open since the day of the seed, no entries yet.</item>
 /// <item><b>Stories of the Sea</b>: published; its paintings hang in <b>Winter Art Fair (Hanoi)</b>, an exhibition that is
 /// running now, accepted and not sold yet.</item>
 /// <item>Two paintings of the Wildlife competition are offered to exhibitions, so the pool is not empty.</item>
@@ -32,7 +32,7 @@ public static partial class DbSeeder
     /// <summary>Title of the competition published by the schedule job during the presentation.</summary>
     internal const string DemoPublishTitle = "Faces and Characters";
 
-    /// <summary>Title of the competition that opens on the next day.</summary>
+    /// <summary>Title of the competition that is open and has no entries yet.</summary>
     internal const string DemoOpeningTitle = "Sketchbook Challenge";
 
     /// <summary>Title of the published competition whose paintings hang in the running exhibition.</summary>
@@ -109,9 +109,9 @@ public static partial class DbSeeder
                 "He said he would rest for five minutes.", "Oil painting of my little brother."));
         _ = faces;
 
-        // ---- opens on the next day
+        // ---- open since today, no entries yet
         await AddDemoCompetitionAsync(db, services, jury, resultsIn: 50, cover: "87a42764-a9db-4dea-974b-32e762211222",
-            NewCompetition(DemoOpeningTitle, 1, 21, staff01, "Quick studies of the places you pass every day.",
+            NewCompetition(DemoOpeningTitle, 0, 21, staff01, "Quick studies of the places you pass every day.",
                 "One entry per student, up to 5 pages of your sketchbook.",
                 ("First Prize", 1, 150m, 1, "Certificate and sketchbook set")));
 
@@ -180,15 +180,15 @@ public static partial class DbSeeder
         var results = DateTimeHelper.Today.AddDays(resultsIn);
         foreach (var (type, date) in new[]
                  {
-                     (MilestoneType.ANNOUNCED, competition.StartDate.AddDays(-14)),
-                     (MilestoneType.GRADING_START, competition.EndDate.AddDays(1)),
+                     (MilestoneType.ANNOUNCED, DateOnly.FromDateTime(competition.StartDate).AddDays(-14)),
+                     (MilestoneType.GRADING_START, DateOnly.FromDateTime(competition.EndDate).AddDays(1)),
                      (MilestoneType.GRADING_END, results.AddDays(-1)),
                      (MilestoneType.RESULTS, results),
                  })
         {
             db.CompetitionMilestones.Add(new CompetitionMilestone
             {
-                CompetitionId = competition.Id, Type = type, Date = date, Title = CompetitionSchedule.Label(type),
+                CompetitionId = competition.Id, Type = type, Date = type == MilestoneType.GRADING_END ? CompetitionTime.Until(date, null) : CompetitionTime.From(date, null), Title = CompetitionSchedule.Label(type),
             });
         }
         await db.SaveChangesAsync();
@@ -208,7 +208,7 @@ public static partial class DbSeeder
             {
                 CompetitionId = competition.Id, StudentId = student.Id, Student = student, Title = e.Title, ImagePath = imagePath, ThumbnailPath = thumbPath,
                 OriginalFileName = Slug(e.Title) + ".jpg", FileSize = bytes.Length, TextType = e.TextType, TextContent = e.Text, Description = e.Description,
-                SubmittedAt = competition.StartDate.AddDays(3 + 3 * submissions.Count).ToDateTime(new TimeOnly(9 + submissions.Count, 20)),
+                SubmittedAt = competition.StartDate.AddDays(3 + 3 * submissions.Count).AddHours(9 + submissions.Count).AddMinutes(20),
             });
         }
         db.Submissions.AddRange(submissions);
@@ -222,7 +222,7 @@ public static partial class DbSeeder
             {
                 var rating = GradingMath.RatingOf(entries[i].Score, GradingMath.DefaultThresholds);
                 db.JudgeEvaluations.Add(NewJudgeEvaluation(submissions[i], jury[j], rows, entries[i].Score + (j == 0 ? 1m : -1m), i + j, rating,
-                    competition.EndDate.AddDays(1)));
+                    DateOnly.FromDateTime(competition.EndDate).AddDays(1)));
             }
         }
         await db.SaveChangesAsync();

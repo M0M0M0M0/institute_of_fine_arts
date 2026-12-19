@@ -139,7 +139,7 @@ the staff must first find the record and then update it by hand. There is no eas
 <tr><th>Code</th><th>Rule</th></tr>
 <tr><td>BR-02</td><td>Password 8–72 characters with letters and numbers; stored as a BCrypt hash.</td></tr>
 <tr><td>BR-04</td><td>An account that already has data is locked, not deleted.</td></tr>
-<tr><td>BR-07</td><td>Competition status follows the dates: UPCOMING → ONGOING → CLOSED (deadline 23:59:59 of the end date) → GRADED when the results are published.</td></tr>
+<tr><td>BR-07</td><td>Competition status follows the dates: UPCOMING → ONGOING → CLOSED (to the minute; without a chosen time the deadline is 23:59:59) → GRADED when the results are published.</td></tr>
 <tr><td>BR-08</td><td>Results can be published only when the competition is closed and every judge has graded every entry.</td></tr>
 <tr><td>BR-13/14</td><td>Entries can be submitted, edited or deleted only while the competition is ONGOING; late entries are refused.</td></tr>
 <tr><td>BR-15</td><td>One entry per student per competition.</td></tr>
@@ -360,7 +360,7 @@ stateDiagram-v2
   direction LR
   [*] --> UPCOMING
   UPCOMING --> ONGOING: start date
-  ONGOING --> CLOSED: end date 23:59:59
+  ONGOING --> CLOSED: end date passed
   CLOSED --> GRADED: results published
   GRADED --> CLOSED: Admin reopens (reason)
 </pre></div>
@@ -436,7 +436,7 @@ Every table also has <code>created_at</code> and <code>updated_at</code> (not re
 
 <h2>5.6 Algorithms</h2>
 <h3>a) Deadline check</h3>
-<p>An entry can be created, edited or deleted only if <code>start_date ≤ today</code> and <code>now ≤ end_date 23:59:59</code> (server time). The check is done in the service, so it cannot be bypassed from the browser or the app.</p>
+<p>An entry can be created, edited or deleted only if <code>start_date ≤ now ≤ end_date</code> (server time). The check is done in the service, so it cannot be bypassed from the browser or the app.</p>
 <h3>b) Score, rating and ranking</h3>
 <pre>
 Judge total   = Σ (criterion score × criterion weight) / 100      (weights add up to 100)

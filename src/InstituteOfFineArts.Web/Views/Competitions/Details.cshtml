@@ -32,7 +32,7 @@
         <div class="hero-meta mb-3@(Model.HasCover ? "" : " text-muted")">
             <span>@Model.Code</span>
             <partial name="_Status" model="Model.Status" />
-            <span><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>@Model.StartDate.ToString("dd MMM yyyy") – @Model.EndDate.ToString("dd MMM yyyy")</span>
+            <span><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>@CompetitionTime.Period(Model.StartDate, Model.EndDate)</span>
         </div>
 
         @* How to take part: guests log in first, students submit while ONGOING (BR-13) *@
@@ -59,7 +59,7 @@
         }
         else if (Model.Status == CompetitionStatus.UPCOMING)
         {
-            <p class="mb-0">Entries open on @Model.StartDate.ToString("dd MMM yyyy").</p>
+            <p class="mb-0">Entries open on @CompetitionTime.Start(Model.StartDate).</p>
         }
     </div>
 </section>
@@ -69,9 +69,9 @@
 
     <dl class="details">
         <dt>Start date</dt>
-        <dd>@Model.StartDate.ToString("dd MMM yyyy")</dd>
+        <dd>@CompetitionTime.Start(Model.StartDate)</dd>
         <dt>Submission deadline</dt>
-        <dd>@Model.EndDate.ToString("dd MMM yyyy"), 23:59:59</dd>
+        <dd>@CompetitionTime.End(Model.EndDate)</dd>
         <dt>Entries</dt>
         <dd class="num">@Model.SubmissionCount</dd>
     </dl>
@@ -105,7 +105,7 @@
                             <tr>
                                 <td class="text-end">@a.Rank</td>
                                 <td class="row-title">@a.Name</td>
-                                <td class="text-end prize">@a.PrizeValue.ToString("$#,##0.00")</td>
+                                <td class="text-end prize">@PrizeText.Cell(a.PrizeValue)</td>
                                 <td class="text-end">@a.Quantity</td>
                                 <td>@a.Description</td>
                             </tr>

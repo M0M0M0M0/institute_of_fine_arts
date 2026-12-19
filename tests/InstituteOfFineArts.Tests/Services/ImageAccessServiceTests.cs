@@ -155,7 +155,7 @@ public class ImageAccessServiceTests
         using var _ = db;
         db.CompetitionMilestones.Add(new CompetitionMilestone
         {
-            CompetitionId = competitionId, Type = MilestoneType.ANNOUNCED, Date = DateTimeHelper.Today.AddDays(3), Title = "Competition announced",
+            CompetitionId = competitionId, Type = MilestoneType.ANNOUNCED, Date = DateTimeHelper.Today.AddDays(3).Opens(), Title = "Competition announced",
         });
         db.CompetitionJudges.Add(new CompetitionJudge { CompetitionId = competitionId, JudgeId = 7 });
         await db.SaveChangesAsync();

@@ -62,7 +62,7 @@ public class SubmissionImagePolicyTests
             StudentId = OwnerId,
             Competition = new Competition
             {
-                Status = stored, StartDate = start, EndDate = end,
+                Status = stored, StartDate = start.Opens(), EndDate = end.Closes(),
                 Judges = judged ? [new CompetitionJudge { JudgeId = 3 }] : [],
             },
         };

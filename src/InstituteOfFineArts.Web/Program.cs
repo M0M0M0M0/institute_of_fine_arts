@@ -140,13 +140,13 @@ builder.Services.Configure<FormOptions>(options => options.MultipartBodyLengthLi
 // User Secrets / environment variables still override it; without a .env, appsettings.json applies.
 builder.AddDockerEnvConnectionString();
 
-// Demo mode (launch profile "demo", Development only): its own database and uploads, and a clock the admin can move
+// Demo mode (launch profile "demo", Development only): its own database and uploads
 builder.UseDemoMode();
-builder.Services.AddSingleton<DemoClock>();
 
 // Live updates (SignalR): every successful save tells the open pages and app screens what changed (Infrastructure/Live)
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<ILiveSignals, LiveSignals>();
+builder.Services.AddSingleton<ScheduleAlarm>();
 builder.Services.AddSingleton<LiveChangeInterceptor>();
 
 // Database: EF Core + SQL Server; table/column names converted to snake_case (account, password_hash…)

@@ -32,10 +32,10 @@ public class HomeCompetitionVm
     public string Title { get; set; } = string.Empty;
 
     /// <summary>First day of the competition.</summary>
-    public DateOnly StartDate { get; set; }
+    public DateTime StartDate { get; set; }
 
-    /// <summary>Last day to submit (deadline 23:59:59).</summary>
-    public DateOnly EndDate { get; set; }
+    /// <summary>Last day to submit (see Helpers/CompetitionTime).</summary>
+    public DateTime EndDate { get; set; }
 
     /// <summary>Stored status until it is resolved for today (BR-07).</summary>
     public CompetitionStatus Status { get; set; }
@@ -125,10 +125,10 @@ public class PublicCompetitionListItemVm
     public string Title { get; set; } = string.Empty;
 
     /// <summary>First day.</summary>
-    public DateOnly StartDate { get; set; }
+    public DateTime StartDate { get; set; }
 
     /// <summary>Last day to submit.</summary>
-    public DateOnly EndDate { get; set; }
+    public DateTime EndDate { get; set; }
 
     /// <summary>Stored status until it is resolved for today (BR-07).</summary>
     public CompetitionStatus Status { get; set; }
@@ -162,10 +162,10 @@ public class PublicCompetitionDetailsVm
     public string? Rules { get; set; }
 
     /// <summary>First day.</summary>
-    public DateOnly StartDate { get; set; }
+    public DateTime StartDate { get; set; }
 
-    /// <summary>Last day to submit (deadline 23:59:59).</summary>
-    public DateOnly EndDate { get; set; }
+    /// <summary>Last day to submit (see Helpers/CompetitionTime).</summary>
+    public DateTime EndDate { get; set; }
 
     /// <summary>Status calculated for today (BR-07).</summary>
     public CompetitionStatus Status { get; set; }

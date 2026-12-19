@@ -180,7 +180,7 @@ class _DetailViewState extends ConsumerState<_DetailView> {
           child: const Text('Submit your entry'),
         );
       case CompetitionStatus.upcoming:
-        return FilledButton(onPressed: null, child: Text('Opens on ${formatDate(_s.startDate)}'));
+        return FilledButton(onPressed: null, child: Text('Opens on ${formatStart(_s.startDate)}'));
       case CompetitionStatus.closed:
         return const FilledButton(onPressed: null, child: Text('Submissions closed'));
       case CompetitionStatus.graded:
@@ -281,7 +281,7 @@ class _Timeline extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(formatDate(items[i].date), style: text.bodySmall!.copyWith(color: AppColors.muted)),
+                            Text(formatStart(items[i].date), style: text.bodySmall!.copyWith(color: AppColors.muted)),
                             Row(
                               children: [
                                 Flexible(
@@ -349,7 +349,7 @@ class _DatesPanel extends StatelessWidget {
     final s = detail.summary;
     final text = Theme.of(context).textTheme;
     final rows = [
-      ('Runs', '${formatDate(s.startDate)} – ${formatDate(s.endDate)}'),
+      ('Runs', '${formatStart(s.startDate)} – ${formatEnd(s.endDate)}'),
       ('Deadline', formatDateTime(detail.deadline)),
       if (s.status == CompetitionStatus.ongoing || s.status == CompetitionStatus.closed)
         ('Entries', '${s.submissionCount}'),
@@ -418,7 +418,7 @@ class _PrizeRow extends StatelessWidget {
                 children: [
                   Text(award.name, style: text.titleMedium),
                   Text(
-                    '${formatMoney(award.prizeValue)}  ·  ${award.quantity} ${award.quantity == 1 ? 'award' : 'awards'}',
+                    '${prizeText(award.prizeValue, after: '  ·  ')}${award.quantity} ${award.quantity == 1 ? 'award' : 'awards'}',
                     style: text.bodyMedium!.copyWith(color: AppColors.brassText, fontWeight: FontWeight.w500),
                   ),
                   if ((award.description ?? '').isNotEmpty)

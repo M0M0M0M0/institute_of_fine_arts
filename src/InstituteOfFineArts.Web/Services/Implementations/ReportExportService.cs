@@ -154,7 +154,7 @@ public class ReportExportService : IReportExportService
             Columns = columns,
             Rows = result.Rows.Select(r => new object?[]
                 {
-                    $"{r.Code} – {r.Title}", $"{FormatDate(r.StartDate)} – {FormatDate(r.EndDate)}", r.Status.ToString(),
+                    $"{r.Code} – {r.Title}", CompetitionTime.Period(r.StartDate, r.EndDate), r.Status.ToString(),
                     r.ActiveStudents, r.Submissions, r.ParticipationPercent,
                 }
                 .Concat(ratings.Select(x => (object?)r.CountByRating[x]))

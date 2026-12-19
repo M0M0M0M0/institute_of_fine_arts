@@ -42,8 +42,7 @@
     <!-- FE101 theme of the public pages, loaded last so it wins on the public pages only -->
     <link rel="stylesheet" href="~/css/public-fe101.css" asp-append-version="true" />
 </head>
-<body data-live="@ViewData["Live"]" data-clock-shift="@(InstituteOfFineArts.Web.Helpers.DateTimeHelper.DemoShift == TimeSpan.Zero ? null : (long?)InstituteOfFineArts.Web.Helpers.DateTimeHelper.DemoShift.TotalMilliseconds)">
-    <partial name="_DemoTime" />
+<body data-live="@ViewData["Live"]">
     @* d-print-none: header and footer are left out when a report is printed (F-M10-08) *@
     <header class="d-print-none">
         <!-- Top Promo Banner -->
@@ -60,7 +59,7 @@
                     </span>
                     <span class="ticker-divider">•</span>
                     <span class="ticker-item">
-                        <i class="bi bi-calendar-event me-2"></i>Entries close at <strong>23:59:59</strong> on the last day of each competition.
+                        <i class="bi bi-calendar-event me-2"></i>Entries close at the <strong>deadline</strong> shown on each competition.
                     </span>
                     <span class="ticker-divider">•</span>
                     <span class="ticker-item">
@@ -81,7 +80,7 @@
                     </span>
                     <span class="ticker-divider">•</span>
                     <span class="ticker-item">
-                        <i class="bi bi-calendar-event me-2"></i>Entries close at <strong>23:59:59</strong> on the last day of each competition.
+                        <i class="bi bi-calendar-event me-2"></i>Entries close at the <strong>deadline</strong> shown on each competition.
                     </span>
                     <span class="ticker-divider">•</span>
                     <span class="ticker-item">

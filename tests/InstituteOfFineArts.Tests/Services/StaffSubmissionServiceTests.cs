@@ -87,19 +87,19 @@ public class StaffSubmissionServiceTests
                 s.Evaluation = new Evaluation
                 {
                     EvaluatedBy = staff.Id, Rating = r, PositivePoints = "Good light", NegativePoints = "Busy background",
-                    ImprovementAreas = "Simplify", EvaluatedAt = c.EndDate.AddDays(2).ToDateTime(new TimeOnly(10, 0)),
+                    ImprovementAreas = "Simplify", EvaluatedAt = c.EndDate.AddDays(2).At(new TimeOnly(10, 0)),
                 };
             }
             db.Submissions.Add(s);
             data.Entries[key] = s;
             return s;
         }
-        Entry("g1", data.Graded, "An", data.Graded.StartDate.AddDays(2).ToDateTime(new TimeOnly(9, 0)), Rating.BEST);
-        Entry("g2", data.Graded, "Binh", data.Graded.StartDate.AddDays(10).ToDateTime(new TimeOnly(14, 0)), Rating.BETTER);
-        Entry("gLate", data.Graded, "Cuong", data.Graded.EndDate.AddDays(1).ToDateTime(new TimeOnly(9, 30)), Rating.DISQUALIFIED);
-        Entry("c1", data.Closed, "An", data.Closed.StartDate.AddDays(3).ToDateTime(new TimeOnly(8, 0)), null);
-        Entry("c2", data.Closed, "Binh", data.Closed.StartDate.AddDays(8).ToDateTime(new TimeOnly(20, 0)), Rating.BEST);
-        Entry("o1", data.Ongoing, "An", data.Ongoing.StartDate.AddDays(1).ToDateTime(new TimeOnly(11, 0)), Rating.BEST);
+        Entry("g1", data.Graded, "An", data.Graded.StartDate.AddDays(2).At(new TimeOnly(9, 0)), Rating.BEST);
+        Entry("g2", data.Graded, "Binh", data.Graded.StartDate.AddDays(10).At(new TimeOnly(14, 0)), Rating.BETTER);
+        Entry("gLate", data.Graded, "Cuong", data.Graded.EndDate.AddDays(1).At(new TimeOnly(9, 30)), Rating.DISQUALIFIED);
+        Entry("c1", data.Closed, "An", data.Closed.StartDate.AddDays(3).At(new TimeOnly(8, 0)), null);
+        Entry("c2", data.Closed, "Binh", data.Closed.StartDate.AddDays(8).At(new TimeOnly(20, 0)), Rating.BEST);
+        Entry("o1", data.Ongoing, "An", data.Ongoing.StartDate.AddDays(1).At(new TimeOnly(11, 0)), Rating.BEST);
         db.SaveChanges();
 
         // First Prize for An's graded entry, which was also sold at an exhibition
@@ -131,7 +131,7 @@ public class StaffSubmissionServiceTests
     {
         var c = new Competition
         {
-            Code = code, Title = title, StartDate = Today.AddDays(startIn), EndDate = Today.AddDays(endIn), Status = stored, CreatedBy = staffId,
+            Code = code, Title = title, StartDate = Today.AddDays(startIn).Opens(), EndDate = Today.AddDays(endIn).Closes(), Status = stored, CreatedBy = staffId,
         };
         c.Awards.Add(new CompetitionAward { AwardName = "First Prize", Rank = 1, PrizeValue = 300m, Quantity = 1 });
         c.Awards.Add(new CompetitionAward { AwardName = "Second Prize", Rank = 2, PrizeValue = 200m, Quantity = 1 });
@@ -378,8 +378,8 @@ public class StaffSubmissionServiceTests
     public void IsLate_Boundary()
     {
         var end = new DateOnly(2026, 10, 31);
-        Assert.False(CompetitionStatusResolver.IsLateSubmission(end.ToDateTime(new TimeOnly(23, 59, 59)), end));
-        Assert.True(CompetitionStatusResolver.IsLateSubmission(end.AddDays(1).ToDateTime(TimeOnly.MinValue), end));
+        Assert.False(CompetitionStatusResolver.IsLateSubmission(end.ToDateTime(new TimeOnly(23, 59, 59)), end.Closes()));
+        Assert.True(CompetitionStatusResolver.IsLateSubmission(end.AddDays(1).ToDateTime(TimeOnly.MinValue), end.Closes()));
     }
 
     /// <summary>BR-21: CLOSED competition (stored status stale) → the Evaluate button is shown; not evaluated yet.</summary>

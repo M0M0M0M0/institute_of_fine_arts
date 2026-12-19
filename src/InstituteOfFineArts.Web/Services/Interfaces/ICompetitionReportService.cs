@@ -17,9 +17,9 @@ public interface ICompetitionReportService
 
     /// <summary>RPT-02: per competition counts, participation of active students and the BR-12 non-submitter list.</summary>
     /// <param name="filter">Filters</param>
-    /// <param name="today">Day used for the competition status (default: today)</param>
+    /// <param name="now">Current time (default: now in the institute time zone)</param>
     /// <param name="maxRows">Row cap</param>
-    Task<Rpt02ResultVm> GetParticipationAsync(Rpt02FilterVm filter, DateOnly? today = null, int maxRows = 1000);
+    Task<Rpt02ResultVm> GetParticipationAsync(Rpt02FilterVm filter, DateTime? now = null, int maxRows = 1000);
 
     /// <summary>RPT-03: issued awards with the number of awards and the total prize value.</summary>
     /// <param name="filter">Filters</param>

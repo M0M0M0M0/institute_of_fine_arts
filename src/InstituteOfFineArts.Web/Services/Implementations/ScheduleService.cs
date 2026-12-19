@@ -34,7 +34,7 @@ public class ScheduleService : IScheduleService
     /// <summary>Something that happened longer ago than this is not told any more (e.g. a server that was off).</summary>
     private const int MaxDaysLate = 7;
 
-    /// <summary>A competition saved just now is announced by the form itself.</summary>
+    /// <summary>A competition saved just now that was public at once is announced by the form itself.</summary>
     private static readonly TimeSpan JustCreated = TimeSpan.FromMinutes(5);
 
     private readonly AppDbContext _db;
@@ -57,30 +57,31 @@ public class ScheduleService : IScheduleService
     }
 
     /// <inheritdoc />
-    public async Task<ScheduleResult> RunAsync(DateOnly? today = null, CancellationToken cancellationToken = default)
+    public async Task<ScheduleResult> RunAsync(DateTime? now = null, CancellationToken cancellationToken = default)
     {
-        var day = today ?? DateTimeHelper.Today;
-        var announced = await AnnounceAsync(day, cancellationToken);
-        var reminders = await RemindAsync(day, cancellationToken);
+        var moment = now ?? DateTimeHelper.Now;
+        var announced = await AnnounceAsync(moment, cancellationToken);
+        var reminders = await RemindAsync(moment, cancellationToken);
         // Before publishing, so the staff are told even when the results are due at once
-        reminders += await WarnTiesAsync(day, cancellationToken);
-        var (published, notReady) = await PublishAsync(day, cancellationToken);
+        reminders += await WarnTiesAsync(moment, cancellationToken);
+        var (published, notReady) = await PublishAsync(moment, cancellationToken);
         if (announced + reminders + published + notReady > 0)
         {
-            _logger.LogInformation("Schedule on {Day}: {Announced} announced, {Reminders} grading message(s), {Published} published, {NotReady} not ready",
-                day, announced, reminders, published, notReady);
+            _logger.LogInformation("Schedule at {Moment}: {Announced} announced, {Reminders} grading message(s), {Published} published, {NotReady} not ready",
+                moment, announced, reminders, published, notReady);
         }
         return new ScheduleResult(announced, reminders, published, notReady);
     }
 
-    /// <summary>Tells the students about the competitions announced today (or a few days ago), once.</summary>
-    private async Task<int> AnnounceAsync(DateOnly day, CancellationToken cancellationToken)
+    /// <summary>Tells the students about the competitions announced by now (not longer ago than a few days), once.</summary>
+    private async Task<int> AnnounceAsync(DateTime now, CancellationToken cancellationToken)
     {
-        var from = day.AddDays(-MaxDaysLate);
+        var from = now.AddDays(-MaxDaysLate);
         var created = DateTimeHelper.Now - JustCreated;
         var due = await _db.Competitions.AsNoTracking()
-            .Where(c => c.Status != CompetitionStatus.GRADED && c.EndDate >= day && c.CreatedAt <= created
-                        && c.Milestones.Any(m => m.Type == MilestoneType.ANNOUNCED && m.Date <= day && m.Date >= from))
+            .Where(c => c.Status != CompetitionStatus.GRADED && c.EndDate >= now
+                        && c.Milestones.Any(m => m.Type == MilestoneType.ANNOUNCED && m.Date <= now && m.Date >= from
+                                                 && (c.CreatedAt <= created || m.Date > c.CreatedAt)))
             .Select(c => c.Id).ToListAsync(cancellationToken);
         var count = 0;
         foreach (var id in due)
@@ -96,14 +97,14 @@ public class ScheduleService : IScheduleService
     }
 
     /// <summary>The day before grading ends: the judges with entries left. Once it ended: those judges and the staff.</summary>
-    private async Task<int> RemindAsync(DateOnly day, CancellationToken cancellationToken)
+    private async Task<int> RemindAsync(DateTime now, CancellationToken cancellationToken)
     {
-        DateOnly from = day.AddDays(-MaxDaysLate), tomorrow = day.AddDays(1);
+        DateTime from = now.AddDays(-MaxDaysLate), dayAfterTomorrow = now.Date.AddDays(2);
         var ending = await _db.CompetitionMilestones.AsNoTracking().Include(m => m.Competition)
-            .Where(m => m.Type == MilestoneType.GRADING_END && m.Date >= from && m.Date <= tomorrow && m.Competition.Status != CompetitionStatus.GRADED)
+            .Where(m => m.Type == MilestoneType.GRADING_END && m.Date >= from && m.Date < dayAfterTomorrow && m.Competition.Status != CompetitionStatus.GRADED)
             .ToListAsync(cancellationToken);
         var sent = 0;
-        foreach (var m in ending.Where(m => CompetitionStatusResolver.Resolve(m.Competition, day) == CompetitionStatus.CLOSED))
+        foreach (var m in ending.Where(m => CompetitionStatusResolver.Resolve(m.Competition, now) == CompetitionStatus.CLOSED))
         {
             // Judges who still have to grade at least one entry
             var judges = await _db.CompetitionJudges.AsNoTracking()
@@ -114,17 +115,17 @@ public class ScheduleService : IScheduleService
             {
                 continue;
             }
-            var ended = m.Date < day;
-            var date = m.Date.ToString("dd MMM yyyy", CultureInfo.InvariantCulture);
+            var ended = m.Date < now;
+            var date = CompetitionTime.End(m.Date);
             var title = m.Competition.Title;
             sent += await NotifyOnceAsync(judges, ended ? GradingEndedTitle : GradingReminderTitle,
                 ended ? $"Grading of the competition \"{title}\" ended on {date} and you have not graded every entry. Please contact the staff."
-                      : $"Grading of the competition \"{title}\" ends on {date} at 23:59 and you have not graded every entry yet.",
+                      : $"Grading of the competition \"{title}\" ends on {date} and you have not graded every entry yet.",
                 NotificationService.JuryCompetitionLink(m.CompetitionId), cancellationToken);
             if (ended)
             {
                 sent += await NotifyOnceAsync(await StaffAsync(cancellationToken), GradingEndedTitle,
-                    $"Grading of the competition \"{title}\" ended on {date} but not every entry is graded. Move \"Grading ends\" to a later day to let the jury finish.",
+                    $"Grading of the competition \"{title}\" ended on {date} but not every entry is graded. Move \"Grading ends\" to a later time to let the jury finish.",
                     StaffLink(m.CompetitionId), cancellationToken);
             }
         }
@@ -135,10 +136,10 @@ public class ScheduleService : IScheduleService
     /// Every entry graded, not published yet: tells the staff once when equal scores give an award to more winners than
     /// planned (BR-31); told again when the scores or the awards change the numbers.
     /// </summary>
-    private async Task<int> WarnTiesAsync(DateOnly day, CancellationToken cancellationToken)
+    private async Task<int> WarnTiesAsync(DateTime now, CancellationToken cancellationToken)
     {
         var graded = await _db.Competitions.AsNoTracking().Include(c => c.Milestones)
-            .Where(c => c.Status != CompetitionStatus.GRADED && c.EndDate < day && c.Awards.Any()
+            .Where(c => c.Status != CompetitionStatus.GRADED && c.EndDate < now && c.Awards.Any()
                         && c.Submissions.Any() && c.Submissions.All(s => s.Evaluation != null))
             .ToListAsync(cancellationToken);
         var sent = 0;
@@ -153,7 +154,7 @@ public class ScheduleService : IScheduleService
                 }
                 var due = CompetitionSchedule.Of(c.Milestones).Results;
                 var message = $"Every entry of the competition \"{c.Title}\" is graded. {string.Join(" ", warnings)} "
-                              + (due is { } date ? $"The results are published automatically on {date.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)}. " : "")
+                              + (due is { } date ? $"The results are published automatically on {CompetitionTime.Start(date)}. " : "")
                               + "You can change the quantity of the award before publishing.";
                 sent += await NotifyOnceAsync(await StaffAsync(cancellationToken), TiesTitle,
                     message.Length <= MaxMessage ? message : message[..MaxMessage] + "…", StaffLink(c.Id), cancellationToken);
@@ -167,12 +168,12 @@ public class ScheduleService : IScheduleService
     }
 
     /// <summary>Publishes the results that are due; when that is not possible the staff are told, and it is tried again later.</summary>
-    private async Task<(int Published, int NotReady)> PublishAsync(DateOnly day, CancellationToken cancellationToken)
+    private async Task<(int Published, int NotReady)> PublishAsync(DateTime now, CancellationToken cancellationToken)
     {
         var due = (await _db.CompetitionMilestones.AsNoTracking().Include(m => m.Competition)
-                .Where(m => m.Type == MilestoneType.RESULTS && m.Date <= day && m.Competition.Status != CompetitionStatus.GRADED)
+                .Where(m => m.Type == MilestoneType.RESULTS && m.Date <= now && m.Competition.Status != CompetitionStatus.GRADED)
                 .OrderBy(m => m.Date).ToListAsync(cancellationToken))
-            .Where(m => CompetitionStatusResolver.Resolve(m.Competition, day) == CompetitionStatus.CLOSED).ToList();
+            .Where(m => CompetitionStatusResolver.Resolve(m.Competition, now) == CompetitionStatus.CLOSED).ToList();
         int published = 0, notReady = 0;
         foreach (var m in due)
         {
@@ -199,7 +200,7 @@ public class ScheduleService : IScheduleService
                 notReady++;
                 _logger.LogInformation("Results of competition {Id} are due but not ready: {Reason}", m.CompetitionId, ex.Message);
                 await NotifyOnceAsync(await StaffAsync(cancellationToken), ResultsNotReadyTitle,
-                    $"The results of the competition \"{m.Competition.Title}\" were due on {m.Date.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)} "
+                    $"The results of the competition \"{m.Competition.Title}\" were due on {CompetitionTime.Start(m.Date)} "
                     + "but could not be published: the competition has no jury yet, or the jury has not graded every entry. "
                     + "They are published automatically as soon as this is solved, or you can move the date.",
                     StaffLink(m.CompetitionId), cancellationToken);
@@ -211,6 +212,19 @@ public class ScheduleService : IScheduleService
             }
         }
         return (published, notReady);
+    }
+
+    /// <inheritdoc />
+    public async Task<DateTime?> NextMomentAsync(DateTime now, CancellationToken cancellationToken = default)
+    {
+        var open = _db.Competitions.AsNoTracking().Where(c => c.Status != CompetitionStatus.GRADED);
+        DateTime?[] next =
+        [
+            await open.Where(c => c.StartDate > now).MinAsync(c => (DateTime?)c.StartDate, cancellationToken),
+            await open.Where(c => c.EndDate > now).MinAsync(c => (DateTime?)c.EndDate, cancellationToken),
+            await open.SelectMany(c => c.Milestones).Where(m => m.Date > now).MinAsync(m => (DateTime?)m.Date, cancellationToken),
+        ];
+        return next.Min();
     }
 
     /// <summary>Accounts of the active staff.</summary>

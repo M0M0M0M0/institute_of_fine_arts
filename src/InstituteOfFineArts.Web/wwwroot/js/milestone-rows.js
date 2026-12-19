@@ -4,8 +4,9 @@
 // an own milestone moves to the place of that date. It can be dragged by its handle (mouse, finger) or moved with the arrow
 // keys: it stays where it was put; a date that does not fit there turns red with the days that do, and the form cannot be
 // saved until it is corrected (the server checks too). "Remove" drops a new row, or marks an existing milestone Remove=true
-// and greys it out (click again to keep it). The calendar only offers the days the server accepts: tomorrow at the earliest
-// and, for a fixed date, not before the fixed date above it.
+// and greys it out (click again to keep it). The calendar only offers the days the server accepts: today at the earliest
+// and, for a fixed date, not before the fixed date above it. The time next to a date is optional: without it a date counts from
+// 00:00, and one that ends something (data-ends) until the end of its day.
 (function () {
     "use strict";
     document.querySelectorAll("[data-milestone-rows]").forEach(function (box) {
@@ -15,6 +16,15 @@
 
         function dateOf(row) { return row.querySelector("input[type=date]").value; }
 
+        // Date and time of a row as text that compares ("2026-12-21T16:30"), or "" without a date
+        function momentOf(row) {
+            const date = dateOf(row);
+            if (!date) { return ""; }
+            const time = row.querySelector("input[type=time]").value;
+            const ends = row.dataset.ends === "true";
+            return date + "T" + (ends && (time === "" || time === "23:59") ? "23:59:59" : time || "00:00");
+        }
+
         // The day after a yyyy-MM-dd date
         function dayAfter(date) {
             const d = new Date(date + "T00:00:00Z");
@@ -22,8 +32,8 @@
             return d.toISOString().slice(0, 10);
         }
 
-        // First day that can be chosen for a date field; a fixed date comes after one that counts until 23:59:59, otherwise
-        // on the same day or later
+        // First day that can be chosen for a date field: today, or the day of the fixed date above it (the day after when
+        // that one lasts until the end of its day)
         function earliest(input) {
             let min = box.dataset.earliest;
             const row = input.closest("[data-milestone-fixed]");
@@ -32,7 +42,7 @@
                 const previous = fixed[fixed.indexOf(row) - 1];
                 const date = previous && dateOf(previous);
                 if (date) {
-                    const after = previous.dataset.endOfDay === "true" ? dayAfter(date) : date;
+                    const after = momentOf(previous).endsWith("T23:59:59") ? dayAfter(date) : date;
                     if (after > min) { min = after; }
                 }
             }
@@ -50,35 +60,29 @@
 
         function isMoved(row) { return row.querySelector("[data-milestone-place]").value !== ""; }
         function isRemoved(row) { return row.classList.contains("is-removed"); }
-        function dayBefore(date) {
-            const d = new Date(date + "T00:00:00Z");
-            d.setUTCDate(d.getUTCDate() - 1);
-            return d.toISOString().slice(0, 10);
-        }
-        function shown(date) {
-            return new Date(date + "T00:00:00Z").toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
+        function shown(moment) {
+            const day = new Date(moment.slice(0, 10) + "T00:00:00Z").toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
+            return day + " " + moment.slice(11, 16);
         }
 
-        // First and last day that fit where a row is ("" = no limit)
+        // First and last moment that fit where a row is ("" = no limit)
         function limits(row) {
-            let low = "", high = "", above = true;
+            let low = "", high = "", before = false, above = true;
             Array.from(list.children).forEach(function (other) {
                 if (other === row) { above = false; return; }
-                const date = dateOf(other);
-                if (!date) { return; }
+                const moment = momentOf(other);
+                if (!moment) { return; }
                 const fixed = other.matches("[data-milestone-fixed]");
                 // Own milestones still at a wrong place do not limit the others
                 if (!fixed && (isMoved(other) || isRemoved(other))) { return; }
-                const endOfDay = other.dataset.endOfDay === "true";
                 if (above) {
-                    const from = fixed && endOfDay ? dayAfter(date) : date;
-                    if (from > low) { low = from; }
-                } else {
-                    const to = fixed && !endOfDay ? dayBefore(date) : date;
-                    if (high === "" || to < high) { high = to; }
+                    if (moment > low) { low = moment; }
+                } else if (high === "" || moment < high || (moment === high && fixed)) {
+                    high = moment;
+                    before = fixed;    // before a fixed date, or not later than an own milestone
                 }
             });
-            return { low: low, high: high };
+            return { low: low, high: high, before: before };
         }
 
         // Marks the dragged rows whose date does not fit; a row that fits is an ordinary row again
@@ -91,19 +95,20 @@
                 input.removeAttribute("aria-invalid");
                 if (!isMoved(row) || isRemoved(row) || !input.value) { return; }
                 const l = limits(row);
-                if ((l.low === "" || input.value >= l.low) && (l.high === "" || input.value <= l.high)) {
+                const moment = momentOf(row);
+                if ((l.low === "" || moment >= l.low) && (l.high === "" || (l.before ? moment < l.high : moment <= l.high))) {
                     row.querySelector("[data-milestone-place]").value = "";
                     return;
                 }
-                // Another date must also be tomorrow or later
-                if (l.low < box.dataset.earliest) { l.low = box.dataset.earliest; }
+                // Another date must also be today or later
+                if (l.low < box.dataset.earliest) { l.low = box.dataset.earliest + "T00:00"; }
                 const error = document.createElement("span");
                 error.className = "text-danger small milestone-error";
                 error.setAttribute("data-milestone-place-error", "");
-                error.textContent = l.high && l.low > l.high
-                    ? "No day is left at this place. Move the milestone or change the dates around it."
-                    : "This date does not fit here. Choose a day "
-                        + (!l.high ? "from " + shown(l.low) : l.low === l.high ? "on " + shown(l.low) : "from " + shown(l.low) + " to " + shown(l.high))
+                error.textContent = l.high && (l.before ? l.low >= l.high : l.low > l.high)
+                    ? "No time is left at this place. Move the milestone or change the dates around it."
+                    : "This date does not fit here. Choose a time from " + shown(l.low)
+                        + (!l.high ? "" : (l.before ? " and before " : " to ") + shown(l.high))
                         + ", or move the milestone.";
                 row.append(error);
                 input.classList.add("input-validation-error");
@@ -152,24 +157,22 @@
             document.addEventListener("pointercancel", end);
         }
 
-        // Moves own milestones that have a date to the place of that date (dates are yyyy-MM-dd, so text compares); rows
+        // Moves own milestones that have a date to the place of that date (momentOf compares as text); rows
         // dragged to a place their date does not fit stay there
         function place(rows) {
             const fixed = Array.from(list.querySelectorAll("[data-milestone-fixed]")).filter(dateOf);
             if (fixed.length === 0) { return; }
             rows.filter(function (r) { return dateOf(r) && !isMoved(r); })
-                .sort(function (a, b) { return dateOf(a) < dateOf(b) ? -1 : dateOf(a) > dateOf(b) ? 1 : 0; })
+                .sort(function (a, b) { return momentOf(a) < momentOf(b) ? -1 : momentOf(a) > momentOf(b) ? 1 : 0; })
                 .forEach(function (row) {
-                    const date = dateOf(row);
-                    // The last fixed date before it; a date that counts until 23:59:59 comes after the others of its day
-                    const before = fixed.filter(function (f) {
-                        return f.dataset.endOfDay === "true" ? dateOf(f) < date : dateOf(f) <= date;
-                    }).pop();
+                    const moment = momentOf(row);
+                    // The last fixed date that is not after it
+                    const before = fixed.filter(function (f) { return momentOf(f) <= moment; }).pop();
                     if (!before) { list.insertBefore(row, list.querySelector("[data-milestone-fixed]")); return; }
-                    // After the own milestones already placed there with an earlier or the same date
+                    // After the own milestones already placed there with an earlier or the same moment
                     let at = before;
                     while (at.nextElementSibling && at.nextElementSibling !== row && at.nextElementSibling.matches("[data-milestone-row]")
-                           && dateOf(at.nextElementSibling) && dateOf(at.nextElementSibling) <= date) {
+                           && dateOf(at.nextElementSibling) && momentOf(at.nextElementSibling) <= moment) {
                         at = at.nextElementSibling;
                     }
                     if (at.nextElementSibling !== row) { at.after(row); }
@@ -187,7 +190,7 @@
         });
 
         list.addEventListener("change", function (e) {
-            if (!e.target.matches("input[type=date]")) { return; }
+            if (!e.target.matches("input[type=date], input[type=time]")) { return; }
             const row = e.target.closest("[data-milestone-row]");
             place(row ? [row] : Array.from(list.querySelectorAll("[data-milestone-row]")));
             check();
@@ -216,6 +219,14 @@
         const form = box.closest("form");
         if (form) {
             form.addEventListener("submit", function (e) {
+                // A date or time that is only half filled in is sent as empty, and an empty time is allowed: stop it here
+                const half = Array.from(list.querySelectorAll("input[type=date], input[type=time]")).find(function (i) { return i.validity.badInput; });
+                if (half) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    half.reportValidity();
+                    return;
+                }
                 check();
                 const error = list.querySelector("[data-milestone-place-error]");
                 if (!error) { return; }

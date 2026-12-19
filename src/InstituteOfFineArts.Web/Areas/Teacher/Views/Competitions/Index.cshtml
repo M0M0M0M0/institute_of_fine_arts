@@ -77,8 +77,8 @@ else
                     <tr>
                         <td class="text-muted num">@c.Code</td>
                         <td class="row-title"><a asp-action="Details" asp-route-id="@c.Id">@c.Title</a></td>
-                        <td class="text-end text-nowrap">@c.StartDate.ToString("dd MMM yyyy")</td>
-                        <td class="text-end text-nowrap">@c.EndDate.ToString("dd MMM yyyy")</td>
+                        <td class="text-end text-nowrap">@CompetitionTime.Start(c.StartDate)</td>
+                        <td class="text-end text-nowrap">@CompetitionTime.ShortEnd(c.EndDate)</td>
                         <td><partial name="~/Areas/Staff/Views/Competitions/_Status.cshtml" model="c.Status" /></td>
                         <td class="text-end">@c.SubmissionCount</td>
                         <td class="text-end">@c.AwardCount</td>

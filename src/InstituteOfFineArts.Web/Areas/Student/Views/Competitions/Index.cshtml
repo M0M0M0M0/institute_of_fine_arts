@@ -48,7 +48,7 @@ else
                 </a>
                 <figcaption class="wall-label">
                     <span class="wl-title"><a asp-action="Details" asp-route-id="@c.Id">@c.Title</a></span>
-                    <span class="wl-meta">@c.StartDate.ToString("dd MMM yyyy") – @c.EndDate.ToString("dd MMM yyyy")</span>
+                    <span class="wl-meta">@CompetitionTime.Period(c.StartDate, c.EndDate)</span>
                     @* Award summary: number of awards and the highest prize *@
                     <span class="wl-meta">
                         @if (c.AwardCount == 0)
@@ -57,7 +57,7 @@ else
                         }
                         else
                         {
-                            @($"{c.AwardCount} award(s), top prize {c.TopPrize.ToString("$#,##0.00")}")
+                            @($"{c.AwardCount} award(s)")@InstituteOfFineArts.Web.Helpers.PrizeText.Inline(c.TopPrize, before: ", top prize ")
                         }
                     </span>
                     <span class="wl-state">
@@ -69,8 +69,8 @@ else
                     </span>
                     @if (c.Status == CompetitionStatus.ONGOING)
                     {
-                        <span class="wl-note deadline" data-deadline="@CompetitionStatusResolver.SubmissionDeadline(c.EndDate).ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture)">
-                            <i class="bi bi-hourglass-split" aria-hidden="true"></i><span data-countdown-text>Deadline @c.EndDate.ToString("dd MMM yyyy"), 23:59:59</span>
+                        <span class="wl-note deadline" data-deadline="@c.EndDate.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture)">
+                            <i class="bi bi-hourglass-split" aria-hidden="true"></i><span data-countdown-text>Deadline @CompetitionTime.End(c.EndDate)</span>
                         </span>
                     }
                 </figcaption>

@@ -9,7 +9,7 @@ namespace InstituteOfFineArts.Web.Services.Interfaces;
 public interface IStaffDashboardService
 {
     /// <summary>Builds all dashboard numbers. Competition statuses are calculated from the dates.</summary>
-    /// <param name="today">Current date (default: today in the institute time zone); tests pass a fixed date</param>
+    /// <param name="now">Current time (default: now in the institute time zone)</param>
     /// <param name="period">Range of the activity figures (submissions, awards, sales); All = since the start</param>
-    Task<StaffDashboardVm> GetAsync(DateOnly? today = null, DashboardPeriod period = DashboardPeriod.All);
+    Task<StaffDashboardVm> GetAsync(DateTime? now = null, DashboardPeriod period = DashboardPeriod.All);
 }

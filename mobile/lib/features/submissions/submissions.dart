@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../grading/grading.dart' show ScoreSheet;
 
 import '../../core/api_client.dart';
+import '../../core/format.dart';
 import '../../shared/auth_image.dart';
 import '../competitions/competitions.dart';
 
@@ -274,10 +275,13 @@ String? smallImageWarning(int width, int height) {
 
 /// Deadline label (F-M06-10): days left while open, closed once the deadline has passed.
 /// No label for a competition that has not started.
-String? deadlineLabel(CompetitionStatus status, int daysLeft) {
+String? deadlineLabel(CompetitionStatus status, int daysLeft, [DateTime? deadline]) {
   switch (status) {
     case CompetitionStatus.ongoing:
-      return daysLeft <= 0 ? 'Last day to submit' : (daysLeft == 1 ? '1 day left' : '$daysLeft days left');
+      const lastDay = 'Last day to submit';
+      return daysLeft <= 0
+          ? (deadline == null ? lastDay : closesToday(deadline, otherwise: lastDay))
+          : (daysLeft == 1 ? '1 day left' : '$daysLeft days left');
     case CompetitionStatus.closed:
     case CompetitionStatus.graded:
       return 'Submissions closed';

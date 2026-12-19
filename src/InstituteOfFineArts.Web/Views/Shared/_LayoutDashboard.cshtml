@@ -17,8 +17,7 @@
     <partial name="_Head" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
-<body data-live="@ViewData["Live"]" data-clock-shift="@(InstituteOfFineArts.Web.Helpers.DateTimeHelper.DemoShift == TimeSpan.Zero ? null : (long?)InstituteOfFineArts.Web.Helpers.DateTimeHelper.DemoShift.TotalMilliseconds)">
-    <partial name="_DemoTime" />
+<body data-live="@ViewData["Live"]">
     <a class="skip-link" href="#content">@L["Skip to content"]</a>
     <div class="app" id="app">
         <aside class="rail d-print-none" id="rail">

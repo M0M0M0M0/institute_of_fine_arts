@@ -100,11 +100,11 @@ public class ImageAccessService : IImageAccessService
     {
         // Competitions are listed publicly, so their cover is public too; one that is not announced yet (BR-29) is only
         // for the people who work on it, and its cover is not cached as a public file
-        var today = DateTimeHelper.Today;
+        var now = DateTimeHelper.Now;
         var cover = await _db.Competitions
             .AsNoTracking()
             .Where(c => c.Id == competitionId)
-            .Select(c => new { Path = c.CoverImagePath, Hidden = c.Milestones.Any(m => m.Type == MilestoneType.ANNOUNCED && m.Date > today) })
+            .Select(c => new { Path = c.CoverImagePath, Hidden = c.Milestones.Any(m => m.Type == MilestoneType.ANNOUNCED && m.Date > now) })
             .FirstOrDefaultAsync();
         if (string.IsNullOrEmpty(cover?.Path))
         {

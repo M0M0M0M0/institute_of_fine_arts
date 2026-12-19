@@ -84,7 +84,7 @@
                 </li>
                 <li class="mb-3">
                     <strong class="text-dark"><i class="bi bi-calendar-check me-2" aria-hidden="true"></i> Dates:</strong><br />
-                    From @Model.StartDate.ToString("MMM d, yyyy") to @Model.EndDate.ToString("MMM d, yyyy") (23:59). You can edit or replace your entry until the deadline.
+                    From @CompetitionTime.Start(Model.StartDate) to @CompetitionTime.End(Model.EndDate). You can edit or replace your entry until the deadline.
                 </li>
             </ul>
 
@@ -113,7 +113,10 @@
                             <div class="border p-4 h-100 @(a.Rank == 1 ? "bg-cream" : "")">
                                 <i class="bi @icon fs-1 @colour mb-2 d-block" style="@(a.Rank == 3 ? "color: #cd7f32;" : "")" aria-hidden="true"></i>
                                 <h3 class="h5 fw-bold mb-1">@a.Name</h3>
-                                <p class="art-title text-dark mb-2 fs-3">$@a.PrizeValue.ToString("#,##0")</p>
+                                @if (a.PrizeValue > 0)
+                                {
+                                    <p class="art-title text-dark mb-2 fs-3">$@a.PrizeValue.ToString("#,##0")</p>
+                                }
                                 <span class="small text-muted">@(a.Quantity > 1 ? $"{a.Quantity} prizes · " : "")@(a.Description ?? "Certificate")</span>
                             </div>
                         </div>
@@ -155,11 +158,11 @@
                 <ul class="list-unstyled mb-4 small lh-lg">
                     <li class="d-flex justify-content-between mb-2">
                         <span class="text-muted">Opens:</span>
-                        <span class="fw-bold">@Model.StartDate.ToString("MMM d, yyyy")</span>
+                        <span class="fw-bold">@CompetitionTime.Start(Model.StartDate)</span>
                     </li>
                     <li class="d-flex justify-content-between mb-2">
                         <span class="text-muted">Deadline:</span>
-                        <span class="fw-bold @(Model.Status == CompetitionStatus.ONGOING ? "text-danger" : "")">@Model.EndDate.ToString("MMM d, yyyy")</span>
+                        <span class="fw-bold @(Model.Status == CompetitionStatus.ONGOING ? "text-danger" : "")">@CompetitionTime.ShortEnd(Model.EndDate)</span>
                     </li>
                     <li class="d-flex justify-content-between mb-2">
                         <span class="text-muted">Entry Fee:</span>
@@ -182,7 +185,7 @@
                 else if (Model.Status != CompetitionStatus.ONGOING)
                 {
                     <button type="button" class="btn btn-outline-dark w-100 py-3 rounded-0 fw-bold mb-3" disabled>
-                        @(Model.Status == CompetitionStatus.UPCOMING ? $"OPENS {Model.StartDate:MMM d}".ToUpperInvariant() : "SUBMISSIONS CLOSED")
+                        @(Model.Status == CompetitionStatus.UPCOMING ? $"OPENS {CompetitionTime.Start(Model.StartDate)}".ToUpperInvariant() : "SUBMISSIONS CLOSED")
                     </button>
                 }
                 else if (isStudent)

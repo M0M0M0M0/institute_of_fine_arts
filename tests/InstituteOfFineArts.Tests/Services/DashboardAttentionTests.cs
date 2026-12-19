@@ -46,7 +46,7 @@ public class DashboardAttentionTests : IDisposable
     {
         Seed();
 
-        var vm = await new StaffDashboardService(_data.Db).GetAsync(ExhibitionEntryTestData.Today);
+        var vm = await new StaffDashboardService(_data.Db).GetAsync(ExhibitionEntryTestData.Today.Noon());
 
         var cards = vm.Attention.ToDictionary(i => i.Title, i => i);
         Assert.Equal(2, cards["entries not graded yet"].Count);
@@ -65,9 +65,9 @@ public class DashboardAttentionTests : IDisposable
     {
         using var empty = new InstituteOfFineArts.Web.Data.AppDbContext(new DbContextOptionsBuilder<InstituteOfFineArts.Web.Data.AppDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
-        Assert.Empty(await AttentionItems.BuildAsync(empty, ExhibitionEntryTestData.Today));
+        Assert.Empty(await AttentionItems.BuildAsync(empty, ExhibitionEntryTestData.Today.Noon()));
 
-        var items = await AttentionItems.BuildAsync(_data.Db, ExhibitionEntryTestData.Today);
+        var items = await AttentionItems.BuildAsync(_data.Db, ExhibitionEntryTestData.Today.Noon());
         Assert.Equal("closed competition", Assert.Single(items).Title);
     }
 
@@ -113,7 +113,7 @@ public class DashboardAttentionTests : IDisposable
         sale.SoldDate = new DateOnly(2026, 6, 10);
         _data.Db.SaveChanges();
 
-        var vm = await new StaffDashboardService(_data.Db).GetAsync(today, DashboardPeriod.Month);
+        var vm = await new StaffDashboardService(_data.Db).GetAsync(today.Noon(), DashboardPeriod.Month);
 
         Assert.Equal(1, vm.SubmissionsTotal);
         Assert.Equal(2, vm.SubmissionsPrevious);
@@ -128,7 +128,7 @@ public class DashboardAttentionTests : IDisposable
     [Fact]
     public async Task Staff_AllPeriod_NoComparison()
     {
-        var vm = await new StaffDashboardService(_data.Db).GetAsync(ExhibitionEntryTestData.Today);
+        var vm = await new StaffDashboardService(_data.Db).GetAsync(ExhibitionEntryTestData.Today.Noon());
 
         Assert.Null(vm.PreviousLabel);
         Assert.Null(vm.SubmissionsPrevious);

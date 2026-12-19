@@ -59,7 +59,7 @@ public class PublicSiteServiceTests
         var c = new Competition
         {
             Code = "X" + Guid.NewGuid().ToString("N")[..8], Title = title, Description = "About " + title, Rules = "One painting",
-            StartDate = Today.AddDays(startIn), EndDate = Today.AddDays(endIn),
+            StartDate = Today.AddDays(startIn).Opens(), EndDate = Today.AddDays(endIn).Closes(),
             Status = graded ? CompetitionStatus.GRADED : CompetitionStatus.UPCOMING,
             PublishedAt = graded ? DateTime.Now.AddDays(-publishedDaysAgo) : null,
             ResultRemarks = "Great season", CreatedBy = _staffId,
@@ -77,7 +77,7 @@ public class PublicSiteServiceTests
         {
             CompetitionId = c.Id, StudentId = _studentId, Title = title, ImagePath = "p.jpg", ThumbnailPath = "t.jpg",
             OriginalFileName = "p.jpg", FileSize = 10, TextContent = "A poem", Description = "Why I painted it",
-            SubmittedAt = c.StartDate.ToDateTime(new TimeOnly(10, 0)),
+            SubmittedAt = c.StartDate.At(new TimeOnly(10, 0)),
         };
         db.Submissions.Add(s);
         db.SaveChanges();

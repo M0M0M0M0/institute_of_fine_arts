@@ -128,8 +128,8 @@ public class ArtworkCatalogService : IArtworkCatalogService
     /// <inheritdoc />
     public async Task<ArtworkListVm> GetCompetitionArtworksAsync(long competitionId, int page, int pageSize = 12)
     {
-        var today = DateTimeHelper.Today;
-        var competition = await _db.Competitions.AsNoTracking().WhereAnnounced(today).FirstOrDefaultAsync(c => c.Id == competitionId)
+        var now = DateTimeHelper.Now;
+        var competition = await _db.Competitions.AsNoTracking().WhereAnnounced(now).FirstOrDefaultAsync(c => c.Id == competitionId)
             ?? throw new NotFoundException($"Competition {competitionId} was not found.");
         return new ArtworkListVm
         {
@@ -146,10 +146,10 @@ public class ArtworkCatalogService : IArtworkCatalogService
     /// <inheritdoc />
     public async Task<CompetitionShowcaseListVm> GetShowcaseAsync()
     {
-        var today = DateTimeHelper.Today;
+        var now = DateTimeHelper.Now;
         var rows = await _db.Competitions.AsNoTracking()
-            .Where(c => c.Status == CompetitionStatus.GRADED || c.EndDate >= today)
-            .WhereAnnounced(today)
+            .Where(c => c.Status == CompetitionStatus.GRADED || c.EndDate >= now)
+            .WhereAnnounced(now)
             .Select(c => new
             {
                 Competition = c, HasCover = c.CoverImagePath != null, Count = c.Submissions.Count,
@@ -157,7 +157,7 @@ public class ArtworkCatalogService : IArtworkCatalogService
             .ToListAsync();
 
         // Status from the dates, like every other page (the stored status may lag until the nightly sync)
-        var shown = rows.Select(r => (r.Competition, r.HasCover, r.Count, Status: CompetitionStatusResolver.Resolve(r.Competition, today)))
+        var shown = rows.Select(r => (r.Competition, r.HasCover, r.Count, Status: CompetitionStatusResolver.Resolve(r.Competition, now)))
             .Select(x => (x.Competition, Vm: new CompetitionShowcaseVm(x.Competition.Id, x.Competition.Title, x.Competition.Description,
                 x.Competition.StartDate, x.Competition.EndDate, x.Status, x.HasCover, x.Count)))
             .ToList();
@@ -173,14 +173,14 @@ public class ArtworkCatalogService : IArtworkCatalogService
     /// <inheritdoc />
     public async Task<PagedResult<CompetitionShowcaseVm>> SearchShowcaseAsync(GalleryCompetitionSearchVm search, int pageSize = 6)
     {
-        var today = DateTimeHelper.Today;
+        var now = DateTimeHelper.Now;
         if (search.Status is { } wanted && !GalleryCompetitionSearchVm.StatusesOf(search.Tab).Contains(wanted))
         {
             search.Tab = GalleryCompetitionSearchVm.TabOf(wanted);
         }
         var statuses = search.Status is { } only ? [only] : GalleryCompetitionSearchVm.StatusesOf(search.Tab);
 
-        var query = _db.Competitions.AsNoTracking().WhereAnnounced(today);
+        var query = _db.Competitions.AsNoTracking().WhereAnnounced(now);
         if (!string.IsNullOrWhiteSpace(search.Keyword))
         {
             var keyword = search.Keyword.Trim();
@@ -196,7 +196,7 @@ public class ArtworkCatalogService : IArtworkCatalogService
             .ToListAsync();
         var listed = rows
             .Select(r => (r.Competition, Vm: new CompetitionShowcaseVm(r.Competition.Id, r.Competition.Title, r.Competition.Description,
-                r.Competition.StartDate, r.Competition.EndDate, CompetitionStatusResolver.Resolve(r.Competition, today), r.HasCover, r.Count)))
+                r.Competition.StartDate, r.Competition.EndDate, CompetitionStatusResolver.Resolve(r.Competition, now), r.HasCover, r.Count)))
             .Where(x => statuses.Contains(x.Vm.Status))
             .OrderBy(x => x.Vm.Status switch
             {
@@ -208,10 +208,10 @@ public class ArtworkCatalogService : IArtworkCatalogService
             // Within a status: nearest deadline / soonest start first; closed and graded newest first
             .ThenBy(x => x.Vm.Status switch
             {
-                CompetitionStatus.ONGOING => x.Vm.EndDate.ToDateTime(TimeOnly.MinValue).Ticks,
-                CompetitionStatus.UPCOMING => x.Vm.StartDate.ToDateTime(TimeOnly.MinValue).Ticks,
-                CompetitionStatus.CLOSED => -x.Vm.EndDate.ToDateTime(TimeOnly.MinValue).Ticks,
-                _ => -(x.Competition.PublishedAt ?? x.Vm.EndDate.ToDateTime(TimeOnly.MinValue)).Ticks,
+                CompetitionStatus.ONGOING => x.Vm.EndDate.Ticks,
+                CompetitionStatus.UPCOMING => x.Vm.StartDate.Ticks,
+                CompetitionStatus.CLOSED => -x.Vm.EndDate.Ticks,
+                _ => -(x.Competition.PublishedAt ?? x.Vm.EndDate).Ticks,
             })
             .ThenByDescending(x => x.Vm.Id)
             .Select(x => x.Vm)

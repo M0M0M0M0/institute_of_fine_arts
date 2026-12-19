@@ -17,8 +17,8 @@ public class CompetitionMilestone : BaseEntity
     /// <summary>What the milestone does (BR-29).</summary>
     public MilestoneType Type { get; set; } = MilestoneType.OTHER;
 
-    /// <summary>Day of the milestone.</summary>
-    public DateOnly Date { get; set; }
+    /// <summary>Day and time of the milestone (Helpers/CompetitionTime: without a time 00:00, or 23:59:59 when it ends something).</summary>
+    public DateTime Date { get; set; }
 
     /// <summary>Short title, e.g. "Award ceremony"; the label of the type unless it is OTHER.</summary>
     public string Title { get; set; } = string.Empty;

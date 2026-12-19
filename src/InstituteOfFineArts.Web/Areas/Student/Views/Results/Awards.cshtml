@@ -95,7 +95,7 @@ else
                         <span class="tag tag-award"><i class="bi bi-trophy" aria-hidden="true"></i>@a.AwardName</span>
                         <span class="small">Rank @a.Rank</span>
                     </span>
-                    <span class="wl-meta num">@a.PrizeValue.ToString("$#,##0.00"), issued @a.IssuedDate.ToString("dd MMM yyyy")</span>
+                    <span class="wl-meta num">@PrizeText.Inline(a.PrizeValue, after: ", ")issued @a.IssuedDate.ToString("dd MMM yyyy")</span>
                     @if (a.PrizeDescription != null)
                     {
                         <span class="wl-meta">@a.PrizeDescription</span>

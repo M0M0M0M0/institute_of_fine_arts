@@ -16,11 +16,11 @@ public class StatusFilterTests
     /// <summary>One competition per case: upcoming, ongoing, last day, closed, graded (dates still open).</summary>
     private static IQueryable<Competition> Competitions() => new List<Competition>
     {
-        new() { Id = 1, StartDate = Today.AddDays(1), EndDate = Today.AddDays(9) },
-        new() { Id = 2, StartDate = Today.AddDays(-3), EndDate = Today.AddDays(3) },
-        new() { Id = 3, StartDate = Today.AddDays(-3), EndDate = Today },
-        new() { Id = 4, StartDate = Today.AddDays(-9), EndDate = Today.AddDays(-1) },
-        new() { Id = 5, StartDate = Today.AddDays(-9), EndDate = Today.AddDays(5), Status = CompetitionStatus.GRADED },
+        new() { Id = 1, StartDate = Today.AddDays(1).Opens(), EndDate = Today.AddDays(9).Closes() },
+        new() { Id = 2, StartDate = Today.AddDays(-3).Opens(), EndDate = Today.AddDays(3).Closes() },
+        new() { Id = 3, StartDate = Today.AddDays(-3).Opens(), EndDate = Today.Closes() },
+        new() { Id = 4, StartDate = Today.AddDays(-9).Opens(), EndDate = Today.AddDays(-1).Closes() },
+        new() { Id = 5, StartDate = Today.AddDays(-9).Opens(), EndDate = Today.AddDays(5).Closes(), Status = CompetitionStatus.GRADED },
     }.AsQueryable();
 
     /// <summary>Each competition status keeps exactly the rows that Resolve gives that status.</summary>
@@ -31,16 +31,16 @@ public class StatusFilterTests
     [InlineData(CompetitionStatus.GRADED, new long[] { 5 })]
     public void Competition_WhereStatus_MatchesResolve(CompetitionStatus status, long[] expected)
     {
-        var ids = Competitions().WhereStatus(status, Today).Select(c => c.Id).ToArray();
+        var ids = Competitions().WhereStatus(status, Today.Noon()).Select(c => c.Id).ToArray();
         Assert.Equal(expected, ids);
-        Assert.All(Competitions().Where(c => ids.Contains(c.Id)), c => Assert.Equal(status, CompetitionStatusResolver.Resolve(c, Today)));
+        Assert.All(Competitions().Where(c => ids.Contains(c.Id)), c => Assert.Equal(status, CompetitionStatusResolver.Resolve(c, Today.Noon())));
     }
 
     /// <summary>No status selected = no filter.</summary>
     [Fact]
     public void Competition_WhereStatus_Null_KeepsAll()
     {
-        Assert.Equal(5, Competitions().WhereStatus(null, Today).Count());
+        Assert.Equal(5, Competitions().WhereStatus(null, Today.Noon()).Count());
     }
 
     /// <summary>Exhibitions: upcoming / ongoing (incl. last day) / finished follow the dates only.</summary>

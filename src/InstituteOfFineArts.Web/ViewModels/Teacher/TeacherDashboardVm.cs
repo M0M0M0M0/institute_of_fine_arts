@@ -22,8 +22,8 @@ public class TeacherDashboardVm
 /// <param name="Evaluated">Entries already graded</param>
 /// <param name="GradingStart">First day to grade (BR-29), or null</param>
 /// <param name="GradingEnd">Last day to grade (BR-29), or null</param>
-public record GradingCompetitionVm(long Id, string Code, string Title, DateOnly EndDate, int Total, int Evaluated,
-    DateOnly? GradingStart = null, DateOnly? GradingEnd = null)
+public record GradingCompetitionVm(long Id, string Code, string Title, DateTime EndDate, int Total, int Evaluated,
+    DateTime? GradingStart = null, DateTime? GradingEnd = null)
 {
     /// <summary>Entries still to grade.</summary>
     public int Left => Total - Evaluated;
@@ -33,4 +33,4 @@ public record GradingCompetitionVm(long Id, string Code, string Title, DateOnly 
 /// <param name="Id">Competition id</param>
 /// <param name="Title">Title</param>
 /// <param name="EndDate">Last day for entries: grading opens the day after</param>
-public record ClosingCompetitionVm(long Id, string Title, DateOnly EndDate);
+public record ClosingCompetitionVm(long Id, string Title, DateTime EndDate);

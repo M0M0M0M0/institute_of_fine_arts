@@ -26,9 +26,10 @@ public class AdminDashboardService : IAdminDashboardService
     }
 
     /// <inheritdoc />
-    public async Task<AdminDashboardVm> GetAsync(DateOnly? today = null)
+    public async Task<AdminDashboardVm> GetAsync(DateTime? now = null)
     {
-        var day = today ?? DateTimeHelper.Today;
+        var moment = now ?? DateTimeHelper.Now;
+        var day = DateOnly.FromDateTime(moment);
         var vm = new AdminDashboardVm();
 
         // Accounts grouped by role and active flag: one small query instead of one per number
@@ -57,7 +58,7 @@ public class AdminDashboardService : IAdminDashboardService
         var competitions = await _db.Competitions.AsNoTracking()
             .Select(c => new Competition { Id = c.Id, Status = c.Status, StartDate = c.StartDate, EndDate = c.EndDate })
             .ToListAsync();
-        var competitionStatus = competitions.ToDictionary(c => c.Id, c => CompetitionStatusResolver.Resolve(c, day));
+        var competitionStatus = competitions.ToDictionary(c => c.Id, c => CompetitionStatusResolver.Resolve(c, moment));
         vm.CompetitionsByStatus = Enum.GetValues<CompetitionStatus>()
             .ToDictionary(s => s, s => competitionStatus.Values.Count(v => v == s));
 

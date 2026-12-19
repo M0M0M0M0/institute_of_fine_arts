@@ -448,7 +448,7 @@ class _DeadlineBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = detail.summary;
-    final label = deadlineLabel(s.status, s.daysLeft);
+    final label = deadlineLabel(s.status, s.daysLeft, detail.deadline);
     final expired =
         s.status == CompetitionStatus.closed ||
         s.status == CompetitionStatus.graded;

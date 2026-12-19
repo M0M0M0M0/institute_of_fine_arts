@@ -128,12 +128,14 @@ public static partial class DbSeeder
             // ---- timeline (BR-29): the fixed dates – announced two weeks before (at the latest today), graded for a month or
             // until the results were published – and the award ceremony as a milestone of the staff
             var published = competition.PublishedAt is { } at ? DateOnly.FromDateTime(at) : (DateOnly?)null;
-            var gradingStart = competition.EndDate.AddDays(1);
-            var gradingEnd = published?.AddDays(-1) ?? competition.EndDate.AddDays(30);
+            var lastDay = DateOnly.FromDateTime(competition.EndDate);
+            var gradingStart = lastDay.AddDays(1);
+            var gradingEnd = published?.AddDays(-1) ?? lastDay.AddDays(30);
             gradingEnd = gradingEnd < gradingStart ? gradingStart : gradingEnd;
-            var announced = competition.StartDate.AddDays(-14);
+            var announced = DateOnly.FromDateTime(competition.StartDate).AddDays(-14);
             CompetitionMilestone Fixed(MilestoneType type, DateOnly date)
-                => new() { CompetitionId = competition.Id, Type = type, Date = date, Title = CompetitionSchedule.Label(type) };
+                => new() { CompetitionId = competition.Id, Type = type, Title = CompetitionSchedule.Label(type),
+                    Date = type == MilestoneType.GRADING_END ? CompetitionTime.Until(date, null) : CompetitionTime.From(date, null) };
             db.CompetitionMilestones.AddRange(
                 Fixed(MilestoneType.ANNOUNCED, announced < today ? announced : today),
                 Fixed(MilestoneType.GRADING_START, gradingStart),
@@ -141,7 +143,7 @@ public static partial class DbSeeder
                 Fixed(MilestoneType.RESULTS, gradingEnd.AddDays(1)),
                 new CompetitionMilestone
                 {
-                    CompetitionId = competition.Id, Date = gradingEnd.AddDays(8), Title = "Award ceremony",
+                    CompetitionId = competition.Id, Date = CompetitionTime.From(gradingEnd.AddDays(8), new TimeOnly(17, 0)), Title = "Award ceremony",
                     Content = "Main hall of the institute, 17:00. Winners and their families are invited.",
                 });
 
@@ -182,7 +184,7 @@ public static partial class DbSeeder
             }
 
             // Closed and not yet published: half of the ungraded entries already have the chair's scores (grading in progress)
-            var closed = competition.PublishedAt == null && today > competition.EndDate;
+            var closed = competition.PublishedAt == null && DateTimeHelper.Now > competition.EndDate;
             if (closed)
             {
                 var ungraded = entries.Where(s => s.Evaluation == null).OrderBy(s => s.Id).ToList();
@@ -191,7 +193,7 @@ public static partial class DbSeeder
                     var rating = (Rating)(i % 3 + 1); // BETTER, GOOD, MODERATE – one judge only, so no result yet
                     var (low, high) = Band(rating);
                     db.JudgeEvaluations.Add(NewJudgeEvaluation(ungraded[i], jury[0], rows, (low + high) / 2m, i, rating,
-                        competition.EndDate.AddDays(1)));
+                        lastDay.AddDays(1)));
                 }
             }
             await db.SaveChangesAsync();
