@@ -375,7 +375,7 @@ class _ProposeEntryScreenState extends ConsumerState<ProposeEntryScreen> {
           padding: readingPadding(context, top: AppSpacing.gutter, bottom: AppSpacing.gutter),
           children: [
             Text('Choose an entry', style: text.titleMedium),
-            Text('Only entries rated Best or Better in a published competition can be proposed.', style: text.bodySmall),
+            Text('Any entry of a competition with published results can be proposed, unless it was disqualified.', style: text.bodySmall),
             const SizedBox(height: AppSpacing.sm),
             if (items.isEmpty)
               const NoticeCard(
