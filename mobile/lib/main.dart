@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/router.dart';
+import 'core/live.dart';
 import 'core/push.dart';
 import 'features/auth/auth.dart';
 import 'features/notifications/notifications.dart';
@@ -15,7 +16,7 @@ void main() {
   runApp(const ProviderScope(child: FineArtsApp()));
 }
 
-/// Root widget: go_router navigation by role, and push notifications (core/push.dart).
+/// Root widget: go_router navigation by role, push notifications (core/push.dart) and live updates (core/live.dart).
 class FineArtsApp extends ConsumerStatefulWidget {
   const FineArtsApp({super.key});
 
@@ -31,6 +32,8 @@ class _FineArtsAppState extends ConsumerState<FineArtsApp> {
   void initState() {
     super.initState();
     ref.read(pushProvider).start(onMessage: _showPush, onOpen: _openPush, explain: _explainPush);
+    // Live updates: open screens reload themselves when their data changes on the server
+    ref.read(liveProvider).start();
   }
 
   /// Says what the notifications are for before the phone asks for the permission; true = go on and ask.
@@ -74,6 +77,8 @@ class _FineArtsAppState extends ConsumerState<FineArtsApp> {
       final before = prev == null ? null : currentUserOf(prev)?.accountId;
       final now = currentUserOf(next)?.accountId;
       if (now != null && now != before) ref.read(pushProvider).signedIn();
+      // Another account (or none): the live connection carries the new token
+      if (now != before) ref.read(liveProvider).restart();
     });
     return MaterialApp.router(
       title: 'IFA',

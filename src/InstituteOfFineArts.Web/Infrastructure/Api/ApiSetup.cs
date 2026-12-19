@@ -55,6 +55,8 @@ public static class ApiSetup
                 };
                 jwt.Events = new JwtBearerEvents
                 {
+                    // The live connection (/hubs/live) sends the token in the query string
+                    OnMessageReceived = Live.LiveSetup.ReadHubToken,
                     // A token of a locked or deleted account stops working at once (BR-05), not when it expires
                     OnTokenValidated = async context =>
                     {

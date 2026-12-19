@@ -42,7 +42,7 @@
     <!-- FE101 theme of the public pages, loaded last so it wins on the public pages only -->
     <link rel="stylesheet" href="~/css/public-fe101.css" asp-append-version="true" />
 </head>
-<body>
+<body data-live="@ViewData["Live"]">
     @* d-print-none: header and footer are left out when a report is printed (F-M10-08) *@
     <header class="d-print-none">
         <!-- Top Promo Banner -->

@@ -8,6 +8,7 @@ using InstituteOfFineArts.Web.Infrastructure.Api;
 using InstituteOfFineArts.Web.Infrastructure.Configuration;
 using InstituteOfFineArts.Web.Infrastructure.DependencyInjection;
 using InstituteOfFineArts.Web.Infrastructure.FileStorage;
+using InstituteOfFineArts.Web.Infrastructure.Live;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http.Features;
@@ -42,6 +43,8 @@ builder.Services.AddControllersWithViews(options =>
     {
         options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
         options.Filters.Add<InstituteOfFineArts.Web.Infrastructure.Filters.AuditActionFilter>();
+        // Which live topics a page follows (Infrastructure/Live/LivePageFilter)
+        options.Filters.Add<LivePageFilter>();
     })
     // Enums as text in JSON ("ONGOING", "BEST"…): read by the mobile app (case-insensitive both ways)
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()))
@@ -136,9 +139,15 @@ builder.Services.Configure<FormOptions>(options => options.MultipartBodyLengthLi
 // User Secrets / environment variables still override it; without a .env, appsettings.json applies.
 builder.AddDockerEnvConnectionString();
 
+// Live updates (SignalR): every successful save tells the open pages and app screens what changed (Infrastructure/Live)
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<ILiveSignals, LiveSignals>();
+builder.Services.AddSingleton<LiveChangeInterceptor>();
+
 // Database: EF Core + SQL Server; table/column names converted to snake_case (account, password_hash…)
-builder.Services.AddDbContext<AppDbContext>(options =>
+builder.Services.AddDbContext<AppDbContext>((services, options) =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
+           .AddInterceptors(services.GetRequiredService<LiveChangeInterceptor>())
            .UseSnakeCaseNamingConvention()
            // MARS is on, so EF cannot use savepoints inside a transaction; the code that opens a transaction
            // rolls the whole transaction back on failure, so the warning (one line per SaveChanges) is only noise
@@ -252,11 +261,16 @@ app.UseCors();
 
 // Read the login cookie → User; must come before UseAuthorization
 app.UseAuthentication();
+// The app's live connection sends its token as access_token (WebSockets cannot carry an Authorization header)
+app.UseLiveHubToken();
 // Enforce [Authorize(Roles = ...)] on controllers
 app.UseAuthorization();
 
 // Static files in wwwroot (css, js, lib, img): open to everyone (the login page needs its stylesheets)
 app.MapStaticAssets().AllowAnonymous();
+
+// Live updates: browsers and the app listen here (guests too; the CORS policy lets the app's web build connect)
+app.MapHub<LiveHub>(LiveHub.Path).AllowAnonymous().RequireCors(ApiSetup.CorsPolicy);
 
 // Route for the areas (Admin, Staff, Teacher, Student) – must come before the default route
 app.MapControllerRoute(

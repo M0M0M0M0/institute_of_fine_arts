@@ -37,6 +37,10 @@ public class NotificationsController : Controller
     public async Task<IActionResult> Index(int page = 1)
         => View(await _notifications.GetListAsync(User.GetAccountId(), page));
 
+    /// <summary>The bell of the top bar alone, so wwwroot/js/live.js can refresh it when a notification arrives.</summary>
+    [HttpGet("bell")]
+    public IActionResult Bell() => ViewComponent("NotificationBell");
+
     /// <summary>Opens a notification: marks it as read, then goes to its link, or back to the list (with a message when its page is gone).</summary>
     /// <param name="id">notification.id</param>
     [HttpPost("{id:long}/read")]
