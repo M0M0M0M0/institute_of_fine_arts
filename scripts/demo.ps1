@@ -1,4 +1,4 @@
-# Starts the site in demo mode (launch profile "demo": database IFA_DEMO, uploads-demo, demo clock).
+# Starts the site in demo mode (launch profile "demo": database IFA_DEMO, uploads-demo).
 #   powershell -ExecutionPolicy Bypass -File scripts/demo.ps1           start, keep the demo data
 #   powershell -ExecutionPolicy Bypass -File scripts/demo.ps1 -Reset    delete the demo data first: it is created again
 #                                                                       with dates calculated from today (a few minutes)
