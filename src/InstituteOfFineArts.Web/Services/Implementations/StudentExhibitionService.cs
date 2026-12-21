@@ -33,10 +33,11 @@ public class StudentExhibitionService : IStudentExhibitionService
         // Same filters as the staff list
         var query = ExhibitionService.Filter(_db.Exhibitions.AsNoTracking(), search, today);
 
-        // UPCOMING (soonest first) → ONGOING → FINISHED → CANCELLED; the rank repeats the status rule in SQL
+        // UPCOMING (soonest first) → ONGOING → FINISHED (latest first) → CANCELLED; the rank repeats the status rule in SQL
         var rows = query
             .OrderBy(e => e.CancelledAt != null ? 3 : e.StartDate > today ? 0 : e.EndDate >= today ? 1 : 2)
-            .ThenBy(e => e.StartDate).ThenBy(e => e.Id)
+            .ThenBy(e => e.EndDate >= today ? e.StartDate : DateOnly.MinValue)
+            .ThenByDescending(e => e.StartDate).ThenBy(e => e.Id)
             .Select(e => new StudentExhibitionListItemVm
             {
                 Id = e.Id,

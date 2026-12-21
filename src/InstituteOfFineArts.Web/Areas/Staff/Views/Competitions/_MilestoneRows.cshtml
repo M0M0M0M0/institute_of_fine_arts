@@ -66,8 +66,9 @@
 <fieldset class="milestone-rows mb-3" data-milestone-rows data-earliest="@DateTimeHelper.Today.ToString("yyyy-MM-dd")">
     <legend class="form-label fw-semibold mb-1">Timeline</legend>
     <p class="form-text mt-0 mb-2">
-        These six dates are always there, in this order, and the system follows them by itself. A new date is today at the
-        earliest. The time is optional: without it a date counts from 00:00, and submissions and grading close at 23:59. Use
+        These six dates are always there, in this order, and the system follows them by itself. No new date can be in the
+        past. The time is optional: without it a date counts from 00:00 (today: from the moment you save), and submissions
+        and grading close at 23:59. Use
         <i class="bi bi-plus-lg" aria-hidden="true"></i> to add a milestone of your own anywhere between them (workshop, award
         ceremony…): it is information only and is placed by its date. Drag
         <i class="bi bi-grip-vertical" aria-hidden="true"></i> to move it; its date must then fit the new place.

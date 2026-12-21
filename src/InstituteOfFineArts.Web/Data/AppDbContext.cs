@@ -2,6 +2,7 @@ using InstituteOfFineArts.Web.Exceptions;
 using InstituteOfFineArts.Web.Helpers;
 using InstituteOfFineArts.Web.Models.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace InstituteOfFineArts.Web.Data;
 
@@ -165,6 +166,19 @@ public class AppDbContext : DbContext
         }
     }
 
+    /// <summary>Columns of an entry that are not the student's work: changing only these is not an edit of the entry.</summary>
+    private static readonly string[] EntryStateColumns =
+    [
+        nameof(Submission.ExhibitionOffer), nameof(Submission.OfferPrice),
+        nameof(Submission.DisqualifiedReason), nameof(Submission.DisqualifiedAt),
+    ];
+
+    /// <summary>True for an entry whose only changes are its exhibition offer or a disqualification.</summary>
+    /// <param name="entry">Changed entity</param>
+    private static bool IsOfferOrDisqualification(EntityEntry entry)
+        => entry.Entity is Submission
+           && entry.Properties.Where(p => p.IsModified).All(p => EntryStateColumns.Contains(p.Metadata.Name));
+
     /// <summary>Sets created/updated times (institute local time) for added or modified entities.</summary>
     private void ApplyAuditTimes()
     {
@@ -177,7 +191,7 @@ public class AppDbContext : DbContext
             {
                 entry.Entity.CreatedAt = now;
             }
-            else if (entry.State == EntityState.Modified)
+            else if (entry.State == EntityState.Modified && !IsOfferOrDisqualification(entry))
             {
                 entry.Entity.UpdatedAt = now;
             }

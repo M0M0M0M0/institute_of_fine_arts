@@ -269,9 +269,27 @@ public partial class CompetitionService : ICompetitionService
     /// <inheritdoc />
     public async Task<long> CreateAsync(CompetitionFormVm form, long staffProfileId)
     {
+        try
+        {
+            return await CreateCoreAsync(form, staffProfileId);
+        }
+        catch
+        {
+            _restoreTimes?.Invoke();
+            throw;
+        }
+    }
+
+    /// <summary>Puts back the times typed on the form after <see cref="PinTodayToNow"/>, when the save fails.</summary>
+    private Action? _restoreTimes;
+
+    private async Task<long> CreateCoreAsync(CompetitionFormVm form, long staffProfileId)
+    {
+        _restoreTimes = PinTodayToNow(form, null, null, null);
+        EnsureCloseNotPassed(form, null);
         var (start, end) = Dates(form);
 
-        // BR-06, BR-29: every date of a new competition is today or later
+        // BR-06, BR-29: every date of a new competition is now or later
         EnsureNotTooSoon(form, start, end, before: null, own: null);
 
         // Awards typed on the same form: checked before anything is saved, then inserted with the competition
@@ -334,11 +352,29 @@ public partial class CompetitionService : ICompetitionService
     /// <inheritdoc />
     public async Task<IReadOnlyList<string>> UpdateAsync(long id, CompetitionFormVm form)
     {
+        try
+        {
+            return await UpdateCoreAsync(id, form);
+        }
+        catch
+        {
+            _restoreTimes?.Invoke();
+            throw;
+        }
+    }
+
+    private async Task<IReadOnlyList<string>> UpdateCoreAsync(long id, CompetitionFormVm form)
+    {
         // The competition's row is locked like publishing does (BR-08): a save of the jury or the criteria cannot land
         // just after the results were published, and a publish waits for this save
         await using var transaction = await CompetitionWriteLock.BeginAsync(_db, id);
         var c = await FindAsync(id);
         EnsureEditable(c);
+        var current = await CurrentDatesAsync(c);
+        var ownDates = await _db.CompetitionMilestones.AsNoTracking().Where(m => m.CompetitionId == id && m.Type == MilestoneType.OTHER)
+            .ToDictionaryAsync(m => m.Id, m => m.Date);
+        _restoreTimes = PinTodayToNow(form, current, c.StartDate, ownDates);
+        EnsureCloseNotPassed(form, c.EndDate);
         var (start, end) = Dates(form);
         var hasSubmissions = await _db.Submissions.AnyAsync(s => s.CompetitionId == id);
 
@@ -368,10 +404,8 @@ public partial class CompetitionService : ICompetitionService
                 throw new BusinessException(ExtendAfterGradingMessage, nameof(CompetitionFormVm.EndDate));
             }
         }
-        // BR-29: a date that changes is today or later
-        EnsureNotTooSoon(form, start, end, (c, await CurrentDatesAsync(c)),
-            await _db.CompetitionMilestones.AsNoTracking().Where(m => m.CompetitionId == id && m.Type == MilestoneType.OTHER)
-                .ToDictionaryAsync(m => m.Id, m => m.Date));
+        // BR-29: a date that changes is now or later
+        EnsureNotTooSoon(form, start, end, (c, current), ownDates);
 
         // What changed, for the competition's history (audit log): "End date: 20 Nov 2026 → 25 Nov 2026"
         var changes = new List<string>();

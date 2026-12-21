@@ -61,6 +61,7 @@ public class SubmissionFormVm : SubmissionFieldsVm
     /// Pictures of the artwork (BR-16..18, widened 16/11/2026): 1 to 5 JPG / PNG / WebP files of at most 10 MB each –
     /// the same artwork from another angle, in another light, a close-up. Checked again by the file storage.
     /// </summary>
+    [Required(ErrorMessage = "Please choose at least one picture")]
     [Display(Name = "Pictures (1 to 5 – JPG, PNG or WebP, up to 10 MB each)")]
     public List<IFormFile> Images { get; set; } = new();
 

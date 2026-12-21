@@ -44,7 +44,7 @@ public class SoldFormVm
 
     /// <summary>Price the customer paid.</summary>
     [Required(ErrorMessage = PriceRequiredMessage)]
-    [Range(0.01d, 9999999999999999d, ErrorMessage = PriceMessage)]
+    [Range(0.01d, 1e27, ErrorMessage = PriceMessage)]
     [Display(Name = "Sold price (USD)")]
     public decimal? SoldPrice { get; set; }
 
@@ -77,7 +77,7 @@ public class PaidFormVm
 
     /// <summary>Amount paid to the student (default = sold price, BR-45).</summary>
     [Required(ErrorMessage = AmountRequiredMessage)]
-    [Range(0.01d, 9999999999999999d, ErrorMessage = AmountMessage)]
+    [Range(0.01d, 1e27, ErrorMessage = AmountMessage)]
     [Display(Name = "Amount paid (USD)")]
     public decimal? PaidAmount { get; set; }
 

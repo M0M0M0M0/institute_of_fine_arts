@@ -100,6 +100,8 @@
             });
             keep(chosen.concat(picked));
             render();
+            // The "choose a picture" message goes away at once
+            if (window.jQuery && jQuery.fn.valid && jQuery(form).data("validator")) { jQuery(input).valid(); }
         }
 
         // Places left: data-max-files, plus current pictures ticked "Remove" on the edit form
@@ -237,6 +239,7 @@
             radio.addEventListener("change", function () {
                 select.value = option.value;
                 select.dispatchEvent(new Event("change", { bubbles: true }));
+                if (window.jQuery && jQuery.fn.valid && jQuery(select.form).data("validator")) { jQuery(select).valid(); }
             });
             const pill = document.createElement("label");
             pill.htmlFor = id;

@@ -190,7 +190,7 @@ public class ProposeEntryFormVm
     public long? SubmissionId { get; set; }
 
     /// <summary>Asking price in USD (BR-41); not used when <see cref="NotForSale"/> (checked by the service).</summary>
-    [Range(0.01d, 9999999999999999d, ErrorMessage = Services.Implementations.ExhibitionEntryRules.PriceMessage)]
+    [Range(0.01d, 1e27, ErrorMessage = Services.Implementations.ExhibitionEntryRules.PriceMessage)]
     [Display(Name = "Asking price (USD)")]
     public decimal? AskingPrice { get; set; }
 
@@ -215,7 +215,7 @@ public class EditPriceFormVm
     public string? ExhibitionName { get; set; }
 
     /// <summary>New asking price in USD (BR-41); not used when <see cref="NotForSale"/>.</summary>
-    [Range(0.01d, 9999999999999999d, ErrorMessage = Services.Implementations.ExhibitionEntryRules.PriceMessage)]
+    [Range(0.01d, 1e27, ErrorMessage = Services.Implementations.ExhibitionEntryRules.PriceMessage)]
     [Display(Name = "Asking price (USD)")]
     public decimal? AskingPrice { get; set; }
 

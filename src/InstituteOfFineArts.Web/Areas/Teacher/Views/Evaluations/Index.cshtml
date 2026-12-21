@@ -100,7 +100,7 @@
                     <legend class="form-label">Scores (0–100)</legend>
                     @if (Error("Form.Scores") is { } scoresError)
                     {
-                        <p class="text-danger small">@scoresError</p>
+                        <p class="text-danger small" data-server-error>@scoresError</p>
                     }
                     @for (var i = 0; i < Model.Form.Scores.Count; i++)
                     {
@@ -116,14 +116,14 @@
                                 }
                             </label>
                             <input class="form-control score-input num" id="score-@i" name="Form.Scores[@i].Score" type="number" min="0" max="100" step="0.01"
-                                   value="@line.Score?.ToString("0.##", inv)" data-weight="@c.Weight.ToString(inv)" inputmode="decimal" />
+                                   value="@line.Score?.ToString("0.######", inv)" data-weight="@c.Weight.ToString(inv)" inputmode="decimal" />
                             <textarea class="form-control form-control-sm score-comment" name="Form.Scores[@i].Comment" rows="1" maxlength="1000"
                                       placeholder="Comment on @c.Name (optional)" aria-label="Comment on @c.Name">@line.Comment</textarea>
                             @foreach (var field in new[] { "Score", "Comment" })
                             {
                                 if (Error($"Form.Scores[{i}].{field}") is { } e)
                                 {
-                                    <span class="text-danger small score-error">@e</span>
+                                    <span class="text-danger small score-error" data-server-error>@e</span>
                                 }
                             }
                         </div>
@@ -135,17 +135,17 @@
                     <label for="Form_PositivePoints" class="form-label">Positive points</label>
                     <textarea id="Form_PositivePoints" name="Form.PositivePoints" class="form-control" rows="3" maxlength="2000" data-rich-text="2000" data-rich-text-mode="simple">@Model.Form.PositivePoints</textarea>
                     <div class="form-text">Required unless the entry is disqualified.</div>
-                    <span class="text-danger small">@Error("Form.PositivePoints")</span>
+                    <span class="text-danger small" data-server-error>@Error("Form.PositivePoints")</span>
                 </div>
                 <div class="mb-3">
                     <label for="Form_NegativePoints" class="form-label">Negative points <span class="text-muted small" data-reason-hint>(the reason when disqualified)</span></label>
                     <textarea id="Form_NegativePoints" name="Form.NegativePoints" class="form-control" rows="3" maxlength="2000" data-rich-text="2000" data-rich-text-mode="simple">@Model.Form.NegativePoints</textarea>
-                    <span class="text-danger small">@Error("Form.NegativePoints")</span>
+                    <span class="text-danger small" data-server-error>@Error("Form.NegativePoints")</span>
                 </div>
                 <div class="mb-3">
                     <label for="Form_ImprovementAreas" class="form-label">Improvement areas</label>
                     <textarea id="Form_ImprovementAreas" name="Form.ImprovementAreas" class="form-control" rows="3" maxlength="2000" data-rich-text="2000" data-rich-text-mode="simple">@Model.Form.ImprovementAreas</textarea>
-                    <span class="text-danger small">@Error("Form.ImprovementAreas")</span>
+                    <span class="text-danger small" data-server-error>@Error("Form.ImprovementAreas")</span>
                 </div>
                 <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i>Save my grade</button>
             </form>

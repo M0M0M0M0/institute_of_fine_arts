@@ -94,7 +94,10 @@
                 <dd class="money">@if (artworksUrl != null) { <a href="@($"{artworksUrl}&status=SOLD")" class="stretched-link" aria-label="Total sales @Model.SoldTotal.ToString("$#,##0.00"): sold artworks">@Model.SoldTotal.ToString("$#,##0.00")</a> } else { @Model.SoldTotal.ToString("$#,##0.00") }</dd>
             </div>
         </dl>
-        <p class="text-muted small">An exhibition that already has artworks cannot be deleted.</p>
+        @if (!readOnly)
+        {
+            <p class="text-muted small">An exhibition that already has artworks cannot be deleted.</p>
+        }
     }
 </section>
 

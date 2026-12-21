@@ -31,7 +31,7 @@ public class OfferFormVm
     public ExhibitionOffer Offer { get; set; } = ExhibitionOffer.NONE;
 
     /// <summary>Asking price in USD when the painting is for sale (checked by the service).</summary>
-    [Range(0.01d, 9999999999999999d, ErrorMessage = Services.Implementations.ExhibitionEntryRules.PriceMessage)]
+    [Range(0.01d, 1e27, ErrorMessage = Services.Implementations.ExhibitionEntryRules.PriceMessage)]
     [Display(Name = "Asking price (USD)")]
     public decimal? OfferPrice { get; set; }
 }

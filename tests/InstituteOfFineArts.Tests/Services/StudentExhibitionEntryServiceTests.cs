@@ -207,6 +207,7 @@ public class StudentExhibitionEntryServiceTests : IDisposable
     [InlineData(null, ExhibitionEntryRules.PriceRequiredMessage)]
     [InlineData("0", ExhibitionEntryRules.PriceMessage)]
     [InlineData("-5", ExhibitionEntryRules.PriceMessage)]
+    [InlineData("99999999999999999999", ExhibitionEntryRules.TooLargeMessage)]
     [InlineData("10.555", ExhibitionEntryRules.DecimalsMessage)]
     public async Task Create_InvalidPrice_Refused(string? price, string message)
     {

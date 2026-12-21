@@ -63,7 +63,7 @@
     }
     @if (juryError != null)
     {
-        <span class="text-danger small" role="alert" data-jury-error>@juryError</span>
+        <span class="text-danger small" role="alert" data-jury-error data-server-error>@juryError</span>
     }
 </fieldset>
 
@@ -110,7 +110,7 @@
                 {
                     if (Error($"Criteria[{i}].{field}") is { } e)
                     {
-                        <span class="text-danger small criterion-error">@e</span>
+                        <span class="text-danger small criterion-error" data-server-error>@e</span>
                     }
                 }
             </div>
@@ -125,7 +125,7 @@
     </div>
     @if (criteriaError != null)
     {
-        <span class="text-danger small d-block mt-1">@criteriaError</span>
+        <span class="text-danger small d-block mt-1" data-criteria-error data-server-error>@criteriaError</span>
     }
 
     <template data-criterion-template>

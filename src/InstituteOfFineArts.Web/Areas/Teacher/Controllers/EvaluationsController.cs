@@ -76,6 +76,11 @@ public class EvaluationsController : TeacherBaseController
         try
         {
             var page = await _evaluations.GetPageAsync(submissionId, User.GetProfileId());
+            // A disqualified entry is posted without its scores: keep the rows, so the judge can still grade it instead
+            if (form.Scores.Count == 0)
+            {
+                form.Scores = page.Form.Scores;
+            }
             page.Form = form;
             return View(page);
         }

@@ -32,6 +32,9 @@
             total.textContent = text(sum);
             total.classList.toggle("text-danger", sum !== 100 && list.querySelector("[data-criterion-row]") !== null);
             total.classList.toggle("text-success", sum === 100);
+            // The server's message about the total no longer applies
+            const error = box.querySelector("[data-criteria-error]");
+            if (error) { error.classList.toggle("d-none", sum === 100); error.classList.toggle("d-block", sum !== 100); }
         }
 
         // Shares of the chosen criteria without a weight: [{ input, name, share }], or [] when there is nothing to share
@@ -103,6 +106,10 @@
                 if (result.isConfirmed) { apply(); }
             });
         });
+        // Not at load: an error sent by the server stays until a weight changes
+        const sent = box.querySelector("[data-criteria-error]");
+        if (sent) { sent.removeAttribute("data-criteria-error"); }
         updateTotal();
+        if (sent) { sent.setAttribute("data-criteria-error", ""); }
     });
 })();

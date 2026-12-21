@@ -101,11 +101,15 @@
         {
             <a href="/teacher/evaluations/@Model.Id" class="btn btn-sm btn-outline-primary">@gradeLabel</a>
         }
+        else if (Model.CompetitionStatus == CompetitionStatus.GRADED && Model.GradedByMe == true)
+        {
+            <a href="/teacher/evaluations/@Model.Id" class="btn btn-sm btn-outline-primary">Score sheet of the jury</a>
+        }
     </div>
     @if (Model.Evaluation is { } e)
     {
         <div id="evaluation">
-            <p class="d-flex flex-wrap align-items-center gap-2"><span class="tag tag-@e.Rating">@e.Rating</span> <span class="text-muted small">by @e.EvaluatorName, @e.EvaluatedAt.ToString("dd MMM yyyy HH:mm")</span></p>
+            <p class="d-flex flex-wrap align-items-center gap-2"><span class="tag tag-@e.Rating">@e.Rating</span> <span class="text-muted small">result of the jury, @e.EvaluatedAt.ToString("dd MMM yyyy HH:mm")</span></p>
             <dl class="details">
                 <dt>Positive points</dt>
                 <dd>@RichText.Show(e.PositivePoints)</dd>

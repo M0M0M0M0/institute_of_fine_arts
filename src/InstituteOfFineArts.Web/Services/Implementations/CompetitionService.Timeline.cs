@@ -11,7 +11,7 @@ namespace InstituteOfFineArts.Web.Services.Implementations;
 /// <summary>
 /// Timeline of the competition form (BR-29), saved with the competition. Six dates are fixed and required, in this order:
 /// announced, submissions open, submissions close (start / end date, BR-06, BR-07, BR-10), grading starts, grading ends,
-/// results – the system acts on them (CompetitionSchedule). A new or changed date is today at the earliest. Each date
+/// results – the system acts on them (CompetitionSchedule). A new or changed date cannot be in the past. Each date
 /// may have a time (Helpers/CompetitionTime). Between them the staff may add milestones of their own
 /// (workshop, award ceremony…), which are information only.
 /// </summary>
@@ -35,6 +35,7 @@ public partial class CompetitionService
     public const string GradingEndMessage = "Grading must end after it starts";
     public const string ResultsMessage = "The results come after grading ends";
     public const string TooSoonMessage = "The earliest date is today";
+    public const string PassedMessage = "This time has already passed. Choose a later time, or leave the time empty to start now";
     public const string ClosePassedMessage = "This time has already passed. Submissions must close later than now";
     public const string AlreadyPublicMessage = "The competition is already public, so its announcement cannot be moved to a later time";
     public const string GradingStartedMessage = "Entries have already been graded, so grading cannot start later";
@@ -92,8 +93,57 @@ public partial class CompetitionService
     }
 
     /// <summary>
-    /// No date of the timeline can be chosen before today, and submissions cannot close at a time that has passed. A date that did not change is kept as it is, otherwise a running
-    /// competition could not be edited any more.
+    /// A beginning (announcement, submissions open, grading starts, results, own milestone) dated today without a time
+    /// means "now": it gets the current minute instead of 00:00, so nothing new is dated in the past. A moment that did
+    /// not change keeps its stored value.
+    /// </summary>
+    /// <param name="form">Form data, changed in place</param>
+    /// <param name="dates">Stored dates of the competition; null when creating</param>
+    /// <param name="storedStart">Stored opening of submissions; null when creating</param>
+    /// <param name="own">Dates of its own milestones by id; null when creating</param>
+    /// <returns>Puts the times back as they were typed, for a form shown again with an error</returns>
+    private static Action PinTodayToNow(CompetitionFormVm form, CompetitionSchedule? dates, DateTime? storedStart,
+        IReadOnlyDictionary<long, DateTime>? own)
+    {
+        var typed = (form.AnnouncedTime, form.StartTime, form.GradingStartTime, form.ResultsTime);
+        var typedRows = form.Milestones.Select(r => (Row: r, r.Time)).ToList();
+        var now = DateTimeHelper.Now;
+        var today = DateOnly.FromDateTime(now);
+        var minute = new TimeOnly(now.Hour, now.Minute);
+        TimeOnly? Pin(DateOnly? date, TimeOnly? time, DateTime? stored)
+            => date == today && time == null && CompetitionTime.From(today, null) != stored ? minute : time;
+        form.AnnouncedTime = Pin(form.AnnouncedDate, form.AnnouncedTime, dates?.Announced);
+        form.StartTime = Pin(form.StartDate, form.StartTime, storedStart);
+        form.GradingStartTime = Pin(form.GradingStartDate, form.GradingStartTime, dates?.GradingStart);
+        form.ResultsTime = Pin(form.ResultsDate, form.ResultsTime, dates?.Results);
+        foreach (var row in form.Milestones.Where(r => !r.Remove))
+        {
+            row.Time = Pin(row.Date, row.Time, own != null && own.TryGetValue(row.Id, out var stored) ? stored : null);
+        }
+        return () =>
+        {
+            (form.AnnouncedTime, form.StartTime, form.GradingStartTime, form.ResultsTime) = typed;
+            typedRows.ForEach(r => r.Row.Time = r.Time);
+        };
+    }
+
+    /// <summary>
+    /// A new closing time of today that has already passed is refused first, with its own message (otherwise an opening "now"
+    /// would make it read as "closes before it opens").
+    /// </summary>
+    /// <param name="form">Form data</param>
+    /// <param name="stored">Stored closing time; null when creating</param>
+    private static void EnsureCloseNotPassed(CompetitionFormVm form, DateTime? stored)
+    {
+        if (form.Closes is { } end && end != stored && DateOnly.FromDateTime(end) == DateTimeHelper.Today && end <= DateTimeHelper.Now)
+        {
+            throw new BusinessException(ClosePassedMessage, nameof(form.EndDate));
+        }
+    }
+
+    /// <summary>
+    /// No moment of the timeline can be chosen in the past: a date before today, or a time of today that has passed.
+    /// A moment that did not change is kept as it is, otherwise a running competition could not be edited any more.
     /// </summary>
     /// <param name="form">Form data</param>
     /// <param name="start">Submissions open on the form</param>
@@ -104,11 +154,20 @@ public partial class CompetitionService
         (Competition Competition, CompetitionSchedule Dates)? before, IReadOnlyDictionary<long, DateTime>? own)
     {
         var now = DateTimeHelper.Now;
+        var minute = now.Date.AddHours(now.Hour).AddMinutes(now.Minute);
         void Check(DateTime? date, DateTime? stored, string field)
         {
-            if (date is { } d && d != stored && d < now.Date)
+            if (date is not { } d || d == stored)
+            {
+                return;
+            }
+            if (d < now.Date)
             {
                 throw new BusinessException(TooSoonMessage, field);
+            }
+            if (d < minute)
+            {
+                throw new BusinessException(PassedMessage, field);
             }
         }
         Check(form.Announced, before?.Dates.Announced, nameof(form.AnnouncedDate));

@@ -393,6 +393,25 @@ void main() {
       expect(picker.asked, 1);
     });
 
+    testWidgets('leaving with unsaved work asks first', (tester) async {
+      await _pump(tester, const SubmissionFormScreen(competitionId: 1), overrides: [
+        competitionDetailProvider.overrideWith((ref, id) => CompetitionDetail(
+              summary: _competition(1, CompetitionStatus.ongoing),
+              description: null,
+              conditions: null,
+              deadline: DateTime(2026, 12, 20, 23, 59),
+              awards: const [],
+            )),
+      ]);
+      await tester.enterText(find.byType(TextFormField).first, 'Half done');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Leave without saving?'), findsOneWidget);
+      await tester.tap(find.text('KEEP EDITING'));
+      await tester.pumpAndSettle();
+      expect(find.text('Half done'), findsOneWidget);
+    });
+
     testWidgets('shows the pictures note, text type chips and field errors', (tester) async {
       await _pump(tester, const SubmissionFormScreen(competitionId: 1), overrides: [
         competitionDetailProvider.overrideWith((ref, id) => CompetitionDetail(

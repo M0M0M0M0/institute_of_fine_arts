@@ -44,6 +44,9 @@ public static class ExhibitionEntryRules
     /// <summary>Message when the asking price is 0 or negative (BR-41, TC-M09-03).</summary>
     public const string PriceMessage = "Asking price must be greater than 0 (USD)";
 
+    /// <summary>Message of an amount that does not fit the column.</summary>
+    public const string TooLargeMessage = "This amount is too large.";
+
     /// <summary>Message when an amount has more than 2 decimal places (column decimal(18,2), BR-47).</summary>
     public const string DecimalsMessage = "Amounts can have at most 2 decimal places";
 
@@ -262,16 +265,20 @@ public static class ExhibitionEntryRules
     /// <param name="amount">Amount from the form</param>
     /// <param name="field">Form field that gets the message</param>
     /// <param name="requiredMessage">Message when it is missing</param>
-    /// <param name="positiveMessage">Message when it is 0 or negative (or too large)</param>
+    /// <param name="positiveMessage">Message when it is 0 or negative</param>
     public static decimal CheckAmount(decimal? amount, string field, string requiredMessage, string positiveMessage)
     {
         if (amount is not { } value)
         {
             throw new BusinessException(requiredMessage, field);
         }
-        if (value <= 0 || value > MaxAmount)
+        if (value <= 0)
         {
             throw new BusinessException(positiveMessage, field);
+        }
+        if (value > MaxAmount)
+        {
+            throw new BusinessException(TooLargeMessage, field);
         }
         if (decimal.Round(value, 2) != value)
         {

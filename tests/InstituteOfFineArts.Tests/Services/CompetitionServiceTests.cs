@@ -1,4 +1,4 @@
-using InstituteOfFineArts.Web.Data;
+﻿using InstituteOfFineArts.Web.Data;
 using InstituteOfFineArts.Web.Exceptions;
 using InstituteOfFineArts.Web.Helpers;
 using InstituteOfFineArts.Web.Models.Entities;
@@ -117,6 +117,37 @@ public class CompetitionServiceTests
         _notifications.Verify(n => n.CompetitionCreatedAsync(It.IsAny<long>()), Times.Never);
     }
 
+    /// <summary>
+    /// BR-29: announced and opened today without a time means "now" (the current minute is stored, not 00:00); a time of
+    /// today that has already passed is refused.
+    /// </summary>
+    [Fact]
+    public async Task Create_Today_NoTimeIsNow_PastTimeRefused()
+    {
+        var now = DateTimeHelper.Now;
+        if (now.TimeOfDay < TimeSpan.FromMinutes(5) || now.TimeOfDay > new TimeSpan(23, 50, 0))
+        {
+            return; // too close to midnight for "a few minutes ago" or "later today"
+        }
+        using var db = CreateDb();
+        var minute = now.Date.AddHours(now.Hour).AddMinutes(now.Minute);
+        var form = Form(startIn: 0);
+        form.AnnouncedDate = Today;
+        var id = await Service(db).CreateAsync(form, _staffId);
+        var saved = await db.Competitions.AsNoTracking().SingleAsync(c => c.Id == id);
+        var announced = await db.CompetitionMilestones.AsNoTracking().SingleAsync(m => m.CompetitionId == id && m.Type == MilestoneType.ANNOUNCED);
+        Assert.InRange(saved.StartDate, minute, minute.AddMinutes(1));
+        Assert.Equal(saved.StartDate, announced.Date);
+
+        var late = Form("Too late", startIn: 0);
+        late.AnnouncedDate = Today;
+        late.AnnouncedTime = TimeOnly.FromDateTime(now.AddMinutes(-2));
+        var ex = await Assert.ThrowsAsync<BusinessException>(() => Service(db).CreateAsync(late, _staffId));
+        Assert.Equal((CompetitionService.PassedMessage, nameof(CompetitionFormVm.AnnouncedDate)), (ex.Message, ex.Field));
+        // The form shown again keeps what was typed: the opening stays without a time
+        Assert.Null(late.StartTime);
+    }
+
     /// <summary>BR-29: no date of a new competition is before today; the error is on that date.</summary>
     [Theory]
     [InlineData(nameof(CompetitionFormVm.AnnouncedDate), -1)]
@@ -138,15 +169,6 @@ public class CompetitionServiceTests
         Assert.Equal(CompetitionService.TooSoonMessage, ex.Message);
         Assert.Equal(field == nameof(CompetitionFormVm.EndDate) ? nameof(CompetitionFormVm.StartDate) : field, ex.Field);
         Assert.Empty(db.Competitions);
-    }
-
-    /// <summary>The earliest day, today, is accepted for the announcement and the opening.</summary>
-    [Fact]
-    public async Task Create_Today_Accepted()
-    {
-        using var db = CreateDb();
-        var id = await Service(db).CreateAsync(Form(startIn: 0), _staffId);
-        Assert.Equal(Today.Opens(), (await db.Competitions.SingleAsync(c => c.Id == id)).StartDate);
     }
 
     /// <summary>TC-M05-02: end before start → rejected (form rule and service rule).</summary>

@@ -99,9 +99,12 @@ class _StudentCompetitionsScreenState extends ConsumerState<StudentCompetitionsS
               placeholder: Placeholders.competitions,
               data: (all) {
                 final items = all.where((c) => _segment.includes(c.status)).toList()
-                  ..sort((a, b) => _segment == _Segment.results
-                      ? b.endDate.compareTo(a.endDate)
-                      : a.startDate.compareTo(b.startDate));
+                  // Open: the one closing soonest first; upcoming: the next to open; results: the latest
+                  ..sort((a, b) => switch (_segment) {
+                        _Segment.open => a.endDate.compareTo(b.endDate),
+                        _Segment.upcoming => a.startDate.compareTo(b.startDate),
+                        _Segment.results => b.endDate.compareTo(a.endDate),
+                      });
                 return RefreshIndicator(
                   onRefresh: () async {
                     ref.invalidate(allMySubmissionsProvider);

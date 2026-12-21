@@ -14,7 +14,8 @@ class AppBackButton extends StatelessWidget {
       icon: const Icon(Icons.arrow_back),
       onPressed: () {
         if (context.canPop()) {
-          context.pop();
+          // maybePop: a form with unsaved work can ask first (PopScope)
+          Navigator.of(context).maybePop();
         } else {
           context.go('/');
         }

@@ -172,6 +172,9 @@
                         const count = editor.plugins.wordcount.body.getCharacterCount();
                         counter.textContent = count + " / " + max + " characters";
                         counter.classList.toggle("text-danger", count > max);
+                        // A "please enter…" message goes away as soon as there is text
+                        if (area.classList.contains("input-validation-error") && window.jQuery && jQuery.fn.valid
+                            && jQuery(area.form).data("validator")) { jQuery(area).valid(); }
                     }
                     editor.on("init", update);
                     editor.on("input change undo redo SetContent keyup", update);

@@ -157,47 +157,51 @@ class _NotificationTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Semantics(
-      label: item.isRead ? null : 'Unread',
-      child: Pressable(
-        pressedScale: 0.98,
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // A brass dot marks what is new; read ones keep the same indent
-              Padding(
-                padding: const EdgeInsets.only(top: 7, right: AppSpacing.md),
-                child: SizedBox.square(
-                  dimension: 8,
-                  child: item.isRead ? null : const DecoratedBox(
-                    decoration: BoxDecoration(color: AppColors.brass, shape: BoxShape.circle),
+    return MergeSemantics(
+      child: Semantics(
+        label: item.isRead ? null : 'Unread',
+        child: Pressable(
+          pressedScale: 0.98,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // A brass dot marks what is new; read ones keep the same indent
+                Padding(
+                  padding: const EdgeInsets.only(top: 7, right: AppSpacing.md),
+                  child: SizedBox.square(
+                    dimension: 8,
+                    child: item.isRead
+                        ? null
+                        : const DecoratedBox(
+                            decoration: BoxDecoration(color: AppColors.brass, shape: BoxShape.circle),
+                          ),
                   ),
                 ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.title,
-                      style: text.titleSmall!.copyWith(fontWeight: item.isRead ? FontWeight.w500 : FontWeight.w700),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(item.message, style: text.bodyMedium, maxLines: 3, overflow: TextOverflow.ellipsis),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(formatDateTime(item.createdAt), style: text.bodySmall),
-                  ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.title,
+                        style: text.titleSmall!.copyWith(fontWeight: item.isRead ? FontWeight.w500 : FontWeight.w700),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(item.message, style: text.bodyMedium, maxLines: 3, overflow: TextOverflow.ellipsis),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(formatDateTime(item.createdAt), style: text.bodySmall),
+                    ],
+                  ),
                 ),
-              ),
-              if (appRouteFor(item.link) != null)
-                const Padding(
-                  padding: EdgeInsets.only(left: AppSpacing.sm, top: 2),
-                  child: Icon(Icons.chevron_right, color: AppColors.muted),
-                ),
-            ],
+                if (appRouteFor(item.link) != null)
+                  const Padding(
+                    padding: EdgeInsets.only(left: AppSpacing.sm, top: 2),
+                    child: Icon(Icons.chevron_right, color: AppColors.muted),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

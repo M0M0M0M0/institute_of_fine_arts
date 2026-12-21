@@ -59,7 +59,7 @@ public class SeedImagesTests
         var credits = File.ReadAllLines(Path.Combine(folder, "CREDITS.txt"));
         foreach (var file in Directory.GetFiles(folder, "*.jpg").Select(Path.GetFileName))
         {
-            Assert.Contains(credits, l => l.StartsWith(file + " |") && l.Contains("Pixabay") && l.Contains("http"));
+            Assert.Contains(credits, l => l.StartsWith(file + " |") && (l.Contains("Pixabay") || l.Contains("National Gallery of Art")) && l.Contains("http"));
         }
     }
 

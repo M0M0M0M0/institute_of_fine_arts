@@ -6,6 +6,7 @@
 //    painting full screen at its real resolution: wheel / pinch / +/- to zoom, drag or arrow keys to move, double click
 //    for 100 %, Esc to close, so teachers can study line work and colour while grading.
 // 5. Back to top (FE101, public layout): the round button appears after scrolling down and scrolls back up.
+// 6. A form sent back by the server with errors: the messages are repeated in a box at the top of the form.
 (function () {
     "use strict";
 
@@ -36,6 +37,55 @@
             app.classList.remove("is-rail-open");
             document.querySelector("[data-rail-toggle]")?.focus();
         }
+    });
+
+    // ---- 6. Errors of a form sent back by the server ----
+    // The page opens at its top while the red text may be far below: a box at the top of the form repeats the messages.
+    (function () {
+        const errors = Array.from(document.querySelectorAll("form[method=post] .field-validation-error, form[method=post] [data-server-error]"))
+            .filter(function (el) { return el.textContent.trim() !== "" && el.offsetParent !== null; });
+        if (errors.length === 0) { return; }
+        const form = errors[0].closest("form");
+        // Some forms already list their errors at the top
+        const summary = form.querySelector(".validation-summary-errors");
+        if (summary && summary.textContent.trim() !== "") {
+            summary.scrollIntoView({ block: "center" });
+            return;
+        }
+        const texts = Array.from(new Set(errors.filter(function (el) { return form.contains(el); })
+            .map(function (el) { return el.textContent.trim(); })));
+        if (form.querySelector("input[type=file][data-upload-multi]")) {
+            texts.push("If you had chosen pictures, please choose them again.");
+        }
+        const box = document.createElement("div");
+        box.className = "alert alert-danger";
+        box.setAttribute("role", "alert");
+        box.tabIndex = -1;
+        const icon = document.createElement("i");
+        icon.className = "bi bi-x-circle";
+        icon.setAttribute("aria-hidden", "true");
+        const body = document.createElement("div");
+        texts.forEach(function (text) {
+            const line = document.createElement("div");
+            line.textContent = text;
+            body.append(line);
+        });
+        box.append(icon, body);
+        form.prepend(box);
+        box.scrollIntoView({ block: "center" });
+        box.focus({ preventScroll: true });
+    })();
+
+    // A message that disappears while the mouse button is down would move the page under the pointer and the click would
+    // miss: once shown, the line keeps its height.
+    document.querySelectorAll("[data-valmsg-for]").forEach(function (span) {
+        function hold() {
+            if (!span.classList.contains("field-validation-error") || span.style.minHeight) { return; }
+            span.style.display = "block";
+            span.style.minHeight = span.offsetHeight + "px";
+        }
+        hold();
+        new MutationObserver(hold).observe(span, { attributes: true, attributeFilter: ["class"], childList: true, subtree: true });
     });
 
     // ---- 2. Confirmations ----

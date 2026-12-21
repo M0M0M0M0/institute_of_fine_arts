@@ -80,6 +80,42 @@ class _SubmissionFormState extends ConsumerState<_SubmissionForm> {
 
   bool get _editing => widget.initial != null;
 
+  // Texts as they were when the form opened, to know whether something would be lost
+  late final String _firstDescription;
+  late final String _firstText;
+
+  bool get _changed =>
+      _picked.isNotEmpty ||
+      _remove.isNotEmpty ||
+      _coverImageId != null ||
+      _title.text.trim() != (widget.initial?.title ?? '') ||
+      _description.html != _firstDescription ||
+      _textContent.html != _firstText;
+
+  /// Leaving the form: asks first when there is unsaved work.
+  Future<void> _leave() async {
+    if (_submitting) return;
+    if (_changed) {
+      final leave = await showDialog<bool>(
+        context: context,
+        builder: (context) => ArtDialog(
+          title: const Text('Leave without saving?'),
+          content: const Text('What you entered on this form will be lost.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('KEEP EDITING')),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('LEAVE'),
+            ),
+          ],
+        ),
+      );
+      if (leave != true) return;
+    }
+    if (mounted) Navigator.of(context).pop();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -89,6 +125,8 @@ class _SubmissionFormState extends ConsumerState<_SubmissionForm> {
     // Rich text (BR-50): HTML like the web's editor; older entries have plain text, read as paragraphs
     _description = RichTextController(stored: i?.description);
     _textContent = RichTextController(stored: i?.textContent);
+    _firstDescription = _description.html;
+    _firstText = _textContent.html;
     _textType = i?.textType ?? TextType.poem;
     // The institute does not record a publishing consent (BR-20 decides what is public), so it is always sent as true
     _publicConsent = true;
@@ -262,7 +300,12 @@ class _SubmissionFormState extends ConsumerState<_SubmissionForm> {
         .value;
     final text = Theme.of(context).textTheme;
 
-    return Form(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leave();
+      },
+      child: Form(
       key: _formKey,
       // Column in a scroll view (not a lazy ListView) so every field exists and gets validated
       child: SingleChildScrollView(
@@ -434,6 +477,7 @@ class _SubmissionFormState extends ConsumerState<_SubmissionForm> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

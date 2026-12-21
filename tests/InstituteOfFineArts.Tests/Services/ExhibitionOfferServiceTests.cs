@@ -51,6 +51,22 @@ public class ExhibitionOfferServiceTests : IDisposable
         Assert.Equal([s.Id], mine.Items.Select(r => r.Id));
     }
 
+    /// <summary>Choosing an offer is not an edit of the entry ("Last changed" stays); a new title is.</summary>
+    [Fact]
+    public async Task Save_DoesNotCountAsAnEditOfTheEntry()
+    {
+        var s = _data.AddPainting(_data.Student1, Rating.GOOD);
+        var before = s.UpdatedAt;
+
+        await Offer(s.Id, _data.Student1, ExhibitionOffer.SALE, 150m);
+        Assert.Equal(before, _data.Db.Submissions.AsNoTracking().Single(x => x.Id == s.Id).UpdatedAt);
+
+        var tracked = await _data.Db.Submissions.SingleAsync(x => x.Id == s.Id);
+        tracked.Title = "New title";
+        await _data.Db.SaveChangesAsync();
+        Assert.NotNull(_data.Db.Submissions.AsNoTracking().Single(x => x.Id == s.Id).UpdatedAt);
+    }
+
     private (ExhibitionOffer, decimal?) Saved(long id)
         => _data.Db.Submissions.AsNoTracking().Where(x => x.Id == id).Select(x => ValueTuple.Create(x.ExhibitionOffer, x.OfferPrice)).Single();
 

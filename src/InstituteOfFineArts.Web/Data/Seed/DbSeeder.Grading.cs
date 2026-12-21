@@ -125,8 +125,8 @@ public static partial class DbSeeder
                 db.CompetitionJudges.Add(new CompetitionJudge { CompetitionId = competition.Id, JudgeId = jury[i], IsChair = i == 0 });
             }
 
-            // ---- timeline (BR-29): the fixed dates – announced two weeks before (at the latest today), graded for a month or
-            // until the results were published – and the award ceremony as a milestone of the staff
+            // ---- timeline (BR-29): the fixed dates – announced two weeks before (an upcoming one a week ago, so it is not news
+            // today), graded for a month or until the results were published – and the award ceremony as a milestone of the staff
             var published = competition.PublishedAt is { } at ? DateOnly.FromDateTime(at) : (DateOnly?)null;
             var lastDay = DateOnly.FromDateTime(competition.EndDate);
             var gradingStart = lastDay.AddDays(1);
@@ -137,7 +137,7 @@ public static partial class DbSeeder
                 => new() { CompetitionId = competition.Id, Type = type, Title = CompetitionSchedule.Label(type),
                     Date = type == MilestoneType.GRADING_END ? CompetitionTime.Until(date, null) : CompetitionTime.From(date, null) };
             db.CompetitionMilestones.AddRange(
-                Fixed(MilestoneType.ANNOUNCED, announced < today ? announced : today),
+                Fixed(MilestoneType.ANNOUNCED, announced < today ? announced : today.AddDays(-8)),
                 Fixed(MilestoneType.GRADING_START, gradingStart),
                 Fixed(MilestoneType.GRADING_END, gradingEnd),
                 Fixed(MilestoneType.RESULTS, gradingEnd.AddDays(1)),
@@ -179,7 +179,7 @@ public static partial class DbSeeder
                     var target = band.Key == Rating.DISQUALIFIED
                         ? 40m
                         : Math.Round(high - 2.5m - i * (high - low - 5m) / Math.Max(1, list.Count - 1), 2);
-                    AddJudgeEvaluations(db, list[i], list[i].Evaluation!, jury, rows, target, i);
+                    AddJudgeEvaluations(db, list[i], list[i].Evaluation!, jury, rows, target, i, gradingStart);
                 }
             }
 
@@ -260,6 +260,16 @@ public static partial class DbSeeder
         }
         await db.SaveChangesAsync();
 
+        // ---- the records carry the time of the seed run: date them like the story they tell
+        if (db.Database.IsRelational())
+        {
+            var ids = competitions.Select(c => c.Id).ToList();
+            await db.Competitions.Where(c => ids.Contains(c.Id) && c.CreatedAt > c.StartDate.AddDays(-21))
+                .ExecuteUpdateAsync(u => u.SetProperty(c => c.CreatedAt, c => c.StartDate.AddDays(-21).AddHours(9)));
+            await db.Submissions.Where(s => ids.Contains(s.CompetitionId))
+                .ExecuteUpdateAsync(u => u.SetProperty(s => s.UpdatedAt, s => (DateTime?)null));
+        }
+
         // ---- a few sample entries with several pictures (BR-18), so the gallery and the grading page show them
         if (newCompetitionIds == null || newCompetitionIds.Count > 0)
         {
@@ -269,7 +279,7 @@ public static partial class DbSeeder
 
     /// <summary>Every judge of the jury grades the entry so that the average lands on <paramref name="target"/>.</summary>
     private static void AddJudgeEvaluations(AppDbContext db, Submission s, Evaluation evaluation, List<long> jury,
-        List<CompetitionCriterion> rows, decimal target, int seed)
+        List<CompetitionCriterion> rows, decimal target, int seed, DateOnly gradingStart)
     {
         // Judges disagree a little: offsets that add up to zero
         decimal[] offsets = jury.Count switch
@@ -280,7 +290,9 @@ public static partial class DbSeeder
         };
         for (var j = 0; j < jury.Count; j++)
         {
-            var day = DateOnly.FromDateTime(evaluation.EvaluatedAt).AddDays(j == 0 ? 0 : -j);
+            // The other judges graded on the days before the last one, never before grading started
+            var day = DateOnly.FromDateTime(evaluation.EvaluatedAt).AddDays(-j);
+            day = day < gradingStart ? gradingStart : day;
             if (evaluation.Rating == Rating.DISQUALIFIED && j == 0)
             {
                 // The chair disqualifies the entry (BR-23): the reason is the one the sample evaluation had

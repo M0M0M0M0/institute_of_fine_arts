@@ -103,7 +103,14 @@ else
         document.querySelectorAll('[data-offer-form]').forEach(function (form) {
             var choice = form.querySelector('[data-offer-choice]');
             var price = form.querySelector('[data-offer-price]');
-            choice.addEventListener('change', function () { price.hidden = choice.value !== 'SALE'; });
+            var input = price.querySelector('input');
+            function update() {
+                price.hidden = choice.value !== 'SALE';
+                input.required = !price.hidden;
+                input.disabled = price.hidden;
+            }
+            choice.addEventListener('change', update);
+            update();
         });
     </script>
 }

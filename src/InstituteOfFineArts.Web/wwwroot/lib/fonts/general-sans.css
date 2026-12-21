@@ -1,10 +1,13 @@
-/* General Sans (Indian Type Foundry, ITF Free Font License, fontshare.com) - self-hosted variable font, weight 200-700 */
+/* General Sans (Indian Type Foundry, ITF Free Font License, fontshare.com) - self-hosted variable font, weight 200-700.
+   The font has no Vietnamese letters with two marks and sets its loose accents wrong: those letters (and the loose accents)
+   are left to the next font of the stack. */
 @font-face {
   font-family: 'General Sans';
   font-style: normal;
   font-weight: 200 700;
   font-display: swap;
   src: url('general-sans/GeneralSans-Variable.woff2') format('woff2');
+  unicode-range: U+0000-02FF, U+2000-2BFF, U+FB00-FB06;
 }
 @font-face {
   font-family: 'General Sans';
@@ -12,4 +15,5 @@
   font-weight: 200 700;
   font-display: swap;
   src: url('general-sans/GeneralSans-VariableItalic.woff2') format('woff2');
+  unicode-range: U+0000-02FF, U+2000-2BFF, U+FB00-FB06;
 }

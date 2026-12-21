@@ -138,7 +138,9 @@ else
             <div class="mb-3">
                 <label asp-for="RespondBy" class="form-label"></label>
                 <input asp-for="RespondBy" type="date" class="form-control" style="max-width: 14rem"
-                       min="@InstituteOfFineArts.Web.Helpers.DateTimeHelper.Today.ToString("yyyy-MM-dd")" max="@Model.StartDate.AddDays(-1).ToString("yyyy-MM-dd")" />
+                       min="@InstituteOfFineArts.Web.Helpers.DateTimeHelper.Today.ToString("yyyy-MM-dd")" max="@Model.StartDate.AddDays(-1).ToString("yyyy-MM-dd")"
+                       data-msg-min="The last day to answer cannot be in the past."
+                       data-msg-max="The last day to answer must be before the exhibition starts: @Model.StartDate.AddDays(-1).ToString("dd MMM yyyy") at the latest." />
                 <div class="form-text">The last day the students can answer, before the exhibition starts. Each student gives the price when agreeing; the painting is then accepted at once.</div>
                 <span asp-validation-for="RespondBy" class="text-danger"></span>
             </div>
