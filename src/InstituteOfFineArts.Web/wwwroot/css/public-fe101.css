@@ -573,6 +573,8 @@ footer {
   background-position: center 35%;
 }
 .hero-photo .container { position: relative; }
+/* Wide content under it (gallery grid): uses large screens, but not past 1680px */
+.gallery-wide { max-width: 1680px; margin-inline: auto; }
 .hero-photo .art-title { color: #fff; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45); }
 .hero-photo p { color: rgba(255, 255, 255, 0.88); }
 @media (max-width: 767.98px) {

@@ -8,6 +8,8 @@
 *@
 @{
     ViewData["Title"] = Model.Title;
+    // Uses the whole width of the screen: the header picture from edge to edge, the paintings in a wide grid
+    ViewData["FullWidth"] = true;
     var items = Model.Items;
     string PageUrl(int p) => $"{Context.Request.Path}?page={p}";
 }
@@ -23,7 +25,7 @@
     </div>
 </div>
 
-<div class="container-fluid px-lg-5 mb-5">
+<div class="container-fluid gallery-wide px-lg-5 mb-5">
     <!-- Breadcrumb and number of paintings -->
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <nav aria-label="breadcrumb">
@@ -84,7 +86,7 @@
             }
             else
             {
-                <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 mb-5">
+                <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 row-cols-xxl-4 g-4 mb-5">
                     @foreach (var a in items.Items)
                     {
                         <div class="col">

@@ -12,6 +12,8 @@
 *@
 @{
     ViewData["Title"] = "Open Art Competitions";
+    // The header picture runs from edge to edge; the list keeps a readable width
+    ViewData["FullWidth"] = true;
     var search = Model.Search;
     var tabs = new (GalleryCompetitionTab Tab, string Text)[]
     {
