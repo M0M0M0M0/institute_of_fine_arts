@@ -95,7 +95,10 @@ public class CompetitionFormVm : IValidatableObject
     [Display(Name = "Time grading ends")]
     public TimeOnly? GradingEndTime { get; set; }
 
-    /// <summary>Day the results are published automatically (BR-29).</summary>
+    /// <summary>Publish the results by themselves at <see cref="Results"/> (BR-29); unticked, only the staff publish them.</summary>
+    public bool AutoPublish { get; set; } = true;
+
+    /// <summary>Day the results are announced; published by themselves then when <see cref="AutoPublish"/> (BR-29).</summary>
     [Required(ErrorMessage = ResultsRequiredMessage)]
     [DataType(DataType.Date)]
     [Display(Name = "Results announcement")]

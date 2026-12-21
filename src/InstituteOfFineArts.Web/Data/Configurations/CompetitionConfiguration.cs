@@ -26,6 +26,7 @@ public class CompetitionConfiguration : IEntityTypeConfiguration<Competition>
         b.Property(x => x.Title).HasMaxLength(200);
         b.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
         b.Property(x => x.PublishedAt).HasPrecision(0);
+        b.Property(x => x.AutoPublish).HasDefaultValue(true);
         b.Property(x => x.CoverImagePath).HasMaxLength(500).IsUnicode(false);
 
         // Unique code; index used by the home page (filter by status and dates)

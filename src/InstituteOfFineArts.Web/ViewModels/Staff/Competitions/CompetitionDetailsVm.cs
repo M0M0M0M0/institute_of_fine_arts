@@ -52,6 +52,9 @@ public class CompetitionDetailsVm
     /// <summary>General remarks about the results (competition.result_remarks).</summary>
     public string? ResultRemarks { get; set; }
 
+    /// <summary>The results are published by themselves at the results milestone (BR-29).</summary>
+    public bool AutoPublish { get; set; }
+
     /// <summary>Number of entries.</summary>
     public int SubmissionCount { get; set; }
 

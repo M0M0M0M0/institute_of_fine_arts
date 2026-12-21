@@ -1721,3 +1721,24 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261221044603_AutoPublishResults'
+)
+BEGIN
+    ALTER TABLE [competition] ADD [auto_publish] bit NOT NULL DEFAULT CAST(1 AS bit);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [migration_id] = N'20261221044603_AutoPublishResults'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([migration_id], [product_version])
+    VALUES (N'20261221044603_AutoPublishResults', N'10.0.14');
+END;
+
+COMMIT;
+GO
+

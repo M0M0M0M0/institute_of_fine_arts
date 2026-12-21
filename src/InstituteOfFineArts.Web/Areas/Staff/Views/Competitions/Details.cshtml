@@ -109,7 +109,14 @@
     }
     if (schedule.Results is { } results)
     {
-        <div class="alert alert-info"><i class="bi bi-calendar-check" aria-hidden="true"></i><div>The results are published automatically on @CompetitionTime.Start(results) once the whole jury has graded every entry. You can also publish them earlier.</div></div>
+        if (Model.AutoPublish)
+        {
+            <div class="alert alert-info"><i class="bi bi-calendar-check" aria-hidden="true"></i><div>The results are published automatically on @CompetitionTime.Start(results) once the whole jury has graded every entry. You can also publish them earlier.</div></div>
+        }
+        else
+        {
+            <div class="alert alert-info"><i class="bi bi-hand-index" aria-hidden="true"></i><div>The results are not published automatically: press <strong>Publish results</strong> when you are ready (planned for @CompetitionTime.Start(results)). Edit the competition to schedule it again.</div></div>
+        }
     }
 }
 

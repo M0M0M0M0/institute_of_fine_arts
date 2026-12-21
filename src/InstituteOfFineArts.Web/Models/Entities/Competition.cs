@@ -37,6 +37,12 @@ public class Competition : BaseEntity
     /// <summary>Relative path of the cover image (saved with File I/O).</summary>
     public string? CoverImagePath { get; set; }
 
+    /// <summary>
+    /// The results are published by themselves at the "Results announcement" milestone once the whole jury has graded
+    /// (BR-29). True by default; the staff can untick it, then only "Publish results" publishes them.
+    /// </summary>
+    public bool AutoPublish { get; set; } = true;
+
     /// <summary>General remarks about the competition.</summary>
     public string? ResultRemarks { get; set; }
 

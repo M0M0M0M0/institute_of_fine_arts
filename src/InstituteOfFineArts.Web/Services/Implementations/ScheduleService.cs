@@ -154,7 +154,7 @@ public class ScheduleService : IScheduleService
                 }
                 var due = CompetitionSchedule.Of(c.Milestones).Results;
                 var message = $"Every entry of the competition \"{c.Title}\" is graded. {string.Join(" ", warnings)} "
-                              + (due is { } date ? $"The results are published automatically on {CompetitionTime.Start(date)}. " : "")
+                              + (due is { } date && c.AutoPublish ? $"The results are published automatically on {CompetitionTime.Start(date)}. " : "")
                               + "You can change the quantity of the award before publishing.";
                 sent += await NotifyOnceAsync(await StaffAsync(cancellationToken), TiesTitle,
                     message.Length <= MaxMessage ? message : message[..MaxMessage] + "…", StaffLink(c.Id), cancellationToken);
@@ -167,11 +167,15 @@ public class ScheduleService : IScheduleService
         return sent;
     }
 
-    /// <summary>Publishes the results that are due; when that is not possible the staff are told, and it is tried again later.</summary>
+    /// <summary>
+    /// Publishes the results that are due, for the competitions that publish by themselves (the staff can untick it);
+    /// when that is not possible the staff are told, and it is tried again later.
+    /// </summary>
     private async Task<(int Published, int NotReady)> PublishAsync(DateTime now, CancellationToken cancellationToken)
     {
         var due = (await _db.CompetitionMilestones.AsNoTracking().Include(m => m.Competition)
-                .Where(m => m.Type == MilestoneType.RESULTS && m.Date <= now && m.Competition.Status != CompetitionStatus.GRADED)
+                .Where(m => m.Type == MilestoneType.RESULTS && m.Date <= now && m.Competition.Status != CompetitionStatus.GRADED
+                            && m.Competition.AutoPublish)
                 .OrderBy(m => m.Date).ToListAsync(cancellationToken))
             .Where(m => CompetitionStatusResolver.Resolve(m.Competition, now) == CompetitionStatus.CLOSED).ToList();
         int published = 0, notReady = 0;
@@ -222,7 +226,9 @@ public class ScheduleService : IScheduleService
         [
             await open.Where(c => c.StartDate > now).MinAsync(c => (DateTime?)c.StartDate, cancellationToken),
             await open.Where(c => c.EndDate > now).MinAsync(c => (DateTime?)c.EndDate, cancellationToken),
-            await open.SelectMany(c => c.Milestones).Where(m => m.Date > now).MinAsync(m => (DateTime?)m.Date, cancellationToken),
+            // A results milestone only matters when the competition publishes by itself
+            await open.SelectMany(c => c.Milestones).Where(m => m.Date > now && (m.Type != MilestoneType.RESULTS || m.Competition.AutoPublish))
+                .MinAsync(m => (DateTime?)m.Date, cancellationToken),
         ];
         return next.Min();
     }

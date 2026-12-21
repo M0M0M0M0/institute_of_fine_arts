@@ -179,6 +179,7 @@ public partial class CompetitionService : ICompetitionService
             PublishedAt = c.PublishedAt,
             PublishedByName = c.PublishedByStaff?.Account?.FullName,
             ResultRemarks = c.ResultRemarks,
+            AutoPublish = c.AutoPublish,
             SubmissionCount = submissionCount,
             EvaluatedCount = evaluatedCount,
             Awards = c.Awards.OrderBy(a => a.Rank).ThenBy(a => a.AwardName)
@@ -247,6 +248,7 @@ public partial class CompetitionService : ICompetitionService
             HasSubmissions = await _db.Submissions.AnyAsync(s => s.CompetitionId == id),
             Awards = await AwardRowsAsync(id),
             Milestones = await MilestoneRowsAsync(id),
+            AutoPublish = c.AutoPublish,
         };
         await FillFixedDatesAsync(form, c);
         await LoadJuryAndCriteriaAsync(form);
@@ -304,6 +306,7 @@ public partial class CompetitionService : ICompetitionService
             StartDate = start,
             EndDate = end,
             CreatedBy = staffProfileId,
+            AutoPublish = form.AutoPublish,
         };
         competition.Status = CompetitionStatusResolver.Resolve(competition);
         // Timeline milestones typed on the same form (BR-29)
@@ -419,6 +422,7 @@ public partial class CompetitionService : ICompetitionService
         Changed("Title", c.Title, form.Title.Trim());
         Changed("Start date", CompetitionTime.Start(c.StartDate), CompetitionTime.Start(start));
         Changed("End date", CompetitionTime.End(c.EndDate), CompetitionTime.End(end));
+        Changed("Publish automatically", c.AutoPublish ? "yes" : "no", form.AutoPublish ? "yes" : "no");
         var description = CleanRich(form.Description, nameof(CompetitionFormVm.Description), "Description");
         var rules = CleanRich(form.Rules, nameof(CompetitionFormVm.Rules), "Rules & conditions");
         if (!RichText.SameContent(c.Description, description)) changes.Add("Description changed");
@@ -429,6 +433,7 @@ public partial class CompetitionService : ICompetitionService
         c.Rules = rules;
         c.StartDate = start;
         c.EndDate = end;
+        c.AutoPublish = form.AutoPublish;
         c.Status = CompetitionStatusResolver.Resolve(c);
 
         // Awards of the form (added, changed, removed): checked first, saved in the same SaveChanges as the competition

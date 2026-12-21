@@ -1,4 +1,4 @@
-using InstituteOfFineArts.Web.Controllers.Api.Dto;
+﻿using InstituteOfFineArts.Web.Controllers.Api.Dto;
 using InstituteOfFineArts.Web.Data;
 using InstituteOfFineArts.Web.Exceptions;
 using InstituteOfFineArts.Web.Helpers;
@@ -279,6 +279,34 @@ public class CompetitionScheduleTests : IDisposable
         form.EndTime = new(0, 1);
         var ex = await Assert.ThrowsAsync<BusinessException>(() => Competitions().CreateAsync(form, _staff.Id));
         Assert.Equal((CompetitionService.ClosePassedMessage, nameof(form.EndDate)), (ex.Message, ex.Field));
+    }
+
+    /// <summary>
+    /// BR-29: the staff can untick "publish automatically": the results date then publishes nothing and tells nobody, the
+    /// competition waits for "Publish results"; ticked again, it publishes at the next run.
+    /// </summary>
+    [Fact]
+    public async Task AutoPublishOff_ResultsWaitForTheStaff()
+    {
+        var c = Add(-20, -2, (MilestoneType.RESULTS, -1));
+        await GradeAsync(c);
+        c.AutoPublish = false;
+        _db.SaveChanges();
+
+        var run = await Schedule.RunAsync(DateTimeHelper.Now);
+        Assert.Equal((0, 0), (run.Published, run.NotReady));
+        Assert.NotEqual(CompetitionStatus.GRADED, _db.Competitions.AsNoTracking().Single(x => x.Id == c.Id).Status);
+        // A later results date is not waited for either
+        var later = Today.AddDays(1).ToDateTime(new(10, 0));
+        c.Milestones.Single(m => m.Type == MilestoneType.RESULTS).Date = later;
+        _db.SaveChanges();
+        Assert.NotEqual(later, await Schedule.NextMomentAsync(DateTimeHelper.Now));
+
+        c.Milestones.Single(m => m.Type == MilestoneType.RESULTS).Date = DateTimeHelper.Now.AddMinutes(-1);
+
+        c.AutoPublish = true;
+        _db.SaveChanges();
+        Assert.Equal(1, (await Schedule.RunAsync(DateTimeHelper.Now)).Published);
     }
 
     /// <summary>Status and automatic publishing follow the minute, not the day.</summary>

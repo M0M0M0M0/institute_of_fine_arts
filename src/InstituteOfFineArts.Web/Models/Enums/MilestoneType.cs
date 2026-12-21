@@ -19,6 +19,6 @@ public enum MilestoneType
     /// <summary>The jury can no longer grade after it (23:59:59 of the day unless a time was chosen).</summary>
     GRADING_END,
 
-    /// <summary>Day the results are published automatically, once the whole jury has graded every entry.</summary>
+    /// <summary>Day the results are announced; published automatically then when the competition says so (BR-29).</summary>
     RESULTS,
 }

@@ -33,7 +33,7 @@ public sealed record CompetitionSchedule(DateTime? Announced, DateTime? GradingS
         MilestoneType.ANNOUNCED => "The competition is shown on the website with its details, rules and awards.",
         MilestoneType.GRADING_START => "The jury can grade the entries from this moment.",
         MilestoneType.GRADING_END => "The jury can no longer grade after this moment.",
-        MilestoneType.RESULTS => "The results are published automatically once the whole jury has graded every entry.",
+        MilestoneType.RESULTS => "The results and the awards are announced.",
         _ => null,
     };
 

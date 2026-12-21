@@ -1024,6 +1024,7 @@ h1, .h1, .hero-title, .band-title { letter-spacing: -0.02em; }
 .award-given .bi { margin-right: .2rem; }
 /* Timeline milestones of the competition form (_MilestoneRows.cshtml) */
 .milestone-rows { border: 0; padding: 0; margin-top: 1.5rem; min-width: 0; }
+.milestone-auto-publish { grid-column: 2 / -1; margin: 0; }
 .milestone-row { display: grid; grid-template-columns: 14rem 17.5rem minmax(0, 1fr) 2.5rem; gap: .5rem; align-items: center; padding: .6rem 0; border-top: 1px solid var(--ifa-line); }
 .milestone-row .milestone-error { grid-column: 1 / -1; }
 .milestone-when { display: grid; grid-template-columns: minmax(0, 1fr) 7.25rem; gap: .35rem; }
@@ -1039,6 +1040,7 @@ h1, .h1, .hero-title, .band-title { letter-spacing: -0.02em; }
     .milestone-row > .milestone-kind, .milestone-row > input, .milestone-row > .milestone-when, .milestone-fixed .form-text { grid-column: 1; }
     .milestone-row > .btn { grid-column: 2; grid-row: 1; }
     .milestone-row > .milestone-handle { grid-row: 2; }
+    .milestone-auto-publish { grid-column: 1 / -1; }
 }
 /* Timeline of a competition (Views/Shared/Components/CompetitionTimeline) */
 .timeline { list-style: none; margin: 0; padding: 0; position: relative; }

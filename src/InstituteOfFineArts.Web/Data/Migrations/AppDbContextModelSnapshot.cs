@@ -335,6 +335,12 @@ namespace InstituteOfFineArts.Web.Data.Migrations
                         .HasColumnType("varchar(20)")
                         .HasColumnName("code");
 
+                    b.Property<bool>("AutoPublish")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true)
+                        .HasColumnName("auto_publish");
+
                     b.Property<string>("CoverImagePath")
                         .HasMaxLength(500)
                         .IsUnicode(false)

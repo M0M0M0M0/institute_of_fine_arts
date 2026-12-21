@@ -21,7 +21,7 @@
         ("EndDate", "bi-lock", "Submissions close", "Entries are accepted until then.", Model.EndDate, Model.EndTime, true),
         ("GradingStartDate", "bi-pencil-square", "Grading starts", "The jury can grade from then on.", Model.GradingStartDate, Model.GradingStartTime, false),
         ("GradingEndDate", "bi-hourglass-bottom", "Grading ends", "The jury can grade until then.", Model.GradingEndDate, Model.GradingEndTime, true),
-        ("ResultsDate", "bi-trophy", "Results announcement", "Published automatically once the whole jury has graded every entry.", Model.ResultsDate, Model.ResultsTime, false),
+        ("ResultsDate", "bi-trophy", "Results announcement", "Published then if the box below is ticked and the whole jury has graded every entry.", Model.ResultsDate, Model.ResultsTime, false),
     };
     // Own milestones at the place of their date: after the last fixed row that is before them (-1 = before the first)
     // – or where it was dragged to, when the form comes back with an error (then in the order it was sent)
@@ -97,6 +97,16 @@
                 @if (error != null)
                 {
                     <span class="text-danger small milestone-error">@error</span>
+                }
+                @if (row.Field == "ResultsDate")
+                {
+                    @* BR-29: ticked by default; unticked, only "Publish results" publishes the results *@
+                    <div class="form-check milestone-auto-publish">
+                        <input class="form-check-input" type="checkbox" id="AutoPublish" name="AutoPublish" value="true" checked="@Model.AutoPublish" />
+                        <input type="hidden" name="AutoPublish" value="false" />
+                        <label class="form-check-label" for="AutoPublish">Publish the results automatically at this time</label>
+                        <div class="form-text mt-0">Untick it to publish them yourself with "Publish results".</div>
+                    </div>
                 }
             </div>
             @foreach (var o in own.Where(x => x.Place == f))
