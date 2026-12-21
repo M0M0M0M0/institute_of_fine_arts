@@ -1,5 +1,5 @@
 // Grading form of a judge (Areas/Teacher/Views/Evaluations/Index.cshtml): shows the weighted total while typing
-// (Σ score × weight / 100 – the server calculates it again) and hides the scores when "Disqualify" is ticked.
+// (Σ score × weight / 100 – the server calculates it again). Judges do not disqualify (BR-23): the staff do.
 (function () {
     "use strict";
     const form = document.querySelector("[data-grading-form]");

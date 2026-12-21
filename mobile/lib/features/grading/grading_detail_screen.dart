@@ -66,7 +66,8 @@ class _BodyState extends ConsumerState<_Body> {
     _positive = RichTextController(stored: ev?.positivePoints);
     _negative = RichTextController(stored: ev?.negativePoints);
     _improvement = RichTextController(stored: ev?.improvementAreas);
-    _disqualified = ev?.disqualified ?? false;
+    // BR-23: judges do not disqualify (the staff do), so a grade saved here always has scores
+    _disqualified = false;
     final mine = {for (final s in ev?.scores ?? const <GradingScore>[]) s.criterionId: s};
     _scores = {
       for (final c in _d.criteria)
@@ -308,13 +309,6 @@ class _BodyState extends ConsumerState<_Body> {
         if (!d.canEvaluate && d.evaluation == null)
           Text('Not graded yet.', style: text.bodyMedium!.copyWith(color: AppColors.muted)),
         if (d.canEvaluate) ...[
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Disqualify this entry'),
-            subtitle: const Text('Breaks the rules (late, copied, off topic). One disqualification is enough.'),
-            value: _disqualified,
-            onChanged: editable ? (v) => setState(() => _disqualified = v) : null,
-          ),
           if (!_disqualified) ...[
             const SizedBox(height: AppSpacing.sm),
             CriterionScoreFields(

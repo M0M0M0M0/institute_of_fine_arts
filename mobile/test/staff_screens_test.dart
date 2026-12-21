@@ -399,16 +399,14 @@ void main() {
       expect(find.text('Total: 86.00 / 100'), findsOneWidget);
     });
 
-    testWidgets('Disqualify hides the scores and turns the weaknesses field into the required reason', (tester) async {
+    testWidgets('judges only grade: no Disqualify switch, scores and strengths are asked (BR-23)', (tester) async {
       await _pump(tester, const GradingDetailScreen(id: 7), [
         gradingDetailProvider.overrideWith((ref, id) async => GradingDetail.fromJson(_gradingDetail())),
       ]);
-      await tester.ensureVisible(find.text('Disqualify this entry'));
-      await tester.tap(find.text('Disqualify this entry'));
-      await tester.pump();
-      expect(find.text('Reason for disqualification *'), findsOneWidget);
-      expect(find.text('Strengths *'), findsNothing);
-      expect(find.text('Score *'), findsNothing);
+      expect(find.text('Disqualify this entry'), findsNothing);
+      expect(find.text('Reason for disqualification *'), findsNothing);
+      await tester.ensureVisible(find.text('Strengths *'));
+      expect(find.text('Strengths *'), findsOneWidget);
     });
 
     testWidgets('not open for grading: no form, no rule banner, just "Not graded yet"', (tester) async {

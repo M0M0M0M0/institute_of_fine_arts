@@ -255,7 +255,7 @@ public static partial class DbSeeder
             s.DisqualifiedAt = s.Competition.PublishedAt!.Value.AddDays(4);
             s.Evaluation!.Rating = Rating.DISQUALIFIED;
             s.Evaluation.TotalScore = null;
-            s.Evaluation.NegativePoints = JuryResults.DisqualifiedAfterPublishing(s.DisqualifiedReason);
+            s.Evaluation.NegativePoints = JuryResults.DisqualifiedByStaff(s.DisqualifiedReason);
             s.Evaluation.EvaluatedAt = s.DisqualifiedAt.Value;
         }
         await db.SaveChangesAsync();
@@ -288,22 +288,22 @@ public static partial class DbSeeder
             2 => [-1.2m, 1.2m],
             _ => [-1.5m, 0.5m, 1m],
         };
+        if (evaluation.Rating == Rating.DISQUALIFIED)
+        {
+            // BR-23: the staff disqualify (the jury only grades); the reason is the one the sample evaluation had
+            s.DisqualifiedReason ??= evaluation.NegativePoints ?? "The entry breaks the rules of the competition.";
+            s.DisqualifiedAt ??= gradingStart.ToDateTime(new TimeOnly(9, 0));
+            // BR-14: a late entry is not graded at all
+            if (DateOnly.FromDateTime(s.SubmittedAt) >= gradingStart)
+            {
+                return;
+            }
+        }
         for (var j = 0; j < jury.Count; j++)
         {
             // The other judges graded on the days before the last one, never before grading started
             var day = DateOnly.FromDateTime(evaluation.EvaluatedAt).AddDays(-j);
             day = day < gradingStart ? gradingStart : day;
-            if (evaluation.Rating == Rating.DISQUALIFIED && j == 0)
-            {
-                // The chair disqualifies the entry (BR-23): the reason is the one the sample evaluation had
-                db.JudgeEvaluations.Add(new JudgeEvaluation
-                {
-                    SubmissionId = s.Id, JudgeId = jury[j], Disqualified = true,
-                    NegativePoints = evaluation.NegativePoints ?? "The entry breaks the rules of the competition.",
-                    EvaluatedAt = day.ToDateTime(new TimeOnly(10, 0)),
-                });
-                continue;
-            }
             var rating = evaluation.Rating == Rating.DISQUALIFIED ? Rating.NORMAL : evaluation.Rating;
             var je = NewJudgeEvaluation(s, jury[j], rows, target + offsets[j % offsets.Length], seed + j, rating, day);
             if (j == 0 && evaluation.Rating != Rating.DISQUALIFIED)

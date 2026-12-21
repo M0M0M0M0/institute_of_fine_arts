@@ -87,8 +87,9 @@ public class SubmissionsController : StaffBaseController
     }
 
     /// <summary>
-    /// Disqualifies the entry after the results were published: reason required, result DISQUALIFIED,
-    /// award revoked, out of the public pages and exhibitions, student told. POST with anti-forgery token.
+    /// Disqualifies the entry (BR-23, only staff and administrator): reason required. Before publishing it leaves the
+    /// ranking; after publishing the result becomes DISQUALIFIED, the award is revoked, it leaves the public pages and
+    /// exhibitions and the student is told. POST with anti-forgery token.
     /// </summary>
     /// <param name="id">Submission id</param>
     /// <param name="form">Reason typed on the details page</param>
@@ -98,7 +99,7 @@ public class SubmissionsController : StaffBaseController
         try
         {
             HttpContext.Items[AuditItems.Changes] = (await _corrections.DisqualifyAsync(id, form.Reason, User.GetProfileId())).ToList();
-            TempData["Success"] = "The entry is disqualified: its award is revoked and it no longer appears on the public pages.";
+            TempData["Success"] = "The entry is disqualified.";
         }
         catch (NotFoundException)
         {

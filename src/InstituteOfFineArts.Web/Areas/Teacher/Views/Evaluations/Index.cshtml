@@ -4,8 +4,8 @@
     Teacher – grade an entry (/teacher/evaluations/{submissionId}, SCR-54, F-M07-03..05, F-M07-08).
     - Left: the pictures of the entry (zoom, download), the wall label, the text and description.
     - Right: the judge's own grade – a score 0–100 and a comment per criterion of the competition, the weighted total
-      shown live (wwwroot/js/grading-form.js, calculated again by the server), the general comments; or "Disqualify"
-      with the reason. A late entry can only be disqualified (BR-14).
+      shown live (wwwroot/js/grading-form.js, calculated again by the server), the general comments. Judges never
+      disqualify (BR-23): the staff do it; a late entry is not graded at all (BR-14).
     - The jury: who has graded this entry (never the other judges' scores before the results are published).
     - Once GRADED: the whole score sheet of the jury.
 *@
@@ -44,7 +44,7 @@
 {
     <div class="alert alert-danger late-warning" role="alert">
         <i class="bi bi-clock-history" aria-hidden="true"></i>
-        <div><strong>Late entry.</strong> Submitted after the deadline (@CompetitionTime.End(Model.EndDate)), so it can only be disqualified.</div>
+        <div><strong>Late entry.</strong> Submitted after the deadline (@CompetitionTime.End(Model.EndDate)), so it is not graded: the staff disqualify it.</div>
     </div>
 }
 @if (Model.ReadOnlyReason != null)
@@ -81,20 +81,6 @@
             <form asp-action="Index" asp-route-submissionId="@Model.SubmissionId" method="post" novalidate class="form-sheet" data-grading-form>
                 <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
                 <input type="hidden" name="Form.Version" value="@Model.Form.Version" />
-
-                <div class="form-check form-switch mb-3">
-                    @if (Model.IsLate)
-                    {
-                        <input type="hidden" name="Form.Disqualified" value="true" />
-                        <input class="form-check-input" type="checkbox" id="Form_Disqualified" checked disabled />
-                    }
-                    else
-                    {
-                        <input class="form-check-input" type="checkbox" name="Form.Disqualified" id="Form_Disqualified" value="true" checked="@Model.Form.Disqualified" data-disqualify />
-                        <input type="hidden" name="Form.Disqualified" value="false" />
-                    }
-                    <label class="form-check-label" for="Form_Disqualified">Disqualify this entry (rules broken, late…) – no scores, a reason is required</label>
-                </div>
 
                 <fieldset class="mb-3" data-scores>
                     <legend class="form-label">Scores (0–100)</legend>
@@ -134,11 +120,11 @@
                 <div class="mb-3">
                     <label for="Form_PositivePoints" class="form-label">Positive points</label>
                     <textarea id="Form_PositivePoints" name="Form.PositivePoints" class="form-control" rows="3" maxlength="2000" data-rich-text="2000" data-rich-text-mode="simple">@Model.Form.PositivePoints</textarea>
-                    <div class="form-text">Required unless the entry is disqualified.</div>
+                    <div class="form-text">Required.</div>
                     <span class="text-danger small" data-server-error>@Error("Form.PositivePoints")</span>
                 </div>
                 <div class="mb-3">
-                    <label for="Form_NegativePoints" class="form-label">Negative points <span class="text-muted small" data-reason-hint>(the reason when disqualified)</span></label>
+                    <label for="Form_NegativePoints" class="form-label">Negative points</label>
                     <textarea id="Form_NegativePoints" name="Form.NegativePoints" class="form-control" rows="3" maxlength="2000" data-rich-text="2000" data-rich-text-mode="simple">@Model.Form.NegativePoints</textarea>
                     <span class="text-danger small" data-server-error>@Error("Form.NegativePoints")</span>
                 </div>

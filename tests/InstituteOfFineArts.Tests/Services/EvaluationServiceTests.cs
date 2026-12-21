@@ -1,4 +1,4 @@
-using InstituteOfFineArts.Web.Data;
+﻿using InstituteOfFineArts.Web.Data;
 using InstituteOfFineArts.Web.Exceptions;
 using InstituteOfFineArts.Web.Helpers;
 using InstituteOfFineArts.Web.Models.Entities;
@@ -229,36 +229,21 @@ public class EvaluationServiceTests
         Assert.Equal(EvaluationFormVm.PositivePointsMessage, ex.Message);
     }
 
-    /// <summary>BR-23: a disqualification needs its reason.</summary>
+    /// <summary>BR-23: judges never disqualify, with or without a reason: only the staff do.</summary>
     [Fact]
-    public async Task Save_DisqualifyWithoutReason_Refused()
+    public async Task Save_JudgeDisqualifies_Refused()
     {
         using var db = CreateDb();
         var (s, _, _) = AddEntry(db);
-        var ex = await Assert.ThrowsAsync<BusinessException>(() => Service(db).SaveAsync(s.Id, _judge1, Disqualify(null)));
-        Assert.Equal(EvaluationFormVm.DisqualifiedReasonMessage, ex.Message);
+        foreach (var reason in new[] { null, "Copied from a photo" })
+        {
+            var ex = await Assert.ThrowsAsync<BusinessException>(() => Service(db).SaveAsync(s.Id, _judge1, Disqualify(reason)));
+            Assert.Equal(EvaluationService.JudgesCannotDisqualifyMessage, ex.Message);
+        }
+        Assert.Empty(db.JudgeEvaluations);
     }
 
-    /// <summary>BR-23: one judge disqualifying is enough – the entry is DISQUALIFIED without a score.</summary>
-    [Fact]
-    public async Task Save_OneJudgeDisqualifies_EntryDisqualified()
-    {
-        using var db = CreateDb();
-        var (s, c, t) = AddEntry(db, twoJudges: true);
-
-        await Service(db).SaveAsync(s.Id, _judge1, Form(c, 95m, t, 95m));
-        await Service(db).SaveAsync(s.Id, _judge2, Disqualify());
-
-        var result = await db.Evaluations.SingleAsync();
-        Assert.Equal(Rating.DISQUALIFIED, result.Rating);
-        Assert.Null(result.TotalScore);
-        Assert.Contains("Copied from a photo", result.NegativePoints);
-        var dq = await db.JudgeEvaluations.Include(e => e.Scores).SingleAsync(e => e.JudgeId == _judge2);
-        Assert.Null(dq.TotalScore);
-        Assert.Empty(dq.Scores);
-    }
-
-    /// <summary>BR-14 / TC-M07-05: a late entry can only be disqualified.</summary>
+    /// <summary>BR-14 / TC-M07-05: a late entry is not graded by the jury: the staff disqualify it.</summary>
     [Fact]
     public async Task Save_LateEntryScored_Refused()
     {
@@ -266,9 +251,7 @@ public class EvaluationServiceTests
         var (s, c, t) = AddEntry(db, late: true);
         var ex = await Assert.ThrowsAsync<BusinessException>(() => Service(db).SaveAsync(s.Id, _judge1, Form(c, 90m, t, 90m)));
         Assert.Equal(EvaluationService.LateOnlyDisqualifiedMessage, ex.Message);
-
-        await Service(db).SaveAsync(s.Id, _judge1, Disqualify("Late"));
-        Assert.Equal(Rating.DISQUALIFIED, (await db.Evaluations.SingleAsync()).Rating);
+        Assert.Empty(db.JudgeEvaluations);
     }
 
     /// <summary>Saving again updates the judge's grade in place (one row per judge and entry).</summary>
@@ -383,16 +366,17 @@ public class EvaluationServiceTests
         Assert.Equal(EvaluationService.NotGradedVersion, page.Form.Version);
     }
 
-    /// <summary>F-M07-08: a late entry's form is suggested disqualified with the reason written.</summary>
+    /// <summary>F-M07-08: a late entry's page is read only and says the staff decide about it.</summary>
     [Fact]
-    public async Task Page_LateEntry_SuggestsDisqualification()
+    public async Task Page_LateEntry_ReadOnly()
     {
         using var db = CreateDb();
         var (s, _, _) = AddEntry(db, late: true);
         var page = await Service(db).GetPageAsync(s.Id, _judge1);
         Assert.True(page.IsLate);
-        Assert.True(page.Form.Disqualified);
-        Assert.StartsWith("Submitted after the submission deadline", page.Form.NegativePoints);
+        Assert.False(page.CanEvaluate);
+        Assert.Equal(EvaluationService.LateOnlyDisqualifiedMessage, page.ReadOnlyReason);
+        Assert.False(page.Form.Disqualified);
     }
 
     // ------------------------------------------------------------------ score sheet (BR-24)

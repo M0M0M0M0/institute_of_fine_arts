@@ -18,7 +18,7 @@ namespace InstituteOfFineArts.Web.Services.Implementations;
 /// Only the grades of the judges on the jury now count: a judge removed from the jury keeps their judge_evaluation
 /// rows (hidden, not counted) and gets them back when put on the jury again.
 /// A competition without a jury keeps only the evaluations made before juries existed (no judge rows behind them).
-/// An entry disqualified by staff after publishing (submission.disqualified_reason) is DISQUALIFIED whatever
+/// An entry disqualified by the staff (submission.disqualified_reason, BR-23) is DISQUALIFIED whatever
 /// the judges gave, so it stays out of the ranking when the results are reopened and published again.
 /// </summary>
 public static class JuryResults
@@ -29,12 +29,13 @@ public static class JuryResults
     /// <param name="JuryCount">Members of the jury</param>
     /// <param name="Disqualified">A judge disqualified it</param>
     /// <param name="Average">Average weighted total, full precision (null when disqualified or nobody graded)</param>
-    /// <param name="Reasons">Disqualification reasons, one per judge who disqualified</param>
+    /// <param name="Reasons">Disqualification reasons (the staff's first, then those of judges in older grades)</param>
+    /// <param name="ByStaff">The staff or the administrator disqualified it (BR-23)</param>
     public sealed record EntryResult(long SubmissionId, int JudgesDone, int JuryCount, bool Disqualified, decimal? Average,
-        IReadOnlyList<string> Reasons)
+        IReadOnlyList<string> Reasons, bool ByStaff = false)
     {
-        /// <summary>Every member of the jury graded it.</summary>
-        public bool Complete => JuryCount > 0 && JudgesDone >= JuryCount;
+        /// <summary>Every member of the jury graded it, or the staff disqualified it (then it needs no grade).</summary>
+        public bool Complete => ByStaff || (JuryCount > 0 && JudgesDone >= JuryCount);
     }
 
     /// <summary>The institute's thresholds (defaults for the missing ones).</summary>
@@ -67,7 +68,7 @@ public static class JuryResults
         return entries.ToDictionary(e => e.Id, e =>
         {
             var mine = byEntry[e.Id].ToList();
-            // A7: staff disqualified it after publishing → disqualified whatever the judges gave
+            // The staff or the administrator disqualified it (BR-23) → disqualified whatever the judges gave
             var disqualified = e.DisqualifiedReason != null || mine.Any(g => g.Disqualified);
             var totals = mine.Where(g => !g.Disqualified)
                 .Select(g => GradingMath.JudgeTotal(g.Scores.Select(s => (s.Score, weights.GetValueOrDefault(s.CompetitionCriterionId)))))
@@ -75,9 +76,10 @@ public static class JuryResults
             var reasons = mine.Where(g => g.Disqualified && g.NegativePoints != null).Select(g => g.NegativePoints!).ToList();
             if (e.DisqualifiedReason != null)
             {
-                reasons.Insert(0, DisqualifiedAfterPublishing(e.DisqualifiedReason));
+                reasons.Insert(0, DisqualifiedByStaff(e.DisqualifiedReason));
             }
-            return new EntryResult(e.Id, mine.Count, jury.Count, disqualified, disqualified ? null : GradingMath.Average(totals), reasons);
+            return new EntryResult(e.Id, mine.Count, jury.Count, disqualified, disqualified ? null : GradingMath.Average(totals), reasons,
+                e.DisqualifiedReason != null);
         });
     }
 
@@ -150,8 +152,8 @@ public static class JuryResults
         await db.SaveChangesAsync();
     }
 
-    /// <summary>Reason shown for an entry disqualified by staff after the results were published.</summary>
-    public static string DisqualifiedAfterPublishing(string reason) => $"Disqualified after the results were published: {reason}";
+    /// <summary>Reason shown for an entry disqualified by the staff or the administrator (BR-23).</summary>
+    public static string DisqualifiedByStaff(string reason) => $"Disqualified by the institute: {reason}";
 
     /// <summary>Cuts a text to a maximum length.</summary>
     private static string Cut(string text, int max) => text.Length <= max ? text : text[..max];

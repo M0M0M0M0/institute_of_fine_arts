@@ -42,13 +42,13 @@ public class Submission : BaseEntity
     public DateTime SubmittedAt { get; set; }
 
     /// <summary>
-    /// Why staff disqualified the entry after the results were published (plagiarism found late…), or null.
+    /// Why the staff or the administrator disqualified the entry (BR-23: late, plagiarism, rules broken), or null.
     /// It overrides the jury: the result stays DISQUALIFIED, also when the results
     /// are reopened and published again.
     /// </summary>
     public string? DisqualifiedReason { get; set; }
 
-    /// <summary>When it was disqualified after publishing, or null.</summary>
+    /// <summary>When the staff disqualified it, or null.</summary>
     public DateTime? DisqualifiedAt { get; set; }
 
     /// <summary>Competition.</summary>

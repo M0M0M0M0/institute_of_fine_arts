@@ -33,8 +33,11 @@ public class EvaluationService : IEvaluationService
     /// <summary>Message when the competition results are published.</summary>
     public const string GradedReadOnlyMessage = "Results have been published; evaluations can no longer be changed.";
 
-    /// <summary>Message when a late entry is graded instead of disqualified (BR-14).</summary>
-    public const string LateOnlyDisqualifiedMessage = "This entry was submitted after the deadline and can only be disqualified.";
+    /// <summary>Message when a late entry is opened for grading (BR-14): the staff decide about it, the jury does not grade it.</summary>
+    public const string LateOnlyDisqualifiedMessage = "This entry was submitted after the deadline, so it is not graded: the staff disqualify it.";
+
+    /// <summary>Message when a judge tries to disqualify (BR-23): only the staff or the administrator disqualify entries.</summary>
+    public const string JudgesCannotDisqualifyMessage = "Only the staff can disqualify an entry. Grade it, and tell the staff about the problem in your comments.";
 
     /// <summary>Message when a comment is longer than the form allows.</summary>
     public const string CommentTooLongMessage = "Each comment must be at most 2000 characters";
@@ -127,6 +130,7 @@ public class EvaluationService : IEvaluationService
         page.ReadOnlyReason = !isJudge ? NotJudgeMessage
             : status == CompetitionStatus.GRADED ? GradedReadOnlyMessage
             : criteria.Count == 0 ? NoCriteriaMessage
+            : isLate ? LateOnlyDisqualifiedMessage
             : (await CompetitionSchedule.LoadAsync(_db, data.Competition.Id)).GradingBlockedReason(DateTimeHelper.Now);
         page.CanEvaluate = page.ReadOnlyReason == null;
 
@@ -164,12 +168,6 @@ public class EvaluationService : IEvaluationService
             {
                 Scores = criteria.Select(c => new CriterionScoreVm { CompetitionCriterionId = c.CompetitionCriterionId }).ToList(),
             };
-            if (isLate)
-            {
-                // F-M07-08: a late entry is suggested disqualified with the reason already written
-                page.Form.Disqualified = true;
-                page.Form.NegativePoints = $"Submitted after the submission deadline ({CompetitionTime.End(data.Competition.EndDate)}).";
-            }
         }
         page.Form.Version = mine == null ? NotGradedVersion : RowVersion.Of(mine.RowVersion, mine.CreatedAt, mine.UpdatedAt);
 
@@ -209,13 +207,17 @@ public class EvaluationService : IEvaluationService
             throw new BusinessException(NoCriteriaMessage);
         }
 
-        var (scores, positive, negative, improvement) = Validate(form, criteria.Keys.ToHashSet());
-
-        // BR-14: an entry submitted after the deadline can only be disqualified
-        if (!form.Disqualified && CompetitionStatusResolver.IsLateSubmission(submission.SubmittedAt, submission.Competition.EndDate))
+        // BR-23: the jury grades, only the staff or the administrator disqualify
+        if (form.Disqualified)
         {
-            throw new BusinessException(LateOnlyDisqualifiedMessage, nameof(EvaluationFormVm.Disqualified));
+            throw new BusinessException(JudgesCannotDisqualifyMessage, nameof(EvaluationFormVm.Disqualified));
         }
+        // BR-14: an entry submitted after the deadline is not graded, the staff disqualify it
+        if (CompetitionStatusResolver.IsLateSubmission(submission.SubmittedAt, submission.Competition.EndDate))
+        {
+            throw new BusinessException(LateOnlyDisqualifiedMessage);
+        }
+        var (scores, positive, negative, improvement) = Validate(form, criteria.Keys.ToHashSet());
 
         // BA-07: refuse to overwrite a grade that changed (or appeared) after the page was opened
         var grade = await _db.JudgeEvaluations.Include(e => e.Scores)

@@ -122,7 +122,7 @@
 @if (Model.DisqualifiedReason != null)
 {
     <div class="alert alert-warning" id="disqualified-later">
-        <i class="bi bi-slash-circle me-1" aria-hidden="true"></i>Disqualified after the results were published: @Model.DisqualifiedReason
+        <i class="bi bi-slash-circle me-1" aria-hidden="true"></i>Disqualified by the institute: @Model.DisqualifiedReason
     </div>
 }
 
@@ -163,15 +163,24 @@
     <partial name="_History" model="history" />
 }
 
-@* Plagiarism or a rule breach found after publishing. POST with anti-forgery token, reason required, a
-   confirmation dialog asks first *@
-@if (Model.CanDisqualifyAfterPublishing)
+@* BR-23: only the staff (or the administrator) disqualify, never the jury: a late entry, plagiarism or a rule breach.
+   POST with anti-forgery token, reason required, a confirmation dialog asks first *@
+@if (Model.CanDisqualify)
 {
+    var published = Model.CompetitionStatus == CompetitionStatus.GRADED;
     <section class="section form-sheet" aria-labelledby="disqualify-title">
-        <div class="section-head"><h2 id="disqualify-title" class="text-danger">Disqualify after publishing</h2></div>
+        <div class="section-head"><h2 id="disqualify-title" class="text-danger">Disqualify this entry</h2></div>
         <p class="text-muted small">
-            For a breach found after the results were published (plagiarism, rules). The result becomes DISQUALIFIED, the award
-            is revoked, the painting leaves the public pages and the exhibitions (a sale already made stays), and the student is told.
+            @if (published)
+            {
+                @:For a breach found after the results were published (plagiarism, rules). The result becomes DISQUALIFIED, the award
+                @:is revoked, the painting leaves the public pages and the exhibitions (a sale already made stays), and the student is told.
+            }
+            else
+            {
+                @:For a late entry or a breach of the rules (plagiarism…). The entry leaves the ranking and the jury no longer has to
+                @:grade it. The student sees the reason with the results.
+            }
         </p>
         <form asp-action="Disqualify" asp-route-id="@Model.Id" method="post"
               data-confirm="Disqualify this entry? This cannot be undone here." data-confirm-ok="Disqualify">

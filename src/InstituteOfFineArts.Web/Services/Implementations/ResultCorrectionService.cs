@@ -28,7 +28,7 @@ namespace InstituteOfFineArts.Web.Services.Implementations;
 public class ResultCorrectionService : IResultCorrectionService
 {
     /// <summary>The entry's competition is not published.</summary>
-    public const string NotPublishedMessage = "Only entries of a competition whose results are published can be disqualified this way. Before that, the jury disqualifies entries while grading.";
+    public const string NotPublishedMessage = "An entry can be disqualified once the submissions are closed.";
 
     /// <summary>Already disqualified.</summary>
     public const string AlreadyDisqualifiedMessage = "This entry is already disqualified.";
@@ -84,7 +84,9 @@ public class ResultCorrectionService : IResultCorrectionService
             .Include(s => s.ExhibitionEntries).ThenInclude(e => e.Exhibition)
             .Include(s => s.Student)
             .FirstAsync(s => s.Id == submissionId);
-        if (CompetitionStatusResolver.Resolve(entry.Competition) != CompetitionStatus.GRADED)
+        // BR-23: the staff or the administrator disqualify, after the deadline (CLOSED) or after publishing (GRADED)
+        var status = CompetitionStatusResolver.Resolve(entry.Competition);
+        if (status is not (CompetitionStatus.CLOSED or CompetitionStatus.GRADED))
         {
             throw new BusinessException(NotPublishedMessage);
         }
@@ -93,10 +95,22 @@ public class ResultCorrectionService : IResultCorrectionService
             throw new BusinessException(AlreadyDisqualifiedMessage);
         }
 
-        var changes = new List<string> { $"Disqualified after publishing: \"{entry.Title}\". Reason: {why}" };
         var now = DateTimeHelper.Now;
         entry.DisqualifiedReason = why;
         entry.DisqualifiedAt = now;
+        if (status == CompetitionStatus.CLOSED)
+        {
+            // Before publishing: the entry needs no grade any more and leaves the ranking; nobody is told yet, the student
+            // sees it with the results
+            await _db.SaveChangesAsync();
+            await JuryResults.RecomputeAsync(_db, entry.CompetitionId, entry.Id);
+            await CompetitionWriteLock.CommitAsync(transaction);
+            _logger.LogInformation("Submission {SubmissionId} of competition {Code} disqualified before publishing by staff {StaffId}",
+                entry.Id, entry.Competition.Code, staffProfileId);
+            return [$"Disqualified before publishing: \"{entry.Title}\". Reason: {why}"];
+        }
+
+        var changes = new List<string> { $"Disqualified after publishing: \"{entry.Title}\". Reason: {why}" };
 
         // The result (an entry of a published competition has one; one made before juries may lack it)
         var evaluation = entry.Evaluation;
@@ -108,7 +122,7 @@ public class ResultCorrectionService : IResultCorrectionService
         changes.Add($"Result: {evaluation.Rating} → DISQUALIFIED");
         evaluation.Rating = Rating.DISQUALIFIED;
         evaluation.TotalScore = null;
-        evaluation.NegativePoints = Cut(JuryResults.DisqualifiedAfterPublishing(why), MaxEvaluationText);
+        evaluation.NegativePoints = Cut(JuryResults.DisqualifiedByStaff(why), MaxEvaluationText);
         evaluation.EvaluatedAt = now;
 
         // Award revoked (BR-33), so the painting also leaves the gallery and the public pages

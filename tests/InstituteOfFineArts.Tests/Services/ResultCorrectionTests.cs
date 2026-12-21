@@ -1,4 +1,4 @@
-using InstituteOfFineArts.Web.Data;
+﻿using InstituteOfFineArts.Web.Data;
 using InstituteOfFineArts.Web.Exceptions;
 using InstituteOfFineArts.Web.Helpers;
 using InstituteOfFineArts.Web.Models.Entities;
@@ -130,16 +130,8 @@ public class ResultCorrectionTests
         var ex = await Assert.ThrowsAsync<BusinessException>(() => sales.AcceptAsync(entries[0].Id, _staff));
         Assert.Equal(ExhibitionEntryRules.NotEligibleMessage, ex.Message);
 
-        var grading = new EvaluationService(db, NullLogger<EvaluationService>.Instance);
-        var criterion = db.CompetitionCriteria.Single().Id;
-        foreach (var judge in new[] { _judge1, _judge2 })
-        {
-            await grading.SaveAsync(s.Id, judge, new EvaluationFormVm
-            {
-                Disqualified = true, NegativePoints = "Copied from a book",
-                Scores = [new CriterionScoreVm { CompetitionCriterionId = criterion, Score = 60m }],
-            });
-        }
+        // BR-23: the staff disqualify it before publishing again (judges no longer can)
+        await Corrections(db).DisqualifyAsync(s.Id, "Copied from a book", _staff);
         await Results(db).PublishAsync(c.Id, null, _staff);
 
         Assert.Equal([EntryStatus.WITHDRAWN, EntryStatus.WITHDRAWN, EntryStatus.SOLD], entries.Select(e => e.Status));
@@ -200,9 +192,12 @@ public class ResultCorrectionTests
         Assert.Equal(ResultCorrectionService.AlreadyDisqualifiedMessage, again.Message);
     }
 
-    /// <summary>A7: a reason is required, and only entries of a published competition are disqualified this way.</summary>
+    /// <summary>
+    /// BR-23: a reason is required; the staff disqualify once submissions are closed, before publishing too (the entry
+    /// leaves the ranking, nobody is told yet), never while the competition still takes entries.
+    /// </summary>
     [Fact]
-    public async Task Disqualify_NeedsReason_AndPublishedResults()
+    public async Task Disqualify_NeedsReason_AndClosedSubmissions()
     {
         using var db = CreateDb();
         var (c, s) = await PublishedAsync(db);
@@ -210,8 +205,19 @@ public class ResultCorrectionTests
         Assert.Equal(ResultCorrectionService.ReasonRequiredMessage, noReason.Message);
 
         await Corrections(db).ReopenAsync(c.Id, "Score typed wrong", _staff);
-        var notPublished = await Assert.ThrowsAsync<BusinessException>(() => Corrections(db).DisqualifyAsync(s.Id, "Copied", _staff));
-        Assert.Equal(ResultCorrectionService.NotPublishedMessage, notPublished.Message);
+        var competition = await db.Competitions.SingleAsync();
+        var end = competition.EndDate;
+        competition.EndDate = DateTimeHelper.Now.AddDays(1);
+        db.SaveChanges();
+        var open = await Assert.ThrowsAsync<BusinessException>(() => Corrections(db).DisqualifyAsync(s.Id, "Copied", _staff));
+        Assert.Equal(ResultCorrectionService.NotPublishedMessage, open.Message);
+
+        competition.EndDate = end;
+        db.SaveChanges();
+        _notifications.Invocations.Clear();
+        await Corrections(db).DisqualifyAsync(s.Id, "Copied", _staff);
+        Assert.Equal(Rating.DISQUALIFIED, (await db.Evaluations.AsNoTracking().SingleAsync()).Rating);
+        Assert.Empty(_notifications.Invocations.Where(i => i.Method.Name == nameof(INotificationService.NotifyAsync)));
     }
 
     /// <summary>
