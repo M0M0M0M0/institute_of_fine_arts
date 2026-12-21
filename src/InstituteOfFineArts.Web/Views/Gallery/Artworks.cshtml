@@ -13,12 +13,12 @@
 }
 
 <!-- INTRODUCTION (cream) -->
-<div class="gallery-hero bg-cream py-5 mb-5 text-center">
+<div class="gallery-hero hero-photo mb-5 text-center" style="--hero-image: url('/img/banner1.jpg')">
     <div class="container" style="max-width: 850px;">
         <h1 class="art-title display-5 mb-4">@Model.Title</h1>
         @if (RichText.Excerpt(Model.Intro, 600) is { } intro)
         {
-            <p class="text-muted lh-lg mb-0" style="font-size: 0.95rem;">@intro</p>
+            <p class="lh-lg mb-0" style="font-size: 0.95rem;">@intro</p>
         }
     </div>
 </div>
