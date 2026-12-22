@@ -1,0 +1,38 @@
+@model InstituteOfFineArts.Web.ViewModels.Public.ArtworkCardVm
+@using InstituteOfFineArts.Web.ViewModels.Public
+@* One public painting in a grid (gallery, exhibition, "more from this competition"), with its price when it is for sale or sold (BR-56). *@
+<div class="artwork-card text-center">
+    <a href="/gallery/artworks/@Model.SubmissionId" class="d-block card-img-wrapper mb-3 text-decoration-none">
+        @if (Model.HasThumbnail)
+        {
+            <img src="/files/submissions/@Model.SubmissionId/thumb" alt="@Model.Title – @Model.StudentName" class="img-fluid" loading="lazy">
+        }
+        else
+        {
+            <span class="d-flex align-items-center justify-content-center bg-light text-muted" style="height: 380px;">Image not available</span>
+        }
+        @if (Model.Show?.State == ArtworkSaleState.Sold)
+        {
+            <span class="sale-flag is-sold">Sold</span>
+        }
+        else if (Model.Show?.State == ArtworkSaleState.ForSale)
+        {
+            <span class="sale-flag">For sale</span>
+        }
+    </a>
+    <div class="card-body p-0">
+        @if (Model.AwardName != null)
+        {
+            <div class="badge bg-light text-dark border mb-2 fw-normal text-uppercase" style="font-size: 0.7rem; letter-spacing: 1px;">@Model.AwardName</div>
+        }
+        <div class="artist-name text-muted small mb-1">@Model.StudentName</div>
+        <div class="artwork-title art-title fs-5 mb-1 text-dark">
+            <a href="/gallery/artworks/@Model.SubmissionId" class="text-dark text-decoration-none">@Model.Title</a>
+        </div>
+        <div class="small text-muted">@Model.CompetitionTitle</div>
+        @if (Model.Show is { Price: { } price } show)
+        {
+            <div class="artwork-price mt-1">@(show.State == ArtworkSaleState.Sold ? "Sold for " : "")@price.ToString("$#,##0.00")</div>
+        }
+    </div>
+</div>

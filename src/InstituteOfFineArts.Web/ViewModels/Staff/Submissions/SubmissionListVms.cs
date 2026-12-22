@@ -3,9 +3,25 @@ using InstituteOfFineArts.Web.Models.Enums;
 
 namespace InstituteOfFineArts.Web.ViewModels.Staff.Submissions;
 
+/// <summary>Order of a submission list.</summary>
+public enum SubmissionSort
+{
+    /// <summary>Latest submitted first (default).</summary>
+    Newest,
+
+    /// <summary>First submitted first.</summary>
+    Oldest,
+
+    /// <summary>Title A–Z.</summary>
+    Title,
+
+    /// <summary>Student A–Z.</summary>
+    Student,
+}
+
 /// <summary>
 /// Filters of the staff submission list /staff/submissions (F-M07-01): competition, evaluated or not, rating,
-/// student name or code, submitted date range, page.
+/// painting title, student name or code, submitted date range, order, page.
 /// </summary>
 public class SubmissionSearchVm
 {
@@ -28,10 +44,14 @@ public class SubmissionSearchVm
     [Display(Name = "Rating")]
     public Rating? Rating { get; set; }
 
-    /// <summary>Part of the student's full name or student code.</summary>
+    /// <summary>Part of the painting's title, the student's full name or the student code.</summary>
     [StringLength(100)]
-    [Display(Name = "Student name or code")]
-    public string? Student { get; set; }
+    [Display(Name = "Painting or student")]
+    public string? Keyword { get; set; }
+
+    /// <summary>Order of the list.</summary>
+    [Display(Name = "Sort by")]
+    public SubmissionSort Sort { get; set; } = SubmissionSort.Newest;
 
     /// <summary>Submitted on or after this day (from 00:00).</summary>
     [DataType(DataType.Date)]

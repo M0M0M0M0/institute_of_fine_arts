@@ -1,6 +1,9 @@
 using InstituteOfFineArts.Web.Services.Interfaces;
+using InstituteOfFineArts.Web.ViewModels.Public;
+using InstituteOfFineArts.Web.Infrastructure.Caching;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
 
 namespace InstituteOfFineArts.Web.Controllers;
 
@@ -9,20 +12,35 @@ namespace InstituteOfFineArts.Web.Controllers;
 /// GET / (home) · GET /gallery (awarded paintings) · GET /about (static page) · GET /privacy, /contact, /faq (static pages).
 /// </summary>
 [AllowAnonymous]
+[OutputCache(PolicyName = PublicPageCache.PolicyName)]
 public class HomeController : Controller
 {
     /// <summary>Public queries.</summary>
     private readonly IPublicSiteService _site;
 
-    /// <summary>Receives the service through Dependency Injection.</summary>
-    public HomeController(IPublicSiteService site)
+    /// <summary>Exhibitions with their pictures.</summary>
+    private readonly IPublicExhibitionService _exhibitions;
+
+    /// <summary>Competitions with their covers.</summary>
+    private readonly IArtworkCatalogService _catalog;
+
+    /// <summary>Receives the services through Dependency Injection.</summary>
+    public HomeController(IPublicSiteService site, IPublicExhibitionService exhibitions, IArtworkCatalogService catalog)
     {
         _site = site;
+        _exhibitions = exhibitions;
+        _catalog = catalog;
     }
 
-    /// <summary>Upcoming and ongoing competitions, latest winners and upcoming exhibitions.</summary>
+    /// <summary>Open competitions, latest winners, current and upcoming exhibitions, figures of the institute.</summary>
     public async Task<IActionResult> Index()
-        => View(await _site.GetHomeAsync());
+        => View(new HomePageVm
+        {
+            Home = await _site.GetHomeAsync(),
+            OpenCompetitions = (await _catalog.GetShowcaseAsync()).Open,
+            Exhibitions = (await _exhibitions.SearchAsync(new PublicExhibitionSearchVm(), 3)).Items,
+            Figures = await _exhibitions.GetFiguresAsync(),
+        });
 
     /// <summary>Thumbnails of the awarded paintings of GRADED competitions, paged.</summary>
     /// <param name="page">Page number (1-based)</param>

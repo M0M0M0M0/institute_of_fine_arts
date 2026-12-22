@@ -1,5 +1,6 @@
 @model InstituteOfFineArts.Web.ViewModels.Public.ArtworkListVm
 @using InstituteOfFineArts.Web.Helpers
+@using InstituteOfFineArts.Web.ViewModels.Public
 @inject InstituteOfFineArts.Web.Services.Interfaces.IArtworkCatalogService Catalog
 @*
     Public paintings (FE101 gallery listing design, real data): a category (/gallery/{subject|style|medium}/{key}),
@@ -11,7 +12,8 @@
     // Uses the whole width of the screen: the header picture from edge to edge, the paintings in a wide grid
     ViewData["FullWidth"] = true;
     var items = Model.Items;
-    string PageUrl(int p) => $"{Context.Request.Path}?page={p}";
+    var search = Model.Search;
+    string PageUrl(int p) => Context.Request.Path + (search?.ToQuery(p) ?? $"?page={p}");
 }
 
 <!-- INTRODUCTION (cream) -->
@@ -46,7 +48,7 @@
         <span class="fw-bold fs-5 art-title">@items.TotalCount @(items.TotalCount == 1 ? "ARTWORK" : "ARTWORKS")</span>
     </div>
 
-    <div class="row gx-5">
+    <div class="row gx-4 gx-lg-5">
         <!-- CATEGORIES ON THE LEFT (the real categories of the mega menu) -->
         <div class="col-lg-2 d-none d-lg-block">
             <nav class="art-filters small" aria-label="Browse by category">
@@ -76,12 +78,66 @@
 
         <!-- LIST OF ARTWORKS (3-column grid) -->
         <div class="col-lg-10">
+            @if (search != null)
+            {
+                <form method="get" action="@Context.Request.Path" class="gallery-search row g-2 align-items-end mb-4" role="search">
+                    <div class="col-12 col-xl">
+                        <label class="form-label small text-muted mb-1" for="g-keyword">Search</label>
+                        <input class="form-control rounded-0" id="g-keyword" type="search" name="Keyword" value="@search.Keyword" maxlength="100" placeholder="Painting, student or competition" />
+                    </div>
+                    <div class="col-6 col-md-3 col-xl-2">
+                        <label class="form-label small text-muted mb-1" for="g-sale">Sale</label>
+                        <select class="form-select rounded-0" id="g-sale" name="Sale">
+                            <option value="">Any</option>
+                            <option value="ForSale" selected="@(search.Sale == ArtworkSaleFilter.ForSale)">For sale</option>
+                            <option value="Sold" selected="@(search.Sale == ArtworkSaleFilter.Sold)">Sold</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-3 col-xl-2">
+                        <label class="form-label small text-muted mb-1" for="g-year">Year</label>
+                        <select class="form-select rounded-0" id="g-year" name="Year">
+                            <option value="">Any</option>
+                            @foreach (var y in Model.Years)
+                            {
+                                <option value="@y" selected="@(search.Year == y)">@y</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-3 col-xl-2">
+                        <label class="form-label small text-muted mb-1" for="g-sort">Sort by</label>
+                        <select class="form-select rounded-0" id="g-sort" name="Sort">
+                            <option value="Newest">Newest</option>
+                            <option value="Oldest" selected="@(search.Sort == ArtworkSort.Oldest)">Oldest</option>
+                            <option value="Title" selected="@(search.Sort == ArtworkSort.Title)">Title A–Z</option>
+                            <option value="Artist" selected="@(search.Sort == ArtworkSort.Artist)">Student A–Z</option>
+                        </select>
+                    </div>
+                    <div class="col-auto form-check ms-2 mb-2">
+                        <input class="form-check-input" type="checkbox" id="g-awarded" name="Awarded" value="true" checked="@search.Awarded" />
+                        <label class="form-check-label small" for="g-awarded">Awarded only</label>
+                    </div>
+                    <div class="col-auto d-flex gap-1">
+                        <button type="submit" class="btn btn-dark rounded-0 px-4"><i class="bi bi-search me-1" aria-hidden="true"></i>Search</button>
+                        @if (search.IsFiltered)
+                        {
+                            <a href="@Context.Request.Path" class="btn btn-link text-dark">Clear</a>
+                        }
+                    </div>
+                </form>
+            }
             @if (items.TotalCount == 0)
             {
                 <div class="text-center text-muted py-5">
                     <i class="bi bi-image fs-1 d-block mb-3" aria-hidden="true"></i>
                     <p class="mb-4">@Model.EmptyMessage</p>
-                    <a href="/gallery/all" class="btn btn-outline-dark rounded-0 px-4">See all artworks</a>
+                    @if (search?.IsFiltered == true)
+                    {
+                        <a href="@Context.Request.Path" class="btn btn-outline-dark rounded-0 px-4">Clear the filters</a>
+                    }
+                    else
+                    {
+                        <a href="/gallery/all" class="btn btn-outline-dark rounded-0 px-4">See all artworks</a>
+                    }
                 </div>
             }
             else
@@ -90,29 +146,7 @@
                     @foreach (var a in items.Items)
                     {
                         <div class="col">
-                            <div class="artwork-card text-center">
-                                <a href="/gallery/artworks/@a.SubmissionId" class="d-block card-img-wrapper mb-3 text-decoration-none">
-                                    @if (a.HasThumbnail)
-                                    {
-                                        <img src="/files/submissions/@a.SubmissionId/thumb" alt="@a.Title – @a.StudentName" class="img-fluid" loading="lazy">
-                                    }
-                                    else
-                                    {
-                                        <span class="d-flex align-items-center justify-content-center bg-light text-muted" style="height: 380px;">Image not available</span>
-                                    }
-                                </a>
-                                <div class="card-body p-0">
-                                    @if (a.AwardName != null)
-                                    {
-                                        <div class="badge bg-light text-dark border mb-2 fw-normal text-uppercase" style="font-size: 0.7rem; letter-spacing: 1px;">@a.AwardName</div>
-                                    }
-                                    <div class="artist-name text-muted small mb-1">@a.StudentName</div>
-                                    <div class="artwork-title art-title fs-5 mb-1 text-dark">
-                                        <a href="/gallery/artworks/@a.SubmissionId" class="text-dark text-decoration-none">@a.Title</a>
-                                    </div>
-                                    <div class="small text-muted">@a.CompetitionTitle</div>
-                                </div>
-                            </div>
+                            <partial name="_ArtworkCard" model="a" />
                         </div>
                     }
                 </div>

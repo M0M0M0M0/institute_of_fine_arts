@@ -13,6 +13,7 @@
         <h1>Gallery of awarded paintings</h1>
         <p class="page-sub">Paintings that received an award in the institute's competitions.</p>
     </div>
+    <a href="/gallery/all" class="btn btn-outline-primary"><i class="bi bi-search" aria-hidden="true"></i>Search all artworks</a>
 </div>
 
 @if (Model.TotalCount == 0)
@@ -29,7 +30,7 @@ else
         @foreach (var g in Model.Items)
         {
             <figure class="artwork is-awarded">
-                <a class="artwork-frame" href="/competitions/@g.CompetitionId">
+                <a class="artwork-frame" href="/gallery/artworks/@g.SubmissionId">
                     @if (g.HasThumbnail)
                     {
                         <img src="/files/submissions/@g.SubmissionId/thumb" alt="@g.ArtworkTitle – @g.StudentName" loading="lazy" />
@@ -40,7 +41,7 @@ else
                     }
                 </a>
                 <figcaption class="wall-label">
-                    <span class="wl-title">@g.ArtworkTitle</span>
+                    <span class="wl-title"><a href="/gallery/artworks/@g.SubmissionId">@g.ArtworkTitle</a></span>
                     <span class="wl-artist">@g.StudentName</span>
                     <span class="wl-meta"><a href="/competitions/@g.CompetitionId">@g.CompetitionTitle</a></span>
                     <span class="wl-state"><span class="tag tag-award"><i class="bi bi-award" aria-hidden="true"></i>@g.AwardName</span></span>

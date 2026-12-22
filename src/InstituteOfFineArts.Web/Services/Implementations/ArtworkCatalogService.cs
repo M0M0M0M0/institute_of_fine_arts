@@ -22,6 +22,12 @@ public class ArtworkCatalogService : IArtworkCatalogService
     /// <summary>Number of most recently published competitions whose paintings are "new arrivals".</summary>
     private const int NewArrivalCompetitions = 3;
 
+    /// <summary>Paintings of the same competition shown under one painting.</summary>
+    private const int RelatedPaintings = 4;
+
+    /// <summary>Shown when the filters match nothing.</summary>
+    private const string NoMatchMessage = "No painting matches your search. Try another word or clear the filters.";
+
     /// <summary>Categories of the mega menu (intros written by FE101).</summary>
     private static readonly ArtworkCategory[] AllCategories =
     [
@@ -74,7 +80,7 @@ public class ArtworkCatalogService : IArtworkCatalogService
                                              && c.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
 
     /// <inheritdoc />
-    public async Task<ArtworkListVm> GetCategoryAsync(ArtworkCategory category, int page, int pageSize = 12)
+    public async Task<ArtworkListVm> GetCategoryAsync(ArtworkCategory category, int page, int pageSize = 12, ArtworkSearchVm? search = null)
     {
         // One word per keyword, matched at the start of a word ("oil" finds "oil painting", not "toil")
         var pattern = new Regex(@"\b(" + string.Join("|", category.Keywords.Select(k => Regex.Escape(k.Trim()))) + ")",
@@ -82,7 +88,8 @@ public class ArtworkCatalogService : IArtworkCatalogService
 
         // Only the texts of the public paintings are read to match the words, and the cards of one page.
         // (Measured on SQL Server: LIKE for every keyword on the long texts takes about 400 ms, this about 20 ms.)
-        var candidates = await Ordered(PublicSubmissions())
+        var sort = search?.Sort ?? ArtworkSort.Newest;
+        var candidates = await Ordered(Filter(PublicSubmissions(), search), sort)
             .Select(s => new { s.Id, s.Title, s.Description })
             .ToListAsync();
         var ids = candidates
@@ -91,12 +98,13 @@ public class ArtworkCatalogService : IArtworkCatalogService
             .ToList();
         page = ClampPage(page, ids.Count, pageSize);
         var pageIds = ids.Skip((page - 1) * pageSize).Take(pageSize).ToList();
-        var cards = await Cards(Ordered(PublicSubmissions().Where(s => pageIds.Contains(s.Id)))).ToListAsync();
+        var cards = await Cards(Ordered(PublicSubmissions().Where(s => pageIds.Contains(s.Id)), sort)).ToListAsync();
         return new ArtworkListVm
         {
             Title = category.Title, Intro = category.Intro, Crumb = category.Label, Category = category,
-            Items = new PagedResult<ArtworkCardVm> { Items = cards, Page = page, PageSize = pageSize, TotalCount = ids.Count },
-            EmptyMessage = "No published paintings in this category yet.",
+            Items = await WithShowsAsync(new PagedResult<ArtworkCardVm> { Items = cards, Page = page, PageSize = pageSize, TotalCount = ids.Count }),
+            Search = search, Years = await YearsAsync(search),
+            EmptyMessage = search?.IsFiltered == true ? NoMatchMessage : "No published paintings in this category yet.",
         };
     }
 
@@ -111,18 +119,21 @@ public class ArtworkCatalogService : IArtworkCatalogService
         {
             Title = "New Art This Month",
             Intro = "The best paintings of our most recently published competitions, fresh from the judges' table.",
-            Crumb = "New Arrivals", Items = await PageAsync(PublicSubmissions().Where(s => latest.Contains(s.CompetitionId)), page, pageSize),
+            Crumb = "New Arrivals", Items = await WithShowsAsync(await PageAsync(PublicSubmissions().Where(s => latest.Contains(s.CompetitionId)), page, pageSize)),
             EmptyMessage = "No competition results have been published yet.",
         };
     }
 
     /// <inheritdoc />
-    public async Task<ArtworkListVm> GetAllAsync(int page, int pageSize = 12)
+    public async Task<ArtworkListVm> GetAllAsync(int page, int pageSize = 12, ArtworkSearchVm? search = null)
         => new()
         {
             Title = "All Artworks",
             Intro = "Every painting that won an award or was rated best in one of the institute's competitions.",
-            Crumb = "All Artworks", Items = await PageAsync(PublicSubmissions(), page, pageSize),
+            Crumb = "All Artworks",
+            Items = await WithShowsAsync(await PageAsync(Filter(PublicSubmissions(), search), page, pageSize, search?.Sort ?? ArtworkSort.Newest)),
+            Search = search, Years = await YearsAsync(search),
+            EmptyMessage = search?.IsFiltered == true ? NoMatchMessage : "No paintings here yet.",
         };
 
     /// <inheritdoc />
@@ -136,7 +147,7 @@ public class ArtworkCatalogService : IArtworkCatalogService
             Title = competition.Title,
             Intro = competition.Description,
             Crumb = "Artworks", CompetitionId = competition.Id,
-            Items = await PageAsync(PublicSubmissions().Where(s => s.CompetitionId == competitionId), page, pageSize),
+            Items = await WithShowsAsync(await PageAsync(PublicSubmissions().Where(s => s.CompetitionId == competitionId), page, pageSize)),
             EmptyMessage = CompetitionStatusResolver.Resolve(competition) == CompetitionStatus.GRADED
                 ? "No paintings of this competition are public."
                 : "The paintings are shown here once the results are published.",
@@ -242,20 +253,72 @@ public class ArtworkCatalogService : IArtworkCatalogService
                       ?? throw new NotFoundException($"Artwork {submissionId} was not found or is not public.");
         var images = await _db.SubmissionImages.AsNoTracking().Where(i => i.SubmissionId == submissionId)
             .OrderByDescending(i => i.IsCover).ThenBy(i => i.SortOrder).ThenBy(i => i.Id).Select(i => i.Id).ToListAsync();
-        return artwork with { ImageIds = images };
+        var shows = await ArtworkShows.LoadAsync(_db, [submissionId], DateTimeHelper.Today);
+        var related = await Cards(Ordered(PublicSubmissions()
+                .Where(s => s.CompetitionId == artwork.CompetitionId && s.Id != submissionId && s.ThumbnailPath != null)).Take(RelatedPaintings))
+            .ToListAsync();
+        return artwork with
+        {
+            ImageIds = images,
+            Shows = shows.GetValueOrDefault(submissionId) ?? [],
+            Related = await ArtworkShows.WithShowsAsync(_db, related, DateTimeHelper.Today),
+        };
     }
 
-    /// <summary>Public paintings (BR-20, same rule as SubmissionImagePolicy.IsPublic): BEST or awarded, competition GRADED.</summary>
-    private IQueryable<Models.Entities.Submission> PublicSubmissions()
-        => _db.Submissions.AsNoTracking()
-            .Where(s => s.Competition.Status == CompetitionStatus.GRADED
-                        && ((s.Evaluation != null && s.Evaluation.Rating == Rating.BEST) || s.AwardIssued != null));
+    /// <summary>Public paintings (BR-20).</summary>
+    private IQueryable<Models.Entities.Submission> PublicSubmissions() => _db.Submissions.AsNoTracking().WherePublic();
 
-    /// <summary>Order of every list: newest results first, then award rank.</summary>
-    private static IQueryable<Models.Entities.Submission> Ordered(IQueryable<Models.Entities.Submission> source)
-        => source
-            .OrderByDescending(s => s.Competition.PublishedAt).ThenByDescending(s => s.CompetitionId)
-            .ThenBy(s => s.AwardIssued != null ? s.AwardIssued.CompetitionAward.Rank : int.MaxValue).ThenBy(s => s.Id);
+    /// <summary>Applies the search form of the gallery.</summary>
+    private static IQueryable<Models.Entities.Submission> Filter(IQueryable<Models.Entities.Submission> query, ArtworkSearchVm? search)
+    {
+        if (search == null)
+        {
+            return query;
+        }
+        if (!string.IsNullOrWhiteSpace(search.Keyword))
+        {
+            var keyword = search.Keyword.Trim();
+            query = query.Where(s => s.Title.Contains(keyword) || s.Student.Account.FullName.Contains(keyword)
+                                     || s.Competition.Title.Contains(keyword));
+        }
+        if (search.Awarded)
+        {
+            query = query.Where(s => s.AwardIssued != null);
+        }
+        if (search.Year is { } year)
+        {
+            query = query.Where(s => s.Competition.PublishedAt != null && s.Competition.PublishedAt.Value.Year == year);
+        }
+        return query.WhereSale(search.Sale, DateTimeHelper.Today);
+    }
+
+    /// <summary>Years with published results, for the search form.</summary>
+    private async Task<IReadOnlyList<int>> YearsAsync(ArtworkSearchVm? search)
+        => search == null
+            ? []
+            : await _db.Competitions.AsNoTracking()
+                .Where(c => c.Status == CompetitionStatus.GRADED && c.PublishedAt != null)
+                .Select(c => c.PublishedAt!.Value.Year).Distinct().OrderByDescending(y => y).ToListAsync();
+
+    /// <summary>Adds where each painting of the page is for sale, was sold or is shown.</summary>
+    private async Task<PagedResult<ArtworkCardVm>> WithShowsAsync(PagedResult<ArtworkCardVm> page)
+        => new()
+        {
+            Items = await ArtworkShows.WithShowsAsync(_db, page.Items, DateTimeHelper.Today),
+            Page = page.Page, PageSize = page.PageSize, TotalCount = page.TotalCount,
+        };
+
+    /// <summary>Order of every list: newest results first, then award rank, unless the visitor chose another one.</summary>
+    private static IQueryable<Models.Entities.Submission> Ordered(IQueryable<Models.Entities.Submission> source, ArtworkSort sort = ArtworkSort.Newest)
+        => sort switch
+        {
+            ArtworkSort.Title => source.OrderBy(s => s.Title).ThenBy(s => s.Id),
+            ArtworkSort.Artist => source.OrderBy(s => s.Student.Account.FullName).ThenBy(s => s.Title).ThenBy(s => s.Id),
+            ArtworkSort.Oldest => source.OrderBy(s => s.Competition.PublishedAt).ThenBy(s => s.CompetitionId)
+                .ThenBy(s => s.AwardIssued != null ? s.AwardIssued.CompetitionAward.Rank : int.MaxValue).ThenBy(s => s.Id),
+            _ => source.OrderByDescending(s => s.Competition.PublishedAt).ThenByDescending(s => s.CompetitionId)
+            .ThenBy(s => s.AwardIssued != null ? s.AwardIssued.CompetitionAward.Rank : int.MaxValue).ThenBy(s => s.Id),
+        };
 
     /// <summary>What a card shows (no texts).</summary>
     private static IQueryable<ArtworkCardVm> Cards(IQueryable<Models.Entities.Submission> source)
@@ -263,13 +326,14 @@ public class ArtworkCatalogService : IArtworkCatalogService
             s.AwardIssued != null ? s.AwardIssued.CompetitionAward.AwardName : null, s.ThumbnailPath != null));
 
     /// <summary>One page of cards, counted and paged by the database; a page past the end shows the last one.</summary>
-    private static async Task<PagedResult<ArtworkCardVm>> PageAsync(IQueryable<Models.Entities.Submission> source, int page, int pageSize)
+    internal static async Task<PagedResult<ArtworkCardVm>> PageAsync(IQueryable<Models.Entities.Submission> source, int page, int pageSize,
+        ArtworkSort sort = ArtworkSort.Newest)
     {
         var total = await source.CountAsync();
         page = ClampPage(page, total, pageSize);
         return new PagedResult<ArtworkCardVm>
         {
-            Items = await Cards(Ordered(source).Skip((page - 1) * pageSize).Take(pageSize)).ToListAsync(),
+            Items = await Cards(Ordered(source, sort).Skip((page - 1) * pageSize).Take(pageSize)).ToListAsync(),
             Page = page, PageSize = pageSize, TotalCount = total,
         };
     }

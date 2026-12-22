@@ -4,8 +4,10 @@ using InstituteOfFineArts.Web.Helpers;
 using InstituteOfFineArts.Web.Infrastructure.Api;
 using InstituteOfFineArts.Web.Services.Interfaces;
 using InstituteOfFineArts.Web.ViewModels.Public;
+using InstituteOfFineArts.Web.Infrastructure.Caching;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.EntityFrameworkCore;
 
 namespace InstituteOfFineArts.Web.Controllers.Api;
@@ -17,6 +19,7 @@ namespace InstituteOfFineArts.Web.Controllers.Api;
 /// </summary>
 [Route("api/gallery")]
 [AllowAnonymous]
+[OutputCache(PolicyName = PublicPageCache.PolicyName)]
 public class GalleryApiController : ApiControllerBase
 {
     private const int MaxPageSize = 48;

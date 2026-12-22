@@ -703,3 +703,130 @@ footer {
   margin-left: auto;
   margin-right: auto;
 }
+
+/* ==========================================================================
+   EXHIBITIONS, SALE STATE, HOME BLOCKS
+   ========================================================================== */
+/* A competition or an exhibition in a grid: wide picture, then the facts */
+.exhibition-img {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: #f1efe9;
+  color: #a09a8c;
+  font-size: 3rem;
+}
+
+  .exhibition-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+  }
+
+.exhibition-card:hover .exhibition-img img {
+  transform: scale(1.04);
+}
+
+/* Title of a home page block with its "all" link */
+.home-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1.5rem;
+}
+
+  .home-head h2 {
+    margin: 0;
+  }
+
+/* Facts in one line: exhibition page, figures of the home page */
+.fact-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 1.5rem 2rem;
+  border-top: 1px solid var(--art-border);
+  border-bottom: 1px solid var(--art-border);
+  padding: 1.5rem 0;
+}
+
+  .fact-strip dt {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: #666;
+  }
+
+  .fact-strip dd {
+    margin: 0;
+  }
+
+.fact-strip.is-figures {
+  grid-template-columns: repeat(4, 1fr);
+  text-align: center;
+}
+
+  .fact-strip.is-figures dd {
+    font-family: var(--art-font-serif);
+    font-size: 2.25rem;
+    line-height: 1.2;
+  }
+
+@media (max-width: 767.98px) {
+  .fact-strip.is-figures {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* For sale / sold on a painting */
+.sale-flag {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  background: #fff;
+  color: #111;
+  font-size: 0.8rem;
+  padding: 0.3rem 0.75rem;
+}
+
+  .sale-flag.is-sold {
+    background: #8f2d24;
+    color: #fff;
+  }
+
+.sale-box {
+  background: #faf9f6;
+  padding: 1.25rem 1.5rem;
+}
+
+  .sale-box a {
+    text-decoration: underline;
+  }
+
+.sale-label {
+  font-weight: 600;
+  color: #1d6b3f;
+}
+
+  .sale-label.is-sold {
+    color: #8f2d24;
+  }
+
+  .sale-label.is-display {
+    color: #444;
+  }
+
+.sale-price {
+  font-family: var(--art-font-serif);
+  font-size: 2rem;
+  line-height: 1.3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exhibition-img img {
+    transition: none;
+  }
+}

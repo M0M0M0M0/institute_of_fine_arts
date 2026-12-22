@@ -1,8 +1,10 @@
 using InstituteOfFineArts.Web.Exceptions;
 using InstituteOfFineArts.Web.Services.Interfaces;
 using InstituteOfFineArts.Web.ViewModels.Public;
+using InstituteOfFineArts.Web.Infrastructure.Caching;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
 
 namespace InstituteOfFineArts.Web.Controllers;
 
@@ -19,6 +21,7 @@ namespace InstituteOfFineArts.Web.Controllers;
 /// Entries are submitted through the real student page (/student/submissions/new), which applies every rule.
 /// </summary>
 [AllowAnonymous]
+[OutputCache(PolicyName = PublicPageCache.PolicyName)]
 [Route("gallery")]
 public class GalleryController : Controller
 {
@@ -31,10 +34,14 @@ public class GalleryController : Controller
         _site = site;
     }
 
-    /// <summary>All public paintings ("See All Artworks").</summary>
+    /// <summary>All public paintings ("See All Artworks"), with the search form.</summary>
+    /// <param name="search">Keyword, filters, order and page from the query string</param>
     [HttpGet("all")]
-    public async Task<IActionResult> All(int page = 1)
-        => View("Artworks", await _catalog.GetAllAsync(page));
+    public async Task<IActionResult> All([FromQuery] ArtworkSearchVm search)
+    {
+        search = ModelState.IsValid ? search : new ArtworkSearchVm();
+        return View("Artworks", await _catalog.GetAllAsync(search.Page, search: search));
+    }
 
     /// <summary>Paintings of the latest published competitions ("New Art This Month").</summary>
     [HttpGet("new")]
@@ -44,16 +51,17 @@ public class GalleryController : Controller
     /// <summary>Paintings of one category; the group and category must be in the fixed list.</summary>
     /// <param name="group">subject, style or medium</param>
     /// <param name="category">e.g. Animals, Abstract, OilPaintings</param>
-    /// <param name="page">Page number</param>
+    /// <param name="search">Keyword, filters, order and page from the query string</param>
     [HttpGet("{group:regex(^(subject|style|medium)$)}/{category}")]
-    public async Task<IActionResult> Category(string group, string category, int page = 1)
+    public async Task<IActionResult> Category(string group, string category, [FromQuery] ArtworkSearchVm search)
     {
         var found = _catalog.FindCategory(group, category);
         if (found == null)
         {
             return NotFound();
         }
-        return View("Artworks", await _catalog.GetCategoryAsync(found, page));
+        search = ModelState.IsValid ? search : new ArtworkSearchVm();
+        return View("Artworks", await _catalog.GetCategoryAsync(found, search.Page, search: search));
     }
 
     /// <summary>

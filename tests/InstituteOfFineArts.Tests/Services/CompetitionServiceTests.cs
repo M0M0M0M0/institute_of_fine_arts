@@ -269,6 +269,25 @@ public class CompetitionServiceTests
         Assert.Equal(5, page2.Items.Count);
     }
 
+    /// <summary>The orders of the list.</summary>
+    [Theory]
+    [InlineData(CompetitionSort.Newest, "CAB")]
+    [InlineData(CompetitionSort.Oldest, "BAC")]
+    [InlineData(CompetitionSort.Deadline, "ACB")]
+    [InlineData(CompetitionSort.Title, "ABC")]
+    [InlineData(CompetitionSort.Entries, "BCA")]
+    public async Task Search_Sort(CompetitionSort sort, string expected)
+    {
+        using var db = CreateDb();
+        Add(db, "A", -5, 2);
+        Add(db, "B", -9, 20, submissions: 2);
+        Add(db, "C", -1, 8, submissions: 1);
+
+        var page = await Service(db).SearchAsync(new CompetitionSearchVm { Sort = sort });
+
+        Assert.Equal(expected, string.Concat(page.Items.Select(i => i.Title)));
+    }
+
     // ------------------------------------------------------------------ Details
 
     /// <summary>Details: awards by rank, entries count, delete blocked with entries.</summary>

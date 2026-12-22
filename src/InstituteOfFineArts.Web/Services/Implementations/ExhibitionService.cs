@@ -81,8 +81,14 @@ public class ExhibitionService : IExhibitionService
         var today = DateTimeHelper.Today;
         var query = Filter(_db.Exhibitions.AsNoTracking(), search, today);
 
-        var rows = query
-            .OrderByDescending(e => e.StartDate).ThenByDescending(e => e.Id)
+        var ordered = search.Sort switch
+        {
+            ExhibitionSort.Oldest => query.OrderBy(e => e.StartDate).ThenBy(e => e.Id),
+            ExhibitionSort.Name => query.OrderBy(e => e.Name).ThenBy(e => e.Id),
+            ExhibitionSort.Artworks => query.OrderByDescending(e => e.Entries.Count).ThenByDescending(e => e.Id),
+            _ => query.OrderByDescending(e => e.StartDate).ThenByDescending(e => e.Id),
+        };
+        var rows = ordered
             .Select(e => new ExhibitionListItemVm
             {
                 Id = e.Id,
@@ -114,11 +120,11 @@ public class ExhibitionService : IExhibitionService
     /// <param name="today">Current date</param>
     public static IQueryable<Exhibition> Filter(IQueryable<Exhibition> query, ExhibitionSearchVm search, DateOnly today)
     {
-        // Name: part of the exhibition name
+        // Keyword: part of the exhibition name or the venue
         if (!string.IsNullOrWhiteSpace(search.Keyword))
         {
             var keyword = search.Keyword.Trim();
-            query = query.Where(e => e.Name.Contains(keyword));
+            query = query.Where(e => e.Name.Contains(keyword) || e.Venue.Contains(keyword));
         }
 
         // City: part of the city / province

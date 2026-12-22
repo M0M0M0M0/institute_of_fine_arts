@@ -43,7 +43,7 @@ public class LivePageFilter : IResultFilter
         if (controller == null || (action != null && FormActions.Contains(action))) return null;
         return controller switch
         {
-            "Home" => action is "Index" or "Gallery" ? LiveTopics.Competitions : null,
+            "Home" => action == "Index" ? $"{LiveTopics.Competitions} {LiveTopics.Exhibitions}" : action == "Gallery" ? LiveTopics.Competitions : null,
             "Gallery" => id is { } g && action == "Competition" ? LiveTopics.Competition(g) : LiveTopics.Competitions,
             "Dashboard" => $"{LiveTopics.Competitions} {LiveTopics.Exhibitions}",
             "Notifications" => LiveTopics.Notifications,

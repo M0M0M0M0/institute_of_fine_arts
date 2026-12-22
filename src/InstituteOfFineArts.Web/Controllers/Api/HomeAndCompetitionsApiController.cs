@@ -4,8 +4,10 @@ using InstituteOfFineArts.Web.Exceptions;
 using InstituteOfFineArts.Web.Helpers;
 using InstituteOfFineArts.Web.Infrastructure.Api;
 using InstituteOfFineArts.Web.Services.Interfaces;
+using InstituteOfFineArts.Web.Infrastructure.Caching;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.EntityFrameworkCore;
 
 namespace InstituteOfFineArts.Web.Controllers.Api;
@@ -29,6 +31,7 @@ public class HomeAndCompetitionsApiController : ApiControllerBase
     /// <summary>Upcoming + ongoing competitions and the winners of the latest GRADED competition.</summary>
     [HttpGet("home")]
     [AllowAnonymous]
+    [OutputCache(PolicyName = PublicPageCache.PolicyName)]
     public async Task<ActionResult<HomeDto>> Home()
     {
         var vm = await _site.GetHomeAsync();
@@ -41,18 +44,21 @@ public class HomeAndCompetitionsApiController : ApiControllerBase
     /// <summary>Every competition, newest first (status for today, days left, entry count).</summary>
     [HttpGet("competitions")]
     [AllowAnonymous]
+    [OutputCache(PolicyName = PublicPageCache.PolicyName)]
     public async Task<ActionResult<List<CompetitionSummaryDto>>> List()
         => await PublicAndSubmissionQueries.CompetitionsAsync(_db);
 
     /// <summary>Details: description, rules (conditions), deadline and award definitions.</summary>
     [HttpGet("competitions/{id:long}")]
     [AllowAnonymous]
+    [OutputCache(PolicyName = PublicPageCache.PolicyName)]
     public async Task<ActionResult<CompetitionDetailDto>> Details(long id)
         => await PublicAndSubmissionQueries.CompetitionAsync(_db, id);
 
     /// <summary>Issued awards; empty until the results are published.</summary>
     [HttpGet("competitions/{id:long}/awards")]
     [AllowAnonymous]
+    [OutputCache(PolicyName = PublicPageCache.PolicyName)]
     public async Task<ActionResult<List<AwardResultDto>>> Awards(long id)
         => await PublicAndSubmissionQueries.AwardsAsync(_db, id);
 

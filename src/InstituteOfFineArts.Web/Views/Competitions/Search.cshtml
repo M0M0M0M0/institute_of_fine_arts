@@ -21,7 +21,10 @@
     </div>
 </div>
 
-<partial name="_Alerts" />
+@if (InstituteOfFineArts.Web.Infrastructure.Caching.PublicPageCache.HasMessage(Context))
+{
+    <partial name="_Alerts" />
+}
 
 <form method="get" action="/competitions/search" class="filters" role="search">
     <div class="filter">

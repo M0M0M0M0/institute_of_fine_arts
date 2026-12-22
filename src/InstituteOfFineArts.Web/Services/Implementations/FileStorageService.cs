@@ -48,7 +48,8 @@ public class FileStorageService : IFileStorageService
         var name = Guid.NewGuid().ToString();
         var fileName = name + check.Extension;
         var relative = $"submissions/{competitionId}/{fileName}";
-        var fullPath = await WriteAsync(file, relative);
+        var size = await WriteAsync(file, relative);
+        var fullPath = ResolvePath(relative);
 
         // 3. Thumbnail for list pages; a failure here must not lose the upload
         string? thumbRelative = $"thumbnails/{competitionId}/{name}.jpg";
@@ -62,8 +63,8 @@ public class FileStorageService : IFileStorageService
             thumbRelative = null;
         }
 
-        _logger.LogInformation("Stored submission image {Path} ({Size} bytes)", relative, file.Length);
-        return new StoredImage(relative, thumbRelative, CleanFileName(file.FileName), file.Length,
+        _logger.LogInformation("Stored submission image {Path} ({Size} bytes)", relative, size);
+        return new StoredImage(relative, thumbRelative, CleanFileName(file.FileName), size,
             check.Width, check.Height, check.Warning, check.ContentType);
     }
 
@@ -165,21 +166,25 @@ public class FileStorageService : IFileStorageService
 
     /// <summary>
     /// Writes the upload to a temporary file first, then moves it into place, so a half-written file
-    /// never appears under its final name. Returns the absolute path.
+    /// never appears under its final name. The place, time and device a phone hides in a photo are left out
+    /// (ImageMetadata). Returns the size of the stored file.
     /// </summary>
-    private async Task<string> WriteAsync(IFormFile file, string relativePath)
+    private async Task<long> WriteAsync(IFormFile file, string relativePath)
     {
         var fullPath = ResolvePath(relativePath);
         var tempPath = fullPath + ".tmp";
         Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
         try
         {
+            using var upload = new MemoryStream();
+            await file.CopyToAsync(upload);
+            var clean = ImageMetadata.Strip(upload.ToArray());
             await using (var output = new FileStream(tempPath, FileMode.CreateNew, FileAccess.Write))
             {
-                await file.CopyToAsync(output);
+                await output.WriteAsync(clean);
             }
             File.Move(tempPath, fullPath);
-            return fullPath;
+            return clean.Length;
         }
         catch
         {

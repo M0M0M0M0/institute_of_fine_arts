@@ -1,0 +1,11 @@
+@model InstituteOfFineArts.Web.Models.Enums.ExhibitionStatus
+@using InstituteOfFineArts.Web.Models.Enums
+@{
+    var (css, text) = Model switch
+    {
+        ExhibitionStatus.ONGOING => ("bg-success", "Open now"),
+        ExhibitionStatus.UPCOMING => ("bg-secondary", "Upcoming"),
+        _ => ("bg-dark", "Finished"),
+    };
+}
+<span class="badge @css fw-normal px-2 py-1 text-uppercase" style="letter-spacing: 1px; font-size: 0.7rem;">@text</span>

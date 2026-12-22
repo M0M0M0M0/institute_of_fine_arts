@@ -32,6 +32,12 @@ flutter analyze
 flutter test
 ```
 
+Test trên điện thoại với server thật (đăng nhập, nộp bài, xem kết quả, xóa bài vừa nộp, đăng xuất):
+
+```bash
+flutter test integration_test --dart-define=API_BASE_URL=http://<IP máy chạy web>:5000
+```
+
 ## Cấu trúc
 
 | Thư mục | Nội dung |

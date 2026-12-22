@@ -7,7 +7,7 @@
     ViewData["Title"] = "Competitions";
     var search = (InstituteOfFineArts.Web.ViewModels.Staff.Competitions.CompetitionSearchVm)ViewBag.Search;
     // Keeps the filters when moving between pages
-    object PageRoute(int page) => new { search.Keyword, search.Status, From = search.From?.ToString("yyyy-MM-dd"), To = search.To?.ToString("yyyy-MM-dd"), page };
+    object PageRoute(int page) => new { search.Sort, search.Keyword, search.Status, From = search.From?.ToString("yyyy-MM-dd"), To = search.To?.ToString("yyyy-MM-dd"), page };
     var filtered = !string.IsNullOrEmpty(search.Keyword) || search.Status != null || search.From != null || search.To != null;
 }
 
@@ -44,6 +44,16 @@
     <div class="filter">
         <label class="form-label" for="To">To</label>
         <input class="form-control" type="date" id="To" name="To" value="@search.To?.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="filter">
+        <label class="form-label" for="Sort">Sort by</label>
+        <select class="form-select" id="Sort" name="Sort" data-no-chip>
+            <option value="Newest" selected="@(search.Sort == InstituteOfFineArts.Web.ViewModels.Staff.Competitions.CompetitionSort.Newest)">Newest first</option>
+            <option value="Oldest" selected="@(search.Sort == InstituteOfFineArts.Web.ViewModels.Staff.Competitions.CompetitionSort.Oldest)">Oldest first</option>
+            <option value="Deadline" selected="@(search.Sort == InstituteOfFineArts.Web.ViewModels.Staff.Competitions.CompetitionSort.Deadline)">Earliest deadline</option>
+            <option value="Title" selected="@(search.Sort == InstituteOfFineArts.Web.ViewModels.Staff.Competitions.CompetitionSort.Title)">Title A–Z</option>
+            <option value="Entries" selected="@(search.Sort == InstituteOfFineArts.Web.ViewModels.Staff.Competitions.CompetitionSort.Entries)">Most entries</option>
+        </select>
     </div>
     <div class="filter-actions">
         <button type="submit" class="btn btn-primary"><i class="bi bi-search" aria-hidden="true"></i>Search</button>

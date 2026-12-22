@@ -7,7 +7,7 @@
 @{
     var search = (InstituteOfFineArts.Web.ViewModels.Staff.Exhibitions.ExhibitionSearchVm)ViewBag.Search;
     // Keeps the filters when moving between pages
-    object PageRoute(int page) => new { search.Keyword, search.City, search.Status, From = search.From?.ToString("yyyy-MM-dd"), To = search.To?.ToString("yyyy-MM-dd"), page };
+    object PageRoute(int page) => new { search.Sort, search.Keyword, search.City, search.Status, From = search.From?.ToString("yyyy-MM-dd"), To = search.To?.ToString("yyyy-MM-dd"), page };
     var filtered = !string.IsNullOrEmpty(search.Keyword) || !string.IsNullOrEmpty(search.City) || search.Status != null || search.From != null || search.To != null;
 }
 
@@ -28,7 +28,7 @@
 
 <form method="get" asp-action="Index" class="filters" role="search">
     <div class="filter">
-        <label class="form-label" for="Keyword">Name</label>
+        <label class="form-label" for="Keyword">Name or venue</label>
         <input class="form-control" id="Keyword" name="Keyword" value="@search.Keyword" />
     </div>
     <div class="filter">
@@ -52,6 +52,15 @@
     <div class="filter">
         <label class="form-label" for="To">To</label>
         <input class="form-control" type="date" id="To" name="To" value="@search.To?.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="filter">
+        <label class="form-label" for="Sort">Sort by</label>
+        <select class="form-select" id="Sort" name="Sort" data-no-chip>
+            <option value="Newest" selected="@(search.Sort == InstituteOfFineArts.Web.ViewModels.Staff.Exhibitions.ExhibitionSort.Newest)">Newest first</option>
+            <option value="Oldest" selected="@(search.Sort == InstituteOfFineArts.Web.ViewModels.Staff.Exhibitions.ExhibitionSort.Oldest)">Oldest first</option>
+            <option value="Name" selected="@(search.Sort == InstituteOfFineArts.Web.ViewModels.Staff.Exhibitions.ExhibitionSort.Name)">Name A–Z</option>
+            <option value="Artworks" selected="@(search.Sort == InstituteOfFineArts.Web.ViewModels.Staff.Exhibitions.ExhibitionSort.Artworks)">Most artworks</option>
+        </select>
     </div>
     <div class="filter-actions">
         <button type="submit" class="btn btn-primary"><i class="bi bi-search" aria-hidden="true"></i>Search</button>

@@ -15,6 +15,8 @@
 <html lang="en">
 <head>
     <partial name="_Head" />
+    @* Before the first paint, so a collapsed rail does not flash open *@
+    <script src="~/js/rail.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body data-live="@ViewData["Live"]">
@@ -24,7 +26,7 @@
             <a class="wordmark rail-logo" href="/" aria-label="Institute of Fine Arts – home">@* Same logo as the public site, in white for the navy rail *@<img src="~/img/logo-white.png" alt="Institute of Fine Arts" width="600" height="336" asp-append-version="true" /></a>
             <partial name="_RailNav" />
             <div class="rail-foot">
-                <a href="/">@L["Public site"]</a>
+                <a href="/" title="@L["Public site"]"><i class="bi bi-globe2" aria-hidden="true"></i><span class="rail-text">@L["Public site"]</span></a>
             </div>
         </aside>
         <div class="rail-backdrop d-print-none" data-rail-close></div>
@@ -33,6 +35,10 @@
             <header class="app-top d-print-none">
                 <button type="button" class="btn btn-sm btn-outline-primary app-menu-toggle" data-rail-toggle aria-controls="rail" aria-expanded="false">
                     <i class="bi bi-list" aria-hidden="true"></i>@L["Menu"]
+                </button>
+                @* Large screens: the rail shrinks to its icons; the choice is kept in this browser (rail.js) *@
+                <button type="button" class="btn btn-sm btn-link app-rail-collapse" data-rail-collapse aria-controls="rail" aria-expanded="true" title="@L["Collapse menu"]" aria-label="@L["Collapse menu"]">
+                    <i class="bi bi-layout-sidebar" aria-hidden="true"></i>
                 </button>
                 @if (User.Identity?.IsAuthenticated == true)
                 {

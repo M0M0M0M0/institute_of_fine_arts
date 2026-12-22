@@ -1,0 +1,110 @@
+@model InstituteOfFineArts.Web.ViewModels.Public.PublicExhibitionDetailsVm
+@using InstituteOfFineArts.Web.Helpers
+@using InstituteOfFineArts.Web.Models.Enums
+@*
+    One public exhibition (/exhibitions/{id}, SCR-07, F-M02-09): place, dates and its public paintings with their prices
+    (BR-56). Paintings that are not public (BR-20) are only counted.
+*@
+@{
+    var e = Model.Exhibition;
+    var paintings = Model.Paintings;
+    ViewData["Title"] = e.Name;
+    ViewData["FullWidth"] = true;
+    var hero = e.CoverSubmissionId is { } cover ? $"/files/submissions/{cover}" : "/img/banner4.jpg";
+    var today = DateTimeHelper.Today;
+    string Days(int n) => n == 1 ? "1 day" : $"{n} days";
+    var when = e.Status switch
+    {
+        ExhibitionStatus.UPCOMING => $"Opens in {Days(e.StartDate.DayNumber - today.DayNumber)}",
+        ExhibitionStatus.ONGOING => e.EndDate == today ? "Last day today" : $"{Days(e.EndDate.DayNumber - today.DayNumber)} left",
+        _ => null,
+    };
+}
+
+<div class="gallery-hero hero-photo mb-5 text-center" style="--hero-image: url('@hero')">
+    <div class="container" style="max-width: 900px;">
+        <partial name="_Status" model="e.Status" />
+        <h1 class="art-title display-5 my-3">@e.Name</h1>
+        <p class="mb-0">@e.Venue, @e.City</p>
+    </div>
+</div>
+
+<div class="container-fluid gallery-wide px-lg-5 mb-5">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb bg-transparent p-0 mb-4 small">
+            <li class="breadcrumb-item"><a href="/" class="text-muted">Homepage</a></li>
+            <li class="breadcrumb-item"><a href="/exhibitions" class="text-muted">Exhibitions</a></li>
+            <li class="breadcrumb-item active text-dark fw-bold" aria-current="page">@e.Name</li>
+        </ol>
+    </nav>
+
+    <dl class="fact-strip mb-5">
+        <div>
+            <dt>Dates</dt>
+            <dd>@e.StartDate.ToString("dd MMM yyyy") – @e.EndDate.ToString("dd MMM yyyy")</dd>
+            @if (when != null)
+            {
+                <dd class="small text-muted">@when</dd>
+            }
+        </div>
+        <div><dt>Venue</dt><dd>@e.Venue</dd><dd class="small text-muted">@e.City</dd></div>
+        @if (!string.IsNullOrWhiteSpace(Model.Organizer))
+        {
+            <div><dt>Organizer</dt><dd>@Model.Organizer</dd></div>
+        }
+        <div>
+            <dt>Paintings</dt>
+            <dd>@e.PaintingCount</dd>
+            @if (Model.SoldCount > 0)
+            {
+                <dd class="small text-muted">@Model.SoldCount sold</dd>
+            }
+        </div>
+    </dl>
+
+    @if (!string.IsNullOrWhiteSpace(e.Description))
+    {
+        <section class="mb-5">
+            <h2 class="art-title fs-3 mb-3">About the exhibition</h2>
+            @RichText.Show(e.Description)
+        </section>
+    }
+
+    <section>
+        <h2 class="art-title fs-3 mb-1">@(e.Status == ExhibitionStatus.UPCOMING ? "Paintings you will see" : "Paintings")</h2>
+        @if (Model.VenueOnlyCount > 0 && paintings.TotalCount > 0)
+        {
+            <p class="small text-muted">@Model.VenueOnlyCount more painting@(Model.VenueOnlyCount == 1 ? " is" : "s are") not shown online.</p>
+        }
+        @if (paintings.TotalCount == 0)
+        {
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-image fs-1 d-block mb-3" aria-hidden="true"></i>
+                <p>@(e.PaintingCount > 0 ? "The paintings of this exhibition are not shown online." : "The paintings of this exhibition have not been announced yet.")</p>
+            </div>
+        }
+        else
+        {
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 row-cols-xxl-4 g-4 mt-1">
+                @foreach (var p in paintings.Items)
+                {
+                    <div class="col"><partial name="~/Views/Gallery/_ArtworkCard.cshtml" model="p" /></div>
+                }
+            </div>
+            @if (paintings.TotalPages > 1)
+            {
+                <nav class="d-flex justify-content-center align-items-center gap-3 mt-5" aria-label="Pages">
+                    @if (paintings.HasPrevious)
+                    {
+                        <a class="btn btn-outline-dark rounded-0 px-4" href="/exhibitions/@e.Id?page=@(paintings.Page - 1)">← Previous</a>
+                    }
+                    <span class="small text-muted">Page @paintings.Page of @paintings.TotalPages</span>
+                    @if (paintings.HasNext)
+                    {
+                        <a class="btn btn-dark rounded-0 px-4 fw-bold" href="/exhibitions/@e.Id?page=@(paintings.Page + 1)">Next →</a>
+                    }
+                </nav>
+            }
+        }
+    </section>
+</div>

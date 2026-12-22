@@ -233,6 +233,15 @@ textarea.form-control { line-height: 1.55; }
 .filters .filter { display: flex; flex-direction: column; min-width: 10rem; flex: 1 1 10rem; max-width: 16rem; }
 .filters .filter-actions { display: flex; gap: .5rem; margin-left: auto; }
 
+/* Active filters under the form (site.js section 7): each one can be removed on its own */
+.filter-chips { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: -.5rem 0 1.5rem; font-size: .875rem; }
+.filter-chips .chips-label { color: var(--ifa-muted); }
+.filter-chip {
+    display: inline-flex; align-items: center; gap: .4rem; min-height: 2rem; padding: .2rem .5rem .2rem .8rem;
+    border: 1px solid var(--ifa-line); border-radius: var(--ifa-radius-pill); color: var(--ifa-ink); text-decoration: none; background: var(--ifa-wall);
+}
+.filter-chip:hover { background: var(--ifa-mist); color: var(--ifa-ink); }
+
 /* ---------- 6. Tables: the ledger ---------- */
 .table {
     --bs-table-color: var(--ifa-text);
@@ -581,6 +590,22 @@ html.has-zoom-viewer { overflow: hidden; }
     background: var(--ifa-stone); color: var(--ifa-ink); font-family: var(--ifa-font-ui); font-weight: 600; font-size: .8125rem; letter-spacing: .02em;
 }
 .app-menu-toggle { display: none; margin-right: auto; }
+.app-rail-collapse { margin-right: auto; color: var(--ifa-ink); font-size: 1.15rem; min-width: 2.75rem; min-height: 2.75rem; }
+.app-rail-collapse .bi { margin: 0; }
+.rail-foot a .bi { margin-right: .6rem; }
+/* Collapsed rail (rail.js): icons only; the names stay for screen readers and as tooltips */
+@media (min-width: 992px) {
+    .rail-collapsed { --ifa-rail-width: 4.75rem; }
+    .rail-collapsed .rail { padding-inline: .75rem; }
+    .rail-collapsed .rail-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .rail-collapsed .rail .wordmark.rail-logo { padding: .25rem 0 1.25rem; text-align: center; }
+    .rail-collapsed .rail .wordmark.rail-logo img { height: auto; width: 100%; }
+    .rail-collapsed .rail-nav a { justify-content: center; padding: .7rem 0; position: relative; }
+    .rail-collapsed .rail-nav a .bi { font-size: 1.2rem; }
+    .rail-collapsed .rail-group { margin: .75rem .6rem .5rem; padding: 0; border-top: 1px solid rgba(169, 190, 197, .25); }
+    .rail-collapsed .rail-foot { text-align: center; padding-inline: 0; }
+    .rail-collapsed .rail-foot a .bi { margin: 0; font-size: 1.2rem; }
+}
 .app-content { padding: clamp(1.25rem, 3vw, 2.25rem) var(--ifa-gutter) 3rem; width: 100%; max-width: 92rem; }
 
 /* Page head: Didone title + actions */
@@ -607,6 +632,7 @@ html.has-zoom-viewer { overflow: hidden; }
     .rail { position: fixed; inset: 0 auto 0 0; width: min(18rem, 85vw); z-index: 1050; transform: translateX(-100%); transition: transform .25s cubic-bezier(.16, 1, .3, 1); box-shadow: var(--ifa-shadow); }
     .app.is-rail-open .rail { transform: none; }
     .app-menu-toggle { display: inline-flex; }
+    .app-rail-collapse { display: none; }
     .rail-backdrop { position: fixed; inset: 0; background: rgba(7, 26, 32, .45); z-index: 1040; display: none; }
     .app.is-rail-open .rail-backdrop { display: block; }
 }
@@ -628,7 +654,7 @@ html.has-zoom-viewer { overflow: hidden; }
 }
 
 @media print {
-    .rail, .app-top, .site-header, .site-footer, .filters, .page-actions, .pager, .btn, .d-print-none { display: none !important; }
+    .rail, .app-top, .site-header, .site-footer, .filters, .filter-chips, .page-actions, .pager, .btn, .d-print-none { display: none !important; }
     .app { display: block; }
     .app-content, .page { padding: 0; max-width: none; }
     body { font-size: 10.5pt; color: #000; background: #fff; }
@@ -1100,3 +1126,22 @@ h1, .h1, .hero-title, .band-title { letter-spacing: -0.02em; }
 /* Rich text replaces a pre-line block: the editor's line breaks between tags must not show as blank lines */
 .rich-text, .rich-text.artwork-text { white-space: normal; }
 .artwork-text.rich-text p { margin-bottom: .6em; }
+
+/* Competitions open for entries on the student's home page: cover, deadline, the way in */
+.comp-cards { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+.comp-card { display: flex; flex-direction: column; border: 1px solid var(--ifa-line); background: var(--ifa-wall); }
+.comp-card-img { display: grid; place-items: center; aspect-ratio: 16 / 9; overflow: hidden; background: var(--ifa-mist); color: var(--ifa-muted); font-size: 2.25rem; }
+.comp-card-img img { width: 100%; height: 100%; object-fit: cover; }
+.comp-card-body { display: flex; flex-direction: column; flex: 1; padding: 1rem 1.15rem 1.15rem; }
+.comp-card h3 { font-size: 1.25rem; margin: 0 0 .35rem; }
+.comp-card h3 a { color: inherit; text-decoration: none; }
+.comp-card h3 a:hover { text-decoration: underline; }
+.comp-card p { margin: 0 0 1rem; color: var(--ifa-muted); font-size: .9375rem; }
+.comp-card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; font-weight: 500; }
+
+/* New results on the student's home page: the painting beside its rating */
+.result-cards { display: grid; gap: 1rem 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); list-style: none; margin: 0 0 1rem; padding: 0; }
+.result-cards a { display: flex; align-items: center; gap: 1rem; color: inherit; text-decoration: none; }
+.result-cards a:hover strong { text-decoration: underline; }
+.result-cards img { width: 5rem; height: 5rem; flex: none; object-fit: cover; }
+.result-cards a > span { display: grid; min-width: 0; }

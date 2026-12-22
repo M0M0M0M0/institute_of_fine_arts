@@ -15,14 +15,14 @@ public interface IArtworkCatalogService
     /// <summary>Category by URL group and key (case-insensitive); null when unknown.</summary>
     ArtworkCategory? FindCategory(string group, string key);
 
-    /// <summary>Public paintings of a category, newest results first.</summary>
-    Task<ArtworkListVm> GetCategoryAsync(ArtworkCategory category, int page, int pageSize = 12);
+    /// <summary>Public paintings of a category, newest results first unless <paramref name="search"/> says otherwise.</summary>
+    Task<ArtworkListVm> GetCategoryAsync(ArtworkCategory category, int page, int pageSize = 12, ArtworkSearchVm? search = null);
 
     /// <summary>Public paintings of the most recently published competitions ("New Art This Month").</summary>
     Task<ArtworkListVm> GetNewArrivalsAsync(int page, int pageSize = 12);
 
-    /// <summary>All public paintings.</summary>
-    Task<ArtworkListVm> GetAllAsync(int page, int pageSize = 12);
+    /// <summary>All public paintings, or those that match <paramref name="search"/>.</summary>
+    Task<ArtworkListVm> GetAllAsync(int page, int pageSize = 12, ArtworkSearchVm? search = null);
 
     /// <summary>Public paintings of one competition (empty until its results are published).</summary>
     Task<ArtworkListVm> GetCompetitionArtworksAsync(long competitionId, int page, int pageSize = 12);

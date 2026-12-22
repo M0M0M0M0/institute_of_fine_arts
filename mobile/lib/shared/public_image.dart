@@ -23,16 +23,20 @@ class ImagePlaceholder extends StatelessWidget {
   Widget _box(BuildContext context) {
     return ColoredBox(
       color: AppColors.stone,
+      // Scaled down in a small box (thumbnail in a list) instead of overflowing it
       child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: AppColors.muted, size: 28),
-            if (label != null) ...[
-              const SizedBox(height: 4),
-              Text(label!, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, color: AppColors.muted, size: 28),
+              if (label != null) ...[
+                const SizedBox(height: 4),
+                Text(label!, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

@@ -65,7 +65,10 @@
 </section>
 
 <div class="page">
-    <partial name="_Alerts" />
+    @if (InstituteOfFineArts.Web.Infrastructure.Caching.PublicPageCache.HasMessage(Context))
+    {
+        <partial name="_Alerts" />
+    }
 
     <dl class="details">
         <dt>Start date</dt>

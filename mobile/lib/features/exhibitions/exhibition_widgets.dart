@@ -121,8 +121,11 @@ class _MoneyFieldState extends State<MoneyField> {
       controller: widget.controller,
       enabled: widget.enabled,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      // US dollars with up to two decimals (A-19)
-      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}'))],
+      // US dollars with up to two decimals (A-19); a pasted "$1,250.50" loses its separators first
+      inputFormatters: [
+        FilteringTextInputFormatter.deny(RegExp(r'[,$\s]')),
+        FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+      ],
       decoration: InputDecoration(
         labelText: widget.label,
         helperText: value == null ? null : formatMoney(value),

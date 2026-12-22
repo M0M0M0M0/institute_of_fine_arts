@@ -1206,7 +1206,7 @@ Các báo cáo khác: số bài nộp theo cuộc thi; phân bố xếp loại; 
 ### 7.2. Ma trận phân quyền URL
 | Mẫu URL | GUEST | STUDENT | STAFF | TEACHER | ADMIN |
 |---|:-:|:-:|:-:|:-:|:-:|
-| `/`, `/about`, `/contact`, `/faq`, `/competitions/**`, `/gallery/**` (trang công khai) | ✔ | ✔ | ✔ | ✔ | ✔ |
+| `/`, `/about`, `/contact`, `/faq`, `/competitions/**`, `/gallery/**`, `/exhibitions/**` (trang công khai) | ✔ | ✔ | ✔ | ✔ | ✔ |
 | `/login`, `/forgot-password`, `/reset-password`, `/css/**`, `/js/**`, `/img/**`, `/lib/**`, `/error/**` | ✔ | ✔ | ✔ | ✔ | ✔ |
 | `/files/**` (ảnh – kiểm tra quyền chi tiết trong `SubmissionImagePolicy`) | ✔* | ✔* | ✔ | ✔* | ✔ |
 | `/profile/**` (hồ sơ cá nhân, đổi mật khẩu), `/notifications/**` | | ✔ | ✔ | ✔ | ✔ |
@@ -1299,6 +1299,7 @@ Quy ước: danh sách `GET /xxx?keyword=&page=&size=`; form tạo `GET` + `POST
 | GET | `/competitions/{id}` | Tất cả | Chi tiết, thể lệ, giải thưởng |
 | GET | `/gallery/competitions`, `/gallery/competitions/{id}`, `/gallery/competitions/{id}/artworks` | Tất cả | Trang cuộc thi chính (tab Đang mở / Đã qua / Tất cả), chi tiết + người đạt giải, tranh công khai của cuộc thi |
 | GET | `/gallery`, `/gallery/all`, `/gallery/new`, `/gallery/{subject\|style\|medium}/{category}`, `/gallery/artworks/{id}` | Tất cả | `/gallery`: tranh đạt giải; các trang còn lại: tranh BEST hoặc đạt giải của cuộc thi GRADED |
+| GET | `/exhibitions`, `/exhibitions/{id}` | Tất cả | Danh sách triển lãm (tab + tìm kiếm), chi tiết + tranh công khai; triển lãm đã hủy trả 404 |
 | GET | `/about`, `/contact`, `/faq`, `/privacy` | Tất cả | Trang tĩnh (triển lãm sắp tới nằm trên trang chủ) |
 | GET | `/files/submissions/{id}` , `/files/submissions/{id}/thumb` | Theo quyền | Stream ảnh đại diện (File I/O); `?download=true` để tải về |
 | GET | `/files/submission-images/{imageId}`, `/files/submission-images/{imageId}/thumb` | Theo quyền | Từng ảnh của bài |

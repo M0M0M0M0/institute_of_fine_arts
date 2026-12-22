@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication;
 using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
+using InstituteOfFineArts.Web.Infrastructure.Caching;
 using InstituteOfFineArts.Web.Data;
 using InstituteOfFineArts.Web.Data.Seed;
 using InstituteOfFineArts.Web.Infrastructure.Api;
@@ -10,6 +11,7 @@ using InstituteOfFineArts.Web.Infrastructure.Demo;
 using InstituteOfFineArts.Web.Infrastructure.DependencyInjection;
 using InstituteOfFineArts.Web.Infrastructure.FileStorage;
 using InstituteOfFineArts.Web.Infrastructure.Live;
+using InstituteOfFineArts.Web.Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http.Features;
@@ -60,6 +62,11 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.Configure<WebEncoderOptions>(options =>
     options.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
 
+// Outside Development cookies are only ever sent over HTTPS (NFR-04): sign-in, anti-forgery and flash messages
+var cookieSecurity = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+builder.Services.AddAntiforgery(options => options.Cookie.SecurePolicy = cookieSecurity);
+builder.Services.Configure<CookieTempDataProviderOptions>(options => options.Cookie.SecurePolicy = cookieSecurity);
+
 // Cookie authentication (M01) – design: docs/plan/02 section 7.1
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -77,13 +84,14 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.Cookie.Name = "IFA.Auth";
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = cookieSecurity;
 
         // Every request: the account must still be active with the same security stamp. Locking it, changing its
         // role or its password ends this session at once (BR-05), "Remember me" included
         options.Events.OnValidatePrincipal = async context =>
         {
             var db = context.HttpContext.RequestServices.GetRequiredService<InstituteOfFineArts.Web.Data.AppDbContext>();
-            if (!await InstituteOfFineArts.Web.Infrastructure.Security.SessionValidator.IsCurrentAsync(
+            if (!await SessionValidator.IsCurrentAsync(
                     db, context.Principal, context.HttpContext.RequestAborted))
             {
                 context.RejectPrincipal();
@@ -97,12 +105,14 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 // Web: an empty 429 shows the friendly error page; API: ProblemDetails JSON like the other errors.
 builder.Services.AddRateLimiter(options =>
 {
-    options.AddPolicy(InstituteOfFineArts.Web.Infrastructure.Security.LoginRateLimit.PolicyName, context =>
+    // Uploads and the mobile API, per account (Infrastructure/Security/RequestRateLimit)
+    options.GlobalLimiter = RequestRateLimit.Create();
+    options.AddPolicy(LoginRateLimit.PolicyName, context =>
         System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
             context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
             {
-                PermitLimit = InstituteOfFineArts.Web.Infrastructure.Security.LoginRateLimit.PermitsPerMinute,
+                PermitLimit = LoginRateLimit.PermitsPerMinute,
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0,
             }));
@@ -114,7 +124,7 @@ builder.Services.AddRateLimiter(options =>
             await context.HttpContext.Response.WriteAsJsonAsync(new Microsoft.AspNetCore.Mvc.ProblemDetails
             {
                 Status = StatusCodes.Status429TooManyRequests,
-                Title = InstituteOfFineArts.Web.Infrastructure.Security.LoginRateLimit.Message,
+                Title = RequestRateLimit.MessageFor(context.HttpContext),
             }, cancellationToken);
         }
     };
@@ -142,6 +152,13 @@ builder.AddDockerEnvConnectionString();
 
 // Demo mode (launch profile "demo", Development only): its own database and uploads
 builder.UseDemoMode();
+
+// Public pages kept in memory for guests (Infrastructure/Caching)
+builder.Services.AddPublicPageCache();
+
+// Pages, JSON and scripts are sent compressed. Safe over HTTPS too: the anti-forgery token in a page is different every
+// time, so its compressed size gives nothing away (BREACH)
+builder.Services.AddResponseCompression(options => options.EnableForHttps = true);
 
 // Live updates (SignalR): every successful save tells the open pages and app screens what changed (Infrastructure/Live)
 builder.Services.AddSignalR();
@@ -208,15 +225,18 @@ Directory.CreateDirectory(uploadOptions.ResolveRoot(app.Environment.ContentRootP
 // ===== Request pipeline =====
 
 // Development: create the database + sample data (Data/Seed/DbSeeder.cs)
-// Production: HSTS (browsers keep using HTTPS)
+// Production: database up to date + first administrator when asked for (Data/FirstRun.cs); HSTS (browsers keep using HTTPS)
 if (app.Environment.IsDevelopment())
 {
     await DbSeeder.SeedAsync(app.Services);
 }
 else
 {
+    await FirstRun.PrepareAsync(app.Services, app.Configuration);
     app.UseHsts();
 }
+
+app.UseSecurityHeaders();
 
 // Friendly error pages in every environment (F-M01-07): unhandled exception → /error/500 (logged; details shown
 // on the page in Development only); empty 4xx/5xx responses such as 404 → /error/{code}. See ErrorController.
@@ -258,9 +278,8 @@ app.UseRequestLocalization(new RequestLocalizationOptions
 });
 
 app.UseHttpsRedirection();
+app.UseResponseCompression();
 app.UseRouting();
-// Limits sign-in attempts per IP address (endpoints marked [EnableRateLimiting(LoginRateLimit.PolicyName)])
-app.UseRateLimiter();
 // CORS for the mobile app's API calls (policy used by Infrastructure/Api/ApiControllerBase only)
 app.UseCors();
 
@@ -270,6 +289,11 @@ app.UseAuthentication();
 app.UseLiveHubToken();
 // Enforce [Authorize(Roles = ...)] on controllers
 app.UseAuthorization();
+// Limits sign-in attempts per IP address (endpoints marked [EnableRateLimiting(LoginRateLimit.PolicyName)]), uploads and
+// API calls per account: after the sign-in check, so the account is known
+app.UseRateLimiter();
+// After the sign-in check: only guests get a kept page
+app.UseOutputCache();
 
 // Static files in wwwroot (css, js, lib, img): open to everyone (the login page needs its stylesheets)
 app.MapStaticAssets().AllowAnonymous();
@@ -288,5 +312,11 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+// Any other address: "page not found" for everyone. Without this a guest who mistypes an address is asked to sign in
+app.MapFallback("{*path}", context => context.IsApiRequest()
+        ? ApiSetup.WriteProblemAsync(context, StatusCodes.Status404NotFound, "Not found.")
+        : Task.FromResult(context.Response.StatusCode = StatusCodes.Status404NotFound))
+    .AllowAnonymous();
 
 app.Run();

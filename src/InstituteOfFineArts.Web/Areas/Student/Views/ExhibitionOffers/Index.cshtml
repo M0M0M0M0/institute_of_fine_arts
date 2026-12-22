@@ -98,19 +98,5 @@ else
 }
 
 @section Scripts {
-    <script>
-        // The price is only asked for a painting for sale
-        document.querySelectorAll('[data-offer-form]').forEach(function (form) {
-            var choice = form.querySelector('[data-offer-choice]');
-            var price = form.querySelector('[data-offer-price]');
-            var input = price.querySelector('input');
-            function update() {
-                price.hidden = choice.value !== 'SALE';
-                input.required = !price.hidden;
-                input.disabled = price.hidden;
-            }
-            choice.addEventListener('change', update);
-            update();
-        });
-    </script>
+    <script src="~/js/exhibition-offers.js" asp-append-version="true"></script>
 }

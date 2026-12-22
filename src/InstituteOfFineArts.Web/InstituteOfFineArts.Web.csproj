@@ -42,7 +42,10 @@
     <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
     <!-- Thumbnail generation when paintings are uploaded -->
     <PackageReference Include="SkiaSharp" Version="4.154.0" />
-    <!-- Upgrades a transitive dependency of Microsoft.Data.SqlClient to a patched version (the default 9.0.11 triggers vulnerability warning NU1903) -->
+    <!-- The same on Linux: Docker image and GitHub Actions -->
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="4.154.0" />
+    <!-- Transitive dependencies (JwtBearer, Microsoft.Data.SqlClient) raised to patched versions: the defaults trigger vulnerability warning NU1903 -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
   </ItemGroup>
 

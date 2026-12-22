@@ -174,6 +174,28 @@ public class ExhibitionServiceTests
         Assert.Equal(new[] { "Spring Expo" }, range.Items.Select(x => x.Name));
     }
 
+    /// <summary>The orders of the list; the keyword also finds the venue.</summary>
+    [Theory]
+    [InlineData(ExhibitionSort.Newest, "BAC")]
+    [InlineData(ExhibitionSort.Oldest, "CAB")]
+    [InlineData(ExhibitionSort.Name, "ABC")]
+    [InlineData(ExhibitionSort.Artworks, "CBA")]
+    public async Task Search_SortAndVenue(ExhibitionSort sort, string expected)
+    {
+        using var db = CreateDb();
+        var a = Add(db, "A", 2, 5, "Hanoi");
+        Add(db, "B", 5, 10, "Hanoi");
+        var c = Add(db, "C", -30, -20, "Hanoi");
+        AddEntry(db, c, EntryStatus.UNSOLD);
+        a.Venue = "Lotus Hall";
+        db.SaveChanges();
+
+        var page = await Service(db).SearchAsync(new ExhibitionSearchVm { Sort = sort });
+
+        Assert.Equal(expected, string.Concat(page.Items.Select(i => i.Name)));
+        Assert.Equal("A", Assert.Single((await Service(db).SearchAsync(new ExhibitionSearchVm { Keyword = "Lotus" })).Items).Name);
+    }
+
     // ------------------------------------------------------------------ Details
 
     /// <summary>Details: entry counts by status (every status listed), sales total, delete allowed only without entries.</summary>

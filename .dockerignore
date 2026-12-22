@@ -1,0 +1,12 @@
+# Only the source of the website goes into the image: no secrets, no uploads, no build output
+*
+!src/InstituteOfFineArts.Web
+**/bin
+**/obj
+**/uploads
+**/uploads-demo
+**/App_Data
+**/logs
+**/mail-pickup
+**/*.log
+**/*firebase*.json

@@ -7,6 +7,7 @@
 //    for 100 %, Esc to close, so teachers can study line work and colour while grading.
 // 5. Back to top (FE101, public layout): the round button appears after scrolling down and scrolls back up.
 // 6. A form sent back by the server with errors: the messages are repeated in a box at the top of the form.
+// 7. Active filters: under a search form, one chip for each filter in the address, with a link that removes only that one.
 (function () {
     "use strict";
 
@@ -331,6 +332,43 @@
         });
     });
 
+    // ---- 7. Active filters ----
+    document.querySelectorAll("form.filters[method=get]").forEach(function (form) {
+        const query = new URLSearchParams(window.location.search);
+        const keys = Array.from(query.keys());
+        const chips = [];
+        form.querySelectorAll("select[name], input[name]").forEach(function (field) {
+            if (field.type === "hidden" || field.required || "noChip" in field.dataset || !field.value) { return; }
+            if (field.type === "checkbox" && !field.checked) { return; }
+            // Only what the address asks for: a value the page fills in by itself is not a filter
+            const key = keys.find(function (k) { return k.toLowerCase() === field.name.toLowerCase(); });
+            if (!key || !query.get(key)) { return; }
+            const label = field.id ? form.querySelector("label[for='" + field.id + "']") : null;
+            const value = field.tagName === "SELECT" ? field.options[field.selectedIndex].text.trim() : field.value;
+            const rest = new URLSearchParams(query);
+            rest.delete(key);
+            keys.filter(function (k) { return k.toLowerCase() === "page"; }).forEach(function (k) { rest.delete(k); });
+            const name = label ? label.textContent.trim() : field.name;
+            const chip = document.createElement("a");
+            chip.className = "filter-chip";
+            chip.href = window.location.pathname + (rest.toString() ? "?" + rest : "");
+            chip.setAttribute("aria-label", "Remove filter " + name + ": " + value);
+            const icon = document.createElement("i");
+            icon.className = "bi bi-x-lg";
+            icon.setAttribute("aria-hidden", "true");
+            chip.append(name + ": " + value, icon);
+            chips.push(chip);
+        });
+        if (chips.length === 0) { return; }
+        const bar = document.createElement("div");
+        bar.className = "filter-chips";
+        const text = document.createElement("span");
+        text.className = "chips-label";
+        text.textContent = "Filtered by";
+        bar.append(text, ...chips);
+        form.after(bar);
+    });
+
     // ---- 5. Back to top ----
     const backToTop = document.querySelector(".back-to-top-btn");
     if (backToTop) {
@@ -385,3 +423,9 @@
         }
     }, true);
 })();
+
+// ---- 8. Print buttons of the reports: <button data-print>. The page allows no script inside the HTML (CSP), so the
+//    click is connected here
+document.addEventListener("click", function (event) {
+    if (event.target.closest("[data-print]")) window.print();
+});

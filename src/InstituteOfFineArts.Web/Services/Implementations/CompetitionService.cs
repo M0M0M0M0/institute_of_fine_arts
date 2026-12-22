@@ -105,8 +105,15 @@ public partial class CompetitionService : ICompetitionService
             query = query.Where(c => c.StartDate < after);
         }
 
-        var rows = query
-            .OrderByDescending(c => c.StartDate).ThenByDescending(c => c.Id)
+        var ordered = search.Sort switch
+        {
+            CompetitionSort.Oldest => query.OrderBy(c => c.StartDate).ThenBy(c => c.Id),
+            CompetitionSort.Deadline => query.OrderBy(c => c.EndDate).ThenBy(c => c.Id),
+            CompetitionSort.Title => query.OrderBy(c => c.Title).ThenBy(c => c.Id),
+            CompetitionSort.Entries => query.OrderByDescending(c => c.Submissions.Count).ThenByDescending(c => c.Id),
+            _ => query.OrderByDescending(c => c.StartDate).ThenByDescending(c => c.Id),
+        };
+        var rows = ordered
             .Select(c => new CompetitionListItemVm
             {
                 Id = c.Id,

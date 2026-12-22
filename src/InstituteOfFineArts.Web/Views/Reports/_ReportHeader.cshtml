@@ -17,7 +17,7 @@
         <p class="report-stamp">Produced @DateTimeHelper.Now.ToString("dd MMM yyyy HH:mm")</p>
     </div>
     <div class="page-actions d-print-none">
-        <button type="button" class="btn btn-primary" id="print-report" onclick="window.print()"><i class="bi bi-printer" aria-hidden="true"></i>Print</button>
+        <button type="button" class="btn btn-primary" id="print-report" data-print><i class="bi bi-printer" aria-hidden="true"></i>Print</button>
         <partial name="_ExportButtons" model="Model.Url" />
     </div>
 </div>

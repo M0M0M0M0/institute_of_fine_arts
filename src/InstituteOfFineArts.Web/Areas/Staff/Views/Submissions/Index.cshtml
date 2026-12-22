@@ -12,11 +12,11 @@
     // Keeps the filters when moving between pages
     object PageRoute(int page) => new
     {
-        search.CompetitionId, search.CompetitionStatus, search.Evaluated, search.Rating, search.Student,
+        search.CompetitionId, search.CompetitionStatus, search.Evaluated, search.Rating, search.Keyword, search.Sort,
         From = search.From?.ToString("yyyy-MM-dd"), To = search.To?.ToString("yyyy-MM-dd"), page,
     };
     var filtered = search.CompetitionId != null || search.CompetitionStatus != null || search.Evaluated != null || search.Rating != null
-        || !string.IsNullOrEmpty(search.Student) || search.From != null || search.To != null;
+        || !string.IsNullOrEmpty(search.Keyword) || search.From != null || search.To != null;
 }
 
 <div class="page-head">
@@ -31,6 +31,10 @@
 <partial name="_Alerts" />
 
 <form method="get" asp-action="Index" class="filters" role="search">
+    <div class="filter filter-wide">
+        <label class="form-label" for="Keyword">Painting, student name or code</label>
+        <input class="form-control" type="search" id="Keyword" name="Keyword" value="@search.Keyword" maxlength="100" />
+    </div>
     <div class="filter filter-wide">
         <label class="form-label" for="CompetitionId">Competition</label>
         <select class="form-select" id="CompetitionId" name="CompetitionId">
@@ -70,16 +74,21 @@
         </select>
     </div>
     <div class="filter">
-        <label class="form-label" for="Student">Student name or code</label>
-        <input class="form-control" id="Student" name="Student" value="@search.Student" />
-    </div>
-    <div class="filter">
         <label class="form-label" for="From">From</label>
         <input class="form-control" type="date" id="From" name="From" value="@search.From?.ToString("yyyy-MM-dd")" />
     </div>
     <div class="filter">
         <label class="form-label" for="To">To</label>
         <input class="form-control" type="date" id="To" name="To" value="@search.To?.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="filter">
+        <label class="form-label" for="Sort">Sort by</label>
+        <select class="form-select" id="Sort" name="Sort" data-no-chip>
+            <option value="Newest" selected="@(search.Sort == SubmissionSort.Newest)">Newest first</option>
+            <option value="Oldest" selected="@(search.Sort == SubmissionSort.Oldest)">Oldest first</option>
+            <option value="Title" selected="@(search.Sort == SubmissionSort.Title)">Title A–Z</option>
+            <option value="Student" selected="@(search.Sort == SubmissionSort.Student)">Student A–Z</option>
+        </select>
     </div>
     <div class="filter-actions">
         <button type="submit" class="btn btn-primary"><i class="bi bi-search" aria-hidden="true"></i>Search</button>

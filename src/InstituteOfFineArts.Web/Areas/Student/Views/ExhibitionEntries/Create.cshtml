@@ -83,15 +83,5 @@ else
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script>
-        // No price for a painting that is only shown
-        (function () {
-            var box = document.getElementById('NotForSale');
-            var price = document.getElementById('AskingPrice');
-            if (!box || !price) { return; }
-            function update() { price.disabled = box.checked; }
-            box.addEventListener('change', update);
-            update();
-        })();
-    </script>
+    <script src="~/js/not-for-sale.js" asp-append-version="true"></script>
 }

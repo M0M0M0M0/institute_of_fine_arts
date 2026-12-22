@@ -158,6 +158,8 @@ public static partial class DbSeeder
         var folder = Path.GetFullPath(Path.Combine(env.ContentRootPath, "..", "..", "database", "seed-images", "nga"));
         var imageFolder = Path.Combine(folder, "images");
         var manifestPath = Path.Combine(folder, "manifest.csv");
+        // Seed:Archive = false: the automated tests work with the small sample data
+        if (!services.GetRequiredService<IConfiguration>().GetValue("Seed:Archive", true)) return;
         if (!File.Exists(manifestPath) || !Directory.Exists(imageFolder))
         {
             logger.LogInformation("Archive sample data skipped: run database/seed-images/nga/fetch-images.ps1 to download its pictures");

@@ -1,4 +1,4 @@
-@model InstituteOfFineArts.Web.ViewModels.Public.HomeVm
+@model InstituteOfFineArts.Web.ViewModels.Public.HomePageVm
 @*
     Public home page (/, SCR-01, F-M02-01..04, 06, US-02, TC-M02-01..04).
     Design by FE (branch FE101): full-width hero banner carousel + "Featured Artworks" cards;
@@ -8,6 +8,8 @@
 @{
     ViewData["Title"] = "Home";
     ViewData["FullWidth"] = true;
+    // As many columns as cards (at least 2), so a short list leaves no gap
+    static string Columns(int count, int most) => $"row-cols-xl-{Math.Clamp(count, 2, most)}";
 }
 
 <!-- 1. HERO BANNER CAROUSEL (full width) -->
@@ -54,56 +56,69 @@
     </button>
 </div>
 
-<div class="container my-5">
-    <partial name="_Alerts" />
+<div class="container-fluid gallery-wide px-lg-5 my-5">
+    @if (InstituteOfFineArts.Web.Infrastructure.Caching.PublicPageCache.HasMessage(Context))
+    {
+        <partial name="_Alerts" />
+    }
 
-    <div class="row g-4 mb-5">
-        @* F-M02-02, 03: ongoing competitions with days left and number of entries *@
-        <section class="col-lg-6">
-            <h2 class="h5 art-title">Ongoing competitions</h2>
-            @if (Model.Ongoing.Count == 0)
-            {
-                <p class="text-muted">No competition is open for entries right now.</p>
-            }
-            else
-            {
-                <ul class="list-group">
-                    @foreach (var c in Model.Ongoing)
-                    {
-                        <li class="list-group-item">
-                            <a href="/competitions/@c.Id" class="fw-semibold">@c.Title</a>
-                            <div class="small text-muted">
-                                @CompetitionTime.Period(c.StartDate, c.EndDate) ·
-                                @CompetitionTime.Left(c.EndDate, DateTimeHelper.Now) ·
-                                <span class="submission-count">@c.SubmissionCount</span> entr@(c.SubmissionCount == 1 ? "y" : "ies")
+    @* Figures of the institute *@
+    <dl class="fact-strip is-figures mb-5">
+        <div><dt>Paintings online</dt><dd><a href="/gallery/all">@Model.Figures.Paintings.ToString("#,##0")</a></dd></div>
+        <div><dt>Competitions judged</dt><dd><a href="/gallery/competitions?Tab=past">@Model.Figures.Competitions.ToString("#,##0")</a></dd></div>
+        <div><dt>Exhibitions</dt><dd><a href="/exhibitions?Tab=all">@Model.Figures.Exhibitions.ToString("#,##0")</a></dd></div>
+        <div><dt>Paintings sold</dt><dd><a href="/gallery/all?Sale=Sold">@Model.Figures.Sold.ToString("#,##0")</a></dd></div>
+    </dl>
+
+    @* F-M02-01..03: ongoing competitions (days left, number of entries), then upcoming ones *@
+    <section class="mb-5 pb-3">
+        <div class="home-head">
+            <h2 class="art-title">Competitions</h2>
+            <a href="/gallery/competitions" class="small fw-bold">All competitions →</a>
+        </div>
+        @if (Model.OpenCompetitions.Count == 0)
+        {
+            <p class="text-muted">No competition is open or announced right now. <a href="/gallery/competitions?Tab=past" class="text-decoration-underline">See past results</a></p>
+        }
+        else
+        {
+            @* Four in a row, fewer competitions get wider cards; the rest are on the competition page *@
+            <div class="row row-cols-1 row-cols-md-2 @Columns(Model.OpenCompetitions.Count, 4) g-4">
+                @foreach (var c in Model.OpenCompetitions.Take(4))
+                {
+                    var ongoing = c.Status == InstituteOfFineArts.Web.Models.Enums.CompetitionStatus.ONGOING;
+                    <div class="col">
+                        <article class="exhibition-card h-100">
+                            <a href="/gallery/competitions/@c.Id" class="exhibition-img" tabindex="-1" aria-hidden="true">
+                                @if (c.HasCover)
+                                {
+                                    <img src="/files/competitions/@c.Id/cover" alt="" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <i class="bi bi-palette2" aria-hidden="true"></i>
+                                }
+                            </a>
+                            <div class="pt-3">
+                                <span class="badge @(ongoing ? "bg-success" : "bg-secondary") fw-normal px-2 py-1 text-uppercase" style="letter-spacing: 1px; font-size: 0.7rem;">@(ongoing ? "Open" : "Upcoming")</span>
+                                <h3 class="art-title fs-4 mt-2 mb-2"><a href="/gallery/competitions/@c.Id">@c.Title</a></h3>
+                                <p class="small text-muted mb-0">
+                                    @if (ongoing)
+                                    {
+                                        <text>@CompetitionTime.Left(c.EndDate, DateTimeHelper.Now) · <span class="submission-count">@c.SubmissionCount</span> entr@(c.SubmissionCount == 1 ? "y" : "ies")</text>
+                                    }
+                                    else
+                                    {
+                                        <text>Opens @CompetitionTime.Start(c.StartDate)</text>
+                                    }
+                                </p>
                             </div>
-                        </li>
-                    }
-                </ul>
-            }
-        </section>
-
-        @* F-M02-01: upcoming competitions *@
-        <section class="col-lg-6">
-            <h2 class="h5 art-title">Upcoming competitions</h2>
-            @if (Model.Upcoming.Count == 0)
-            {
-                <p class="text-muted">No upcoming competition.</p>
-            }
-            else
-            {
-                <ul class="list-group">
-                    @foreach (var c in Model.Upcoming)
-                    {
-                        <li class="list-group-item">
-                            <a href="/competitions/@c.Id" class="fw-semibold">@c.Title</a>
-                            <div class="small text-muted">@CompetitionTime.Period(c.StartDate, c.EndDate)</div>
-                        </li>
-                    }
-                </ul>
-            }
-        </section>
-    </div>
+                        </article>
+                    </div>
+                }
+            </div>
+        }
+    </section>
 
     @* 2. Featured Artworks (FE101 cards) = F-M02-04: winners of the most recent GRADED competition (never a CLOSED one, US-02 AC4) *@
     <section id="featured-art" class="mb-5">
@@ -111,7 +126,7 @@
             <h2 class="art-title">Featured Artworks</h2>
             <h3 class="h5 text-muted fw-normal">Latest award winners</h3>
         </div>
-        @if (Model.LatestResults is not { } latest)
+        @if (Model.Home.LatestResults is not { } latest)
         {
             <p class="text-muted text-center">No results have been published yet.</p>
         }
@@ -139,12 +154,12 @@
                     {
                         <div class="col-sm-6 col-md-4">
                             <div class="artwork-card">
-                                <div class="card-img-wrapper">
+                                <a href="/gallery/artworks/@w.SubmissionId" class="card-img-wrapper">
                                     @if (w.HasThumbnail)
                                     {
                                         <img src="/files/submissions/@w.SubmissionId" alt="@w.ArtworkTitle – @w.StudentName" loading="lazy" />
                                     }
-                                </div>
+                                </a>
                                 <div class="card-body">
                                     <div class="artist-name">@w.StudentName</div>
                                     <div class="artwork-title small"><span class="badge bg-success">@w.AwardName</span> “@w.ArtworkTitle”</div>
@@ -162,26 +177,24 @@
         }
     </section>
 
-    @* F-M02-06: upcoming exhibitions *@
+    @* F-M02-06: current and upcoming exhibitions *@
     <section class="mb-4">
-        <h2 class="h5 art-title">Upcoming exhibitions</h2>
-        @if (Model.UpcomingExhibitions.Count == 0)
+        <div class="home-head">
+            <h2 class="art-title">Exhibitions</h2>
+            <a href="/exhibitions" class="small fw-bold">All exhibitions →</a>
+        </div>
+        @if (Model.Exhibitions.Count == 0)
         {
-            <p class="text-muted">No upcoming exhibition.</p>
+            <p class="text-muted">No exhibition is open or planned right now. <a href="/exhibitions?Tab=past" class="text-decoration-underline">See past exhibitions</a></p>
         }
         else
         {
-            <ul class="list-group">
-                @foreach (var e in Model.UpcomingExhibitions)
+            <div class="row row-cols-1 row-cols-md-2 @Columns(Model.Exhibitions.Count, 3) g-4">
+                @foreach (var e in Model.Exhibitions)
                 {
-                    <li class="list-group-item">
-                        <div class="fw-semibold">@e.Name</div>
-                        <div class="small text-muted">
-                            @e.Venue, @e.City · @e.StartDate.ToString("dd MMM yyyy") – @e.EndDate.ToString("dd MMM yyyy")
-                        </div>
-                    </li>
+                    <div class="col"><partial name="~/Views/Exhibitions/_Card.cshtml" model="e" /></div>
                 }
-            </ul>
+            </div>
         }
     </section>
 </div>

@@ -1,0 +1,21 @@
+@model InstituteOfFineArts.Web.ViewModels.Public.PublicExhibitionCardVm
+@* An exhibition in a grid (exhibition list, home page). The picture is its best placed public painting. *@
+<article class="exhibition-card h-100">
+    <a href="/exhibitions/@Model.Id" class="exhibition-img" tabindex="-1" aria-hidden="true">
+        @if (Model.CoverSubmissionId is { } cover)
+        {
+            <img src="/files/submissions/@cover" alt="" loading="lazy" />
+        }
+        else
+        {
+            <i class="bi bi-bank" aria-hidden="true"></i>
+        }
+    </a>
+    <div class="pt-3">
+        <partial name="~/Views/Exhibitions/_Status.cshtml" model="Model.Status" />
+        <h3 class="art-title fs-4 mt-2 mb-2"><a href="/exhibitions/@Model.Id">@Model.Name</a></h3>
+        <p class="small text-muted mb-1"><i class="bi bi-calendar3 me-2" aria-hidden="true"></i>@Model.StartDate.ToString("dd MMM yyyy") – @Model.EndDate.ToString("dd MMM yyyy")</p>
+        <p class="small text-muted mb-1"><i class="bi bi-geo-alt me-2" aria-hidden="true"></i>@Model.Venue, @Model.City</p>
+        <p class="small text-muted mb-0"><i class="bi bi-easel me-2" aria-hidden="true"></i>@(Model.PaintingCount == 0 ? "Paintings to be announced" : $"{Model.PaintingCount} painting{(Model.PaintingCount == 1 ? "" : "s")}")</p>
+    </div>
+</article>

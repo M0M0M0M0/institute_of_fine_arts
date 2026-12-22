@@ -1,3 +1,5 @@
+using InstituteOfFineArts.Web.Infrastructure.Caching;
+using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.AspNetCore.SignalR;
 
 namespace InstituteOfFineArts.Web.Infrastructure.Live;
@@ -13,16 +15,18 @@ public interface ILiveSignals
     void Send(IReadOnlyCollection<string> topics, IReadOnlyCollection<long> notifiedAccounts);
 }
 
-/// <summary>Sends the signals through <see cref="LiveHub"/>.</summary>
+/// <summary>Sends the signals through <see cref="LiveHub"/> and empties the cache of the public pages.</summary>
 public class LiveSignals : ILiveSignals
 {
     private readonly IHubContext<LiveHub> _hub;
+    private readonly IOutputCacheStore _cache;
     private readonly ILogger<LiveSignals> _logger;
 
     /// <summary>Receives the required services through Dependency Injection.</summary>
-    public LiveSignals(IHubContext<LiveHub> hub, ILogger<LiveSignals> logger)
+    public LiveSignals(IHubContext<LiveHub> hub, IOutputCacheStore cache, ILogger<LiveSignals> logger)
     {
         _hub = hub;
+        _cache = cache;
         _logger = logger;
     }
 
@@ -31,6 +35,8 @@ public class LiveSignals : ILiveSignals
     {
         if (topics.Count > 0)
         {
+            // First: the pages that load again now must not get the old copy
+            Forget(_cache.EvictByTagAsync(PublicPageCache.Tag, CancellationToken.None).AsTask());
             Forget(_hub.Clients.All.SendAsync(LiveHub.ChangedMethod, topics.ToArray()));
         }
         if (notifiedAccounts.Count > 0)

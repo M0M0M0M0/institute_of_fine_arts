@@ -29,20 +29,30 @@
     }
     else
     {
-        <div class="table-responsive">
-            <table class="table">
-                <thead><tr><th>Competition</th><th>Deadline</th><th class="text-end">Days left</th></tr></thead>
-                <tbody>
-                    @foreach (var c in Model.OpenToEnter)
-                    {
-                        <tr>
-                            <td class="row-title"><a href="/student/competitions/@c.Id">@c.Title</a></td>
-                            <td>@CompetitionTime.End(c.EndDate)</td>
-                            <td class="text-end num">@(c.DaysLeft == 0 ? "Today" : c.DaysLeft.ToString())</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+        <div class="comp-cards">
+            @foreach (var c in Model.OpenToEnter)
+            {
+                <article class="comp-card">
+                    <a href="/student/competitions/@c.Id" class="comp-card-img" tabindex="-1" aria-hidden="true">
+                        @if (c.HasCover)
+                        {
+                            <img src="/files/competitions/@c.Id/cover" alt="" loading="lazy" />
+                        }
+                        else
+                        {
+                            <i class="bi bi-palette2" aria-hidden="true"></i>
+                        }
+                    </a>
+                    <div class="comp-card-body">
+                        <h3><a href="/student/competitions/@c.Id">@c.Title</a></h3>
+                        <p>Closes @CompetitionTime.End(c.EndDate)</p>
+                        <div class="comp-card-foot">
+                            <span class="num">@(c.DaysLeft == 0 ? "Last day" : c.DaysLeft == 1 ? "1 day left" : $"{c.DaysLeft} days left")</span>
+                            <a href="/student/competitions/@c.Id" class="btn btn-sm btn-primary">Enter</a>
+                        </div>
+                    </div>
+                </article>
+            }
         </div>
     }
 </section>
@@ -64,10 +74,22 @@
 {
     <section class="section" aria-labelledby="results-title">
         <div class="section-head"><h2 id="results-title">New results</h2></div>
-        <ul class="list-unstyled">
+        <ul class="result-cards">
             @foreach (var s in Model.NewResults)
             {
-                <li class="mb-1"><a href="/student/submissions/@s.Id">@s.Title</a> <span class="text-muted">– @s.CompetitionTitle: @(s.Rating?.ToString() ?? "not rated")</span></li>
+                <li>
+                    <a href="/student/submissions/@s.Id">
+                        @if (s.HasThumbnail)
+                        {
+                            <img src="/files/submissions/@s.Id/thumb" alt="" loading="lazy" />
+                        }
+                        <span>
+                            <strong>@s.Title</strong>
+                            <span class="text-muted">@s.CompetitionTitle</span>
+                            <span>@(s.Rating?.ToString() ?? "Not rated")</span>
+                        </span>
+                    </a>
+                </li>
             }
         </ul>
     </section>

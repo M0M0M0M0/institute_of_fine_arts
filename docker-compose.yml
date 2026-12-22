@@ -1,13 +1,15 @@
 # =====================================================================
-# docker-compose.yml – SQL Server 2022 in Docker for the development environment
+# docker-compose.yml – SQL Server for the development environment, and the whole site for a real server
 #
-# Use it when the machine has NO SQL Server installed. Steps (details in README.md):
+# Whole site (web + SQL Server + HTTPS): docker compose --profile web up -d --build   → docs/plan/07_Trien_khai.md
+#
+# Development: only SQL Server, when the machine has none installed. Steps (details in README.md):
 #   1. Copy .env.example to .env and set the SA password (.env is never committed)
 #   2. docker compose up -d
 #   3. dotnet run – in Development the app reads MSSQL_SA_PASSWORD / SQL_PORT from this same .env to connect
 #      (Infrastructure/Configuration/DockerEnvConnectionString.cs); User Secrets are optional and override it
 #
-# The web application still runs normally with dotnet run / F5; only the database runs in Docker.
+# The web application then runs normally with dotnet run / F5; only the database runs in Docker.
 # =====================================================================
 name: institute-of-fine-arts
 
@@ -19,13 +21,14 @@ services:
     environment:
       # Required: accept Microsoft's license terms
       ACCEPT_EULA: "Y"
-      # Developer edition: full features, for development/testing only
-      MSSQL_PID: "Developer"
+      # Developer edition: full features, for development/testing only. Real use: MSSQL_PID=Express (free, up to 10 GB)
+      MSSQL_PID: "${MSSQL_PID:-Developer}"
       # SA password read from .env (at least 8 characters with upper case, lower case, digit and symbol)
       MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?MSSQL_SA_PASSWORD is not set in the .env file}"
     ports:
-      # Host port : container port. Change SQL_PORT in .env if 1433 is already used on the machine
-      - "${SQL_PORT:-1433}:1433"
+      # Host port : container port, for this machine only. Change SQL_PORT in .env if 1433 is already used
+      - "127.0.0.1:${SQL_PORT:-1433}:1433"
+      - "[::1]:${SQL_PORT:-1433}:1433"
     volumes:
       # Keep the database files in a named volume → stopping/removing the container keeps the data
       - ifa-sqldata:/var/opt/mssql
@@ -38,6 +41,48 @@ services:
       start_period: 20s
     restart: unless-stopped
 
+  web:
+    profiles: [web]
+    build: .
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      # Production; Development = try the site with the sample data and accounts
+      ASPNETCORE_ENVIRONMENT: "${WEB_ENVIRONMENT:-Production}"
+      # Requests come through "https" below: take the visitor's address and "https" from its headers
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver;Database=IFA_DB;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;MultipleActiveResultSets=true"
+      # First start: create the tables and the administrator "admin"
+      Setup__Migrate: "true"
+      Setup__AdminPassword: "${ADMIN_PASSWORD:-}"
+      # Links in e-mails; without SMTP_HOST e-mails are written to files (volume ifa-web, mail-pickup)
+      Email__AppBaseUrl: "https://${SITE_ADDRESS:-localhost}"
+      Email__Host: "${SMTP_HOST:-}"
+      Email__UserName: "${SMTP_USER:-}"
+      Email__Password: "${SMTP_PASSWORD:-}"
+      TZ: "Asia/Ho_Chi_Minh"
+    volumes:
+      # Uploaded pictures, keys of the sign-ins, logs: kept when the container is replaced
+      - ifa-web:/data
+    restart: unless-stopped
+
+  https:
+    # Caddy: the only door to the site. Gets and renews the certificate of SITE_ADDRESS by itself (Let's Encrypt)
+    profiles: [web]
+    image: caddy:2-alpine
+    depends_on: [web]
+    command: caddy reverse-proxy --from ${SITE_ADDRESS:-localhost} --to web:8080
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ifa-https:/data
+    restart: unless-stopped
+
 volumes:
   # Volume holding the SQL Server data files
   ifa-sqldata:
+  # Pictures, keys and logs of the site; certificates
+  ifa-web:
+  ifa-https:

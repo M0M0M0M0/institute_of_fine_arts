@@ -246,18 +246,32 @@ public class StaffSubmissionServiceTests
         Assert.Equal(new[] { "Painting gLate" }, Titles(disqualified.Items));
     }
 
-    /// <summary>Student filter: part of the full name or of the student code, trimmed.</summary>
+    /// <summary>The orders of the list.</summary>
+    [Theory]
+    [InlineData(SubmissionSort.Newest, "o1 c2 c1 gLate g2 g1")]
+    [InlineData(SubmissionSort.Oldest, "g1 g2 gLate c1 c2 o1")]
+    [InlineData(SubmissionSort.Title, "c1 c2 g1 g2 gLate o1")]
+    [InlineData(SubmissionSort.Student, "gLate c1 g1 o1 c2 g2")]
+    public async Task Search_Sort(SubmissionSort sort, string expected)
+    {
+        var page = await new StaffSubmissionService(CreateData().Db).SearchAsync(new SubmissionSearchVm { Sort = sort });
+
+        Assert.Equal(expected.Split(' ').Select(t => "Painting " + t), Titles(page.Items));
+    }
+
+    /// <summary>Keyword: part of the title, of the full name or of the student code, trimmed.</summary>
     [Fact]
-    public async Task Search_ByStudentNameOrCode()
+    public async Task Search_ByTitleStudentNameOrCode()
     {
         var d = CreateData();
         var service = new StaffSubmissionService(d.Db);
 
-        var byName = await service.SearchAsync(new SubmissionSearchVm { Student = "  Binh " });
-        var byCode = await service.SearchAsync(new SubmissionSearchVm { Student = "HV0003" });
+        var byName = await service.SearchAsync(new SubmissionSearchVm { Keyword = "  Binh " });
+        var byCode = await service.SearchAsync(new SubmissionSearchVm { Keyword = "HV0003" });
 
         Assert.Equal(new[] { "Painting c2", "Painting g2" }, Titles(byName.Items));
         Assert.Equal(new[] { "Painting gLate" }, Titles(byCode.Items));
+        Assert.Equal(new[] { "Painting c1" }, Titles((await service.SearchAsync(new SubmissionSearchVm { Keyword = "c1" })).Items));
     }
 
     /// <summary>TC-M10-02: the date range includes both ends, from 00:00 of From to 23:59:59 of To.</summary>
@@ -284,7 +298,7 @@ public class StaffSubmissionServiceTests
         }
         d.Db.SaveChanges();
 
-        var page = await new StaffSubmissionService(d.Db).SearchAsync(new SubmissionSearchVm { Student = "Pham Dung", From = dayA, To = dayB });
+        var page = await new StaffSubmissionService(d.Db).SearchAsync(new SubmissionSearchVm { Keyword = "Pham Dung", From = dayA, To = dayB });
 
         Assert.Equal(new[] { "End", "Start" }, Titles(page.Items));
     }

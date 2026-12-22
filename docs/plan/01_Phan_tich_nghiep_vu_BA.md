@@ -179,6 +179,7 @@ Ký hiệu: **C** = Create, **R** = Read/xem, **U** = Update, **D** = Delete, **
 | F-M02-06 | Triển lãm sắp tới | Danh sách Exhibition UPCOMING | GUEST + tất cả | Should |
 | F-M02-07 | Gallery tranh đạt giải | Ảnh thumbnail các tranh đạt giải (đã công bố) | GUEST + tất cả | Could |
 | F-M02-08 | Giới thiệu học viện / liên hệ / FAQ / quyền riêng tư | Trang tĩnh (không có nội dung mua bán online – tranh chỉ bán tại triển lãm) | GUEST | Could |
+| F-M02-09 | Triển lãm công khai và thông tin bán tranh | Danh sách triển lãm (đang và sắp diễn ra / đã qua / tất cả; tìm theo tên, địa điểm, thành phố), chi tiết triển lãm (ngày, địa điểm, tranh); trang tranh và Gallery hiện trạng thái bán (BR-56); tìm kiếm Gallery theo tên tranh, học viên, cuộc thi, lọc giải, năm, đang bán / đã bán, sắp xếp | GUEST + tất cả | Should |
 
 ### M03 – Admin: quản lý nhân viên
 
@@ -213,7 +214,7 @@ Ký hiệu: **C** = Create, **R** = Read/xem, **U** = Update, **D** = Delete, **
 | F-M05-01 | Tạo cuộc thi | Tên, mô tả (nêu chủ đề), ngày bắt đầu, ngày kết thúc (hạn nộp), thể lệ/điều kiện, ảnh banner (tùy chọn), người tạo | STAFF | Must |
 | F-M05-02 | Sửa cuộc thi | Theo BR-10 (giới hạn sửa khi đã có bài nộp) | STAFF | Must |
 | F-M05-03 | Xóa cuộc thi | Chỉ khi chưa có Submission (BR-11) | STAFF | Must |
-| F-M05-04 | Tìm kiếm & danh sách cuộc thi | Staff: lọc theo tên, trạng thái, khoảng ngày. Công khai: lọc theo tên và trạng thái – trang chính `/gallery/competitions` (tab Đang mở / Đã qua / Tất cả, phân trang) và trang gọn `/competitions/search`. Trang cuộc thi của học viên chỉ liệt kê cuộc thi sắp tới và đang diễn ra (không tìm kiếm); cuộc thi đã kết thúc xem ở trang công khai | STAFF, TEACHER, ADMIN, STUDENT, GUEST (pub, tóm tắt) | Must |
+| F-M05-04 | Tìm kiếm & danh sách cuộc thi | Staff: lọc theo tên, trạng thái, khoảng ngày; sắp xếp. Công khai: lọc theo tên và trạng thái – trang chính `/gallery/competitions` (tab Đang mở / Đã qua / Tất cả, phân trang) và trang gọn `/competitions/search`. Trang cuộc thi của học viên chỉ liệt kê cuộc thi sắp tới và đang diễn ra (không tìm kiếm); cuộc thi đã kết thúc xem ở trang công khai | STAFF, TEACHER, ADMIN, STUDENT, GUEST (pub, tóm tắt) | Must |
 | F-M05-05 | Xem chi tiết cuộc thi | Thông tin, thể lệ, giải, số bài nộp, trạng thái | Tất cả đã đăng nhập | Must |
 | F-M05-06 | Quản lý giải thưởng định nghĩa (CompetitionAward) | Thêm/sửa/xóa giải cho cuộc thi: tên giải (Nhất, Nhì, Ba, Khuyến khích…), thứ hạng, giá trị (tiền), số lượng, mô tả phần thưởng; nhập ngay trên form tạo/sửa cuộc thi | STAFF | Must |
 | F-M05-07 | Tự động xác định trạng thái | UPCOMING/ONGOING/CLOSED theo ngày giờ hệ thống; GRADED khi công bố kết quả (BR-07) | SYSTEM | Must |
@@ -269,7 +270,7 @@ Ký hiệu: **C** = Create, **R** = Read/xem, **U** = Update, **D** = Delete, **
 | ID | Chức năng | Mô tả | Actor | MoSCoW |
 |---|---|---|---|---|
 | F-M09-01 | Quản lý triển lãm (CRUD) | Tên, địa điểm, thành phố (trong nước), ngày bắt đầu/kết thúc, ban tổ chức, mô tả | STAFF | Must |
-| F-M09-02 | Tìm kiếm triển lãm | Theo tên, thành phố, khoảng ngày, trạng thái | STAFF, TEACHER, STUDENT | Must |
+| F-M09-02 | Tìm kiếm triển lãm | Theo tên hoặc địa điểm, thành phố, khoảng ngày, trạng thái; sắp xếp | STAFF, TEACHER, STUDENT | Must |
 | F-M09-03 | Student xem triển lãm sắp tới | Chi tiết triển lãm | STUDENT | Must |
 | F-M09-04 | Student đề xuất gửi tranh đến triển lãm | Chọn bài đủ điều kiện (BR-40) + nhập giá đề xuất → ExhibitionEntry PENDING | STUDENT | Must |
 | F-M09-05 | Staff gửi/duyệt tranh đến triển lãm | Duyệt đề xuất (ACCEPTED/REJECTED) hoặc thêm tranh **từ kho** (học viên đã đồng ý trước – BR-55): chỉ tích chọn, không nhập giá; tranh khác thì mời (BR-51) | STAFF | Must |
@@ -430,6 +431,7 @@ Ký hiệu: **C** = Create, **R** = Read/xem, **U** = Update, **D** = Delete, **
 | BR-53 | Mỗi sự kiện ở bảng dưới tạo một dòng thông báo (chuông) cho từng người nhận, lưu ngay trong thao tác; lỗi khi báo **không** làm hỏng thao tác chính. E-mail và push gửi **chạy nền** sau đó; tắt ứng dụng thì phần chưa gửi bị bỏ, thông báo trong chuông vẫn còn. Người dùng chỉ xem và đánh dấu đọc thông báo của mình; chưa có tùy chọn tắt từng loại. Mở thông báo mà trang đích không còn (cuộc thi đã xóa, đề xuất triển lãm đã rút hoặc bị xóa) hoặc không còn xem được (không còn trong ban giám khảo, đã đổi vai trò) thì thông báo được đánh dấu đã đọc và báo "This competition is no longer available." / "This exhibition entry is no longer available." / "This page is no longer available." – web về trang thông báo, app báo ngay tại danh sách; mở từ push thì màn hình báo không còn và có nút Go back. |
 | BR-54 | **Push là tùy chọn**: chỉ gửi khi đã cấu hình Firebase, chỉ tới tài khoản **đang hoạt động** và máy đã đăng nhập trong 60 ngày; nội dung thông báo (tên tranh, số tiền…) khi đó đi qua dịch vụ của Google. Đăng xuất hoặc hết phiên thì app hủy token của máy. Mọi chức năng bắt buộc chạy được khi không có Firebase và không có Internet. |
 | BR-55 | **Kho tranh triển lãm** (chốt 14/12/2026): với mỗi tranh đưa triển lãm được (BR-40), học viên chọn: **Not offered** (mặc định – Staff phải mời, BR-51), **chỉ trưng bày, không bán**, hoặc **bán với giá X** (> 0 USD). Tranh có chọn khác "Not offered" vào **kho**; Staff duyệt kho của một triển lãm chưa bắt đầu (lọc tên tranh, học viên, cuộc thi; sắp theo điểm; 20 tranh/trang), tích chọn và thêm tối đa 50 tranh một lần: tranh thành ACCEPTED ngay, giá theo lựa chọn của học viên, học viên được báo. Tranh trong kho không xuất hiện ở danh sách mời; tranh có lời mời đang chờ không xuất hiện ở kho. Đổi lựa chọn chỉ áp dụng cho lần thêm sau. Khi học viên tự đề xuất hoặc đồng ý lời mời cũng chọn được "chỉ trưng bày". Tranh chỉ trưng bày (không có giá) không ghi nhận bán, hết triển lãm vẫn ACCEPTED (không thành UNSOLD). |
+| BR-56 | **Thông tin bán công khai**: khách chỉ thấy tranh ACCEPTED, SOLD hoặc UNSOLD của triển lãm không bị hủy. Tranh đang bán: hiện giá chào khi triển lãm chưa kết thúc. Tranh đã bán: hiện giá bán và ngày bán. Không bao giờ hiện người mua, việc trả tiền cho học viên và ghi chú của Staff. Trang triển lãm chỉ hiện ảnh tranh công khai theo BR-20; các tranh còn lại chỉ được đếm. |
 
 | Sự kiện | Người nhận | Chuông | E-mail | Push |
 |---|---|:-:|:-:|:-:|
@@ -746,12 +748,12 @@ Trạng thái thanh toán (`paymentStatus`, suy ra): `N/A` (chưa bán) → `UNP
 |---|---|---|---|
 | NFR-01 | Bảo mật – mật khẩu | Băm BCrypt, không lưu/ghi log mật khẩu rõ | Thư viện `BCrypt.Net-Next` (`BCrypt.HashPassword` / `Verify`); kiểm tra DB không có plaintext |
 | NFR-02 | Bảo mật – phân quyền | Kiểm tra quyền ở URL + service (ownership); mặc định từ chối | `[Authorize(Roles = ...)]` theo Area + kiểm tra chủ sở hữu trong Service; test 403 |
-| NFR-03 | Bảo mật – web | CSRF token cho mọi form POST; chống XSS (Razor tự mã hóa HTML); chống SQL injection (EF Core/LINQ tham số hóa) | Anti-forgery token của ASP.NET Core, Razor encode; không nối chuỗi SQL |
-| NFR-04 | Bảo mật – file | Chỉ JPG/PNG/WebP thật (magic bytes + giải mã), ≤ 10 MB/ảnh, ≤ 5 ảnh/bài, tên file Guid, chặn path traversal, phục vụ ảnh qua controller có kiểm tra quyền (cả với giám khảo trước hạn nộp) | BR-16..18, BR-20 |
+| NFR-03 | Bảo mật – web | CSRF token cho mọi form POST; chống XSS (Razor tự mã hóa HTML); chống SQL injection (EF Core/LINQ tham số hóa) | Anti-forgery token của ASP.NET Core, Razor encode; không nối chuỗi SQL; header CSP chỉ cho script là file của trang này. Chi tiết: `06_Bao_mat.md` |
+| NFR-04 | Bảo mật – file | Chỉ JPG/PNG/WebP thật (magic bytes + giải mã), ≤ 10 MB/ảnh, ≤ 5 ảnh/bài, tên file Guid, chặn path traversal, phục vụ ảnh qua controller có kiểm tra quyền (cả với giám khảo trước hạn nộp); xóa EXIF/GPS khi lưu; giới hạn 30 lần gửi file/phút mỗi tài khoản, API 600 lần/phút | BR-16..18, BR-20; `06_Bao_mat.md` |
 | NFR-05 | Session | Hết hạn sau 30 phút không hoạt động ("Ghi nhớ đăng nhập": 7 ngày; JWT app: 7 ngày); đăng xuất hủy session; khóa / đổi role / đổi mật khẩu hủy mọi session ngay (BR-05) | Cookie `ExpireTimeSpan = 30 phút`, `SlidingExpiration`; mỗi request kiểm tra `account.active` + `security_stamp` (cookie `OnValidatePrincipal`, JWT `OnTokenValidated`) |
 | NFR-06 | Validate | Validate cả client (HTML5/Bootstrap) và server (DataAnnotations `[Required]`, `[StringLength]`, `[EmailAddress]`, `[Range]`…); thông báo lỗi **tiếng Anh** tại từng trường | Test nhập sai |
 | NFR-07 | Toàn vẹn dữ liệu | Ràng buộc FK, UNIQUE (BR-01, BR-15, BR-31), CHECK (giá ≥ 0, ngày); thao tác ghi nhiều bảng trong một lần `SaveChangesAsync` của EF Core (một transaction), hoặc transaction EF Core tường minh khi có nhiều bước; file và DB nhất quán: file mới bị xóa nếu lưu DB lỗi, file cũ chỉ xóa sau khi lưu thành công | Script DDL Phần 2 |
-| NFR-08 | Hiệu năng | Trang danh sách < 2 giây với 1.000 bài nộp; phân trang 10–20 dòng; index các cột lọc (competitionId, studentId, submittedAt, rating) | Test với dữ liệu mẫu |
+| NFR-08 | Hiệu năng | Trang danh sách < 2 giây với 1.000 bài nộp; phân trang 10–20 dòng; index các cột lọc (competitionId, studentId, submittedAt, rating); trang công khai giữ trong bộ nhớ 60 giây cho khách, xóa ngay khi có thay đổi; nén khi gửi | Đo với 1.517 bài: mọi trang < 50 ms (`07_Trien_khai.md`); `PublicPageTests` |
 | NFR-09 | Khả dụng (usability) | Giao diện nhất quán Bootstrap 5, menu theo role, breadcrumb, thông báo flash thành công/lỗi, xác nhận trước khi xóa | GUI Standards Document |
 | NFR-10 | Responsive | Dùng tốt trên desktop, tablet, mobile (≥ 360 px) | Kiểm tra Chrome DevTools |
 | NFR-11 | Ngôn ngữ | **Giao diện và dữ liệu mẫu bằng tiếng Anh** (ngôn ngữ chính). UTF-8 toàn hệ thống (DB `NVARCHAR`, collation `Vietnamese_100_CI_AS_SC_UTF8`) để vẫn lưu và hiển thị đúng nội dung tiếng Việt người dùng nhập (thơ, mô tả). Giao diện tiếng Việt đã bỏ (M19) | Kiểm tra mọi trang hiển thị tiếng Anh; nhập thử tiếng Việt có dấu |
@@ -779,6 +781,7 @@ Trạng thái thanh toán (`paymentStatus`, suy ra): `N/A` (chưa bán) → `UNP
 | SCR-06 | Giới thiệu, liên hệ, FAQ, quyền riêng tư / `/gallery` = tranh đạt giải; `/gallery/all`, `/gallery/new` và các danh mục = tranh BEST hoặc đạt giải | `/about`, `/contact`, `/faq`, `/privacy`, `/gallery`, `/gallery/all`, `/gallery/new`, `/gallery/{nhóm}/{danh mục}`, `/gallery/artworks/{id}` | F-M02-07, 08 |
 | SCR-07 | Thông báo (chuông + trang đầy đủ; mọi vai trò đã đăng nhập) | `/notifications` | F-M12-02 |
 | SCR-08 | Quên / đặt lại mật khẩu | `/forgot-password`, `/reset-password` | F-M16-01 |
+| SCR-09 | Triển lãm (công khai) | `/exhibitions`, `/exhibitions/{id}` | F-M02-09 |
 
 ### 9.2 ADMIN
 

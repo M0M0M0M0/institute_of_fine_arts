@@ -1,0 +1,8597 @@
+{
+"guest":{
+"/api/home":{
+"upcoming":[
+{
+"id":6,
+"title":"Lunar New Year 2027",
+"topic":null,
+"startDate":"2026-12-27T00:00:00",
+"endDate":"2027-01-21T23:59:59",
+"status":"UPCOMING",
+"daysLeft":0,
+"daysUntilStart":5,
+"submissionCount":0,
+"hasCover":true
+},
+{
+"id":7,
+"title":"Family Portrait",
+"topic":null,
+"startDate":"2027-01-06T00:00:00",
+"endDate":"2027-02-05T23:59:59",
+"status":"UPCOMING",
+"daysLeft":0,
+"daysUntilStart":15,
+"submissionCount":0,
+"hasCover":false
+}
+],
+"ongoing":[
+{
+"id":5,
+"title":"Deadline Today",
+"topic":null,
+"startDate":"2026-12-15T00:00:00",
+"endDate":"2026-12-22T23:59:59",
+"status":"ONGOING",
+"daysLeft":0,
+"daysUntilStart":0,
+"submissionCount":2,
+"hasCover":true
+},
+{
+"id":4,
+"title":"Colors of Autumn",
+"topic":null,
+"startDate":"2026-12-12T00:00:00",
+"endDate":"2027-01-01T23:59:59",
+"status":"ONGOING",
+"daysLeft":10,
+"daysUntilStart":0,
+"submissionCount":6,
+"hasCover":true
+}
+],
+"latestGradedCompetition":"Wildlife",
+"latestWinners":[
+{
+"studentName":"Tran Ngoc Anh",
+"awardName":"First Prize",
+"rank":1,
+"paintingTitle":"The Old Bison",
+"submissionId":10,
+"hasThumbnail":true
+},
+{
+"studentName":"Nguyen Minh Khoa",
+"awardName":"Second Prize",
+"rank":2,
+"paintingTitle":"Fox at Dusk",
+"submissionId":9,
+"hasThumbnail":true
+},
+{
+"studentName":"Le Hoang Phuc",
+"awardName":"Third Prize",
+"rank":3,
+"paintingTitle":"Kingfisher",
+"submissionId":11,
+"hasThumbnail":true
+},
+{
+"studentName":"Hoang Duc Tai",
+"awardName":"Honorable Mention",
+"rank":4,
+"paintingTitle":"Owl at Midnight",
+"submissionId":13,
+"hasThumbnail":true
+},
+{
+"studentName":"Pham Gia Han",
+"awardName":"Honorable Mention",
+"rank":4,
+"paintingTitle":"Herons by the Water",
+"submissionId":12,
+"hasThumbnail":true
+}
+]
+},
+"/api/competitions":[
+{
+"id":7,
+"title":"Family Portrait",
+"topic":null,
+"startDate":"2027-01-06T00:00:00",
+"endDate":"2027-02-05T23:59:59",
+"status":"UPCOMING",
+"daysLeft":0,
+"daysUntilStart":15,
+"submissionCount":0,
+"hasCover":false
+},
+{
+"id":6,
+"title":"Lunar New Year 2027",
+"topic":null,
+"startDate":"2026-12-27T00:00:00",
+"endDate":"2027-01-21T23:59:59",
+"status":"UPCOMING",
+"daysLeft":0,
+"daysUntilStart":5,
+"submissionCount":0,
+"hasCover":true
+},
+{
+"id":5,
+"title":"Deadline Today",
+"topic":null,
+"startDate":"2026-12-15T00:00:00",
+"endDate":"2026-12-22T23:59:59",
+"status":"ONGOING",
+"daysLeft":0,
+"daysUntilStart":0,
+"submissionCount":2,
+"hasCover":true
+},
+{
+"id":4,
+"title":"Colors of Autumn",
+"topic":null,
+"startDate":"2026-12-12T00:00:00",
+"endDate":"2027-01-01T23:59:59",
+"status":"ONGOING",
+"daysLeft":10,
+"daysUntilStart":0,
+"submissionCount":6,
+"hasCover":true
+},
+{
+"id":3,
+"title":"City at Night",
+"topic":null,
+"startDate":"2026-11-27T00:00:00",
+"endDate":"2026-12-21T23:59:59",
+"status":"CLOSED",
+"daysLeft":0,
+"daysUntilStart":0,
+"submissionCount":5,
+"hasCover":true
+},
+{
+"id":2,
+"title":"Wildlife",
+"topic":null,
+"startDate":"2026-11-07T00:00:00",
+"endDate":"2026-12-07T23:59:59",
+"status":"GRADED",
+"daysLeft":0,
+"daysUntilStart":0,
+"submissionCount":6,
+"hasCover":true
+},
+{
+"id":1,
+"title":"Hometown Landscapes",
+"topic":null,
+"startDate":"2026-10-23T00:00:00",
+"endDate":"2026-11-22T23:59:59",
+"status":"GRADED",
+"daysLeft":0,
+"daysUntilStart":0,
+"submissionCount":8,
+"hasCover":true
+}
+],
+"/api/competitions/7":{
+"id":7,
+"title":"Family Portrait",
+"topic":null,
+"startDate":"2027-01-06T00:00:00",
+"endDate":"2027-02-05T23:59:59",
+"status":"UPCOMING",
+"daysLeft":0,
+"daysUntilStart":15,
+"submissionCount":0,
+"description":"<p>A portrait of your family or of someone you love.</p>",
+"conditions":"<p>One painting per student. Do not use photos of real faces as the final work.</p>",
+"deadline":"2027-02-05T23:59:59",
+"awards":[
+{
+"name":"First Prize",
+"rank":1,
+"prizeValue":200.0,
+"quantity":1,
+"description":"Certificate"
+}
+],
+"hasCover":false,
+"timeline":[
+{
+"date":"2026-12-14T00:00:00",
+"title":"Competition announced",
+"content":"The competition is shown on the website with its details, rules and awards.",
+"isSystem":true,
+"state":"Current"
+},
+{
+"date":"2027-01-06T00:00:00",
+"title":"Submissions open",
+"content":"Students can submit their entry from this moment.",
+"isSystem":true,
+"state":"Upcoming"
+},
+{
+"date":"2027-02-05T23:59:59",
+"title":"Submissions close",
+"content":"Entries can be submitted and edited until this moment. The jury grades after it.",
+"isSystem":true,
+"state":"Upcoming"
+},
+{
+"date":"2027-02-06T00:00:00",
+"title":"Grading starts",
+"content":"The jury can grade the entries from this moment.",
+"isSystem":true,
+"state":"Upcoming"
+},
+{
+"date":"2027-03-07T23:59:59",
+"title":"Grading ends",
+"content":"The jury can no longer grade after this moment.",
+"isSystem":true,
+"state":"Upcoming"
+},
+{
+"date":"2027-03-08T00:00:00",
+"title":"Results announcement",
+"content":"The results and the awards are announced.",
+"isSystem":true,
+"state":"Upcoming"
+},
+{
+"date":"2027-03-15T17:00:00",
+"title":"Award ceremony",
+"content":"Main hall of the institute, 17:00. Winners and their families are invited.",
+"isSystem":false,
+"state":"Upcoming"
+}
+]
+},
+"/api/competitions/7/awards":[],
+"/api/competitions/6":{
+"id":6,
+"title":"Lunar New Year 2027",
+"topic":null,
+"startDate":"2026-12-27T00:00:00",
+"endDate":"2027-01-21T23:59:59",
+"status":"UPCOMING",
+"daysLeft":0,
+"daysUntilStart":5,
+"submissionCount":0,
+"description":"<p>Celebrate Tet: lanterns, peach blossoms, family reunions and fireworks.</p>",
+"conditions":"<p>One painting per student. Traditional or modern styles are welcome.</p>",
+"deadline":"2027-01-21T23:59:59",
+"awards":[
+{
+"name":"First Prize",
+"rank":1,
+"prizeValue":300.0,
+"quantity":1,
+"description":"Certificate and lucky money envelope"
+},
+{
+"name":"Second Prize",
+"rank":2,
+"prizeValue":200.0,
+"quantity":1,
+"description":"Certificate"
+},
+{
+"name":"Third Prize",
+"rank":3,
+"prizeValue":100.0,
+"quantity":1,
+"description":"Certificate"
+}
+],
+"hasCover":true,
+"timeline":[
+{
+"date":"2026-12-13T00:00:00",
+"title":"Competition announced",
+"content":"The competition is shown on the website with its details, rules and awards.",
+"isSystem":true,
+"state":"Current"
+},
+{
+"date":"2026-12-27T00:00:00",
+"title":"Submissions open",
+"content":"Students can submit their entry from this moment.",
+"isSystem":true,
+"state":"Upcoming"
+},
+{
+"date":"2027-01-21T23:59:59",
+"title":"Submissions close",
+"content":"Entries can be submitted and edited until this moment. The jury grades after it.",
+"isSystem":true,
+"state":"Upcoming"
+},
+{
+"date":"2027-01-22T00:00:00",
+"title":"Grading starts",
+"content":"The jury can grade the entries from this moment.",
+"isSystem":true,
+"state":"Upcoming"
+},
+{
+"date":"2027-02-20T23:59:59",
+"title":"Grading ends",
+"content":"The jury can no longer grade after this moment.",
+"isSystem":true,
+"state":"Upcoming"
+},
+{
+"date":"2027-02-21T00:00:00",
+"title":"Results announcement",
+"content":"The results and the awards are announced.",
+"isSystem":true,
+"state":"Upcoming"
+},
+{
+"date":"2027-02-28T17:00:00",
+"title":"Award ceremony",
+"content":"Main hall of the institute, 17:00. Winners and their families are invited.",
+"isSystem":false,
+"state":"Upcoming"
+}
+]
+},
+"/api/competitions/6/awards":[],
+"/api/competitions/5":{
+"id":5,
+"title":"Deadline Today",
+"topic":null,
+"startDate":"2026-12-15T00:00:00",
+"endDate":"2026-12-22T23:59:59",
+"status":"ONGOING",
+"daysLeft":0,
+"daysUntilStart":0,
+"submissionCount":2,
+"description":"<p>A quick sketch challenge – today is the last day to submit.</p>",
+"conditions":"<p>Entries are accepted until 23:59:59 today.</p>",
+"deadline":"2026-12-22T23:59:59",
+"awards":[
+{
+"name":"First Prize",
+"rank":1,
+"prizeValue":150.0,
+"quantity":1,
+"description":"Certificate"
+}
+],
+"hasCover":true,
+"timeline":[
+{
+"date":"2026-12-01T00:00:00",
+"title":"Competition announced",
+"content":"The competition is shown on the website with its details, rules and awards.",
+"isSystem":true,
+"state":"Past"
+},
+{
+"date":"2026-12-15T00:00:00",
+"title":"Submissions open",
+"content":"Students can submit their entry from this moment.",
+"isSystem":true,
+"state":"Current"
+},
+{
+"date":"2026-12-22T23:59:59",
+"title":"Submissions close",
+"content":"Entries can be submitted and edited until this moment. The jury grades after it.",
+"isSystem":true,
+"state":"Upcoming"
+},
+{
+"date":"2026-12-23T00:00:00",
+"title":"Grading starts",
+"content":"The jury can grade the entries from this moment.",
+"isSystem":true,
+"state":"Upcoming"
+},
+{
+"date":"2027-01-21T23:59:59",
+"title":"Grading ends",
+"content":"The jury can no longer grade after this moment.",
+"isSystem":true,
+"state":"Upcoming"
+},
+{
+"date":"2027-01-22T00:00:00",
+"title":"Results announcement",
+"content":"The results and the awards are announced.",
+"isSystem":true,
+"state":"Upcoming"
+},
+{
+"date":"2027-01-29T17:00:00",
+"title":"Award ceremony",
+"content":"Main hall of the institute, 17:00. Winners and their families are invited.",
+"isSystem":false,
+"state":"Upcoming"
+}
+]
+},
+"/api/competitions/5/awards":[],
+"/api/competitions/4":{
+"id":4,
+"title":"Colors of Autumn",
+"topic":null,
+"startDate":"2026-12-12T00:00:00",
+"endDate":"2027-01-01T23:59:59",
+"status":"ONGOING",
+"daysLeft":10,
+"daysUntilStart":0,
+"submissionCount":6,
+"description":"<p>The warm colors of autumn: falling leaves, harvest and golden light.</p><p>Our sponsor:</p><p><img src=\"/files/content/0d8407c1-8fa2-43bb-aafc-407edec436ce.png\" alt=\"Logo of the sponsor Lotus Art Supplies\" width=\"280\"></p>",
+"conditions":"<p>One painting per student. You may edit or replace your entry until the deadline.</p>",
+"deadline":"2027-01-01T23:59:59",
+"awards":[
+{
+"name":"First Prize",
+"rank":1,
+"prizeValue":300.0,
+"quantity":1,
+"description":"Certificate and art supplies voucher"
+},
+{
+"name":"Second Prize",
+"rank":2,
+"prizeValue":200.0,
+"quantity":1,
+"description":"Certificate"
+},
+{
+"name":"Third Prize",
+"rank":3,
+"prizeValue":100.0,
+"quantity":1,
+"description":"Certificate"
+}
+],
+"hasCover":true,
+"timeline":[
+{
+"date":"2026-11-28T00:00:00",
+"title":"Competition announced",
+"content":"The competition is shown on the website with its details, rules and awards.",
+"isSystem":true,
+"state":"Past"
+},
+{
+"date":"2026-12-12T00:00:00",
+"title":"Submissions open",
+"content":"Students can submit their entry from this moment.",
+"isSystem":true,
+"state":"Current"
+},
+{
+"date":"2027-01-01T23:59:59",
+"title":"Submissions close",
+"content":"Entries can be submitted and edited until this moment. The jury grades after it.",
+"isSystem":true,
+"state":"Upcoming"
+},
+{
+"date":"2027-01-02T00:00:00",
+"title":"Grading starts",
+"content":"The jury can grade the entries from this moment.",
+"isSystem":true,
+"state":"Upcoming"
+},
+{
+"date":"2027-01-31T23:59:59",
+"title":"Grading ends",
+"content":"The jury can no longer grade after this moment.",
+"isSystem":true,
+"state":"Upcoming"
+},
+{
+"date":"2027-02-01T00:00:00",
+"title":"Results announcement",
+"content":"The results and the awards are announced.",
+"isSystem":true,
+"state":"Upcoming"
+},
+{
+"date":"2027-02-08T17:00:00",
+"title":"Award ceremony",
+"content":"Main hall of the institute, 17:00. Winners and their families are invited.",
+"isSystem":false,
+"state":"Upcoming"
+}
+]
+},
+"/api/competitions/4/awards":[],
+"/api/competitions/3":{
+"id":3,
+"title":"City at Night",
+"topic":null,
+"startDate":"2026-11-27T00:00:00",
+"endDate":"2026-12-21T23:59:59",
+"status":"CLOSED",
+"daysLeft":0,
+"daysUntilStart":0,
+"submissionCount":5,
+"description":"<p>Lights, streets and buildings after sunset.</p>",
+"conditions":"<p>One painting per student. Evaluation starts after the deadline.</p>",
+"deadline":"2026-12-21T23:59:59",
+"awards":[
+{
+"name":"First Prize",
+"rank":1,
+"prizeValue":250.0,
+"quantity":1,
+"description":"Certificate and voucher"
+},
+{
+"name":"Second Prize",
+"rank":2,
+"prizeValue":150.0,
+"quantity":1,
+"description":"Certificate"
+}
+],
+"hasCover":true,
+"timeline":[
+{
+"date":"2026-11-13T00:00:00",
+"title":"Competition announced",
+"content":"The competition is shown on the website with its details, rules and awards.",
+"isSystem":true,
+"state":"Past"
+},
+{
+"date":"2026-11-27T00:00:00",
+"title":"Submissions open",
+"content":"Students can submit their entry from this moment.",
+"isSystem":true,
+"state":"Past"
+},
+{
+"date":"2026-12-21T23:59:59",
+"title":"Submissions close",
+"content":"Entries can be submitted and edited until this moment. The jury grades after it.",
+"isSystem":true,
+"state":"Past"
+},
+{
+"date":"2026-12-22T00:00:00",
+"title":"Grading starts",
+"content":"The jury can grade the entries from this moment.",
+"isSystem":true,
+"state":"Current"
+},
+{
+"date":"2027-01-20T23:59:59",
+"title":"Grading ends",
+"content":"The jury can no longer grade after this moment.",
+"isSystem":true,
+"state":"Upcoming"
+},
+{
+"date":"2027-01-21T00:00:00",
+"title":"Results announcement",
+"content":"The results and the awards are announced.",
+"isSystem":true,
+"state":"Upcoming"
+},
+{
+"date":"2027-01-28T17:00:00",
+"title":"Award ceremony",
+"content":"Main hall of the institute, 17:00. Winners and their families are invited.",
+"isSystem":false,
+"state":"Upcoming"
+}
+]
+},
+"/api/competitions/3/awards":[],
+"/api/competitions/2":{
+"id":2,
+"title":"Wildlife",
+"topic":null,
+"startDate":"2026-11-07T00:00:00",
+"endDate":"2026-12-07T23:59:59",
+"status":"GRADED",
+"daysLeft":0,
+"daysUntilStart":0,
+"submissionCount":6,
+"description":"<p>Animals in their natural habitat. Any medium: oil, watercolor, digital.</p>",
+"conditions":"<p>Original work only. No photos traced or copied. One painting per student.</p>",
+"deadline":"2026-12-07T23:59:59",
+"awards":[
+{
+"name":"First Prize",
+"rank":1,
+"prizeValue":300.0,
+"quantity":1,
+"description":"Certificate and art supplies voucher"
+},
+{
+"name":"Second Prize",
+"rank":2,
+"prizeValue":200.0,
+"quantity":1,
+"description":"Certificate"
+},
+{
+"name":"Third Prize",
+"rank":3,
+"prizeValue":100.0,
+"quantity":1,
+"description":"Certificate"
+},
+{
+"name":"Honorable Mention",
+"rank":4,
+"prizeValue":50.0,
+"quantity":2,
+"description":"Certificate"
+}
+],
+"hasCover":true,
+"timeline":[
+{
+"date":"2026-10-24T00:00:00",
+"title":"Competition announced",
+"content":"The competition is shown on the website with its details, rules and awards.",
+"isSystem":true,
+"state":"Past"
+},
+{
+"date":"2026-11-07T00:00:00",
+"title":"Submissions open",
+"content":"Students can submit their entry from this moment.",
+"isSystem":true,
+"state":"Past"
+},
+{
+"date":"2026-12-07T23:59:59",
+"title":"Submissions close",
+"content":"Entries can be submitted and edited until this moment. The jury grades after it.",
+"isSystem":true,
+"state":"Past"
+},
+{
+"date":"2026-12-08T00:00:00",
+"title":"Grading starts",
+"content":"The jury can grade the entries from this moment.",
+"isSystem":true,
+"state":"Past"
+},
+{
+"date":"2026-12-10T23:59:59",
+"title":"Grading ends",
+"content":"The jury can no longer grade after this moment.",
+"isSystem":true,
+"state":"Past"
+},
+{
+"date":"2026-12-11T09:00:00",
+"title":"Results published",
+"content":"Ratings, comments and awards are public.",
+"isSystem":true,
+"state":"Past"
+},
+{
+"date":"2026-12-18T17:00:00",
+"title":"Award ceremony",
+"content":"Main hall of the institute, 17:00. Winners and their families are invited.",
+"isSystem":false,
+"state":"Current"
+}
+]
+},
+"/api/competitions/2/awards":[
+{
+"awardName":"First Prize",
+"rank":1,
+"studentName":"Tran Ngoc Anh",
+"paintingTitle":"The Old Bison",
+"prizeValue":300.0,
+"submissionId":10,
+"hasThumbnail":true
+},
+{
+"awardName":"Second Prize",
+"rank":2,
+"studentName":"Nguyen Minh Khoa",
+"paintingTitle":"Fox at Dusk",
+"prizeValue":200.0,
+"submissionId":9,
+"hasThumbnail":true
+},
+{
+"awardName":"Third Prize",
+"rank":3,
+"studentName":"Le Hoang Phuc",
+"paintingTitle":"Kingfisher",
+"prizeValue":100.0,
+"submissionId":11,
+"hasThumbnail":true
+},
+{
+"awardName":"Honorable Mention",
+"rank":4,
+"studentName":"Hoang Duc Tai",
+"paintingTitle":"Owl at Midnight",
+"prizeValue":50.0,
+"submissionId":13,
+"hasThumbnail":true
+},
+{
+"awardName":"Honorable Mention",
+"rank":4,
+"studentName":"Pham Gia Han",
+"paintingTitle":"Herons by the Water",
+"prizeValue":50.0,
+"submissionId":12,
+"hasThumbnail":true
+}
+],
+"/api/competitions/1":{
+"id":1,
+"title":"Hometown Landscapes",
+"topic":null,
+"startDate":"2026-10-23T00:00:00",
+"endDate":"2026-11-22T23:59:59",
+"status":"GRADED",
+"daysLeft":0,
+"daysUntilStart":0,
+"submissionCount":8,
+"description":"<p>Paint the landscape of the place where you grew up: rivers, rice fields, hills or streets.</p>",
+"conditions":"<p>One artwork per student: 1 to 5 pictures (JPG, PNG or WebP, up to 10 MB each). A short poem, quotation or story must accompany the painting.</p>",
+"deadline":"2026-11-22T23:59:59",
+"awards":[
+{
+"name":"First Prize",
+"rank":1,
+"prizeValue":300.0,
+"quantity":1,
+"description":"Certificate and art supplies voucher"
+},
+{
+"name":"Second Prize",
+"rank":2,
+"prizeValue":200.0,
+"quantity":1,
+"description":"Certificate and sketchbook set"
+},
+{
+"name":"Third Prize",
+"rank":3,
+"prizeValue":100.0,
+"quantity":1,
+"description":"Certificate"
+}
+],
+"hasCover":true,
+"timeline":[
+{
+"date":"2026-10-09T00:00:00",
+"title":"Competition announced",
+"content":"The competition is shown on the website with its details, rules and awards.",
+"isSystem":true,
+"state":"Past"
+},
+{
+"date":"2026-10-23T00:00:00",
+"title":"Submissions open",
+"content":"Students can submit their entry from this moment.",
+"isSystem":true,
+"state":"Past"
+},
+{
+"date":"2026-11-22T23:59:59",
+"title":"Submissions close",
+"content":"Entries can be submitted and edited until this moment. The jury grades after it.",
+"isSystem":true,
+"state":"Past"
+},
+{
+"date":"2026-11-23T00:00:00",
+"title":"Grading starts",
+"content":"The jury can grade the entries from this moment.",
+"isSystem":true,
+"state":"Past"
+},
+{
+"date":"2026-11-26T23:59:59",
+"title":"Grading ends",
+"content":"The jury can no longer grade after this moment.",
+"isSystem":true,
+"state":"Past"
+},
+{
+"date":"2026-11-27T09:00:00",
+"title":"Results published",
+"content":"Ratings, comments and awards are public.",
+"isSystem":true,
+"state":"Past"
+},
+{
+"date":"2026-12-04T17:00:00",
+"title":"Award ceremony",
+"content":"Main hall of the institute, 17:00. Winners and their families are invited.",
+"isSystem":false,
+"state":"Current"
+}
+]
+},
+"/api/competitions/1/awards":[
+{
+"awardName":"First Prize",
+"rank":1,
+"studentName":"Nguyen Minh Khoa",
+"paintingTitle":"River of My Childhood",
+"prizeValue":300.0,
+"submissionId":1,
+"hasThumbnail":true
+},
+{
+"awardName":"Second Prize",
+"rank":2,
+"studentName":"Tran Ngoc Anh",
+"paintingTitle":"Golden Rice Fields",
+"prizeValue":200.0,
+"submissionId":2,
+"hasThumbnail":true
+},
+{
+"awardName":"Third Prize",
+"rank":3,
+"studentName":"Le Hoang Phuc",
+"paintingTitle":"Morning Mist Over the Hills",
+"prizeValue":100.0,
+"submissionId":3,
+"hasThumbnail":true
+}
+],
+"/api/gallery/categories":[
+{
+"group":"subject",
+"key":"Animals",
+"label":"Animals"
+},
+{
+"group":"subject",
+"key":"Flora",
+"label":"Flora"
+},
+{
+"group":"subject",
+"key":"Landscape",
+"label":"Landscape"
+},
+{
+"group":"subject",
+"key":"People",
+"label":"People"
+},
+{
+"group":"style",
+"key":"Abstract",
+"label":"Abstract"
+},
+{
+"group":"style",
+"key":"Classical",
+"label":"Classical"
+},
+{
+"group":"style",
+"key":"Realism",
+"label":"Realism"
+},
+{
+"group":"medium",
+"key":"OilPaintings",
+"label":"Oil Paintings"
+},
+{
+"group":"medium",
+"key":"WatercolorPaintings",
+"label":"Watercolor Paintings"
+},
+{
+"group":"medium",
+"key":"AcrylicPaintings",
+"label":"Acrylic Paintings"
+}
+],
+"/api/gallery":{
+"items":[
+{
+"submissionId":10,
+"title":"The Old Bison",
+"studentName":"Tran Ngoc Anh",
+"competitionId":2,
+"competitionTitle":"Wildlife",
+"awardName":"First Prize",
+"hasThumbnail":true
+},
+{
+"submissionId":9,
+"title":"Fox at Dusk",
+"studentName":"Nguyen Minh Khoa",
+"competitionId":2,
+"competitionTitle":"Wildlife",
+"awardName":"Second Prize",
+"hasThumbnail":true
+},
+{
+"submissionId":11,
+"title":"Kingfisher",
+"studentName":"Le Hoang Phuc",
+"competitionId":2,
+"competitionTitle":"Wildlife",
+"awardName":"Third Prize",
+"hasThumbnail":true
+},
+{
+"submissionId":12,
+"title":"Herons by the Water",
+"studentName":"Pham Gia Han",
+"competitionId":2,
+"competitionTitle":"Wildlife",
+"awardName":"Honorable Mention",
+"hasThumbnail":true
+},
+{
+"submissionId":13,
+"title":"Owl at Midnight",
+"studentName":"Hoang Duc Tai",
+"competitionId":2,
+"competitionTitle":"Wildlife",
+"awardName":"Honorable Mention",
+"hasThumbnail":true
+},
+{
+"submissionId":1,
+"title":"River of My Childhood",
+"studentName":"Nguyen Minh Khoa",
+"competitionId":1,
+"competitionTitle":"Hometown Landscapes",
+"awardName":"First Prize",
+"hasThumbnail":true
+},
+{
+"submissionId":2,
+"title":"Golden Rice Fields",
+"studentName":"Tran Ngoc Anh",
+"competitionId":1,
+"competitionTitle":"Hometown Landscapes",
+"awardName":"Second Prize",
+"hasThumbnail":true
+},
+{
+"submissionId":3,
+"title":"Morning Mist Over the Hills",
+"studentName":"Le Hoang Phuc",
+"competitionId":1,
+"competitionTitle":"Hometown Landscapes",
+"awardName":"Third Prize",
+"hasThumbnail":true
+}
+],
+"page":1,
+"pageSize":12,
+"totalCount":8,
+"totalPages":1
+},
+"/api/gallery/artworks/1":{
+"submissionId":1,
+"title":"River of My Childhood",
+"studentName":"Nguyen Minh Khoa",
+"competitionId":1,
+"competitionTitle":"Hometown Landscapes",
+"competitionDescription":"Paint the landscape of the place where you grew up: rivers, rice fields, hills or streets.",
+"awardName":"First Prize",
+"awardRank":1,
+"isBest":true,
+"submittedAt":"2026-10-25T10:16:00",
+"hasThumbnail":true
+},
+"/api/gallery/artworks/2":{
+"submissionId":2,
+"title":"Golden Rice Fields",
+"studentName":"Tran Ngoc Anh",
+"competitionId":1,
+"competitionTitle":"Hometown Landscapes",
+"competitionDescription":"Paint the landscape of the place where you grew up: rivers, rice fields, hills or streets.",
+"awardName":"Second Prize",
+"awardRank":2,
+"isBest":true,
+"submittedAt":"2026-11-02T14:17:00",
+"hasThumbnail":true
+},
+"/api/gallery/artworks/3":{
+"submissionId":3,
+"title":"Morning Mist Over the Hills",
+"studentName":"Le Hoang Phuc",
+"competitionId":1,
+"competitionTitle":"Hometown Landscapes",
+"competitionDescription":"Paint the landscape of the place where you grew up: rivers, rice fields, hills or streets.",
+"awardName":"Third Prize",
+"awardRank":3,
+"isBest":true,
+"submittedAt":"2026-11-17T09:18:00",
+"hasThumbnail":true
+},
+"/api/gallery/artworks/9":{
+"submissionId":9,
+"title":"Fox at Dusk",
+"studentName":"Nguyen Minh Khoa",
+"competitionId":2,
+"competitionTitle":"Wildlife",
+"competitionDescription":"Animals in their natural habitat. Any medium: oil, watercolor, digital.",
+"awardName":"Second Prize",
+"awardRank":2,
+"isBest":true,
+"submittedAt":"2026-11-11T10:24:00",
+"hasThumbnail":true
+},
+"/api/gallery/artworks/10":{
+"submissionId":10,
+"title":"The Old Bison",
+"studentName":"Tran Ngoc Anh",
+"competitionId":2,
+"competitionTitle":"Wildlife",
+"competitionDescription":"Animals in their natural habitat. Any medium: oil, watercolor, digital.",
+"awardName":"First Prize",
+"awardRank":1,
+"isBest":true,
+"submittedAt":"2026-11-16T13:25:00",
+"hasThumbnail":true
+},
+"/api/gallery/artworks/11":{
+"submissionId":11,
+"title":"Kingfisher",
+"studentName":"Le Hoang Phuc",
+"competitionId":2,
+"competitionTitle":"Wildlife",
+"competitionDescription":"Animals in their natural habitat. Any medium: oil, watercolor, digital.",
+"awardName":"Third Prize",
+"awardRank":3,
+"isBest":false,
+"submittedAt":"2026-11-21T08:26:00",
+"hasThumbnail":true
+},
+"/api/gallery/artworks/12":{
+"submissionId":12,
+"title":"Herons by the Water",
+"studentName":"Pham Gia Han",
+"competitionId":2,
+"competitionTitle":"Wildlife",
+"competitionDescription":"Animals in their natural habitat. Any medium: oil, watercolor, digital.",
+"awardName":"Honorable Mention",
+"awardRank":4,
+"isBest":false,
+"submittedAt":"2026-11-27T17:27:00",
+"hasThumbnail":true
+},
+"/api/gallery/artworks/13":{
+"submissionId":13,
+"title":"Owl at Midnight",
+"studentName":"Hoang Duc Tai",
+"competitionId":2,
+"competitionTitle":"Wildlife",
+"competitionDescription":"Animals in their natural habitat. Any medium: oil, watercolor, digital.",
+"awardName":"Honorable Mention",
+"awardRank":4,
+"isBest":false,
+"submittedAt":"2026-12-01T21:28:00",
+"hasThumbnail":true
+}
+},
+"student":{
+"/api/competitions/7/my-submission":{
+"submissionId":null
+},
+"/api/competitions/6/my-submission":{
+"submissionId":null
+},
+"/api/competitions/5/my-submission":{
+"submissionId":27
+},
+"/api/competitions/4/my-submission":{
+"submissionId":21
+},
+"/api/competitions/3/my-submission":{
+"submissionId":17
+},
+"/api/competitions/2/my-submission":{
+"submissionId":11
+},
+"/api/competitions/1/my-submission":{
+"submissionId":3
+},
+"/api/auth/me":{
+"accountId":9,
+"username":"student03",
+"fullName":"Le Hoang Phuc",
+"role":"STUDENT",
+"email":"student03@ifa.local",
+"code":"HV0003",
+"className":"AN01",
+"position":null
+},
+"/api/notifications":{
+"items":[
+{
+"id":1,
+"title":"Invitation to an exhibition",
+"message":"The institute would like to show your painting \"Kingfisher\" at the exhibition \"River Colours\" (31 Jan 2027 – 05 Feb 2027). Please answer by 01 Jan 2027. Message: We love it",
+"link":"/student/invitations/2",
+"isRead":false,
+"createdAt":"2026-12-22T12:43:37"
+}
+],
+"page":1,
+"totalPages":1,
+"totalCount":1,
+"unreadCount":1
+},
+"/api/notifications/unread-count":{
+"unreadCount":1
+},
+"/api/student/dashboard":{
+"openToEnter":[],
+"editable":[
+{
+"id":27,
+"competitionId":5,
+"competitionTitle":"Deadline Today",
+"competitionStatus":"ONGOING",
+"title":"Quick Sketch: Park",
+"submittedAt":"2026-12-21T18:42:00",
+"updatedAt":null,
+"canEdit":true,
+"rating":null,
+"submissionId":27,
+"hasThumbnail":true
+},
+{
+"id":21,
+"competitionId":4,
+"competitionTitle":"Colors of Autumn",
+"competitionStatus":"ONGOING",
+"title":"Harvest Moon",
+"submittedAt":"2026-12-14T21:36:00",
+"updatedAt":null,
+"canEdit":true,
+"rating":null,
+"submissionId":21,
+"hasThumbnail":true
+}
+],
+"newResults":[
+{
+"id":11,
+"competitionId":2,
+"competitionTitle":"Wildlife",
+"competitionStatus":"GRADED",
+"title":"Kingfisher",
+"submittedAt":"2026-11-21T08:26:00",
+"updatedAt":null,
+"canEdit":false,
+"rating":"BETTER",
+"submissionId":11,
+"hasThumbnail":true
+},
+{
+"id":3,
+"competitionId":1,
+"competitionTitle":"Hometown Landscapes",
+"competitionStatus":"GRADED",
+"title":"Morning Mist Over the Hills",
+"submittedAt":"2026-11-17T09:18:00",
+"updatedAt":null,
+"canEdit":false,
+"rating":"BEST",
+"submissionId":3,
+"hasThumbnail":true
+}
+],
+"pendingProposals":1,
+"unpaidSales":0
+},
+"/api/my/submissions":[
+{
+"id":27,
+"competitionId":5,
+"competitionTitle":"Deadline Today",
+"competitionStatus":"ONGOING",
+"title":"Quick Sketch: Park",
+"submittedAt":"2026-12-21T18:42:00",
+"updatedAt":null,
+"canEdit":true,
+"rating":null,
+"submissionId":27,
+"hasThumbnail":true
+},
+{
+"id":21,
+"competitionId":4,
+"competitionTitle":"Colors of Autumn",
+"competitionStatus":"ONGOING",
+"title":"Harvest Moon",
+"submittedAt":"2026-12-14T21:36:00",
+"updatedAt":null,
+"canEdit":true,
+"rating":null,
+"submissionId":21,
+"hasThumbnail":true
+},
+{
+"id":17,
+"competitionId":3,
+"competitionTitle":"City at Night",
+"competitionStatus":"CLOSED",
+"title":"Last Bus Home",
+"submittedAt":"2026-12-09T23:32:00",
+"updatedAt":null,
+"canEdit":false,
+"rating":null,
+"submissionId":17,
+"hasThumbnail":true
+},
+{
+"id":11,
+"competitionId":2,
+"competitionTitle":"Wildlife",
+"competitionStatus":"GRADED",
+"title":"Kingfisher",
+"submittedAt":"2026-11-21T08:26:00",
+"updatedAt":null,
+"canEdit":false,
+"rating":"BETTER",
+"submissionId":11,
+"hasThumbnail":true
+},
+{
+"id":3,
+"competitionId":1,
+"competitionTitle":"Hometown Landscapes",
+"competitionStatus":"GRADED",
+"title":"Morning Mist Over the Hills",
+"submittedAt":"2026-11-17T09:18:00",
+"updatedAt":null,
+"canEdit":false,
+"rating":"BEST",
+"submissionId":3,
+"hasThumbnail":true
+}
+],
+"/api/submissions/27":{
+"id":27,
+"competitionId":5,
+"competitionTitle":"Deadline Today",
+"competitionStatus":"ONGOING",
+"title":"Quick Sketch: Park",
+"description":"<p>Quick oil sketch.</p>",
+"textType":"POEM",
+"textContent":"<p>Five quick lines,<br>a bench, a tree, a summer sky.</p>",
+"publicConsent":true,
+"originalFileName":"quick-sketch-park.jpg",
+"submittedAt":"2026-12-21T18:42:00",
+"updatedAt":null,
+"canEdit":true,
+"evaluation":null,
+"awards":[],
+"submissionId":27,
+"hasThumbnail":true,
+"scoreSheet":null,
+"imageIds":[
+27
+]
+},
+"/api/submissions/21":{
+"id":21,
+"competitionId":4,
+"competitionTitle":"Colors of Autumn",
+"competitionStatus":"ONGOING",
+"title":"Harvest Moon",
+"description":"<p>Acrylic painting.</p>",
+"textType":"OTHER",
+"textContent":"<p>The full moon over the harvested fields.</p>",
+"publicConsent":true,
+"originalFileName":"harvest-moon.jpg",
+"submittedAt":"2026-12-14T21:36:00",
+"updatedAt":null,
+"canEdit":true,
+"evaluation":null,
+"awards":[],
+"submissionId":21,
+"hasThumbnail":true,
+"scoreSheet":null,
+"imageIds":[
+21
+]
+},
+"/api/submissions/17":{
+"id":17,
+"competitionId":3,
+"competitionTitle":"City at Night",
+"competitionStatus":"CLOSED",
+"title":"Last Bus Home",
+"description":"<p>Painting of the dark street at the last stop.</p>",
+"textType":"STORY",
+"textContent":"<p>On the last bus the city looks like a river of lights.</p>",
+"publicConsent":true,
+"originalFileName":"last-bus-home.jpg",
+"submittedAt":"2026-12-09T23:32:00",
+"updatedAt":null,
+"canEdit":false,
+"evaluation":null,
+"awards":[],
+"submissionId":17,
+"hasThumbnail":true,
+"scoreSheet":null,
+"imageIds":[
+17
+]
+},
+"/api/submissions/11":{
+"id":11,
+"competitionId":2,
+"competitionTitle":"Wildlife",
+"competitionStatus":"GRADED",
+"title":"Kingfisher",
+"description":"<p>Watercolor of a kingfisher on a branch.</p>",
+"textType":"OTHER",
+"textContent":"<p>A flash of blue above the pond.</p>",
+"publicConsent":true,
+"originalFileName":"kingfisher.jpg",
+"submittedAt":"2026-11-21T08:26:00",
+"updatedAt":null,
+"canEdit":false,
+"evaluation":{
+"rating":"BETTER",
+"positivePoints":"<p><strong>Judge 1</strong></p><p>Good color harmony and clear subject.</p><p><strong>Judge 2</strong></p><p>Confident handling of colour.</p><p><strong>Judge 3</strong></p><p>Confident handling of colour.</p>",
+"negativePoints":"<p><strong>Judge 1</strong></p><p>The background is a little busy.</p><p><strong>Judge 2</strong></p><p>Some areas feel unfinished.</p><p><strong>Judge 3</strong></p><p>Some areas feel unfinished.</p>",
+"improvementAreas":"<p><strong>Judge 1</strong></p><p>Simplify the background to focus the eye.</p><p><strong>Judge 2</strong></p><p>Give the edges the same care as the centre.</p><p><strong>Judge 3</strong></p><p>Give the edges the same care as the centre.</p>",
+"evaluatedAt":"2026-12-08T10:00:00",
+"totalScore":87.5
+},
+"awards":[
+{
+"awardName":"Third Prize",
+"rank":3
+}
+],
+"submissionId":11,
+"hasThumbnail":true,
+"scoreSheet":{
+"criteria":[
+{
+"id":5,
+"name":"Originality",
+"description":"The work is the student's own and avoids clichés.",
+"weight":30.0
+},
+{
+"id":6,
+"name":"Use of colour",
+"description":"Harmony, contrast and mood created by the palette.",
+"weight":25.0
+},
+{
+"id":7,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":25.0
+},
+{
+"id":8,
+"name":"Presentation",
+"description":"Finish, cleanliness and framing of the work.",
+"weight":20.0
+}
+],
+"judges":[
+{
+"name":"Pham Thu Ha",
+"isChair":true,
+"disqualified":false,
+"totalScore":86.0,
+"scores":[
+{
+"criterionId":5,
+"score":88.5,
+"comment":null
+},
+{
+"criterionId":6,
+"score":84.0,
+"comment":null
+},
+{
+"criterionId":7,
+"score":87.5,
+"comment":null
+},
+{
+"criterionId":8,
+"score":82.88,
+"comment":null
+}
+],
+"positivePoints":"<p>Good color harmony and clear subject.</p>",
+"negativePoints":"<p>The background is a little busy.</p>",
+"improvementAreas":"<p>Simplify the background to focus the eye.</p>"
+},
+{
+"name":"Le Minh Hoang",
+"isChair":false,
+"disqualified":false,
+"totalScore":88.5,
+"scores":[
+{
+"criterionId":5,
+"score":90.0,
+"comment":null
+},
+{
+"criterionId":6,
+"score":87.5,
+"comment":null
+},
+{
+"criterionId":7,
+"score":89.0,
+"comment":null
+},
+{
+"criterionId":8,
+"score":86.88,
+"comment":null
+}
+],
+"positivePoints":"<p>Confident handling of colour.</p>",
+"negativePoints":"<p>Some areas feel unfinished.</p>",
+"improvementAreas":"<p>Give the edges the same care as the centre.</p>"
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"disqualified":false,
+"totalScore":88.0,
+"scores":[
+{
+"criterionId":5,
+"score":86.0,
+"comment":null
+},
+{
+"criterionId":6,
+"score":89.5,
+"comment":null
+},
+{
+"criterionId":7,
+"score":87.0,
+"comment":null
+},
+{
+"criterionId":8,
+"score":90.38,
+"comment":null
+}
+],
+"positivePoints":"<p>Confident handling of colour.</p>",
+"negativePoints":"<p>Some areas feel unfinished.</p>",
+"improvementAreas":"<p>Give the edges the same care as the centre.</p>"
+}
+],
+"averages":[
+{
+"criterionId":5,
+"score":88.17,
+"comment":null
+},
+{
+"criterionId":6,
+"score":87.0,
+"comment":null
+},
+{
+"criterionId":7,
+"score":87.83,
+"comment":null
+},
+{
+"criterionId":8,
+"score":86.71,
+"comment":null
+}
+],
+"totalScore":87.5,
+"rating":"BETTER",
+"legacy":false
+},
+"imageIds":[
+11
+]
+},
+"/api/submissions/3":{
+"id":3,
+"competitionId":1,
+"competitionTitle":"Hometown Landscapes",
+"competitionStatus":"GRADED",
+"title":"Morning Mist Over the Hills",
+"description":"<p>Acrylic painting of tea hills in the early morning.</p>",
+"textType":"POEM",
+"textContent":"<p>Sương sớm vương tr&#234;n đồi ch&#232; xanh,<br>qu&#234; nh&#224; thức dậy trong nắng mong manh.</p>",
+"publicConsent":true,
+"originalFileName":"morning-mist.jpg",
+"submittedAt":"2026-11-17T09:18:00",
+"updatedAt":null,
+"canEdit":false,
+"evaluation":{
+"rating":"BEST",
+"positivePoints":"<p><strong>Judge 1</strong></p><p>Excellent composition and confident brushwork.</p><p><strong>Judge 2</strong></p><p>Strong idea carried out with real skill.</p><p><strong>Judge 3</strong></p><p>A memorable, mature piece.</p>",
+"negativePoints":"<p><strong>Judge 1</strong></p><p>Very little to criticise.</p><p><strong>Judge 3</strong></p><p>Hardly anything to fault.</p>",
+"improvementAreas":"<p><strong>Judge 1</strong></p><p>Keep experimenting with bolder formats.</p><p><strong>Judge 2</strong></p><p>Keep developing this personal voice.</p><p><strong>Judge 3</strong></p><p>Try a larger format next time.</p>",
+"evaluatedAt":"2026-11-23T10:00:00",
+"totalScore":92.5
+},
+"awards":[
+{
+"awardName":"Third Prize",
+"rank":3
+}
+],
+"submissionId":3,
+"hasThumbnail":true,
+"scoreSheet":{
+"criteria":[
+{
+"id":1,
+"name":"Creativity",
+"description":"Original idea and a personal way of seeing the subject.",
+"weight":30.0
+},
+{
+"id":2,
+"name":"Technique",
+"description":"Control of the medium: brushwork, line, blending, detail.",
+"weight":25.0
+},
+{
+"id":3,
+"name":"Composition",
+"description":"Balance, focal point and how the eye moves through the picture.",
+"weight":25.0
+},
+{
+"id":4,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":20.0
+}
+],
+"judges":[
+{
+"name":"Le Minh Hoang",
+"isChair":true,
+"disqualified":false,
+"totalScore":91.0,
+"scores":[
+{
+"criterionId":1,
+"score":92.5,
+"comment":null
+},
+{
+"criterionId":2,
+"score":90.0,
+"comment":null
+},
+{
+"criterionId":3,
+"score":91.5,
+"comment":null
+},
+{
+"criterionId":4,
+"score":89.38,
+"comment":null
+}
+],
+"positivePoints":"<p>Excellent composition and confident brushwork.</p>",
+"negativePoints":"<p>Very little to criticise.</p>",
+"improvementAreas":"<p>Keep experimenting with bolder formats.</p>"
+},
+{
+"name":"Pham Thu Ha",
+"isChair":false,
+"disqualified":false,
+"totalScore":93.0,
+"scores":[
+{
+"criterionId":1,
+"score":92.0,
+"comment":null
+},
+{
+"criterionId":2,
+"score":93.5,
+"comment":null
+},
+{
+"criterionId":3,
+"score":95.5,
+"comment":null
+},
+{
+"criterionId":4,
+"score":90.75,
+"comment":null
+}
+],
+"positivePoints":"<p>Strong idea carried out with real skill.</p>",
+"negativePoints":null,
+"improvementAreas":"<p>Keep developing this personal voice.</p>"
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"disqualified":false,
+"totalScore":93.5,
+"scores":[
+{
+"criterionId":1,
+"score":94.0,
+"comment":null
+},
+{
+"criterionId":2,
+"score":96.0,
+"comment":null
+},
+{
+"criterionId":3,
+"score":91.5,
+"comment":null
+},
+{
+"criterionId":4,
+"score":92.12,
+"comment":null
+}
+],
+"positivePoints":"<p>A memorable, mature piece.</p>",
+"negativePoints":"<p>Hardly anything to fault.</p>",
+"improvementAreas":"<p>Try a larger format next time.</p>"
+}
+],
+"averages":[
+{
+"criterionId":1,
+"score":92.83,
+"comment":null
+},
+{
+"criterionId":2,
+"score":93.17,
+"comment":null
+},
+{
+"criterionId":3,
+"score":92.83,
+"comment":null
+},
+{
+"criterionId":4,
+"score":90.75,
+"comment":null
+}
+],
+"totalScore":92.5,
+"rating":"BEST",
+"legacy":false
+},
+"imageIds":[
+3
+]
+},
+"/api/student/exhibitions":[
+{
+"id":2,
+"name":"Saigon Spring Exhibition",
+"venue":"IFA South Gallery, 2 Sample Street",
+"city":"Ho Chi Minh City",
+"startDate":"2027-01-11",
+"endDate":"2027-01-18",
+"status":"UPCOMING",
+"daysUntilStart":20,
+"entryCount":1,
+"pendingCount":0
+},
+{
+"id":4,
+"name":"Winter Light",
+"venue":"Lotus Hall",
+"city":"Hue",
+"startDate":"2027-01-11",
+"endDate":"2027-01-16",
+"status":"UPCOMING",
+"daysUntilStart":20,
+"entryCount":1,
+"pendingCount":1
+},
+{
+"id":5,
+"name":"River Colours",
+"venue":"Lotus Hall",
+"city":"Hue",
+"startDate":"2027-01-31",
+"endDate":"2027-02-05",
+"status":"UPCOMING",
+"daysUntilStart":40,
+"entryCount":0,
+"pendingCount":0
+},
+{
+"id":1,
+"name":"Young Artists Exhibition (Hanoi)",
+"venue":"IFA North Gallery, 1 Sample Street",
+"city":"Hanoi",
+"startDate":"2026-12-02",
+"endDate":"2026-12-17",
+"status":"FINISHED",
+"daysUntilStart":0,
+"entryCount":1,
+"pendingCount":0
+},
+{
+"id":3,
+"name":"Open Air Art Week (Da Nang)",
+"venue":"Bach Dang Riverside Park",
+"city":"Da Nang",
+"startDate":"2027-01-03",
+"endDate":"2027-01-07",
+"status":"CANCELLED",
+"daysUntilStart":12,
+"entryCount":1,
+"pendingCount":0
+}
+],
+"/api/student/exhibitions/2":{
+"id":2,
+"name":"Saigon Spring Exhibition",
+"venue":"IFA South Gallery, 2 Sample Street",
+"city":"Ho Chi Minh City",
+"organizer":"Institute of Fine Arts",
+"description":"<p>Spring showcase of the best Wildlife entries.</p><p>Our sponsor:</p><p><img src=\"/files/content/0d8407c1-8fa2-43bb-aafc-407edec436ce.png\" alt=\"Logo of the sponsor Lotus Art Supplies\" width=\"280\"></p>",
+"startDate":"2027-01-11",
+"endDate":"2027-01-18",
+"status":"UPCOMING",
+"cancelReason":null,
+"entryCount":1,
+"pendingCount":0,
+"acceptedCount":1,
+"soldCount":0,
+"canEdit":false,
+"canDelete":false,
+"canCancel":false,
+"canFinish":false,
+"canSubmitEntries":true,
+"rowVersion":"00000000000007D6"
+},
+"/api/student/exhibitions/4":{
+"id":4,
+"name":"Winter Light",
+"venue":"Lotus Hall",
+"city":"Hue",
+"organizer":null,
+"description":null,
+"startDate":"2027-01-11",
+"endDate":"2027-01-16",
+"status":"UPCOMING",
+"cancelReason":null,
+"entryCount":1,
+"pendingCount":1,
+"acceptedCount":0,
+"soldCount":0,
+"canEdit":false,
+"canDelete":false,
+"canCancel":false,
+"canFinish":false,
+"canSubmitEntries":true,
+"rowVersion":"0000000000000816"
+},
+"/api/student/exhibitions/5":{
+"id":5,
+"name":"River Colours",
+"venue":"Lotus Hall",
+"city":"Hue",
+"organizer":null,
+"description":null,
+"startDate":"2027-01-31",
+"endDate":"2027-02-05",
+"status":"UPCOMING",
+"cancelReason":null,
+"entryCount":0,
+"pendingCount":0,
+"acceptedCount":0,
+"soldCount":0,
+"canEdit":false,
+"canDelete":false,
+"canCancel":false,
+"canFinish":false,
+"canSubmitEntries":true,
+"rowVersion":"0000000000000817"
+},
+"/api/student/exhibitions/1":{
+"id":1,
+"name":"Young Artists Exhibition (Hanoi)",
+"venue":"IFA North Gallery, 1 Sample Street",
+"city":"Hanoi",
+"organizer":"Institute of Fine Arts",
+"description":"<p>Selected works from the Hometown Landscapes competition.</p>",
+"startDate":"2026-12-02",
+"endDate":"2026-12-17",
+"status":"FINISHED",
+"cancelReason":null,
+"entryCount":1,
+"pendingCount":0,
+"acceptedCount":0,
+"soldCount":0,
+"canEdit":false,
+"canDelete":false,
+"canCancel":false,
+"canFinish":false,
+"canSubmitEntries":false,
+"rowVersion":"00000000000007D5"
+},
+"/api/student/exhibitions/3":{
+"id":3,
+"name":"Open Air Art Week (Da Nang)",
+"venue":"Bach Dang Riverside Park",
+"city":"Da Nang",
+"organizer":"Institute of Fine Arts",
+"description":"<p>A week of open air painting and a small sale by the river.</p>",
+"startDate":"2027-01-03",
+"endDate":"2027-01-07",
+"status":"CANCELLED",
+"cancelReason":"The park is closed for repairs.",
+"entryCount":1,
+"pendingCount":0,
+"acceptedCount":0,
+"soldCount":0,
+"canEdit":false,
+"canDelete":false,
+"canCancel":false,
+"canFinish":false,
+"canSubmitEntries":false,
+"rowVersion":"00000000000007D7"
+},
+"/api/student/exhibition-entries":[
+{
+"id":11,
+"exhibitionId":4,
+"exhibitionName":"Winter Light",
+"venue":"Lotus Hall",
+"city":"Hue",
+"exhibitionStartDate":"2027-01-11",
+"exhibitionEndDate":"2027-01-16",
+"exhibitionStatus":"UPCOMING",
+"submissionTitle":"Morning Mist Over the Hills",
+"competitionTitle":"Hometown Landscapes",
+"askingPrice":150.0,
+"status":"PENDING",
+"statusReason":null,
+"soldPrice":null,
+"soldDate":null,
+"paidToStudent":false,
+"paidAmount":null,
+"paidDate":null,
+"canEdit":true,
+"rowVersion":"0000000000000818",
+"submissionId":3,
+"hasThumbnail":true
+},
+{
+"id":9,
+"exhibitionId":3,
+"exhibitionName":"Open Air Art Week (Da Nang)",
+"venue":"Bach Dang Riverside Park",
+"city":"Da Nang",
+"exhibitionStartDate":"2027-01-03",
+"exhibitionEndDate":"2027-01-07",
+"exhibitionStatus":"CANCELLED",
+"submissionTitle":"Morning Mist Over the Hills",
+"competitionTitle":"Hometown Landscapes",
+"askingPrice":200.0,
+"status":"WITHDRAWN",
+"statusReason":"The exhibition was cancelled: The park is closed for repairs.",
+"soldPrice":null,
+"soldDate":null,
+"paidToStudent":false,
+"paidAmount":null,
+"paidDate":null,
+"canEdit":false,
+"rowVersion":"00000000000007E0",
+"submissionId":3,
+"hasThumbnail":true
+},
+{
+"id":7,
+"exhibitionId":2,
+"exhibitionName":"Saigon Spring Exhibition",
+"venue":"IFA South Gallery, 2 Sample Street",
+"city":"Ho Chi Minh City",
+"exhibitionStartDate":"2027-01-11",
+"exhibitionEndDate":"2027-01-18",
+"exhibitionStatus":"UPCOMING",
+"submissionTitle":"Kingfisher",
+"competitionTitle":"Wildlife",
+"askingPrice":200.0,
+"status":"ACCEPTED",
+"statusReason":null,
+"soldPrice":null,
+"soldDate":null,
+"paidToStudent":false,
+"paidAmount":null,
+"paidDate":null,
+"canEdit":false,
+"rowVersion":"00000000000007DE",
+"submissionId":11,
+"hasThumbnail":true
+},
+{
+"id":4,
+"exhibitionId":1,
+"exhibitionName":"Young Artists Exhibition (Hanoi)",
+"venue":"IFA North Gallery, 1 Sample Street",
+"city":"Hanoi",
+"exhibitionStartDate":"2026-12-02",
+"exhibitionEndDate":"2026-12-17",
+"exhibitionStatus":"FINISHED",
+"submissionTitle":"Morning Mist Over the Hills",
+"competitionTitle":"Hometown Landscapes",
+"askingPrice":220.0,
+"status":"UNSOLD",
+"statusReason":null,
+"soldPrice":null,
+"soldDate":null,
+"paidToStudent":false,
+"paidAmount":null,
+"paidDate":null,
+"canEdit":false,
+"rowVersion":"00000000000007DB",
+"submissionId":3,
+"hasThumbnail":true
+}
+],
+"/api/student/exhibition-entries/11":{
+"id":11,
+"exhibitionId":4,
+"exhibitionName":"Winter Light",
+"venue":"Lotus Hall",
+"city":"Hue",
+"exhibitionStartDate":"2027-01-11",
+"exhibitionEndDate":"2027-01-16",
+"exhibitionStatus":"UPCOMING",
+"submissionTitle":"Morning Mist Over the Hills",
+"competitionTitle":"Hometown Landscapes",
+"askingPrice":150.0,
+"status":"PENDING",
+"statusReason":null,
+"soldPrice":null,
+"soldDate":null,
+"paidToStudent":false,
+"paidAmount":null,
+"paidDate":null,
+"canEdit":true,
+"rowVersion":"0000000000000818",
+"submissionId":3,
+"hasThumbnail":true
+},
+"/api/student/exhibition-entries/9":{
+"id":9,
+"exhibitionId":3,
+"exhibitionName":"Open Air Art Week (Da Nang)",
+"venue":"Bach Dang Riverside Park",
+"city":"Da Nang",
+"exhibitionStartDate":"2027-01-03",
+"exhibitionEndDate":"2027-01-07",
+"exhibitionStatus":"CANCELLED",
+"submissionTitle":"Morning Mist Over the Hills",
+"competitionTitle":"Hometown Landscapes",
+"askingPrice":200.0,
+"status":"WITHDRAWN",
+"statusReason":"The exhibition was cancelled: The park is closed for repairs.",
+"soldPrice":null,
+"soldDate":null,
+"paidToStudent":false,
+"paidAmount":null,
+"paidDate":null,
+"canEdit":false,
+"rowVersion":"00000000000007E0",
+"submissionId":3,
+"hasThumbnail":true
+},
+"/api/student/exhibition-entries/7":{
+"id":7,
+"exhibitionId":2,
+"exhibitionName":"Saigon Spring Exhibition",
+"venue":"IFA South Gallery, 2 Sample Street",
+"city":"Ho Chi Minh City",
+"exhibitionStartDate":"2027-01-11",
+"exhibitionEndDate":"2027-01-18",
+"exhibitionStatus":"UPCOMING",
+"submissionTitle":"Kingfisher",
+"competitionTitle":"Wildlife",
+"askingPrice":200.0,
+"status":"ACCEPTED",
+"statusReason":null,
+"soldPrice":null,
+"soldDate":null,
+"paidToStudent":false,
+"paidAmount":null,
+"paidDate":null,
+"canEdit":false,
+"rowVersion":"00000000000007DE",
+"submissionId":11,
+"hasThumbnail":true
+},
+"/api/student/exhibition-entries/4":{
+"id":4,
+"exhibitionId":1,
+"exhibitionName":"Young Artists Exhibition (Hanoi)",
+"venue":"IFA North Gallery, 1 Sample Street",
+"city":"Hanoi",
+"exhibitionStartDate":"2026-12-02",
+"exhibitionEndDate":"2026-12-17",
+"exhibitionStatus":"FINISHED",
+"submissionTitle":"Morning Mist Over the Hills",
+"competitionTitle":"Hometown Landscapes",
+"askingPrice":220.0,
+"status":"UNSOLD",
+"statusReason":null,
+"soldPrice":null,
+"soldDate":null,
+"paidToStudent":false,
+"paidAmount":null,
+"paidDate":null,
+"canEdit":false,
+"rowVersion":"00000000000007DB",
+"submissionId":3,
+"hasThumbnail":true
+},
+"/api/student/eligible-submissions":[
+{
+"id":3,
+"title":"Morning Mist Over the Hills",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"competitionTitle":"Hometown Landscapes",
+"submissionId":3,
+"hasThumbnail":true
+},
+{
+"id":11,
+"title":"Kingfisher",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"competitionTitle":"Wildlife",
+"submissionId":11,
+"hasThumbnail":true
+}
+],
+"/api/student/exhibition-offers":{
+"items":[
+{
+"id":11,
+"title":"Kingfisher",
+"competitionTitle":"Wildlife",
+"rating":"BETTER",
+"score":87.5,
+"hasThumbnail":true,
+"offer":"NONE",
+"offerPrice":null
+},
+{
+"id":3,
+"title":"Morning Mist Over the Hills",
+"competitionTitle":"Hometown Landscapes",
+"rating":"BEST",
+"score":92.5,
+"hasThumbnail":true,
+"offer":"NONE",
+"offerPrice":null
+}
+],
+"page":1,
+"pageSize":20,
+"totalCount":2,
+"totalPages":1,
+"hasPrevious":false,
+"hasNext":false
+},
+"/api/student/invitations":[
+{
+"id":2,
+"exhibitionId":5,
+"exhibitionName":"River Colours",
+"venue":"Lotus Hall",
+"city":"Hue",
+"startDate":"2027-01-31",
+"endDate":"2027-02-05",
+"submissionId":11,
+"title":"Kingfisher",
+"hasThumbnail":true,
+"competitionTitle":"Wildlife",
+"rating":"BETTER",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"invitedByName":"Dang Quynh Mai",
+"message":"We love it",
+"respondBy":"2027-01-01",
+"createdAt":"2026-12-22T12:43:36",
+"respondedAt":null,
+"declineReason":null,
+"entryId":null,
+"askingPrice":null,
+"state":"OPEN"
+},
+{
+"id":1,
+"exhibitionId":2,
+"exhibitionName":"Saigon Spring Exhibition",
+"venue":"IFA South Gallery, 2 Sample Street",
+"city":"Ho Chi Minh City",
+"startDate":"2027-01-11",
+"endDate":"2027-01-18",
+"submissionId":3,
+"title":"Morning Mist Over the Hills",
+"hasThumbnail":true,
+"competitionTitle":"Hometown Landscapes",
+"rating":"BEST",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"invitedByName":"Dang Quynh Mai",
+"message":"We would love to show this painting in Saigon. Please tell us your price.",
+"respondBy":"2027-01-01",
+"createdAt":"2026-12-22T12:43:32",
+"respondedAt":null,
+"declineReason":null,
+"entryId":null,
+"askingPrice":null,
+"state":"OPEN"
+}
+],
+"/api/student/invitations/2":{
+"id":2,
+"exhibitionId":5,
+"exhibitionName":"River Colours",
+"venue":"Lotus Hall",
+"city":"Hue",
+"startDate":"2027-01-31",
+"endDate":"2027-02-05",
+"submissionId":11,
+"title":"Kingfisher",
+"hasThumbnail":true,
+"competitionTitle":"Wildlife",
+"rating":"BETTER",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"invitedByName":"Dang Quynh Mai",
+"message":"We love it",
+"respondBy":"2027-01-01",
+"createdAt":"2026-12-22T12:43:36",
+"respondedAt":null,
+"declineReason":null,
+"entryId":null,
+"askingPrice":null,
+"state":"OPEN"
+},
+"/api/student/invitations/1":{
+"id":1,
+"exhibitionId":2,
+"exhibitionName":"Saigon Spring Exhibition",
+"venue":"IFA South Gallery, 2 Sample Street",
+"city":"Ho Chi Minh City",
+"startDate":"2027-01-11",
+"endDate":"2027-01-18",
+"submissionId":3,
+"title":"Morning Mist Over the Hills",
+"hasThumbnail":true,
+"competitionTitle":"Hometown Landscapes",
+"rating":"BEST",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"invitedByName":"Dang Quynh Mai",
+"message":"We would love to show this painting in Saigon. Please tell us your price.",
+"respondBy":"2027-01-01",
+"createdAt":"2026-12-22T12:43:32",
+"respondedAt":null,
+"declineReason":null,
+"entryId":null,
+"askingPrice":null,
+"state":"OPEN"
+},
+"/api/competitions/1/result-adjustment":{
+"adjustedAt":null
+},
+"/api/competitions/2/result-adjustment":{
+"adjustedAt":null
+},
+"/api/competitions/3/result-adjustment":{
+"adjustedAt":null
+},
+"/api/competitions/4/result-adjustment":{
+"adjustedAt":null
+},
+"/api/competitions/5/result-adjustment":{
+"adjustedAt":null
+},
+"/api/competitions/6/result-adjustment":{
+"adjustedAt":null
+},
+"/api/competitions/7/result-adjustment":{
+"adjustedAt":null
+}
+},
+"staff":{
+"/api/auth/me":{
+"accountId":3,
+"username":"staff02",
+"fullName":"Dang Quynh Mai",
+"role":"STAFF",
+"email":"staff02@ifa.local",
+"code":"NV0006",
+"className":null,
+"position":"Exhibitions Coordinator"
+},
+"/api/notifications":{
+"items":[],
+"page":1,
+"totalPages":0,
+"totalCount":0,
+"unreadCount":0
+},
+"/api/notifications/unread-count":{
+"unreadCount":0
+},
+"/api/staff/dashboard":{
+"toGrade":[
+{
+"competitionId":3,
+"title":"City at Night",
+"endDate":"2026-12-21T23:59:59",
+"total":5,
+"evaluated":0,
+"hasCover":true
+}
+],
+"toPublish":[],
+"pendingProposals":2,
+"unpaidSales":1
+},
+"/api/staff/awarding/competitions":[
+{
+"id":3,
+"title":"City at Night",
+"endDate":"2026-12-21T23:59:59",
+"status":"CLOSED",
+"submissionCount":5,
+"evaluatedCount":0,
+"totalSlots":2,
+"issuedSlots":0,
+"adjustedAt":null,
+"hasCover":true
+},
+{
+"id":2,
+"title":"Wildlife",
+"endDate":"2026-12-07T23:59:59",
+"status":"GRADED",
+"submissionCount":6,
+"evaluatedCount":6,
+"totalSlots":5,
+"issuedSlots":5,
+"adjustedAt":null,
+"hasCover":true
+},
+{
+"id":1,
+"title":"Hometown Landscapes",
+"endDate":"2026-11-22T23:59:59",
+"status":"GRADED",
+"submissionCount":8,
+"evaluatedCount":8,
+"totalSlots":3,
+"issuedSlots":3,
+"adjustedAt":null,
+"hasCover":true
+}
+],
+"/api/staff/awarding/competitions/3":{
+"id":3,
+"title":"City at Night",
+"status":"CLOSED",
+"submissionCount":5,
+"evaluatedCount":0,
+"pendingEvaluations":5,
+"emptySlots":2,
+"canAward":false,
+"canPublish":false,
+"publishBlockReason":"5 submissions have not been graded by the whole jury yet.",
+"isPublished":false,
+"publishedAt":null,
+"adjustedAt":null,
+"awards":[
+{
+"id":8,
+"name":"First Prize",
+"rank":1,
+"prizeValue":250.0,
+"quantity":1,
+"description":"Certificate and voucher",
+"activeCount":0,
+"remaining":1,
+"issued":[]
+},
+{
+"id":9,
+"name":"Second Prize",
+"rank":2,
+"prizeValue":150.0,
+"quantity":1,
+"description":"Certificate",
+"activeCount":0,
+"remaining":1,
+"issued":[]
+}
+],
+"canMarkDelivered":false,
+"canAdjustEvaluation":false,
+"hasCover":true,
+"ranking":[],
+"tieWarnings":[],
+"resultRemarks":null
+},
+"/api/staff/awarding/competitions/3/candidates":[],
+"/api/staff/awarding/competitions/2":{
+"id":2,
+"title":"Wildlife",
+"status":"GRADED",
+"submissionCount":6,
+"evaluatedCount":6,
+"pendingEvaluations":0,
+"emptySlots":0,
+"canAward":false,
+"canPublish":false,
+"publishBlockReason":null,
+"isPublished":true,
+"publishedAt":"2026-12-11T09:00:00",
+"adjustedAt":null,
+"awards":[
+{
+"id":4,
+"name":"First Prize",
+"rank":1,
+"prizeValue":300.0,
+"quantity":1,
+"description":"Certificate and art supplies voucher",
+"activeCount":1,
+"remaining":0,
+"issued":[
+{
+"id":8,
+"submissionId":10,
+"submissionTitle":"The Old Bison",
+"studentName":"Tran Ngoc Anh",
+"studentCode":"HV0002",
+"rating":"BEST",
+"issuedDate":"2026-12-11",
+"remarks":"<p>Place 1 in the jury ranking.</p>",
+"prizeValue":300.0,
+"status":"Active",
+"revokedReason":null,
+"isDelivered":false,
+"deliveredAt":null,
+"rowVersion":"000000000000080E",
+"hasThumbnail":true
+}
+]
+},
+{
+"id":5,
+"name":"Second Prize",
+"rank":2,
+"prizeValue":200.0,
+"quantity":1,
+"description":"Certificate",
+"activeCount":1,
+"remaining":0,
+"issued":[
+{
+"id":9,
+"submissionId":9,
+"submissionTitle":"Fox at Dusk",
+"studentName":"Nguyen Minh Khoa",
+"studentCode":"HV0001",
+"rating":"BEST",
+"issuedDate":"2026-12-11",
+"remarks":"<p>Place 2 in the jury ranking.</p>",
+"prizeValue":200.0,
+"status":"Active",
+"revokedReason":null,
+"isDelivered":false,
+"deliveredAt":null,
+"rowVersion":"000000000000080F",
+"hasThumbnail":true
+}
+]
+},
+{
+"id":6,
+"name":"Third Prize",
+"rank":3,
+"prizeValue":100.0,
+"quantity":1,
+"description":"Certificate",
+"activeCount":1,
+"remaining":0,
+"issued":[
+{
+"id":10,
+"submissionId":11,
+"submissionTitle":"Kingfisher",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"rating":"BETTER",
+"issuedDate":"2026-12-11",
+"remarks":"<p>Place 3 in the jury ranking.</p>",
+"prizeValue":100.0,
+"status":"Active",
+"revokedReason":null,
+"isDelivered":false,
+"deliveredAt":null,
+"rowVersion":"0000000000000810",
+"hasThumbnail":true
+}
+]
+},
+{
+"id":7,
+"name":"Honorable Mention",
+"rank":4,
+"prizeValue":50.0,
+"quantity":2,
+"description":"Certificate",
+"activeCount":2,
+"remaining":0,
+"issued":[
+{
+"id":11,
+"submissionId":12,
+"submissionTitle":"Herons by the Water",
+"studentName":"Pham Gia Han",
+"studentCode":"HV0004",
+"rating":"BETTER",
+"issuedDate":"2026-12-11",
+"remarks":"<p>Place 4 in the jury ranking.</p>",
+"prizeValue":50.0,
+"status":"Active",
+"revokedReason":null,
+"isDelivered":false,
+"deliveredAt":null,
+"rowVersion":"0000000000000811",
+"hasThumbnail":true
+},
+{
+"id":12,
+"submissionId":13,
+"submissionTitle":"Owl at Midnight",
+"studentName":"Hoang Duc Tai",
+"studentCode":"HV0005",
+"rating":"GOOD",
+"issuedDate":"2026-12-11",
+"remarks":"<p>Place 5 in the jury ranking.</p>",
+"prizeValue":50.0,
+"status":"Active",
+"revokedReason":null,
+"isDelivered":false,
+"deliveredAt":null,
+"rowVersion":"0000000000000812",
+"hasThumbnail":true
+}
+]
+}
+],
+"canMarkDelivered":false,
+"canAdjustEvaluation":false,
+"hasCover":true,
+"ranking":[
+{
+"submissionId":10,
+"title":"The Old Bison",
+"studentName":"Tran Ngoc Anh",
+"average":96.5,
+"rating":"BEST",
+"place":1,
+"awardName":"First Prize"
+},
+{
+"submissionId":9,
+"title":"Fox at Dusk",
+"studentName":"Nguyen Minh Khoa",
+"average":92.5,
+"rating":"BEST",
+"place":2,
+"awardName":"Second Prize"
+},
+{
+"submissionId":11,
+"title":"Kingfisher",
+"studentName":"Le Hoang Phuc",
+"average":87.5,
+"rating":"BETTER",
+"place":3,
+"awardName":"Third Prize"
+},
+{
+"submissionId":12,
+"title":"Herons by the Water",
+"studentName":"Pham Gia Han",
+"average":82.5,
+"rating":"BETTER",
+"place":4,
+"awardName":"Honorable Mention"
+},
+{
+"submissionId":13,
+"title":"Owl at Midnight",
+"studentName":"Hoang Duc Tai",
+"average":77.5,
+"rating":"GOOD",
+"place":5,
+"awardName":"Honorable Mention"
+},
+{
+"submissionId":14,
+"title":"Butterflies",
+"studentName":"Dang Thao Vy",
+"average":47.5,
+"rating":"NORMAL",
+"place":6,
+"awardName":null
+}
+],
+"tieWarnings":[],
+"resultRemarks":"<p>Congratulations to the winners and to everyone who took part.</p>"
+},
+"/api/staff/awarding/competitions/2/candidates":[
+{
+"submissionId":10,
+"title":"The Old Bison",
+"studentName":"Tran Ngoc Anh",
+"studentCode":"HV0002",
+"rating":"BEST",
+"hasThumbnail":true
+},
+{
+"submissionId":9,
+"title":"Fox at Dusk",
+"studentName":"Nguyen Minh Khoa",
+"studentCode":"HV0001",
+"rating":"BEST",
+"hasThumbnail":true
+},
+{
+"submissionId":11,
+"title":"Kingfisher",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"rating":"BETTER",
+"hasThumbnail":true
+},
+{
+"submissionId":12,
+"title":"Herons by the Water",
+"studentName":"Pham Gia Han",
+"studentCode":"HV0004",
+"rating":"BETTER",
+"hasThumbnail":true
+},
+{
+"submissionId":13,
+"title":"Owl at Midnight",
+"studentName":"Hoang Duc Tai",
+"studentCode":"HV0005",
+"rating":"GOOD",
+"hasThumbnail":true
+}
+],
+"/api/staff/awarding/competitions/1":{
+"id":1,
+"title":"Hometown Landscapes",
+"status":"GRADED",
+"submissionCount":8,
+"evaluatedCount":8,
+"pendingEvaluations":0,
+"emptySlots":0,
+"canAward":false,
+"canPublish":false,
+"publishBlockReason":null,
+"isPublished":true,
+"publishedAt":"2026-11-27T09:00:00",
+"adjustedAt":null,
+"awards":[
+{
+"id":1,
+"name":"First Prize",
+"rank":1,
+"prizeValue":300.0,
+"quantity":1,
+"description":"Certificate and art supplies voucher",
+"activeCount":1,
+"remaining":0,
+"issued":[
+{
+"id":5,
+"submissionId":1,
+"submissionTitle":"River of My Childhood",
+"studentName":"Nguyen Minh Khoa",
+"studentCode":"HV0001",
+"rating":"BEST",
+"issuedDate":"2026-11-27",
+"remarks":"<p>Place 1 in the jury ranking.</p>",
+"prizeValue":300.0,
+"status":"Active",
+"revokedReason":null,
+"isDelivered":false,
+"deliveredAt":null,
+"rowVersion":"00000000000007F8",
+"hasThumbnail":true
+}
+]
+},
+{
+"id":2,
+"name":"Second Prize",
+"rank":2,
+"prizeValue":200.0,
+"quantity":1,
+"description":"Certificate and sketchbook set",
+"activeCount":1,
+"remaining":0,
+"issued":[
+{
+"id":6,
+"submissionId":2,
+"submissionTitle":"Golden Rice Fields",
+"studentName":"Tran Ngoc Anh",
+"studentCode":"HV0002",
+"rating":"BEST",
+"issuedDate":"2026-11-27",
+"remarks":"<p>Place 2 in the jury ranking.</p>",
+"prizeValue":200.0,
+"status":"Active",
+"revokedReason":null,
+"isDelivered":false,
+"deliveredAt":null,
+"rowVersion":"00000000000007F9",
+"hasThumbnail":true
+}
+]
+},
+{
+"id":3,
+"name":"Third Prize",
+"rank":3,
+"prizeValue":100.0,
+"quantity":1,
+"description":"Certificate",
+"activeCount":1,
+"remaining":0,
+"issued":[
+{
+"id":7,
+"submissionId":3,
+"submissionTitle":"Morning Mist Over the Hills",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"rating":"BEST",
+"issuedDate":"2026-11-27",
+"remarks":"<p>Place 3 in the jury ranking.</p>",
+"prizeValue":100.0,
+"status":"Active",
+"revokedReason":null,
+"isDelivered":false,
+"deliveredAt":null,
+"rowVersion":"00000000000007FA",
+"hasThumbnail":true
+}
+]
+}
+],
+"canMarkDelivered":false,
+"canAdjustEvaluation":false,
+"hasCover":true,
+"ranking":[
+{
+"submissionId":1,
+"title":"River of My Childhood",
+"studentName":"Nguyen Minh Khoa",
+"average":96.5,
+"rating":"BEST",
+"place":1,
+"awardName":"First Prize"
+},
+{
+"submissionId":2,
+"title":"Golden Rice Fields",
+"studentName":"Tran Ngoc Anh",
+"average":94.5,
+"rating":"BEST",
+"place":2,
+"awardName":"Second Prize"
+},
+{
+"submissionId":3,
+"title":"Morning Mist Over the Hills",
+"studentName":"Le Hoang Phuc",
+"average":92.5,
+"rating":"BEST",
+"place":3,
+"awardName":"Third Prize"
+},
+{
+"submissionId":4,
+"title":"Old Market Street",
+"studentName":"Pham Gia Han",
+"average":87.5,
+"rating":"BETTER",
+"place":4,
+"awardName":null
+},
+{
+"submissionId":5,
+"title":"Fishing Village",
+"studentName":"Hoang Duc Tai",
+"average":82.5,
+"rating":"BETTER",
+"place":5,
+"awardName":null
+},
+{
+"submissionId":7,
+"title":"Rainy Season",
+"studentName":"Do Khanh Linh",
+"average":62.5,
+"rating":"MODERATE",
+"place":6,
+"awardName":null
+},
+{
+"submissionId":6,
+"title":"Banyan Tree",
+"studentName":"Dang Thao Vy",
+"average":null,
+"rating":"DISQUALIFIED",
+"place":null,
+"awardName":null
+},
+{
+"submissionId":8,
+"title":"Sunset Bridge",
+"studentName":"Ngo Bao Chau",
+"average":null,
+"rating":"DISQUALIFIED",
+"place":null,
+"awardName":null
+}
+],
+"tieWarnings":[],
+"resultRemarks":"<p>Thank you to all 8 participants. The level this year was very high.</p>"
+},
+"/api/staff/awarding/competitions/1/candidates":[
+{
+"submissionId":1,
+"title":"River of My Childhood",
+"studentName":"Nguyen Minh Khoa",
+"studentCode":"HV0001",
+"rating":"BEST",
+"hasThumbnail":true
+},
+{
+"submissionId":2,
+"title":"Golden Rice Fields",
+"studentName":"Tran Ngoc Anh",
+"studentCode":"HV0002",
+"rating":"BEST",
+"hasThumbnail":true
+},
+{
+"submissionId":3,
+"title":"Morning Mist Over the Hills",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"rating":"BEST",
+"hasThumbnail":true
+}
+],
+"/api/staff/exhibitions":[
+{
+"id":5,
+"name":"River Colours",
+"venue":"Lotus Hall",
+"city":"Hue",
+"startDate":"2027-01-31",
+"endDate":"2027-02-05",
+"status":"UPCOMING",
+"daysUntilStart":40,
+"entryCount":0,
+"pendingCount":0
+},
+{
+"id":4,
+"name":"Winter Light",
+"venue":"Lotus Hall",
+"city":"Hue",
+"startDate":"2027-01-11",
+"endDate":"2027-01-16",
+"status":"UPCOMING",
+"daysUntilStart":20,
+"entryCount":1,
+"pendingCount":1
+},
+{
+"id":2,
+"name":"Saigon Spring Exhibition",
+"venue":"IFA South Gallery, 2 Sample Street",
+"city":"Ho Chi Minh City",
+"startDate":"2027-01-11",
+"endDate":"2027-01-18",
+"status":"UPCOMING",
+"daysUntilStart":20,
+"entryCount":3,
+"pendingCount":1
+},
+{
+"id":3,
+"name":"Open Air Art Week (Da Nang)",
+"venue":"Bach Dang Riverside Park",
+"city":"Da Nang",
+"startDate":"2027-01-03",
+"endDate":"2027-01-07",
+"status":"CANCELLED",
+"daysUntilStart":12,
+"entryCount":2,
+"pendingCount":0
+},
+{
+"id":1,
+"name":"Young Artists Exhibition (Hanoi)",
+"venue":"IFA North Gallery, 1 Sample Street",
+"city":"Hanoi",
+"startDate":"2026-12-02",
+"endDate":"2026-12-17",
+"status":"FINISHED",
+"daysUntilStart":0,
+"entryCount":5,
+"pendingCount":0
+}
+],
+"/api/staff/exhibitions/5":{
+"id":5,
+"name":"River Colours",
+"venue":"Lotus Hall",
+"city":"Hue",
+"organizer":null,
+"description":null,
+"startDate":"2027-01-31",
+"endDate":"2027-02-05",
+"status":"UPCOMING",
+"cancelReason":null,
+"entryCount":0,
+"pendingCount":0,
+"acceptedCount":0,
+"soldCount":0,
+"canEdit":true,
+"canDelete":true,
+"canCancel":true,
+"canFinish":false,
+"canSubmitEntries":false,
+"rowVersion":"0000000000000817"
+},
+"/api/staff/exhibitions/5/invitations":[
+{
+"id":2,
+"exhibitionId":5,
+"exhibitionName":"River Colours",
+"venue":"Lotus Hall",
+"city":"Hue",
+"startDate":"2027-01-31",
+"endDate":"2027-02-05",
+"submissionId":11,
+"title":"Kingfisher",
+"hasThumbnail":true,
+"competitionTitle":"Wildlife",
+"rating":"BETTER",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"invitedByName":"Dang Quynh Mai",
+"message":"We love it",
+"respondBy":"2027-01-01",
+"createdAt":"2026-12-22T12:43:36",
+"respondedAt":null,
+"declineReason":null,
+"entryId":null,
+"askingPrice":null,
+"state":"OPEN"
+}
+],
+"/api/staff/exhibitions/5/invitation-candidates":[
+{
+"id":10,
+"title":"The Old Bison",
+"studentName":"Tran Ngoc Anh",
+"studentCode":"HV0002",
+"competitionTitle":"Wildlife",
+"rating":"BEST",
+"hasThumbnail":true,
+"score":96.5,
+"competitionId":2
+},
+{
+"id":9,
+"title":"Fox at Dusk",
+"studentName":"Nguyen Minh Khoa",
+"studentCode":"HV0001",
+"competitionTitle":"Wildlife",
+"rating":"BEST",
+"hasThumbnail":true,
+"score":92.5,
+"competitionId":2
+},
+{
+"id":3,
+"title":"Morning Mist Over the Hills",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"competitionTitle":"Hometown Landscapes",
+"rating":"BEST",
+"hasThumbnail":true,
+"score":92.5,
+"competitionId":1
+},
+{
+"id":5,
+"title":"Fishing Village",
+"studentName":"Hoang Duc Tai",
+"studentCode":"HV0005",
+"competitionTitle":"Hometown Landscapes",
+"rating":"BETTER",
+"hasThumbnail":true,
+"score":82.5,
+"competitionId":1
+},
+{
+"id":12,
+"title":"Herons by the Water",
+"studentName":"Pham Gia Han",
+"studentCode":"HV0004",
+"competitionTitle":"Wildlife",
+"rating":"BETTER",
+"hasThumbnail":true,
+"score":82.5,
+"competitionId":2
+},
+{
+"id":13,
+"title":"Owl at Midnight",
+"studentName":"Hoang Duc Tai",
+"studentCode":"HV0005",
+"competitionTitle":"Wildlife",
+"rating":"GOOD",
+"hasThumbnail":true,
+"score":77.5,
+"competitionId":2
+},
+{
+"id":7,
+"title":"Rainy Season",
+"studentName":"Do Khanh Linh",
+"studentCode":"HV0008",
+"competitionTitle":"Hometown Landscapes",
+"rating":"MODERATE",
+"hasThumbnail":true,
+"score":62.5,
+"competitionId":1
+},
+{
+"id":14,
+"title":"Butterflies",
+"studentName":"Dang Thao Vy",
+"studentCode":"HV0006",
+"competitionTitle":"Wildlife",
+"rating":"NORMAL",
+"hasThumbnail":true,
+"score":47.5,
+"competitionId":2
+}
+],
+"/api/staff/exhibitions/5/pool":{
+"items":[],
+"page":1,
+"totalPages":0,
+"totalCount":0,
+"competitions":[]
+},
+"/api/staff/exhibitions/4":{
+"id":4,
+"name":"Winter Light",
+"venue":"Lotus Hall",
+"city":"Hue",
+"organizer":null,
+"description":null,
+"startDate":"2027-01-11",
+"endDate":"2027-01-16",
+"status":"UPCOMING",
+"cancelReason":null,
+"entryCount":1,
+"pendingCount":1,
+"acceptedCount":0,
+"soldCount":0,
+"canEdit":true,
+"canDelete":false,
+"canCancel":true,
+"canFinish":false,
+"canSubmitEntries":false,
+"rowVersion":"0000000000000816"
+},
+"/api/staff/exhibitions/4/invitations":[],
+"/api/staff/exhibitions/4/invitation-candidates":[
+{
+"id":9,
+"title":"Fox at Dusk",
+"studentName":"Nguyen Minh Khoa",
+"studentCode":"HV0001",
+"competitionTitle":"Wildlife",
+"rating":"BEST",
+"hasThumbnail":true,
+"score":92.5,
+"competitionId":2
+},
+{
+"id":5,
+"title":"Fishing Village",
+"studentName":"Hoang Duc Tai",
+"studentCode":"HV0005",
+"competitionTitle":"Hometown Landscapes",
+"rating":"BETTER",
+"hasThumbnail":true,
+"score":82.5,
+"competitionId":1
+},
+{
+"id":12,
+"title":"Herons by the Water",
+"studentName":"Pham Gia Han",
+"studentCode":"HV0004",
+"competitionTitle":"Wildlife",
+"rating":"BETTER",
+"hasThumbnail":true,
+"score":82.5,
+"competitionId":2
+},
+{
+"id":13,
+"title":"Owl at Midnight",
+"studentName":"Hoang Duc Tai",
+"studentCode":"HV0005",
+"competitionTitle":"Wildlife",
+"rating":"GOOD",
+"hasThumbnail":true,
+"score":77.5,
+"competitionId":2
+},
+{
+"id":7,
+"title":"Rainy Season",
+"studentName":"Do Khanh Linh",
+"studentCode":"HV0008",
+"competitionTitle":"Hometown Landscapes",
+"rating":"MODERATE",
+"hasThumbnail":true,
+"score":62.5,
+"competitionId":1
+},
+{
+"id":14,
+"title":"Butterflies",
+"studentName":"Dang Thao Vy",
+"studentCode":"HV0006",
+"competitionTitle":"Wildlife",
+"rating":"NORMAL",
+"hasThumbnail":true,
+"score":47.5,
+"competitionId":2
+}
+],
+"/api/staff/exhibitions/4/pool":{
+"items":[],
+"page":1,
+"totalPages":0,
+"totalCount":0,
+"competitions":[]
+},
+"/api/staff/exhibitions/2":{
+"id":2,
+"name":"Saigon Spring Exhibition",
+"venue":"IFA South Gallery, 2 Sample Street",
+"city":"Ho Chi Minh City",
+"organizer":"Institute of Fine Arts",
+"description":"<p>Spring showcase of the best Wildlife entries.</p><p>Our sponsor:</p><p><img src=\"/files/content/0d8407c1-8fa2-43bb-aafc-407edec436ce.png\" alt=\"Logo of the sponsor Lotus Art Supplies\" width=\"280\"></p>",
+"startDate":"2027-01-11",
+"endDate":"2027-01-18",
+"status":"UPCOMING",
+"cancelReason":null,
+"entryCount":3,
+"pendingCount":1,
+"acceptedCount":2,
+"soldCount":0,
+"canEdit":true,
+"canDelete":false,
+"canCancel":true,
+"canFinish":false,
+"canSubmitEntries":false,
+"rowVersion":"00000000000007D6"
+},
+"/api/staff/exhibitions/2/invitations":[
+{
+"id":1,
+"exhibitionId":2,
+"exhibitionName":"Saigon Spring Exhibition",
+"venue":"IFA South Gallery, 2 Sample Street",
+"city":"Ho Chi Minh City",
+"startDate":"2027-01-11",
+"endDate":"2027-01-18",
+"submissionId":3,
+"title":"Morning Mist Over the Hills",
+"hasThumbnail":true,
+"competitionTitle":"Hometown Landscapes",
+"rating":"BEST",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"invitedByName":"Dang Quynh Mai",
+"message":"We would love to show this painting in Saigon. Please tell us your price.",
+"respondBy":"2027-01-01",
+"createdAt":"2026-12-22T12:43:32",
+"respondedAt":null,
+"declineReason":null,
+"entryId":null,
+"askingPrice":null,
+"state":"OPEN"
+}
+],
+"/api/staff/exhibitions/2/invitation-candidates":[
+{
+"id":9,
+"title":"Fox at Dusk",
+"studentName":"Nguyen Minh Khoa",
+"studentCode":"HV0001",
+"competitionTitle":"Wildlife",
+"rating":"BEST",
+"hasThumbnail":true,
+"score":92.5,
+"competitionId":2
+},
+{
+"id":5,
+"title":"Fishing Village",
+"studentName":"Hoang Duc Tai",
+"studentCode":"HV0005",
+"competitionTitle":"Hometown Landscapes",
+"rating":"BETTER",
+"hasThumbnail":true,
+"score":82.5,
+"competitionId":1
+},
+{
+"id":13,
+"title":"Owl at Midnight",
+"studentName":"Hoang Duc Tai",
+"studentCode":"HV0005",
+"competitionTitle":"Wildlife",
+"rating":"GOOD",
+"hasThumbnail":true,
+"score":77.5,
+"competitionId":2
+},
+{
+"id":7,
+"title":"Rainy Season",
+"studentName":"Do Khanh Linh",
+"studentCode":"HV0008",
+"competitionTitle":"Hometown Landscapes",
+"rating":"MODERATE",
+"hasThumbnail":true,
+"score":62.5,
+"competitionId":1
+},
+{
+"id":14,
+"title":"Butterflies",
+"studentName":"Dang Thao Vy",
+"studentCode":"HV0006",
+"competitionTitle":"Wildlife",
+"rating":"NORMAL",
+"hasThumbnail":true,
+"score":47.5,
+"competitionId":2
+}
+],
+"/api/staff/exhibitions/2/pool":{
+"items":[],
+"page":1,
+"totalPages":0,
+"totalCount":0,
+"competitions":[]
+},
+"/api/staff/exhibitions/3":{
+"id":3,
+"name":"Open Air Art Week (Da Nang)",
+"venue":"Bach Dang Riverside Park",
+"city":"Da Nang",
+"organizer":"Institute of Fine Arts",
+"description":"<p>A week of open air painting and a small sale by the river.</p>",
+"startDate":"2027-01-03",
+"endDate":"2027-01-07",
+"status":"CANCELLED",
+"cancelReason":"The park is closed for repairs.",
+"entryCount":2,
+"pendingCount":0,
+"acceptedCount":0,
+"soldCount":0,
+"canEdit":false,
+"canDelete":false,
+"canCancel":false,
+"canFinish":false,
+"canSubmitEntries":false,
+"rowVersion":"00000000000007D7"
+},
+"/api/staff/exhibitions/3/invitations":[],
+"/api/staff/exhibitions/1":{
+"id":1,
+"name":"Young Artists Exhibition (Hanoi)",
+"venue":"IFA North Gallery, 1 Sample Street",
+"city":"Hanoi",
+"organizer":"Institute of Fine Arts",
+"description":"<p>Selected works from the Hometown Landscapes competition.</p>",
+"startDate":"2026-12-02",
+"endDate":"2026-12-17",
+"status":"FINISHED",
+"cancelReason":null,
+"entryCount":5,
+"pendingCount":0,
+"acceptedCount":0,
+"soldCount":3,
+"canEdit":true,
+"canDelete":false,
+"canCancel":false,
+"canFinish":false,
+"canSubmitEntries":false,
+"rowVersion":"00000000000007D5"
+},
+"/api/staff/exhibitions/1/invitations":[],
+"/api/staff/exhibition-entries":[
+{
+"id":11,
+"exhibitionId":4,
+"exhibitionName":"Winter Light",
+"submissionTitle":"Morning Mist Over the Hills",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"askingPrice":150.0,
+"status":"PENDING",
+"paidToStudent":false,
+"soldPrice":null,
+"statusReason":null,
+"submissionId":3,
+"hasThumbnail":true
+},
+{
+"id":10,
+"exhibitionId":3,
+"exhibitionName":"Open Air Art Week (Da Nang)",
+"submissionTitle":"Fishing Village",
+"studentName":"Hoang Duc Tai",
+"studentCode":"HV0005",
+"askingPrice":110.0,
+"status":"WITHDRAWN",
+"paidToStudent":false,
+"soldPrice":null,
+"statusReason":"The exhibition was cancelled: The park is closed for repairs.",
+"submissionId":5,
+"hasThumbnail":true
+},
+{
+"id":9,
+"exhibitionId":3,
+"exhibitionName":"Open Air Art Week (Da Nang)",
+"submissionTitle":"Morning Mist Over the Hills",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"askingPrice":200.0,
+"status":"WITHDRAWN",
+"paidToStudent":false,
+"soldPrice":null,
+"statusReason":"The exhibition was cancelled: The park is closed for repairs.",
+"submissionId":3,
+"hasThumbnail":true
+},
+{
+"id":8,
+"exhibitionId":2,
+"exhibitionName":"Saigon Spring Exhibition",
+"submissionTitle":"Herons by the Water",
+"studentName":"Pham Gia Han",
+"studentCode":"HV0004",
+"askingPrice":180.0,
+"status":"PENDING",
+"paidToStudent":false,
+"soldPrice":null,
+"statusReason":null,
+"submissionId":12,
+"hasThumbnail":true
+},
+{
+"id":7,
+"exhibitionId":2,
+"exhibitionName":"Saigon Spring Exhibition",
+"submissionTitle":"Kingfisher",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"askingPrice":200.0,
+"status":"ACCEPTED",
+"paidToStudent":false,
+"soldPrice":null,
+"statusReason":null,
+"submissionId":11,
+"hasThumbnail":true
+},
+{
+"id":6,
+"exhibitionId":2,
+"exhibitionName":"Saigon Spring Exhibition",
+"submissionTitle":"The Old Bison",
+"studentName":"Tran Ngoc Anh",
+"studentCode":"HV0002",
+"askingPrice":350.0,
+"status":"ACCEPTED",
+"paidToStudent":false,
+"soldPrice":null,
+"statusReason":null,
+"submissionId":10,
+"hasThumbnail":true
+},
+{
+"id":5,
+"exhibitionId":1,
+"exhibitionName":"Young Artists Exhibition (Hanoi)",
+"submissionTitle":"Fishing Village",
+"studentName":"Hoang Duc Tai",
+"studentCode":"HV0005",
+"askingPrice":120.0,
+"status":"UNSOLD",
+"paidToStudent":false,
+"soldPrice":null,
+"statusReason":null,
+"submissionId":5,
+"hasThumbnail":true
+},
+{
+"id":4,
+"exhibitionId":1,
+"exhibitionName":"Young Artists Exhibition (Hanoi)",
+"submissionTitle":"Morning Mist Over the Hills",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"askingPrice":220.0,
+"status":"UNSOLD",
+"paidToStudent":false,
+"soldPrice":null,
+"statusReason":null,
+"submissionId":3,
+"hasThumbnail":true
+},
+{
+"id":3,
+"exhibitionId":1,
+"exhibitionName":"Young Artists Exhibition (Hanoi)",
+"submissionTitle":"Old Market Street",
+"studentName":"Pham Gia Han",
+"studentCode":"HV0004",
+"askingPrice":150.0,
+"status":"SOLD",
+"paidToStudent":true,
+"soldPrice":180.0,
+"statusReason":null,
+"submissionId":4,
+"hasThumbnail":true
+},
+{
+"id":2,
+"exhibitionId":1,
+"exhibitionName":"Young Artists Exhibition (Hanoi)",
+"submissionTitle":"Golden Rice Fields",
+"studentName":"Tran Ngoc Anh",
+"studentCode":"HV0002",
+"askingPrice":300.0,
+"status":"SOLD",
+"paidToStudent":true,
+"soldPrice":320.0,
+"statusReason":null,
+"submissionId":2,
+"hasThumbnail":true
+},
+{
+"id":1,
+"exhibitionId":1,
+"exhibitionName":"Young Artists Exhibition (Hanoi)",
+"submissionTitle":"River of My Childhood",
+"studentName":"Nguyen Minh Khoa",
+"studentCode":"HV0001",
+"askingPrice":250.0,
+"status":"SOLD",
+"paidToStudent":false,
+"soldPrice":250.0,
+"statusReason":null,
+"submissionId":1,
+"hasThumbnail":true
+}
+],
+"/api/staff/exhibition-entries/11":{
+"id":11,
+"exhibitionId":4,
+"exhibitionName":"Winter Light",
+"exhibitionStatus":"UPCOMING",
+"exhibitionStartDate":"2027-01-11",
+"exhibitionEndDate":"2027-01-16",
+"submissionTitle":"Morning Mist Over the Hills",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"competitionTitle":"Hometown Landscapes",
+"askingPrice":150.0,
+"priceSourceNote":null,
+"status":"PENDING",
+"statusReason":null,
+"soldPrice":null,
+"soldDate":null,
+"customerId":null,
+"customerName":null,
+"consentDate":null,
+"consentMethod":null,
+"consentNote":null,
+"paidToStudent":false,
+"paidAmount":null,
+"paidDate":null,
+"paymentMethod":null,
+"paymentReference":null,
+"payDueDate":null,
+"overdueDays":0,
+"canReview":true,
+"canSell":false,
+"isLateSale":false,
+"canAdjustSale":false,
+"adjustLimitedToPayment":false,
+"canPay":false,
+"rowVersion":"0000000000000818",
+"submissionId":3,
+"hasThumbnail":true
+},
+"/api/staff/exhibition-entries/10":{
+"id":10,
+"exhibitionId":3,
+"exhibitionName":"Open Air Art Week (Da Nang)",
+"exhibitionStatus":"CANCELLED",
+"exhibitionStartDate":"2027-01-03",
+"exhibitionEndDate":"2027-01-07",
+"submissionTitle":"Fishing Village",
+"studentName":"Hoang Duc Tai",
+"studentCode":"HV0005",
+"competitionTitle":"Hometown Landscapes",
+"askingPrice":110.0,
+"priceSourceNote":null,
+"status":"WITHDRAWN",
+"statusReason":"The exhibition was cancelled: The park is closed for repairs.",
+"soldPrice":null,
+"soldDate":null,
+"customerId":null,
+"customerName":null,
+"consentDate":null,
+"consentMethod":null,
+"consentNote":null,
+"paidToStudent":false,
+"paidAmount":null,
+"paidDate":null,
+"paymentMethod":null,
+"paymentReference":null,
+"payDueDate":null,
+"overdueDays":0,
+"canReview":false,
+"canSell":false,
+"isLateSale":false,
+"canAdjustSale":false,
+"adjustLimitedToPayment":false,
+"canPay":false,
+"rowVersion":"00000000000007E1",
+"submissionId":5,
+"hasThumbnail":true
+},
+"/api/staff/exhibition-entries/9":{
+"id":9,
+"exhibitionId":3,
+"exhibitionName":"Open Air Art Week (Da Nang)",
+"exhibitionStatus":"CANCELLED",
+"exhibitionStartDate":"2027-01-03",
+"exhibitionEndDate":"2027-01-07",
+"submissionTitle":"Morning Mist Over the Hills",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"competitionTitle":"Hometown Landscapes",
+"askingPrice":200.0,
+"priceSourceNote":null,
+"status":"WITHDRAWN",
+"statusReason":"The exhibition was cancelled: The park is closed for repairs.",
+"soldPrice":null,
+"soldDate":null,
+"customerId":null,
+"customerName":null,
+"consentDate":null,
+"consentMethod":null,
+"consentNote":null,
+"paidToStudent":false,
+"paidAmount":null,
+"paidDate":null,
+"paymentMethod":null,
+"paymentReference":null,
+"payDueDate":null,
+"overdueDays":0,
+"canReview":false,
+"canSell":false,
+"isLateSale":false,
+"canAdjustSale":false,
+"adjustLimitedToPayment":false,
+"canPay":false,
+"rowVersion":"00000000000007E0",
+"submissionId":3,
+"hasThumbnail":true
+},
+"/api/staff/exhibition-entries/8":{
+"id":8,
+"exhibitionId":2,
+"exhibitionName":"Saigon Spring Exhibition",
+"exhibitionStatus":"UPCOMING",
+"exhibitionStartDate":"2027-01-11",
+"exhibitionEndDate":"2027-01-18",
+"submissionTitle":"Herons by the Water",
+"studentName":"Pham Gia Han",
+"studentCode":"HV0004",
+"competitionTitle":"Wildlife",
+"askingPrice":180.0,
+"priceSourceNote":null,
+"status":"PENDING",
+"statusReason":null,
+"soldPrice":null,
+"soldDate":null,
+"customerId":null,
+"customerName":null,
+"consentDate":null,
+"consentMethod":null,
+"consentNote":null,
+"paidToStudent":false,
+"paidAmount":null,
+"paidDate":null,
+"paymentMethod":null,
+"paymentReference":null,
+"payDueDate":null,
+"overdueDays":0,
+"canReview":true,
+"canSell":false,
+"isLateSale":false,
+"canAdjustSale":false,
+"adjustLimitedToPayment":false,
+"canPay":false,
+"rowVersion":"00000000000007DF",
+"submissionId":12,
+"hasThumbnail":true
+},
+"/api/staff/exhibition-entries/7":{
+"id":7,
+"exhibitionId":2,
+"exhibitionName":"Saigon Spring Exhibition",
+"exhibitionStatus":"UPCOMING",
+"exhibitionStartDate":"2027-01-11",
+"exhibitionEndDate":"2027-01-18",
+"submissionTitle":"Kingfisher",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"competitionTitle":"Wildlife",
+"askingPrice":200.0,
+"priceSourceNote":null,
+"status":"ACCEPTED",
+"statusReason":null,
+"soldPrice":null,
+"soldDate":null,
+"customerId":null,
+"customerName":null,
+"consentDate":null,
+"consentMethod":null,
+"consentNote":null,
+"paidToStudent":false,
+"paidAmount":null,
+"paidDate":null,
+"paymentMethod":null,
+"paymentReference":null,
+"payDueDate":null,
+"overdueDays":0,
+"canReview":false,
+"canSell":false,
+"isLateSale":false,
+"canAdjustSale":false,
+"adjustLimitedToPayment":false,
+"canPay":false,
+"rowVersion":"00000000000007DE",
+"submissionId":11,
+"hasThumbnail":true
+},
+"/api/staff/exhibition-entries/6":{
+"id":6,
+"exhibitionId":2,
+"exhibitionName":"Saigon Spring Exhibition",
+"exhibitionStatus":"UPCOMING",
+"exhibitionStartDate":"2027-01-11",
+"exhibitionEndDate":"2027-01-18",
+"submissionTitle":"The Old Bison",
+"studentName":"Tran Ngoc Anh",
+"studentCode":"HV0002",
+"competitionTitle":"Wildlife",
+"askingPrice":350.0,
+"priceSourceNote":null,
+"status":"ACCEPTED",
+"statusReason":null,
+"soldPrice":null,
+"soldDate":null,
+"customerId":null,
+"customerName":null,
+"consentDate":null,
+"consentMethod":null,
+"consentNote":null,
+"paidToStudent":false,
+"paidAmount":null,
+"paidDate":null,
+"paymentMethod":null,
+"paymentReference":null,
+"payDueDate":null,
+"overdueDays":0,
+"canReview":false,
+"canSell":false,
+"isLateSale":false,
+"canAdjustSale":false,
+"adjustLimitedToPayment":false,
+"canPay":false,
+"rowVersion":"00000000000007DD",
+"submissionId":10,
+"hasThumbnail":true
+},
+"/api/staff/exhibition-entries/5":{
+"id":5,
+"exhibitionId":1,
+"exhibitionName":"Young Artists Exhibition (Hanoi)",
+"exhibitionStatus":"FINISHED",
+"exhibitionStartDate":"2026-12-02",
+"exhibitionEndDate":"2026-12-17",
+"submissionTitle":"Fishing Village",
+"studentName":"Hoang Duc Tai",
+"studentCode":"HV0005",
+"competitionTitle":"Hometown Landscapes",
+"askingPrice":120.0,
+"priceSourceNote":null,
+"status":"UNSOLD",
+"statusReason":null,
+"soldPrice":null,
+"soldDate":null,
+"customerId":null,
+"customerName":null,
+"consentDate":null,
+"consentMethod":null,
+"consentNote":null,
+"paidToStudent":false,
+"paidAmount":null,
+"paidDate":null,
+"paymentMethod":null,
+"paymentReference":null,
+"payDueDate":null,
+"overdueDays":0,
+"canReview":false,
+"canSell":true,
+"isLateSale":true,
+"canAdjustSale":false,
+"adjustLimitedToPayment":false,
+"canPay":false,
+"rowVersion":"00000000000007DC",
+"submissionId":5,
+"hasThumbnail":true
+},
+"/api/staff/exhibition-entries/4":{
+"id":4,
+"exhibitionId":1,
+"exhibitionName":"Young Artists Exhibition (Hanoi)",
+"exhibitionStatus":"FINISHED",
+"exhibitionStartDate":"2026-12-02",
+"exhibitionEndDate":"2026-12-17",
+"submissionTitle":"Morning Mist Over the Hills",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"competitionTitle":"Hometown Landscapes",
+"askingPrice":220.0,
+"priceSourceNote":null,
+"status":"UNSOLD",
+"statusReason":null,
+"soldPrice":null,
+"soldDate":null,
+"customerId":null,
+"customerName":null,
+"consentDate":null,
+"consentMethod":null,
+"consentNote":null,
+"paidToStudent":false,
+"paidAmount":null,
+"paidDate":null,
+"paymentMethod":null,
+"paymentReference":null,
+"payDueDate":null,
+"overdueDays":0,
+"canReview":false,
+"canSell":true,
+"isLateSale":true,
+"canAdjustSale":false,
+"adjustLimitedToPayment":false,
+"canPay":false,
+"rowVersion":"00000000000007DB",
+"submissionId":3,
+"hasThumbnail":true
+},
+"/api/staff/exhibition-entries/3":{
+"id":3,
+"exhibitionId":1,
+"exhibitionName":"Young Artists Exhibition (Hanoi)",
+"exhibitionStatus":"FINISHED",
+"exhibitionStartDate":"2026-12-02",
+"exhibitionEndDate":"2026-12-17",
+"submissionTitle":"Old Market Street",
+"studentName":"Pham Gia Han",
+"studentCode":"HV0004",
+"competitionTitle":"Hometown Landscapes",
+"askingPrice":150.0,
+"priceSourceNote":null,
+"status":"SOLD",
+"statusReason":null,
+"soldPrice":180.0,
+"soldDate":"2026-12-14",
+"customerId":3,
+"customerName":"Pham Gia Huy",
+"consentDate":null,
+"consentMethod":null,
+"consentNote":null,
+"paidToStudent":true,
+"paidAmount":180.0,
+"paidDate":"2026-12-19",
+"paymentMethod":null,
+"paymentReference":null,
+"payDueDate":null,
+"overdueDays":0,
+"canReview":false,
+"canSell":false,
+"isLateSale":false,
+"canAdjustSale":false,
+"adjustLimitedToPayment":false,
+"canPay":false,
+"rowVersion":"00000000000007DA",
+"submissionId":4,
+"hasThumbnail":true
+},
+"/api/staff/exhibition-entries/2":{
+"id":2,
+"exhibitionId":1,
+"exhibitionName":"Young Artists Exhibition (Hanoi)",
+"exhibitionStatus":"FINISHED",
+"exhibitionStartDate":"2026-12-02",
+"exhibitionEndDate":"2026-12-17",
+"submissionTitle":"Golden Rice Fields",
+"studentName":"Tran Ngoc Anh",
+"studentCode":"HV0002",
+"competitionTitle":"Hometown Landscapes",
+"askingPrice":300.0,
+"priceSourceNote":null,
+"status":"SOLD",
+"statusReason":null,
+"soldPrice":320.0,
+"soldDate":"2026-12-12",
+"customerId":2,
+"customerName":"Nguyen Thi Lan",
+"consentDate":null,
+"consentMethod":null,
+"consentNote":null,
+"paidToStudent":true,
+"paidAmount":320.0,
+"paidDate":"2026-12-18",
+"paymentMethod":null,
+"paymentReference":null,
+"payDueDate":null,
+"overdueDays":0,
+"canReview":false,
+"canSell":false,
+"isLateSale":false,
+"canAdjustSale":false,
+"adjustLimitedToPayment":false,
+"canPay":false,
+"rowVersion":"00000000000007D9",
+"submissionId":2,
+"hasThumbnail":true
+},
+"/api/staff/exhibition-entries/1":{
+"id":1,
+"exhibitionId":1,
+"exhibitionName":"Young Artists Exhibition (Hanoi)",
+"exhibitionStatus":"FINISHED",
+"exhibitionStartDate":"2026-12-02",
+"exhibitionEndDate":"2026-12-17",
+"submissionTitle":"River of My Childhood",
+"studentName":"Nguyen Minh Khoa",
+"studentCode":"HV0001",
+"competitionTitle":"Hometown Landscapes",
+"askingPrice":250.0,
+"priceSourceNote":null,
+"status":"SOLD",
+"statusReason":null,
+"soldPrice":250.0,
+"soldDate":"2026-12-10",
+"customerId":1,
+"customerName":"Hoang Anh Tuan",
+"consentDate":null,
+"consentMethod":null,
+"consentNote":null,
+"paidToStudent":false,
+"paidAmount":null,
+"paidDate":null,
+"paymentMethod":null,
+"paymentReference":null,
+"payDueDate":null,
+"overdueDays":0,
+"canReview":false,
+"canSell":false,
+"isLateSale":false,
+"canAdjustSale":false,
+"adjustLimitedToPayment":false,
+"canPay":true,
+"rowVersion":"00000000000007D8",
+"submissionId":1,
+"hasThumbnail":true
+},
+"/api/staff/customers":[
+{
+"id":1,
+"fullName":"Hoang Anh Tuan",
+"phone":"0901000001",
+"email":"khachhang1@example.com"
+},
+{
+"id":2,
+"fullName":"Nguyen Thi Lan",
+"phone":"0901000002",
+"email":"khachhang2@example.com"
+},
+{
+"id":3,
+"fullName":"Pham Gia Huy",
+"phone":"0901000003",
+"email":"khachhang3@example.com"
+}
+],
+"/api/staff/eligible-submissions":[
+{
+"id":9,
+"title":"Fox at Dusk",
+"studentName":"Nguyen Minh Khoa",
+"studentCode":"HV0001",
+"competitionTitle":"Wildlife",
+"submissionId":9,
+"hasThumbnail":true
+},
+{
+"id":10,
+"title":"The Old Bison",
+"studentName":"Tran Ngoc Anh",
+"studentCode":"HV0002",
+"competitionTitle":"Wildlife",
+"submissionId":10,
+"hasThumbnail":true
+},
+{
+"id":3,
+"title":"Morning Mist Over the Hills",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"competitionTitle":"Hometown Landscapes",
+"submissionId":3,
+"hasThumbnail":true
+},
+{
+"id":12,
+"title":"Herons by the Water",
+"studentName":"Pham Gia Han",
+"studentCode":"HV0004",
+"competitionTitle":"Wildlife",
+"submissionId":12,
+"hasThumbnail":true
+},
+{
+"id":11,
+"title":"Kingfisher",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"competitionTitle":"Wildlife",
+"submissionId":11,
+"hasThumbnail":true
+},
+{
+"id":5,
+"title":"Fishing Village",
+"studentName":"Hoang Duc Tai",
+"studentCode":"HV0005",
+"competitionTitle":"Hometown Landscapes",
+"submissionId":5,
+"hasThumbnail":true
+},
+{
+"id":13,
+"title":"Owl at Midnight",
+"studentName":"Hoang Duc Tai",
+"studentCode":"HV0005",
+"competitionTitle":"Wildlife",
+"submissionId":13,
+"hasThumbnail":true
+},
+{
+"id":7,
+"title":"Rainy Season",
+"studentName":"Do Khanh Linh",
+"studentCode":"HV0008",
+"competitionTitle":"Hometown Landscapes",
+"submissionId":7,
+"hasThumbnail":true
+},
+{
+"id":14,
+"title":"Butterflies",
+"studentName":"Dang Thao Vy",
+"studentCode":"HV0006",
+"competitionTitle":"Wildlife",
+"submissionId":14,
+"hasThumbnail":true
+}
+],
+"/api/staff/competitions":[
+{
+"id":2,
+"title":"Wildlife",
+"endDate":"2026-12-07T23:59:59",
+"status":"GRADED",
+"submissionCount":6,
+"evaluatedCount":6,
+"hasCover":true
+},
+{
+"id":1,
+"title":"Hometown Landscapes",
+"endDate":"2026-11-22T23:59:59",
+"status":"GRADED",
+"submissionCount":8,
+"evaluatedCount":8,
+"hasCover":true
+}
+],
+"/api/staff/competitions/1/submissions":{
+"competitionId":1,
+"competitionTitle":"Hometown Landscapes",
+"status":"GRADED",
+"total":8,
+"evaluated":8,
+"items":[
+{
+"id":1,
+"title":"River of My Childhood",
+"studentName":"Nguyen Minh Khoa",
+"studentCode":"HV0001",
+"submittedAt":"2026-10-25T10:16:00",
+"rating":"BEST",
+"gradedByMe":false,
+"submissionId":1,
+"hasThumbnail":true
+},
+{
+"id":4,
+"title":"Old Market Street",
+"studentName":"Pham Gia Han",
+"studentCode":"HV0004",
+"submittedAt":"2026-10-29T16:19:00",
+"rating":"BETTER",
+"gradedByMe":false,
+"submissionId":4,
+"hasThumbnail":true
+},
+{
+"id":2,
+"title":"Golden Rice Fields",
+"studentName":"Tran Ngoc Anh",
+"studentCode":"HV0002",
+"submittedAt":"2026-11-02T14:17:00",
+"rating":"BEST",
+"gradedByMe":false,
+"submissionId":2,
+"hasThumbnail":true
+},
+{
+"id":5,
+"title":"Fishing Village",
+"studentName":"Hoang Duc Tai",
+"studentCode":"HV0005",
+"submittedAt":"2026-11-04T11:20:00",
+"rating":"BETTER",
+"gradedByMe":false,
+"submissionId":5,
+"hasThumbnail":true
+},
+{
+"id":6,
+"title":"Banyan Tree",
+"studentName":"Dang Thao Vy",
+"studentCode":"HV0006",
+"submittedAt":"2026-11-10T15:21:00",
+"rating":"DISQUALIFIED",
+"gradedByMe":false,
+"submissionId":6,
+"hasThumbnail":true
+},
+{
+"id":7,
+"title":"Rainy Season",
+"studentName":"Do Khanh Linh",
+"studentCode":"HV0008",
+"submittedAt":"2026-11-14T20:22:00",
+"rating":"MODERATE",
+"gradedByMe":false,
+"submissionId":7,
+"hasThumbnail":true
+},
+{
+"id":3,
+"title":"Morning Mist Over the Hills",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"submittedAt":"2026-11-17T09:18:00",
+"rating":"BEST",
+"gradedByMe":false,
+"submissionId":3,
+"hasThumbnail":true
+},
+{
+"id":8,
+"title":"Sunset Bridge",
+"studentName":"Ngo Bao Chau",
+"studentCode":"HV0009",
+"submittedAt":"2026-11-23T09:23:00",
+"rating":"DISQUALIFIED",
+"gradedByMe":false,
+"submissionId":8,
+"hasThumbnail":true
+}
+]
+},
+"/api/staff/submissions/1":{
+"id":1,
+"competitionId":1,
+"competitionTitle":"Hometown Landscapes",
+"competitionStatus":"GRADED",
+"title":"River of My Childhood",
+"description":"<p>Oil painting of the river behind my grandparents&#39; house at sunset.</p>",
+"textType":"POEM",
+"textContent":"<p>The river bends where the bamboo sleeps,<br>it carries the songs my grandmother keeps.</p>",
+"studentName":"Nguyen Minh Khoa",
+"studentCode":"HV0001",
+"submittedAt":"2026-10-25T10:16:00",
+"updatedAt":null,
+"isLate":false,
+"canEvaluate":false,
+"canDeleteEvaluation":false,
+"lockReason":"Only the jury grades entries; staff see the published results.",
+"criteria":[
+{
+"id":1,
+"name":"Creativity",
+"description":"Original idea and a personal way of seeing the subject.",
+"weight":30.0
+},
+{
+"id":2,
+"name":"Technique",
+"description":"Control of the medium: brushwork, line, blending, detail.",
+"weight":25.0
+},
+{
+"id":3,
+"name":"Composition",
+"description":"Balance, focal point and how the eye moves through the picture.",
+"weight":25.0
+},
+{
+"id":4,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":20.0
+}
+],
+"evaluation":null,
+"resultRating":"BEST",
+"resultScore":96.5,
+"jury":[
+{
+"name":"Le Minh Hoang",
+"isChair":true,
+"done":true,
+"isMe":false
+},
+{
+"name":"Pham Thu Ha",
+"isChair":false,
+"done":true,
+"isMe":false
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"done":true,
+"isMe":false
+}
+],
+"scoreSheet":{
+"criteria":[
+{
+"id":1,
+"name":"Creativity",
+"description":"Original idea and a personal way of seeing the subject.",
+"weight":30.0
+},
+{
+"id":2,
+"name":"Technique",
+"description":"Control of the medium: brushwork, line, blending, detail.",
+"weight":25.0
+},
+{
+"id":3,
+"name":"Composition",
+"description":"Balance, focal point and how the eye moves through the picture.",
+"weight":25.0
+},
+{
+"id":4,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":20.0
+}
+],
+"judges":[
+{
+"name":"Le Minh Hoang",
+"isChair":true,
+"disqualified":false,
+"totalScore":95.0,
+"scores":[
+{
+"criterionId":1,
+"score":97.5,
+"comment":null
+},
+{
+"criterionId":2,
+"score":93.0,
+"comment":null
+},
+{
+"criterionId":3,
+"score":96.5,
+"comment":null
+},
+{
+"criterionId":4,
+"score":91.88,
+"comment":null
+}
+],
+"positivePoints":"<p>Excellent composition and confident brushwork.</p>",
+"negativePoints":"<p>Very little to criticise.</p>",
+"improvementAreas":"<p>Keep experimenting with bolder formats.</p>"
+},
+{
+"name":"Pham Thu Ha",
+"isChair":false,
+"disqualified":false,
+"totalScore":97.0,
+"scores":[
+{
+"criterionId":1,
+"score":95.0,
+"comment":null
+},
+{
+"criterionId":2,
+"score":98.5,
+"comment":null
+},
+{
+"criterionId":3,
+"score":96.0,
+"comment":null
+},
+{
+"criterionId":4,
+"score":99.38,
+"comment":null
+}
+],
+"positivePoints":"<p>Strong idea carried out with real skill.</p>",
+"negativePoints":null,
+"improvementAreas":"<p>Keep developing this personal voice.</p>"
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"disqualified":false,
+"totalScore":97.5,
+"scores":[
+{
+"criterionId":1,
+"score":99.0,
+"comment":null
+},
+{
+"criterionId":2,
+"score":96.5,
+"comment":null
+},
+{
+"criterionId":3,
+"score":98.0,
+"comment":null
+},
+{
+"criterionId":4,
+"score":95.88,
+"comment":null
+}
+],
+"positivePoints":"<p>A memorable, mature piece.</p>",
+"negativePoints":"<p>Hardly anything to fault.</p>",
+"improvementAreas":"<p>Try a larger format next time.</p>"
+}
+],
+"averages":[
+{
+"criterionId":1,
+"score":97.17,
+"comment":null
+},
+{
+"criterionId":2,
+"score":96.0,
+"comment":null
+},
+{
+"criterionId":3,
+"score":96.83,
+"comment":null
+},
+{
+"criterionId":4,
+"score":95.71,
+"comment":null
+}
+],
+"totalScore":96.5,
+"rating":"BEST",
+"legacy":false
+},
+"imageIds":[
+1,
+32,
+33
+],
+"nextUnevaluatedId":null,
+"total":8,
+"evaluated":8,
+"submissionId":1,
+"hasThumbnail":true
+},
+"/api/staff/submissions/4":{
+"id":4,
+"competitionId":1,
+"competitionTitle":"Hometown Landscapes",
+"competitionStatus":"GRADED",
+"title":"Old Market Street",
+"description":"<p>Pencil and watercolor street scene.</p>",
+"textType":"STORY",
+"textContent":"<p>Every Sunday my father took me to this street to buy bread. The shops are still there.</p>",
+"studentName":"Pham Gia Han",
+"studentCode":"HV0004",
+"submittedAt":"2026-10-29T16:19:00",
+"updatedAt":null,
+"isLate":false,
+"canEvaluate":false,
+"canDeleteEvaluation":false,
+"lockReason":"Only the jury grades entries; staff see the published results.",
+"criteria":[
+{
+"id":1,
+"name":"Creativity",
+"description":"Original idea and a personal way of seeing the subject.",
+"weight":30.0
+},
+{
+"id":2,
+"name":"Technique",
+"description":"Control of the medium: brushwork, line, blending, detail.",
+"weight":25.0
+},
+{
+"id":3,
+"name":"Composition",
+"description":"Balance, focal point and how the eye moves through the picture.",
+"weight":25.0
+},
+{
+"id":4,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":20.0
+}
+],
+"evaluation":null,
+"resultRating":"BETTER",
+"resultScore":87.5,
+"jury":[
+{
+"name":"Le Minh Hoang",
+"isChair":true,
+"done":true,
+"isMe":false
+},
+{
+"name":"Pham Thu Ha",
+"isChair":false,
+"done":true,
+"isMe":false
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"done":true,
+"isMe":false
+}
+],
+"scoreSheet":{
+"criteria":[
+{
+"id":1,
+"name":"Creativity",
+"description":"Original idea and a personal way of seeing the subject.",
+"weight":30.0
+},
+{
+"id":2,
+"name":"Technique",
+"description":"Control of the medium: brushwork, line, blending, detail.",
+"weight":25.0
+},
+{
+"id":3,
+"name":"Composition",
+"description":"Balance, focal point and how the eye moves through the picture.",
+"weight":25.0
+},
+{
+"id":4,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":20.0
+}
+],
+"judges":[
+{
+"name":"Le Minh Hoang",
+"isChair":true,
+"disqualified":false,
+"totalScore":86.0,
+"scores":[
+{
+"criterionId":1,
+"score":88.5,
+"comment":null
+},
+{
+"criterionId":2,
+"score":84.0,
+"comment":null
+},
+{
+"criterionId":3,
+"score":87.5,
+"comment":null
+},
+{
+"criterionId":4,
+"score":82.88,
+"comment":null
+}
+],
+"positivePoints":"<p>Good color harmony and clear subject.</p>",
+"negativePoints":"<p>The background is a little busy.</p>",
+"improvementAreas":"<p>Simplify the background to focus the eye.</p>"
+},
+{
+"name":"Pham Thu Ha",
+"isChair":false,
+"disqualified":false,
+"totalScore":88.0,
+"scores":[
+{
+"criterionId":1,
+"score":86.0,
+"comment":null
+},
+{
+"criterionId":2,
+"score":89.5,
+"comment":null
+},
+{
+"criterionId":3,
+"score":87.0,
+"comment":null
+},
+{
+"criterionId":4,
+"score":90.38,
+"comment":null
+}
+],
+"positivePoints":"<p>Clear subject and pleasing harmony.</p>",
+"negativePoints":"<p>The focal point could be stronger.</p>",
+"improvementAreas":"<p>Use contrast to lead the eye.</p>"
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"disqualified":false,
+"totalScore":88.5,
+"scores":[
+{
+"criterionId":1,
+"score":90.0,
+"comment":null
+},
+{
+"criterionId":2,
+"score":87.5,
+"comment":null
+},
+{
+"criterionId":3,
+"score":89.0,
+"comment":null
+},
+{
+"criterionId":4,
+"score":86.88,
+"comment":null
+}
+],
+"positivePoints":"<p>Confident handling of colour.</p>",
+"negativePoints":"<p>Some areas feel unfinished.</p>",
+"improvementAreas":"<p>Give the edges the same care as the centre.</p>"
+}
+],
+"averages":[
+{
+"criterionId":1,
+"score":88.17,
+"comment":null
+},
+{
+"criterionId":2,
+"score":87.0,
+"comment":null
+},
+{
+"criterionId":3,
+"score":87.83,
+"comment":null
+},
+{
+"criterionId":4,
+"score":86.71,
+"comment":null
+}
+],
+"totalScore":87.5,
+"rating":"BETTER",
+"legacy":false
+},
+"imageIds":[
+4
+],
+"nextUnevaluatedId":null,
+"total":8,
+"evaluated":8,
+"submissionId":4,
+"hasThumbnail":true
+},
+"/api/staff/submissions/2":{
+"id":2,
+"competitionId":1,
+"competitionTitle":"Hometown Landscapes",
+"competitionStatus":"GRADED",
+"title":"Golden Rice Fields",
+"description":"<p>Watercolor of rice fields just before the harvest.</p>",
+"textType":"QUOTATION",
+"textContent":"<p>&quot;To see a World in a Grain of Sand, and a Heaven in a Wild Flower.&quot; – William Blake</p>",
+"studentName":"Tran Ngoc Anh",
+"studentCode":"HV0002",
+"submittedAt":"2026-11-02T14:17:00",
+"updatedAt":null,
+"isLate":false,
+"canEvaluate":false,
+"canDeleteEvaluation":false,
+"lockReason":"Only the jury grades entries; staff see the published results.",
+"criteria":[
+{
+"id":1,
+"name":"Creativity",
+"description":"Original idea and a personal way of seeing the subject.",
+"weight":30.0
+},
+{
+"id":2,
+"name":"Technique",
+"description":"Control of the medium: brushwork, line, blending, detail.",
+"weight":25.0
+},
+{
+"id":3,
+"name":"Composition",
+"description":"Balance, focal point and how the eye moves through the picture.",
+"weight":25.0
+},
+{
+"id":4,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":20.0
+}
+],
+"evaluation":null,
+"resultRating":"BEST",
+"resultScore":94.5,
+"jury":[
+{
+"name":"Le Minh Hoang",
+"isChair":true,
+"done":true,
+"isMe":false
+},
+{
+"name":"Pham Thu Ha",
+"isChair":false,
+"done":true,
+"isMe":false
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"done":true,
+"isMe":false
+}
+],
+"scoreSheet":{
+"criteria":[
+{
+"id":1,
+"name":"Creativity",
+"description":"Original idea and a personal way of seeing the subject.",
+"weight":30.0
+},
+{
+"id":2,
+"name":"Technique",
+"description":"Control of the medium: brushwork, line, blending, detail.",
+"weight":25.0
+},
+{
+"id":3,
+"name":"Composition",
+"description":"Balance, focal point and how the eye moves through the picture.",
+"weight":25.0
+},
+{
+"id":4,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":20.0
+}
+],
+"judges":[
+{
+"name":"Le Minh Hoang",
+"isChair":true,
+"disqualified":false,
+"totalScore":93.0,
+"scores":[
+{
+"criterionId":1,
+"score":91.0,
+"comment":null
+},
+{
+"criterionId":2,
+"score":94.5,
+"comment":null
+},
+{
+"criterionId":3,
+"score":92.0,
+"comment":null
+},
+{
+"criterionId":4,
+"score":95.38,
+"comment":null
+}
+],
+"positivePoints":"<p>Excellent composition and confident brushwork.</p>",
+"negativePoints":"<p>Very little to criticise.</p>",
+"improvementAreas":"<p>Keep experimenting with bolder formats.</p>"
+},
+{
+"name":"Pham Thu Ha",
+"isChair":false,
+"disqualified":false,
+"totalScore":95.0,
+"scores":[
+{
+"criterionId":1,
+"score":96.5,
+"comment":null
+},
+{
+"criterionId":2,
+"score":94.0,
+"comment":null
+},
+{
+"criterionId":3,
+"score":95.5,
+"comment":null
+},
+{
+"criterionId":4,
+"score":93.38,
+"comment":null
+}
+],
+"positivePoints":"<p>Strong idea carried out with real skill.</p>",
+"negativePoints":null,
+"improvementAreas":"<p>Keep developing this personal voice.</p>"
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"disqualified":false,
+"totalScore":95.5,
+"scores":[
+{
+"criterionId":1,
+"score":94.5,
+"comment":null
+},
+{
+"criterionId":2,
+"score":96.0,
+"comment":null
+},
+{
+"criterionId":3,
+"score":98.0,
+"comment":null
+},
+{
+"criterionId":4,
+"score":93.25,
+"comment":null
+}
+],
+"positivePoints":"<p>A memorable, mature piece.</p>",
+"negativePoints":"<p>Hardly anything to fault.</p>",
+"improvementAreas":"<p>Try a larger format next time.</p>"
+}
+],
+"averages":[
+{
+"criterionId":1,
+"score":94.0,
+"comment":null
+},
+{
+"criterionId":2,
+"score":94.83,
+"comment":null
+},
+{
+"criterionId":3,
+"score":95.17,
+"comment":null
+},
+{
+"criterionId":4,
+"score":94.0,
+"comment":null
+}
+],
+"totalScore":94.5,
+"rating":"BEST",
+"legacy":false
+},
+"imageIds":[
+2
+],
+"nextUnevaluatedId":null,
+"total":8,
+"evaluated":8,
+"submissionId":2,
+"hasThumbnail":true
+},
+"/api/staff/submissions/5":{
+"id":5,
+"competitionId":1,
+"competitionTitle":"Hometown Landscapes",
+"competitionStatus":"GRADED",
+"title":"Fishing Village",
+"description":"<p>Gouache painting of a fishing village at dawn.</p>",
+"textType":"POEM",
+"textContent":"<p>Boats asleep on silver sand,<br>nets still warm from father&#39;s hand.</p>",
+"studentName":"Hoang Duc Tai",
+"studentCode":"HV0005",
+"submittedAt":"2026-11-04T11:20:00",
+"updatedAt":null,
+"isLate":false,
+"canEvaluate":false,
+"canDeleteEvaluation":false,
+"lockReason":"Only the jury grades entries; staff see the published results.",
+"criteria":[
+{
+"id":1,
+"name":"Creativity",
+"description":"Original idea and a personal way of seeing the subject.",
+"weight":30.0
+},
+{
+"id":2,
+"name":"Technique",
+"description":"Control of the medium: brushwork, line, blending, detail.",
+"weight":25.0
+},
+{
+"id":3,
+"name":"Composition",
+"description":"Balance, focal point and how the eye moves through the picture.",
+"weight":25.0
+},
+{
+"id":4,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":20.0
+}
+],
+"evaluation":null,
+"resultRating":"BETTER",
+"resultScore":82.5,
+"jury":[
+{
+"name":"Le Minh Hoang",
+"isChair":true,
+"done":true,
+"isMe":false
+},
+{
+"name":"Pham Thu Ha",
+"isChair":false,
+"done":true,
+"isMe":false
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"done":true,
+"isMe":false
+}
+],
+"scoreSheet":{
+"criteria":[
+{
+"id":1,
+"name":"Creativity",
+"description":"Original idea and a personal way of seeing the subject.",
+"weight":30.0
+},
+{
+"id":2,
+"name":"Technique",
+"description":"Control of the medium: brushwork, line, blending, detail.",
+"weight":25.0
+},
+{
+"id":3,
+"name":"Composition",
+"description":"Balance, focal point and how the eye moves through the picture.",
+"weight":25.0
+},
+{
+"id":4,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":20.0
+}
+],
+"judges":[
+{
+"name":"Le Minh Hoang",
+"isChair":true,
+"disqualified":false,
+"totalScore":81.0,
+"scores":[
+{
+"criterionId":1,
+"score":79.0,
+"comment":null
+},
+{
+"criterionId":2,
+"score":82.5,
+"comment":null
+},
+{
+"criterionId":3,
+"score":80.0,
+"comment":null
+},
+{
+"criterionId":4,
+"score":83.38,
+"comment":null
+}
+],
+"positivePoints":"<p>Good color harmony and clear subject.</p>",
+"negativePoints":"<p>The background is a little busy.</p>",
+"improvementAreas":"<p>Simplify the background to focus the eye.</p>"
+},
+{
+"name":"Pham Thu Ha",
+"isChair":false,
+"disqualified":false,
+"totalScore":83.0,
+"scores":[
+{
+"criterionId":1,
+"score":84.5,
+"comment":null
+},
+{
+"criterionId":2,
+"score":82.0,
+"comment":null
+},
+{
+"criterionId":3,
+"score":83.5,
+"comment":null
+},
+{
+"criterionId":4,
+"score":81.38,
+"comment":null
+}
+],
+"positivePoints":"<p>Clear subject and pleasing harmony.</p>",
+"negativePoints":"<p>The focal point could be stronger.</p>",
+"improvementAreas":"<p>Use contrast to lead the eye.</p>"
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"disqualified":false,
+"totalScore":83.5,
+"scores":[
+{
+"criterionId":1,
+"score":82.5,
+"comment":null
+},
+{
+"criterionId":2,
+"score":84.0,
+"comment":null
+},
+{
+"criterionId":3,
+"score":86.0,
+"comment":null
+},
+{
+"criterionId":4,
+"score":81.25,
+"comment":null
+}
+],
+"positivePoints":"<p>Confident handling of colour.</p>",
+"negativePoints":"<p>Some areas feel unfinished.</p>",
+"improvementAreas":"<p>Give the edges the same care as the centre.</p>"
+}
+],
+"averages":[
+{
+"criterionId":1,
+"score":82.0,
+"comment":null
+},
+{
+"criterionId":2,
+"score":82.83,
+"comment":null
+},
+{
+"criterionId":3,
+"score":83.17,
+"comment":null
+},
+{
+"criterionId":4,
+"score":82.0,
+"comment":null
+}
+],
+"totalScore":82.5,
+"rating":"BETTER",
+"legacy":false
+},
+"imageIds":[
+5
+],
+"nextUnevaluatedId":null,
+"total":8,
+"evaluated":8,
+"submissionId":5,
+"hasThumbnail":true
+},
+"/api/staff/competitions/2/submissions":{
+"competitionId":2,
+"competitionTitle":"Wildlife",
+"status":"GRADED",
+"total":6,
+"evaluated":6,
+"items":[
+{
+"id":9,
+"title":"Fox at Dusk",
+"studentName":"Nguyen Minh Khoa",
+"studentCode":"HV0001",
+"submittedAt":"2026-11-11T10:24:00",
+"rating":"BEST",
+"gradedByMe":false,
+"submissionId":9,
+"hasThumbnail":true
+},
+{
+"id":10,
+"title":"The Old Bison",
+"studentName":"Tran Ngoc Anh",
+"studentCode":"HV0002",
+"submittedAt":"2026-11-16T13:25:00",
+"rating":"BEST",
+"gradedByMe":false,
+"submissionId":10,
+"hasThumbnail":true
+},
+{
+"id":11,
+"title":"Kingfisher",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"submittedAt":"2026-11-21T08:26:00",
+"rating":"BETTER",
+"gradedByMe":false,
+"submissionId":11,
+"hasThumbnail":true
+},
+{
+"id":12,
+"title":"Herons by the Water",
+"studentName":"Pham Gia Han",
+"studentCode":"HV0004",
+"submittedAt":"2026-11-27T17:27:00",
+"rating":"BETTER",
+"gradedByMe":false,
+"submissionId":12,
+"hasThumbnail":true
+},
+{
+"id":13,
+"title":"Owl at Midnight",
+"studentName":"Hoang Duc Tai",
+"studentCode":"HV0005",
+"submittedAt":"2026-12-01T21:28:00",
+"rating":"GOOD",
+"gradedByMe":false,
+"submissionId":13,
+"hasThumbnail":true
+},
+{
+"id":14,
+"title":"Butterflies",
+"studentName":"Dang Thao Vy",
+"studentCode":"HV0006",
+"submittedAt":"2026-12-04T10:29:00",
+"rating":"NORMAL",
+"gradedByMe":false,
+"submissionId":14,
+"hasThumbnail":true
+}
+]
+},
+"/api/staff/submissions/9":{
+"id":9,
+"competitionId":2,
+"competitionTitle":"Wildlife",
+"competitionStatus":"GRADED",
+"title":"Fox at Dusk",
+"description":"<p>Oil painting of a fox in the last light of the day.</p>",
+"textType":"POEM",
+"textContent":"<p>Quiet paws on golden ground,<br>the fox goes home without a sound.</p>",
+"studentName":"Nguyen Minh Khoa",
+"studentCode":"HV0001",
+"submittedAt":"2026-11-11T10:24:00",
+"updatedAt":null,
+"isLate":false,
+"canEvaluate":false,
+"canDeleteEvaluation":false,
+"lockReason":"Only the jury grades entries; staff see the published results.",
+"criteria":[
+{
+"id":5,
+"name":"Originality",
+"description":"The work is the student's own and avoids clichés.",
+"weight":30.0
+},
+{
+"id":6,
+"name":"Use of colour",
+"description":"Harmony, contrast and mood created by the palette.",
+"weight":25.0
+},
+{
+"id":7,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":25.0
+},
+{
+"id":8,
+"name":"Presentation",
+"description":"Finish, cleanliness and framing of the work.",
+"weight":20.0
+}
+],
+"evaluation":null,
+"resultRating":"BEST",
+"resultScore":92.5,
+"jury":[
+{
+"name":"Pham Thu Ha",
+"isChair":true,
+"done":true,
+"isMe":false
+},
+{
+"name":"Le Minh Hoang",
+"isChair":false,
+"done":true,
+"isMe":false
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"done":true,
+"isMe":false
+}
+],
+"scoreSheet":{
+"criteria":[
+{
+"id":5,
+"name":"Originality",
+"description":"The work is the student's own and avoids clichés.",
+"weight":30.0
+},
+{
+"id":6,
+"name":"Use of colour",
+"description":"Harmony, contrast and mood created by the palette.",
+"weight":25.0
+},
+{
+"id":7,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":25.0
+},
+{
+"id":8,
+"name":"Presentation",
+"description":"Finish, cleanliness and framing of the work.",
+"weight":20.0
+}
+],
+"judges":[
+{
+"name":"Pham Thu Ha",
+"isChair":true,
+"disqualified":false,
+"totalScore":91.0,
+"scores":[
+{
+"criterionId":5,
+"score":89.0,
+"comment":null
+},
+{
+"criterionId":6,
+"score":92.5,
+"comment":null
+},
+{
+"criterionId":7,
+"score":90.0,
+"comment":null
+},
+{
+"criterionId":8,
+"score":93.38,
+"comment":null
+}
+],
+"positivePoints":"<p>Excellent composition and confident brushwork.</p>",
+"negativePoints":"<p>Very little to criticise.</p>",
+"improvementAreas":"<p>Keep experimenting with bolder formats.</p>"
+},
+{
+"name":"Le Minh Hoang",
+"isChair":false,
+"disqualified":false,
+"totalScore":93.5,
+"scores":[
+{
+"criterionId":5,
+"score":92.5,
+"comment":null
+},
+{
+"criterionId":6,
+"score":94.0,
+"comment":null
+},
+{
+"criterionId":7,
+"score":96.0,
+"comment":null
+},
+{
+"criterionId":8,
+"score":91.25,
+"comment":null
+}
+],
+"positivePoints":"<p>A memorable, mature piece.</p>",
+"negativePoints":"<p>Hardly anything to fault.</p>",
+"improvementAreas":"<p>Try a larger format next time.</p>"
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"disqualified":false,
+"totalScore":93.0,
+"scores":[
+{
+"criterionId":5,
+"score":94.5,
+"comment":null
+},
+{
+"criterionId":6,
+"score":92.0,
+"comment":null
+},
+{
+"criterionId":7,
+"score":93.5,
+"comment":null
+},
+{
+"criterionId":8,
+"score":91.38,
+"comment":null
+}
+],
+"positivePoints":"<p>A memorable, mature piece.</p>",
+"negativePoints":"<p>Hardly anything to fault.</p>",
+"improvementAreas":"<p>Try a larger format next time.</p>"
+}
+],
+"averages":[
+{
+"criterionId":5,
+"score":92.0,
+"comment":null
+},
+{
+"criterionId":6,
+"score":92.83,
+"comment":null
+},
+{
+"criterionId":7,
+"score":93.17,
+"comment":null
+},
+{
+"criterionId":8,
+"score":92.0,
+"comment":null
+}
+],
+"totalScore":92.5,
+"rating":"BEST",
+"legacy":false
+},
+"imageIds":[
+9
+],
+"nextUnevaluatedId":null,
+"total":6,
+"evaluated":6,
+"submissionId":9,
+"hasThumbnail":true
+},
+"/api/staff/submissions/10":{
+"id":10,
+"competitionId":2,
+"competitionTitle":"Wildlife",
+"competitionStatus":"GRADED",
+"title":"The Old Bison",
+"description":"<p>Oil study of a bison on the plain.</p>",
+"textType":"STORY",
+"textContent":"<p>I watched a bison at the national park for an hour. It never hurried.</p>",
+"studentName":"Tran Ngoc Anh",
+"studentCode":"HV0002",
+"submittedAt":"2026-11-16T13:25:00",
+"updatedAt":null,
+"isLate":false,
+"canEvaluate":false,
+"canDeleteEvaluation":false,
+"lockReason":"Only the jury grades entries; staff see the published results.",
+"criteria":[
+{
+"id":5,
+"name":"Originality",
+"description":"The work is the student's own and avoids clichés.",
+"weight":30.0
+},
+{
+"id":6,
+"name":"Use of colour",
+"description":"Harmony, contrast and mood created by the palette.",
+"weight":25.0
+},
+{
+"id":7,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":25.0
+},
+{
+"id":8,
+"name":"Presentation",
+"description":"Finish, cleanliness and framing of the work.",
+"weight":20.0
+}
+],
+"evaluation":null,
+"resultRating":"BEST",
+"resultScore":96.5,
+"jury":[
+{
+"name":"Pham Thu Ha",
+"isChair":true,
+"done":true,
+"isMe":false
+},
+{
+"name":"Le Minh Hoang",
+"isChair":false,
+"done":true,
+"isMe":false
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"done":true,
+"isMe":false
+}
+],
+"scoreSheet":{
+"criteria":[
+{
+"id":5,
+"name":"Originality",
+"description":"The work is the student's own and avoids clichés.",
+"weight":30.0
+},
+{
+"id":6,
+"name":"Use of colour",
+"description":"Harmony, contrast and mood created by the palette.",
+"weight":25.0
+},
+{
+"id":7,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":25.0
+},
+{
+"id":8,
+"name":"Presentation",
+"description":"Finish, cleanliness and framing of the work.",
+"weight":20.0
+}
+],
+"judges":[
+{
+"name":"Pham Thu Ha",
+"isChair":true,
+"disqualified":false,
+"totalScore":95.0,
+"scores":[
+{
+"criterionId":5,
+"score":97.5,
+"comment":null
+},
+{
+"criterionId":6,
+"score":93.0,
+"comment":null
+},
+{
+"criterionId":7,
+"score":96.5,
+"comment":null
+},
+{
+"criterionId":8,
+"score":91.88,
+"comment":null
+}
+],
+"positivePoints":"<p>Excellent composition and confident brushwork.</p>",
+"negativePoints":"<p>Very little to criticise.</p>",
+"improvementAreas":"<p>Keep experimenting with bolder formats.</p>"
+},
+{
+"name":"Le Minh Hoang",
+"isChair":false,
+"disqualified":false,
+"totalScore":97.5,
+"scores":[
+{
+"criterionId":5,
+"score":99.0,
+"comment":null
+},
+{
+"criterionId":6,
+"score":96.5,
+"comment":null
+},
+{
+"criterionId":7,
+"score":98.0,
+"comment":null
+},
+{
+"criterionId":8,
+"score":95.88,
+"comment":null
+}
+],
+"positivePoints":"<p>A memorable, mature piece.</p>",
+"negativePoints":"<p>Hardly anything to fault.</p>",
+"improvementAreas":"<p>Try a larger format next time.</p>"
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"disqualified":false,
+"totalScore":97.0,
+"scores":[
+{
+"criterionId":5,
+"score":95.0,
+"comment":null
+},
+{
+"criterionId":6,
+"score":98.5,
+"comment":null
+},
+{
+"criterionId":7,
+"score":96.0,
+"comment":null
+},
+{
+"criterionId":8,
+"score":99.38,
+"comment":null
+}
+],
+"positivePoints":"<p>A memorable, mature piece.</p>",
+"negativePoints":"<p>Hardly anything to fault.</p>",
+"improvementAreas":"<p>Try a larger format next time.</p>"
+}
+],
+"averages":[
+{
+"criterionId":5,
+"score":97.17,
+"comment":null
+},
+{
+"criterionId":6,
+"score":96.0,
+"comment":null
+},
+{
+"criterionId":7,
+"score":96.83,
+"comment":null
+},
+{
+"criterionId":8,
+"score":95.71,
+"comment":null
+}
+],
+"totalScore":96.5,
+"rating":"BEST",
+"legacy":false
+},
+"imageIds":[
+10
+],
+"nextUnevaluatedId":null,
+"total":6,
+"evaluated":6,
+"submissionId":10,
+"hasThumbnail":true
+},
+"/api/staff/submissions/11":{
+"id":11,
+"competitionId":2,
+"competitionTitle":"Wildlife",
+"competitionStatus":"GRADED",
+"title":"Kingfisher",
+"description":"<p>Watercolor of a kingfisher on a branch.</p>",
+"textType":"OTHER",
+"textContent":"<p>A flash of blue above the pond.</p>",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"submittedAt":"2026-11-21T08:26:00",
+"updatedAt":null,
+"isLate":false,
+"canEvaluate":false,
+"canDeleteEvaluation":false,
+"lockReason":"Only the jury grades entries; staff see the published results.",
+"criteria":[
+{
+"id":5,
+"name":"Originality",
+"description":"The work is the student's own and avoids clichés.",
+"weight":30.0
+},
+{
+"id":6,
+"name":"Use of colour",
+"description":"Harmony, contrast and mood created by the palette.",
+"weight":25.0
+},
+{
+"id":7,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":25.0
+},
+{
+"id":8,
+"name":"Presentation",
+"description":"Finish, cleanliness and framing of the work.",
+"weight":20.0
+}
+],
+"evaluation":null,
+"resultRating":"BETTER",
+"resultScore":87.5,
+"jury":[
+{
+"name":"Pham Thu Ha",
+"isChair":true,
+"done":true,
+"isMe":false
+},
+{
+"name":"Le Minh Hoang",
+"isChair":false,
+"done":true,
+"isMe":false
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"done":true,
+"isMe":false
+}
+],
+"scoreSheet":{
+"criteria":[
+{
+"id":5,
+"name":"Originality",
+"description":"The work is the student's own and avoids clichés.",
+"weight":30.0
+},
+{
+"id":6,
+"name":"Use of colour",
+"description":"Harmony, contrast and mood created by the palette.",
+"weight":25.0
+},
+{
+"id":7,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":25.0
+},
+{
+"id":8,
+"name":"Presentation",
+"description":"Finish, cleanliness and framing of the work.",
+"weight":20.0
+}
+],
+"judges":[
+{
+"name":"Pham Thu Ha",
+"isChair":true,
+"disqualified":false,
+"totalScore":86.0,
+"scores":[
+{
+"criterionId":5,
+"score":88.5,
+"comment":null
+},
+{
+"criterionId":6,
+"score":84.0,
+"comment":null
+},
+{
+"criterionId":7,
+"score":87.5,
+"comment":null
+},
+{
+"criterionId":8,
+"score":82.88,
+"comment":null
+}
+],
+"positivePoints":"<p>Good color harmony and clear subject.</p>",
+"negativePoints":"<p>The background is a little busy.</p>",
+"improvementAreas":"<p>Simplify the background to focus the eye.</p>"
+},
+{
+"name":"Le Minh Hoang",
+"isChair":false,
+"disqualified":false,
+"totalScore":88.5,
+"scores":[
+{
+"criterionId":5,
+"score":90.0,
+"comment":null
+},
+{
+"criterionId":6,
+"score":87.5,
+"comment":null
+},
+{
+"criterionId":7,
+"score":89.0,
+"comment":null
+},
+{
+"criterionId":8,
+"score":86.88,
+"comment":null
+}
+],
+"positivePoints":"<p>Confident handling of colour.</p>",
+"negativePoints":"<p>Some areas feel unfinished.</p>",
+"improvementAreas":"<p>Give the edges the same care as the centre.</p>"
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"disqualified":false,
+"totalScore":88.0,
+"scores":[
+{
+"criterionId":5,
+"score":86.0,
+"comment":null
+},
+{
+"criterionId":6,
+"score":89.5,
+"comment":null
+},
+{
+"criterionId":7,
+"score":87.0,
+"comment":null
+},
+{
+"criterionId":8,
+"score":90.38,
+"comment":null
+}
+],
+"positivePoints":"<p>Confident handling of colour.</p>",
+"negativePoints":"<p>Some areas feel unfinished.</p>",
+"improvementAreas":"<p>Give the edges the same care as the centre.</p>"
+}
+],
+"averages":[
+{
+"criterionId":5,
+"score":88.17,
+"comment":null
+},
+{
+"criterionId":6,
+"score":87.0,
+"comment":null
+},
+{
+"criterionId":7,
+"score":87.83,
+"comment":null
+},
+{
+"criterionId":8,
+"score":86.71,
+"comment":null
+}
+],
+"totalScore":87.5,
+"rating":"BETTER",
+"legacy":false
+},
+"imageIds":[
+11
+],
+"nextUnevaluatedId":null,
+"total":6,
+"evaluated":6,
+"submissionId":11,
+"hasThumbnail":true
+},
+"/api/staff/submissions/12":{
+"id":12,
+"competitionId":2,
+"competitionTitle":"Wildlife",
+"competitionStatus":"GRADED",
+"title":"Herons by the Water",
+"description":"<p>Watercolor of two herons in the reeds.</p>",
+"textType":"POEM",
+"textContent":"<p>Đ&#244;i c&#242; nhỏ lặng nh&#236;n con nước,<br>đầm xưa ơi xin m&#227;i xanh tươi.</p>",
+"studentName":"Pham Gia Han",
+"studentCode":"HV0004",
+"submittedAt":"2026-11-27T17:27:00",
+"updatedAt":null,
+"isLate":false,
+"canEvaluate":false,
+"canDeleteEvaluation":false,
+"lockReason":"Only the jury grades entries; staff see the published results.",
+"criteria":[
+{
+"id":5,
+"name":"Originality",
+"description":"The work is the student's own and avoids clichés.",
+"weight":30.0
+},
+{
+"id":6,
+"name":"Use of colour",
+"description":"Harmony, contrast and mood created by the palette.",
+"weight":25.0
+},
+{
+"id":7,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":25.0
+},
+{
+"id":8,
+"name":"Presentation",
+"description":"Finish, cleanliness and framing of the work.",
+"weight":20.0
+}
+],
+"evaluation":null,
+"resultRating":"BETTER",
+"resultScore":82.5,
+"jury":[
+{
+"name":"Pham Thu Ha",
+"isChair":true,
+"done":true,
+"isMe":false
+},
+{
+"name":"Le Minh Hoang",
+"isChair":false,
+"done":true,
+"isMe":false
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"done":true,
+"isMe":false
+}
+],
+"scoreSheet":{
+"criteria":[
+{
+"id":5,
+"name":"Originality",
+"description":"The work is the student's own and avoids clichés.",
+"weight":30.0
+},
+{
+"id":6,
+"name":"Use of colour",
+"description":"Harmony, contrast and mood created by the palette.",
+"weight":25.0
+},
+{
+"id":7,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":25.0
+},
+{
+"id":8,
+"name":"Presentation",
+"description":"Finish, cleanliness and framing of the work.",
+"weight":20.0
+}
+],
+"judges":[
+{
+"name":"Pham Thu Ha",
+"isChair":true,
+"disqualified":false,
+"totalScore":81.0,
+"scores":[
+{
+"criterionId":5,
+"score":79.0,
+"comment":null
+},
+{
+"criterionId":6,
+"score":82.5,
+"comment":null
+},
+{
+"criterionId":7,
+"score":80.0,
+"comment":null
+},
+{
+"criterionId":8,
+"score":83.38,
+"comment":null
+}
+],
+"positivePoints":"<p>Good color harmony and clear subject.</p>",
+"negativePoints":"<p>The background is a little busy.</p>",
+"improvementAreas":"<p>Simplify the background to focus the eye.</p>"
+},
+{
+"name":"Le Minh Hoang",
+"isChair":false,
+"disqualified":false,
+"totalScore":83.5,
+"scores":[
+{
+"criterionId":5,
+"score":82.5,
+"comment":null
+},
+{
+"criterionId":6,
+"score":84.0,
+"comment":null
+},
+{
+"criterionId":7,
+"score":86.0,
+"comment":null
+},
+{
+"criterionId":8,
+"score":81.25,
+"comment":null
+}
+],
+"positivePoints":"<p>Confident handling of colour.</p>",
+"negativePoints":"<p>Some areas feel unfinished.</p>",
+"improvementAreas":"<p>Give the edges the same care as the centre.</p>"
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"disqualified":false,
+"totalScore":83.0,
+"scores":[
+{
+"criterionId":5,
+"score":84.5,
+"comment":null
+},
+{
+"criterionId":6,
+"score":82.0,
+"comment":null
+},
+{
+"criterionId":7,
+"score":83.5,
+"comment":null
+},
+{
+"criterionId":8,
+"score":81.38,
+"comment":null
+}
+],
+"positivePoints":"<p>Confident handling of colour.</p>",
+"negativePoints":"<p>Some areas feel unfinished.</p>",
+"improvementAreas":"<p>Give the edges the same care as the centre.</p>"
+}
+],
+"averages":[
+{
+"criterionId":5,
+"score":82.0,
+"comment":null
+},
+{
+"criterionId":6,
+"score":82.83,
+"comment":null
+},
+{
+"criterionId":7,
+"score":83.17,
+"comment":null
+},
+{
+"criterionId":8,
+"score":82.0,
+"comment":null
+}
+],
+"totalScore":82.5,
+"rating":"BETTER",
+"legacy":false
+},
+"imageIds":[
+12
+],
+"nextUnevaluatedId":null,
+"total":6,
+"evaluated":6,
+"submissionId":12,
+"hasThumbnail":true
+},
+"/api/competitions/1/result-adjustment":{
+"adjustedAt":null
+},
+"/api/competitions/2/result-adjustment":{
+"adjustedAt":null
+},
+"/api/competitions/3/result-adjustment":{
+"adjustedAt":null
+},
+"/api/competitions/4/result-adjustment":{
+"adjustedAt":null
+},
+"/api/competitions/5/result-adjustment":{
+"adjustedAt":null
+},
+"/api/competitions/6/result-adjustment":{
+"adjustedAt":null
+},
+"/api/competitions/7/result-adjustment":{
+"adjustedAt":null
+}
+},
+"teacher":{
+"/api/auth/me":{
+"accountId":4,
+"username":"teacher01",
+"fullName":"Le Minh Hoang",
+"role":"TEACHER",
+"email":"teacher01@ifa.local",
+"code":"NV0003",
+"className":null,
+"position":"Lecturer"
+},
+"/api/notifications":{
+"items":[],
+"page":1,
+"totalPages":0,
+"totalCount":0,
+"unreadCount":0
+},
+"/api/notifications/unread-count":{
+"unreadCount":0
+},
+"/api/staff/competitions":[
+{
+"id":3,
+"title":"City at Night",
+"endDate":"2026-12-21T23:59:59",
+"status":"CLOSED",
+"submissionCount":5,
+"evaluatedCount":0,
+"hasCover":true
+},
+{
+"id":2,
+"title":"Wildlife",
+"endDate":"2026-12-07T23:59:59",
+"status":"GRADED",
+"submissionCount":6,
+"evaluatedCount":6,
+"hasCover":true
+},
+{
+"id":1,
+"title":"Hometown Landscapes",
+"endDate":"2026-11-22T23:59:59",
+"status":"GRADED",
+"submissionCount":8,
+"evaluatedCount":7,
+"hasCover":true
+}
+],
+"/api/staff/competitions/1/submissions":{
+"competitionId":1,
+"competitionTitle":"Hometown Landscapes",
+"status":"GRADED",
+"total":8,
+"evaluated":7,
+"items":[
+{
+"id":1,
+"title":"River of My Childhood",
+"studentName":"Nguyen Minh Khoa",
+"studentCode":"HV0001",
+"submittedAt":"2026-10-25T10:16:00",
+"rating":"BEST",
+"gradedByMe":true,
+"submissionId":1,
+"hasThumbnail":true
+},
+{
+"id":4,
+"title":"Old Market Street",
+"studentName":"Pham Gia Han",
+"studentCode":"HV0004",
+"submittedAt":"2026-10-29T16:19:00",
+"rating":"BETTER",
+"gradedByMe":true,
+"submissionId":4,
+"hasThumbnail":true
+},
+{
+"id":2,
+"title":"Golden Rice Fields",
+"studentName":"Tran Ngoc Anh",
+"studentCode":"HV0002",
+"submittedAt":"2026-11-02T14:17:00",
+"rating":"BEST",
+"gradedByMe":true,
+"submissionId":2,
+"hasThumbnail":true
+},
+{
+"id":5,
+"title":"Fishing Village",
+"studentName":"Hoang Duc Tai",
+"studentCode":"HV0005",
+"submittedAt":"2026-11-04T11:20:00",
+"rating":"BETTER",
+"gradedByMe":true,
+"submissionId":5,
+"hasThumbnail":true
+},
+{
+"id":6,
+"title":"Banyan Tree",
+"studentName":"Dang Thao Vy",
+"studentCode":"HV0006",
+"submittedAt":"2026-11-10T15:21:00",
+"rating":"DISQUALIFIED",
+"gradedByMe":true,
+"submissionId":6,
+"hasThumbnail":true
+},
+{
+"id":7,
+"title":"Rainy Season",
+"studentName":"Do Khanh Linh",
+"studentCode":"HV0008",
+"submittedAt":"2026-11-14T20:22:00",
+"rating":"MODERATE",
+"gradedByMe":true,
+"submissionId":7,
+"hasThumbnail":true
+},
+{
+"id":3,
+"title":"Morning Mist Over the Hills",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"submittedAt":"2026-11-17T09:18:00",
+"rating":"BEST",
+"gradedByMe":true,
+"submissionId":3,
+"hasThumbnail":true
+},
+{
+"id":8,
+"title":"Sunset Bridge",
+"studentName":"Ngo Bao Chau",
+"studentCode":"HV0009",
+"submittedAt":"2026-11-23T09:23:00",
+"rating":"DISQUALIFIED",
+"gradedByMe":false,
+"submissionId":8,
+"hasThumbnail":true
+}
+]
+},
+"/api/staff/submissions/1":{
+"id":1,
+"competitionId":1,
+"competitionTitle":"Hometown Landscapes",
+"competitionStatus":"GRADED",
+"title":"River of My Childhood",
+"description":"<p>Oil painting of the river behind my grandparents&#39; house at sunset.</p>",
+"textType":"POEM",
+"textContent":"<p>The river bends where the bamboo sleeps,<br>it carries the songs my grandmother keeps.</p>",
+"studentName":"Nguyen Minh Khoa",
+"studentCode":"HV0001",
+"submittedAt":"2026-10-25T10:16:00",
+"updatedAt":null,
+"isLate":false,
+"canEvaluate":false,
+"canDeleteEvaluation":false,
+"lockReason":"Results have been published; evaluations can no longer be changed.",
+"criteria":[
+{
+"id":1,
+"name":"Creativity",
+"description":"Original idea and a personal way of seeing the subject.",
+"weight":30.0
+},
+{
+"id":2,
+"name":"Technique",
+"description":"Control of the medium: brushwork, line, blending, detail.",
+"weight":25.0
+},
+{
+"id":3,
+"name":"Composition",
+"description":"Balance, focal point and how the eye moves through the picture.",
+"weight":25.0
+},
+{
+"id":4,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":20.0
+}
+],
+"evaluation":{
+"disqualified":false,
+"scores":[
+{
+"criterionId":1,
+"score":97.5,
+"comment":null
+},
+{
+"criterionId":2,
+"score":93.0,
+"comment":null
+},
+{
+"criterionId":3,
+"score":96.5,
+"comment":null
+},
+{
+"criterionId":4,
+"score":91.88,
+"comment":null
+}
+],
+"totalScore":95.0,
+"positivePoints":"<p>Excellent composition and confident brushwork.</p>",
+"negativePoints":"<p>Very little to criticise.</p>",
+"improvementAreas":"<p>Keep experimenting with bolder formats.</p>",
+"evaluatedByName":"Le Minh Hoang",
+"evaluatedAt":"2026-11-24T13:30:00",
+"rowVersion":"00000000000007E3"
+},
+"resultRating":"BEST",
+"resultScore":96.5,
+"jury":[
+{
+"name":"Le Minh Hoang",
+"isChair":true,
+"done":true,
+"isMe":true
+},
+{
+"name":"Pham Thu Ha",
+"isChair":false,
+"done":true,
+"isMe":false
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"done":true,
+"isMe":false
+}
+],
+"scoreSheet":{
+"criteria":[
+{
+"id":1,
+"name":"Creativity",
+"description":"Original idea and a personal way of seeing the subject.",
+"weight":30.0
+},
+{
+"id":2,
+"name":"Technique",
+"description":"Control of the medium: brushwork, line, blending, detail.",
+"weight":25.0
+},
+{
+"id":3,
+"name":"Composition",
+"description":"Balance, focal point and how the eye moves through the picture.",
+"weight":25.0
+},
+{
+"id":4,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":20.0
+}
+],
+"judges":[
+{
+"name":"Le Minh Hoang",
+"isChair":true,
+"disqualified":false,
+"totalScore":95.0,
+"scores":[
+{
+"criterionId":1,
+"score":97.5,
+"comment":null
+},
+{
+"criterionId":2,
+"score":93.0,
+"comment":null
+},
+{
+"criterionId":3,
+"score":96.5,
+"comment":null
+},
+{
+"criterionId":4,
+"score":91.88,
+"comment":null
+}
+],
+"positivePoints":"<p>Excellent composition and confident brushwork.</p>",
+"negativePoints":"<p>Very little to criticise.</p>",
+"improvementAreas":"<p>Keep experimenting with bolder formats.</p>"
+},
+{
+"name":"Pham Thu Ha",
+"isChair":false,
+"disqualified":false,
+"totalScore":97.0,
+"scores":[
+{
+"criterionId":1,
+"score":95.0,
+"comment":null
+},
+{
+"criterionId":2,
+"score":98.5,
+"comment":null
+},
+{
+"criterionId":3,
+"score":96.0,
+"comment":null
+},
+{
+"criterionId":4,
+"score":99.38,
+"comment":null
+}
+],
+"positivePoints":"<p>Strong idea carried out with real skill.</p>",
+"negativePoints":null,
+"improvementAreas":"<p>Keep developing this personal voice.</p>"
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"disqualified":false,
+"totalScore":97.5,
+"scores":[
+{
+"criterionId":1,
+"score":99.0,
+"comment":null
+},
+{
+"criterionId":2,
+"score":96.5,
+"comment":null
+},
+{
+"criterionId":3,
+"score":98.0,
+"comment":null
+},
+{
+"criterionId":4,
+"score":95.88,
+"comment":null
+}
+],
+"positivePoints":"<p>A memorable, mature piece.</p>",
+"negativePoints":"<p>Hardly anything to fault.</p>",
+"improvementAreas":"<p>Try a larger format next time.</p>"
+}
+],
+"averages":[
+{
+"criterionId":1,
+"score":97.17,
+"comment":null
+},
+{
+"criterionId":2,
+"score":96.0,
+"comment":null
+},
+{
+"criterionId":3,
+"score":96.83,
+"comment":null
+},
+{
+"criterionId":4,
+"score":95.71,
+"comment":null
+}
+],
+"totalScore":96.5,
+"rating":"BEST",
+"legacy":false
+},
+"imageIds":[
+1,
+32,
+33
+],
+"nextUnevaluatedId":8,
+"total":8,
+"evaluated":7,
+"submissionId":1,
+"hasThumbnail":true
+},
+"/api/staff/submissions/4":{
+"id":4,
+"competitionId":1,
+"competitionTitle":"Hometown Landscapes",
+"competitionStatus":"GRADED",
+"title":"Old Market Street",
+"description":"<p>Pencil and watercolor street scene.</p>",
+"textType":"STORY",
+"textContent":"<p>Every Sunday my father took me to this street to buy bread. The shops are still there.</p>",
+"studentName":"Pham Gia Han",
+"studentCode":"HV0004",
+"submittedAt":"2026-10-29T16:19:00",
+"updatedAt":null,
+"isLate":false,
+"canEvaluate":false,
+"canDeleteEvaluation":false,
+"lockReason":"Results have been published; evaluations can no longer be changed.",
+"criteria":[
+{
+"id":1,
+"name":"Creativity",
+"description":"Original idea and a personal way of seeing the subject.",
+"weight":30.0
+},
+{
+"id":2,
+"name":"Technique",
+"description":"Control of the medium: brushwork, line, blending, detail.",
+"weight":25.0
+},
+{
+"id":3,
+"name":"Composition",
+"description":"Balance, focal point and how the eye moves through the picture.",
+"weight":25.0
+},
+{
+"id":4,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":20.0
+}
+],
+"evaluation":{
+"disqualified":false,
+"scores":[
+{
+"criterionId":1,
+"score":88.5,
+"comment":null
+},
+{
+"criterionId":2,
+"score":84.0,
+"comment":null
+},
+{
+"criterionId":3,
+"score":87.5,
+"comment":null
+},
+{
+"criterionId":4,
+"score":82.88,
+"comment":null
+}
+],
+"totalScore":86.0,
+"positivePoints":"<p>Good color harmony and clear subject.</p>",
+"negativePoints":"<p>The background is a little busy.</p>",
+"improvementAreas":"<p>Simplify the background to focus the eye.</p>",
+"evaluatedByName":"Le Minh Hoang",
+"evaluatedAt":"2026-11-24T13:30:00",
+"rowVersion":"00000000000007EC"
+},
+"resultRating":"BETTER",
+"resultScore":87.5,
+"jury":[
+{
+"name":"Le Minh Hoang",
+"isChair":true,
+"done":true,
+"isMe":true
+},
+{
+"name":"Pham Thu Ha",
+"isChair":false,
+"done":true,
+"isMe":false
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"done":true,
+"isMe":false
+}
+],
+"scoreSheet":{
+"criteria":[
+{
+"id":1,
+"name":"Creativity",
+"description":"Original idea and a personal way of seeing the subject.",
+"weight":30.0
+},
+{
+"id":2,
+"name":"Technique",
+"description":"Control of the medium: brushwork, line, blending, detail.",
+"weight":25.0
+},
+{
+"id":3,
+"name":"Composition",
+"description":"Balance, focal point and how the eye moves through the picture.",
+"weight":25.0
+},
+{
+"id":4,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":20.0
+}
+],
+"judges":[
+{
+"name":"Le Minh Hoang",
+"isChair":true,
+"disqualified":false,
+"totalScore":86.0,
+"scores":[
+{
+"criterionId":1,
+"score":88.5,
+"comment":null
+},
+{
+"criterionId":2,
+"score":84.0,
+"comment":null
+},
+{
+"criterionId":3,
+"score":87.5,
+"comment":null
+},
+{
+"criterionId":4,
+"score":82.88,
+"comment":null
+}
+],
+"positivePoints":"<p>Good color harmony and clear subject.</p>",
+"negativePoints":"<p>The background is a little busy.</p>",
+"improvementAreas":"<p>Simplify the background to focus the eye.</p>"
+},
+{
+"name":"Pham Thu Ha",
+"isChair":false,
+"disqualified":false,
+"totalScore":88.0,
+"scores":[
+{
+"criterionId":1,
+"score":86.0,
+"comment":null
+},
+{
+"criterionId":2,
+"score":89.5,
+"comment":null
+},
+{
+"criterionId":3,
+"score":87.0,
+"comment":null
+},
+{
+"criterionId":4,
+"score":90.38,
+"comment":null
+}
+],
+"positivePoints":"<p>Clear subject and pleasing harmony.</p>",
+"negativePoints":"<p>The focal point could be stronger.</p>",
+"improvementAreas":"<p>Use contrast to lead the eye.</p>"
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"disqualified":false,
+"totalScore":88.5,
+"scores":[
+{
+"criterionId":1,
+"score":90.0,
+"comment":null
+},
+{
+"criterionId":2,
+"score":87.5,
+"comment":null
+},
+{
+"criterionId":3,
+"score":89.0,
+"comment":null
+},
+{
+"criterionId":4,
+"score":86.88,
+"comment":null
+}
+],
+"positivePoints":"<p>Confident handling of colour.</p>",
+"negativePoints":"<p>Some areas feel unfinished.</p>",
+"improvementAreas":"<p>Give the edges the same care as the centre.</p>"
+}
+],
+"averages":[
+{
+"criterionId":1,
+"score":88.17,
+"comment":null
+},
+{
+"criterionId":2,
+"score":87.0,
+"comment":null
+},
+{
+"criterionId":3,
+"score":87.83,
+"comment":null
+},
+{
+"criterionId":4,
+"score":86.71,
+"comment":null
+}
+],
+"totalScore":87.5,
+"rating":"BETTER",
+"legacy":false
+},
+"imageIds":[
+4
+],
+"nextUnevaluatedId":8,
+"total":8,
+"evaluated":7,
+"submissionId":4,
+"hasThumbnail":true
+},
+"/api/staff/submissions/2":{
+"id":2,
+"competitionId":1,
+"competitionTitle":"Hometown Landscapes",
+"competitionStatus":"GRADED",
+"title":"Golden Rice Fields",
+"description":"<p>Watercolor of rice fields just before the harvest.</p>",
+"textType":"QUOTATION",
+"textContent":"<p>&quot;To see a World in a Grain of Sand, and a Heaven in a Wild Flower.&quot; – William Blake</p>",
+"studentName":"Tran Ngoc Anh",
+"studentCode":"HV0002",
+"submittedAt":"2026-11-02T14:17:00",
+"updatedAt":null,
+"isLate":false,
+"canEvaluate":false,
+"canDeleteEvaluation":false,
+"lockReason":"Results have been published; evaluations can no longer be changed.",
+"criteria":[
+{
+"id":1,
+"name":"Creativity",
+"description":"Original idea and a personal way of seeing the subject.",
+"weight":30.0
+},
+{
+"id":2,
+"name":"Technique",
+"description":"Control of the medium: brushwork, line, blending, detail.",
+"weight":25.0
+},
+{
+"id":3,
+"name":"Composition",
+"description":"Balance, focal point and how the eye moves through the picture.",
+"weight":25.0
+},
+{
+"id":4,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":20.0
+}
+],
+"evaluation":{
+"disqualified":false,
+"scores":[
+{
+"criterionId":1,
+"score":91.0,
+"comment":null
+},
+{
+"criterionId":2,
+"score":94.5,
+"comment":null
+},
+{
+"criterionId":3,
+"score":92.0,
+"comment":null
+},
+{
+"criterionId":4,
+"score":95.38,
+"comment":null
+}
+],
+"totalScore":93.0,
+"positivePoints":"<p>Excellent composition and confident brushwork.</p>",
+"negativePoints":"<p>Very little to criticise.</p>",
+"improvementAreas":"<p>Keep experimenting with bolder formats.</p>",
+"evaluatedByName":"Le Minh Hoang",
+"evaluatedAt":"2026-11-25T13:30:00",
+"rowVersion":"00000000000007E6"
+},
+"resultRating":"BEST",
+"resultScore":94.5,
+"jury":[
+{
+"name":"Le Minh Hoang",
+"isChair":true,
+"done":true,
+"isMe":true
+},
+{
+"name":"Pham Thu Ha",
+"isChair":false,
+"done":true,
+"isMe":false
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"done":true,
+"isMe":false
+}
+],
+"scoreSheet":{
+"criteria":[
+{
+"id":1,
+"name":"Creativity",
+"description":"Original idea and a personal way of seeing the subject.",
+"weight":30.0
+},
+{
+"id":2,
+"name":"Technique",
+"description":"Control of the medium: brushwork, line, blending, detail.",
+"weight":25.0
+},
+{
+"id":3,
+"name":"Composition",
+"description":"Balance, focal point and how the eye moves through the picture.",
+"weight":25.0
+},
+{
+"id":4,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":20.0
+}
+],
+"judges":[
+{
+"name":"Le Minh Hoang",
+"isChair":true,
+"disqualified":false,
+"totalScore":93.0,
+"scores":[
+{
+"criterionId":1,
+"score":91.0,
+"comment":null
+},
+{
+"criterionId":2,
+"score":94.5,
+"comment":null
+},
+{
+"criterionId":3,
+"score":92.0,
+"comment":null
+},
+{
+"criterionId":4,
+"score":95.38,
+"comment":null
+}
+],
+"positivePoints":"<p>Excellent composition and confident brushwork.</p>",
+"negativePoints":"<p>Very little to criticise.</p>",
+"improvementAreas":"<p>Keep experimenting with bolder formats.</p>"
+},
+{
+"name":"Pham Thu Ha",
+"isChair":false,
+"disqualified":false,
+"totalScore":95.0,
+"scores":[
+{
+"criterionId":1,
+"score":96.5,
+"comment":null
+},
+{
+"criterionId":2,
+"score":94.0,
+"comment":null
+},
+{
+"criterionId":3,
+"score":95.5,
+"comment":null
+},
+{
+"criterionId":4,
+"score":93.38,
+"comment":null
+}
+],
+"positivePoints":"<p>Strong idea carried out with real skill.</p>",
+"negativePoints":null,
+"improvementAreas":"<p>Keep developing this personal voice.</p>"
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"disqualified":false,
+"totalScore":95.5,
+"scores":[
+{
+"criterionId":1,
+"score":94.5,
+"comment":null
+},
+{
+"criterionId":2,
+"score":96.0,
+"comment":null
+},
+{
+"criterionId":3,
+"score":98.0,
+"comment":null
+},
+{
+"criterionId":4,
+"score":93.25,
+"comment":null
+}
+],
+"positivePoints":"<p>A memorable, mature piece.</p>",
+"negativePoints":"<p>Hardly anything to fault.</p>",
+"improvementAreas":"<p>Try a larger format next time.</p>"
+}
+],
+"averages":[
+{
+"criterionId":1,
+"score":94.0,
+"comment":null
+},
+{
+"criterionId":2,
+"score":94.83,
+"comment":null
+},
+{
+"criterionId":3,
+"score":95.17,
+"comment":null
+},
+{
+"criterionId":4,
+"score":94.0,
+"comment":null
+}
+],
+"totalScore":94.5,
+"rating":"BEST",
+"legacy":false
+},
+"imageIds":[
+2
+],
+"nextUnevaluatedId":8,
+"total":8,
+"evaluated":7,
+"submissionId":2,
+"hasThumbnail":true
+},
+"/api/staff/submissions/5":{
+"id":5,
+"competitionId":1,
+"competitionTitle":"Hometown Landscapes",
+"competitionStatus":"GRADED",
+"title":"Fishing Village",
+"description":"<p>Gouache painting of a fishing village at dawn.</p>",
+"textType":"POEM",
+"textContent":"<p>Boats asleep on silver sand,<br>nets still warm from father&#39;s hand.</p>",
+"studentName":"Hoang Duc Tai",
+"studentCode":"HV0005",
+"submittedAt":"2026-11-04T11:20:00",
+"updatedAt":null,
+"isLate":false,
+"canEvaluate":false,
+"canDeleteEvaluation":false,
+"lockReason":"Results have been published; evaluations can no longer be changed.",
+"criteria":[
+{
+"id":1,
+"name":"Creativity",
+"description":"Original idea and a personal way of seeing the subject.",
+"weight":30.0
+},
+{
+"id":2,
+"name":"Technique",
+"description":"Control of the medium: brushwork, line, blending, detail.",
+"weight":25.0
+},
+{
+"id":3,
+"name":"Composition",
+"description":"Balance, focal point and how the eye moves through the picture.",
+"weight":25.0
+},
+{
+"id":4,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":20.0
+}
+],
+"evaluation":{
+"disqualified":false,
+"scores":[
+{
+"criterionId":1,
+"score":79.0,
+"comment":null
+},
+{
+"criterionId":2,
+"score":82.5,
+"comment":null
+},
+{
+"criterionId":3,
+"score":80.0,
+"comment":null
+},
+{
+"criterionId":4,
+"score":83.38,
+"comment":null
+}
+],
+"totalScore":81.0,
+"positivePoints":"<p>Good color harmony and clear subject.</p>",
+"negativePoints":"<p>The background is a little busy.</p>",
+"improvementAreas":"<p>Simplify the background to focus the eye.</p>",
+"evaluatedByName":"Le Minh Hoang",
+"evaluatedAt":"2026-11-25T13:30:00",
+"rowVersion":"00000000000007EF"
+},
+"resultRating":"BETTER",
+"resultScore":82.5,
+"jury":[
+{
+"name":"Le Minh Hoang",
+"isChair":true,
+"done":true,
+"isMe":true
+},
+{
+"name":"Pham Thu Ha",
+"isChair":false,
+"done":true,
+"isMe":false
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"done":true,
+"isMe":false
+}
+],
+"scoreSheet":{
+"criteria":[
+{
+"id":1,
+"name":"Creativity",
+"description":"Original idea and a personal way of seeing the subject.",
+"weight":30.0
+},
+{
+"id":2,
+"name":"Technique",
+"description":"Control of the medium: brushwork, line, blending, detail.",
+"weight":25.0
+},
+{
+"id":3,
+"name":"Composition",
+"description":"Balance, focal point and how the eye moves through the picture.",
+"weight":25.0
+},
+{
+"id":4,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":20.0
+}
+],
+"judges":[
+{
+"name":"Le Minh Hoang",
+"isChair":true,
+"disqualified":false,
+"totalScore":81.0,
+"scores":[
+{
+"criterionId":1,
+"score":79.0,
+"comment":null
+},
+{
+"criterionId":2,
+"score":82.5,
+"comment":null
+},
+{
+"criterionId":3,
+"score":80.0,
+"comment":null
+},
+{
+"criterionId":4,
+"score":83.38,
+"comment":null
+}
+],
+"positivePoints":"<p>Good color harmony and clear subject.</p>",
+"negativePoints":"<p>The background is a little busy.</p>",
+"improvementAreas":"<p>Simplify the background to focus the eye.</p>"
+},
+{
+"name":"Pham Thu Ha",
+"isChair":false,
+"disqualified":false,
+"totalScore":83.0,
+"scores":[
+{
+"criterionId":1,
+"score":84.5,
+"comment":null
+},
+{
+"criterionId":2,
+"score":82.0,
+"comment":null
+},
+{
+"criterionId":3,
+"score":83.5,
+"comment":null
+},
+{
+"criterionId":4,
+"score":81.38,
+"comment":null
+}
+],
+"positivePoints":"<p>Clear subject and pleasing harmony.</p>",
+"negativePoints":"<p>The focal point could be stronger.</p>",
+"improvementAreas":"<p>Use contrast to lead the eye.</p>"
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"disqualified":false,
+"totalScore":83.5,
+"scores":[
+{
+"criterionId":1,
+"score":82.5,
+"comment":null
+},
+{
+"criterionId":2,
+"score":84.0,
+"comment":null
+},
+{
+"criterionId":3,
+"score":86.0,
+"comment":null
+},
+{
+"criterionId":4,
+"score":81.25,
+"comment":null
+}
+],
+"positivePoints":"<p>Confident handling of colour.</p>",
+"negativePoints":"<p>Some areas feel unfinished.</p>",
+"improvementAreas":"<p>Give the edges the same care as the centre.</p>"
+}
+],
+"averages":[
+{
+"criterionId":1,
+"score":82.0,
+"comment":null
+},
+{
+"criterionId":2,
+"score":82.83,
+"comment":null
+},
+{
+"criterionId":3,
+"score":83.17,
+"comment":null
+},
+{
+"criterionId":4,
+"score":82.0,
+"comment":null
+}
+],
+"totalScore":82.5,
+"rating":"BETTER",
+"legacy":false
+},
+"imageIds":[
+5
+],
+"nextUnevaluatedId":8,
+"total":8,
+"evaluated":7,
+"submissionId":5,
+"hasThumbnail":true
+},
+"/api/staff/competitions/2/submissions":{
+"competitionId":2,
+"competitionTitle":"Wildlife",
+"status":"GRADED",
+"total":6,
+"evaluated":6,
+"items":[
+{
+"id":9,
+"title":"Fox at Dusk",
+"studentName":"Nguyen Minh Khoa",
+"studentCode":"HV0001",
+"submittedAt":"2026-11-11T10:24:00",
+"rating":"BEST",
+"gradedByMe":true,
+"submissionId":9,
+"hasThumbnail":true
+},
+{
+"id":10,
+"title":"The Old Bison",
+"studentName":"Tran Ngoc Anh",
+"studentCode":"HV0002",
+"submittedAt":"2026-11-16T13:25:00",
+"rating":"BEST",
+"gradedByMe":true,
+"submissionId":10,
+"hasThumbnail":true
+},
+{
+"id":11,
+"title":"Kingfisher",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"submittedAt":"2026-11-21T08:26:00",
+"rating":"BETTER",
+"gradedByMe":true,
+"submissionId":11,
+"hasThumbnail":true
+},
+{
+"id":12,
+"title":"Herons by the Water",
+"studentName":"Pham Gia Han",
+"studentCode":"HV0004",
+"submittedAt":"2026-11-27T17:27:00",
+"rating":"BETTER",
+"gradedByMe":true,
+"submissionId":12,
+"hasThumbnail":true
+},
+{
+"id":13,
+"title":"Owl at Midnight",
+"studentName":"Hoang Duc Tai",
+"studentCode":"HV0005",
+"submittedAt":"2026-12-01T21:28:00",
+"rating":"GOOD",
+"gradedByMe":true,
+"submissionId":13,
+"hasThumbnail":true
+},
+{
+"id":14,
+"title":"Butterflies",
+"studentName":"Dang Thao Vy",
+"studentCode":"HV0006",
+"submittedAt":"2026-12-04T10:29:00",
+"rating":"NORMAL",
+"gradedByMe":true,
+"submissionId":14,
+"hasThumbnail":true
+}
+]
+},
+"/api/staff/submissions/9":{
+"id":9,
+"competitionId":2,
+"competitionTitle":"Wildlife",
+"competitionStatus":"GRADED",
+"title":"Fox at Dusk",
+"description":"<p>Oil painting of a fox in the last light of the day.</p>",
+"textType":"POEM",
+"textContent":"<p>Quiet paws on golden ground,<br>the fox goes home without a sound.</p>",
+"studentName":"Nguyen Minh Khoa",
+"studentCode":"HV0001",
+"submittedAt":"2026-11-11T10:24:00",
+"updatedAt":null,
+"isLate":false,
+"canEvaluate":false,
+"canDeleteEvaluation":false,
+"lockReason":"Results have been published; evaluations can no longer be changed.",
+"criteria":[
+{
+"id":5,
+"name":"Originality",
+"description":"The work is the student's own and avoids clichés.",
+"weight":30.0
+},
+{
+"id":6,
+"name":"Use of colour",
+"description":"Harmony, contrast and mood created by the palette.",
+"weight":25.0
+},
+{
+"id":7,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":25.0
+},
+{
+"id":8,
+"name":"Presentation",
+"description":"Finish, cleanliness and framing of the work.",
+"weight":20.0
+}
+],
+"evaluation":{
+"disqualified":false,
+"scores":[
+{
+"criterionId":5,
+"score":92.5,
+"comment":null
+},
+{
+"criterionId":6,
+"score":94.0,
+"comment":null
+},
+{
+"criterionId":7,
+"score":96.0,
+"comment":null
+},
+{
+"criterionId":8,
+"score":91.25,
+"comment":null
+}
+],
+"totalScore":93.5,
+"positivePoints":"<p>A memorable, mature piece.</p>",
+"negativePoints":"<p>Hardly anything to fault.</p>",
+"improvementAreas":"<p>Try a larger format next time.</p>",
+"evaluatedByName":"Le Minh Hoang",
+"evaluatedAt":"2026-12-08T13:30:00",
+"rowVersion":"0000000000000801"
+},
+"resultRating":"BEST",
+"resultScore":92.5,
+"jury":[
+{
+"name":"Pham Thu Ha",
+"isChair":true,
+"done":true,
+"isMe":false
+},
+{
+"name":"Le Minh Hoang",
+"isChair":false,
+"done":true,
+"isMe":true
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"done":true,
+"isMe":false
+}
+],
+"scoreSheet":{
+"criteria":[
+{
+"id":5,
+"name":"Originality",
+"description":"The work is the student's own and avoids clichés.",
+"weight":30.0
+},
+{
+"id":6,
+"name":"Use of colour",
+"description":"Harmony, contrast and mood created by the palette.",
+"weight":25.0
+},
+{
+"id":7,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":25.0
+},
+{
+"id":8,
+"name":"Presentation",
+"description":"Finish, cleanliness and framing of the work.",
+"weight":20.0
+}
+],
+"judges":[
+{
+"name":"Pham Thu Ha",
+"isChair":true,
+"disqualified":false,
+"totalScore":91.0,
+"scores":[
+{
+"criterionId":5,
+"score":89.0,
+"comment":null
+},
+{
+"criterionId":6,
+"score":92.5,
+"comment":null
+},
+{
+"criterionId":7,
+"score":90.0,
+"comment":null
+},
+{
+"criterionId":8,
+"score":93.38,
+"comment":null
+}
+],
+"positivePoints":"<p>Excellent composition and confident brushwork.</p>",
+"negativePoints":"<p>Very little to criticise.</p>",
+"improvementAreas":"<p>Keep experimenting with bolder formats.</p>"
+},
+{
+"name":"Le Minh Hoang",
+"isChair":false,
+"disqualified":false,
+"totalScore":93.5,
+"scores":[
+{
+"criterionId":5,
+"score":92.5,
+"comment":null
+},
+{
+"criterionId":6,
+"score":94.0,
+"comment":null
+},
+{
+"criterionId":7,
+"score":96.0,
+"comment":null
+},
+{
+"criterionId":8,
+"score":91.25,
+"comment":null
+}
+],
+"positivePoints":"<p>A memorable, mature piece.</p>",
+"negativePoints":"<p>Hardly anything to fault.</p>",
+"improvementAreas":"<p>Try a larger format next time.</p>"
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"disqualified":false,
+"totalScore":93.0,
+"scores":[
+{
+"criterionId":5,
+"score":94.5,
+"comment":null
+},
+{
+"criterionId":6,
+"score":92.0,
+"comment":null
+},
+{
+"criterionId":7,
+"score":93.5,
+"comment":null
+},
+{
+"criterionId":8,
+"score":91.38,
+"comment":null
+}
+],
+"positivePoints":"<p>A memorable, mature piece.</p>",
+"negativePoints":"<p>Hardly anything to fault.</p>",
+"improvementAreas":"<p>Try a larger format next time.</p>"
+}
+],
+"averages":[
+{
+"criterionId":5,
+"score":92.0,
+"comment":null
+},
+{
+"criterionId":6,
+"score":92.83,
+"comment":null
+},
+{
+"criterionId":7,
+"score":93.17,
+"comment":null
+},
+{
+"criterionId":8,
+"score":92.0,
+"comment":null
+}
+],
+"totalScore":92.5,
+"rating":"BEST",
+"legacy":false
+},
+"imageIds":[
+9
+],
+"nextUnevaluatedId":null,
+"total":6,
+"evaluated":6,
+"submissionId":9,
+"hasThumbnail":true
+},
+"/api/staff/submissions/10":{
+"id":10,
+"competitionId":2,
+"competitionTitle":"Wildlife",
+"competitionStatus":"GRADED",
+"title":"The Old Bison",
+"description":"<p>Oil study of a bison on the plain.</p>",
+"textType":"STORY",
+"textContent":"<p>I watched a bison at the national park for an hour. It never hurried.</p>",
+"studentName":"Tran Ngoc Anh",
+"studentCode":"HV0002",
+"submittedAt":"2026-11-16T13:25:00",
+"updatedAt":null,
+"isLate":false,
+"canEvaluate":false,
+"canDeleteEvaluation":false,
+"lockReason":"Results have been published; evaluations can no longer be changed.",
+"criteria":[
+{
+"id":5,
+"name":"Originality",
+"description":"The work is the student's own and avoids clichés.",
+"weight":30.0
+},
+{
+"id":6,
+"name":"Use of colour",
+"description":"Harmony, contrast and mood created by the palette.",
+"weight":25.0
+},
+{
+"id":7,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":25.0
+},
+{
+"id":8,
+"name":"Presentation",
+"description":"Finish, cleanliness and framing of the work.",
+"weight":20.0
+}
+],
+"evaluation":{
+"disqualified":false,
+"scores":[
+{
+"criterionId":5,
+"score":99.0,
+"comment":null
+},
+{
+"criterionId":6,
+"score":96.5,
+"comment":null
+},
+{
+"criterionId":7,
+"score":98.0,
+"comment":null
+},
+{
+"criterionId":8,
+"score":95.88,
+"comment":null
+}
+],
+"totalScore":97.5,
+"positivePoints":"<p>A memorable, mature piece.</p>",
+"negativePoints":"<p>Hardly anything to fault.</p>",
+"improvementAreas":"<p>Try a larger format next time.</p>",
+"evaluatedByName":"Le Minh Hoang",
+"evaluatedAt":"2026-12-08T13:30:00",
+"rowVersion":"00000000000007FD"
+},
+"resultRating":"BEST",
+"resultScore":96.5,
+"jury":[
+{
+"name":"Pham Thu Ha",
+"isChair":true,
+"done":true,
+"isMe":false
+},
+{
+"name":"Le Minh Hoang",
+"isChair":false,
+"done":true,
+"isMe":true
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"done":true,
+"isMe":false
+}
+],
+"scoreSheet":{
+"criteria":[
+{
+"id":5,
+"name":"Originality",
+"description":"The work is the student's own and avoids clichés.",
+"weight":30.0
+},
+{
+"id":6,
+"name":"Use of colour",
+"description":"Harmony, contrast and mood created by the palette.",
+"weight":25.0
+},
+{
+"id":7,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":25.0
+},
+{
+"id":8,
+"name":"Presentation",
+"description":"Finish, cleanliness and framing of the work.",
+"weight":20.0
+}
+],
+"judges":[
+{
+"name":"Pham Thu Ha",
+"isChair":true,
+"disqualified":false,
+"totalScore":95.0,
+"scores":[
+{
+"criterionId":5,
+"score":97.5,
+"comment":null
+},
+{
+"criterionId":6,
+"score":93.0,
+"comment":null
+},
+{
+"criterionId":7,
+"score":96.5,
+"comment":null
+},
+{
+"criterionId":8,
+"score":91.88,
+"comment":null
+}
+],
+"positivePoints":"<p>Excellent composition and confident brushwork.</p>",
+"negativePoints":"<p>Very little to criticise.</p>",
+"improvementAreas":"<p>Keep experimenting with bolder formats.</p>"
+},
+{
+"name":"Le Minh Hoang",
+"isChair":false,
+"disqualified":false,
+"totalScore":97.5,
+"scores":[
+{
+"criterionId":5,
+"score":99.0,
+"comment":null
+},
+{
+"criterionId":6,
+"score":96.5,
+"comment":null
+},
+{
+"criterionId":7,
+"score":98.0,
+"comment":null
+},
+{
+"criterionId":8,
+"score":95.88,
+"comment":null
+}
+],
+"positivePoints":"<p>A memorable, mature piece.</p>",
+"negativePoints":"<p>Hardly anything to fault.</p>",
+"improvementAreas":"<p>Try a larger format next time.</p>"
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"disqualified":false,
+"totalScore":97.0,
+"scores":[
+{
+"criterionId":5,
+"score":95.0,
+"comment":null
+},
+{
+"criterionId":6,
+"score":98.5,
+"comment":null
+},
+{
+"criterionId":7,
+"score":96.0,
+"comment":null
+},
+{
+"criterionId":8,
+"score":99.38,
+"comment":null
+}
+],
+"positivePoints":"<p>A memorable, mature piece.</p>",
+"negativePoints":"<p>Hardly anything to fault.</p>",
+"improvementAreas":"<p>Try a larger format next time.</p>"
+}
+],
+"averages":[
+{
+"criterionId":5,
+"score":97.17,
+"comment":null
+},
+{
+"criterionId":6,
+"score":96.0,
+"comment":null
+},
+{
+"criterionId":7,
+"score":96.83,
+"comment":null
+},
+{
+"criterionId":8,
+"score":95.71,
+"comment":null
+}
+],
+"totalScore":96.5,
+"rating":"BEST",
+"legacy":false
+},
+"imageIds":[
+10
+],
+"nextUnevaluatedId":null,
+"total":6,
+"evaluated":6,
+"submissionId":10,
+"hasThumbnail":true
+},
+"/api/staff/submissions/11":{
+"id":11,
+"competitionId":2,
+"competitionTitle":"Wildlife",
+"competitionStatus":"GRADED",
+"title":"Kingfisher",
+"description":"<p>Watercolor of a kingfisher on a branch.</p>",
+"textType":"OTHER",
+"textContent":"<p>A flash of blue above the pond.</p>",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"submittedAt":"2026-11-21T08:26:00",
+"updatedAt":null,
+"isLate":false,
+"canEvaluate":false,
+"canDeleteEvaluation":false,
+"lockReason":"Results have been published; evaluations can no longer be changed.",
+"criteria":[
+{
+"id":5,
+"name":"Originality",
+"description":"The work is the student's own and avoids clichés.",
+"weight":30.0
+},
+{
+"id":6,
+"name":"Use of colour",
+"description":"Harmony, contrast and mood created by the palette.",
+"weight":25.0
+},
+{
+"id":7,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":25.0
+},
+{
+"id":8,
+"name":"Presentation",
+"description":"Finish, cleanliness and framing of the work.",
+"weight":20.0
+}
+],
+"evaluation":{
+"disqualified":false,
+"scores":[
+{
+"criterionId":5,
+"score":90.0,
+"comment":null
+},
+{
+"criterionId":6,
+"score":87.5,
+"comment":null
+},
+{
+"criterionId":7,
+"score":89.0,
+"comment":null
+},
+{
+"criterionId":8,
+"score":86.88,
+"comment":null
+}
+],
+"totalScore":88.5,
+"positivePoints":"<p>Confident handling of colour.</p>",
+"negativePoints":"<p>Some areas feel unfinished.</p>",
+"improvementAreas":"<p>Give the edges the same care as the centre.</p>",
+"evaluatedByName":"Le Minh Hoang",
+"evaluatedAt":"2026-12-08T13:30:00",
+"rowVersion":"0000000000000804"
+},
+"resultRating":"BETTER",
+"resultScore":87.5,
+"jury":[
+{
+"name":"Pham Thu Ha",
+"isChair":true,
+"done":true,
+"isMe":false
+},
+{
+"name":"Le Minh Hoang",
+"isChair":false,
+"done":true,
+"isMe":true
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"done":true,
+"isMe":false
+}
+],
+"scoreSheet":{
+"criteria":[
+{
+"id":5,
+"name":"Originality",
+"description":"The work is the student's own and avoids clichés.",
+"weight":30.0
+},
+{
+"id":6,
+"name":"Use of colour",
+"description":"Harmony, contrast and mood created by the palette.",
+"weight":25.0
+},
+{
+"id":7,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":25.0
+},
+{
+"id":8,
+"name":"Presentation",
+"description":"Finish, cleanliness and framing of the work.",
+"weight":20.0
+}
+],
+"judges":[
+{
+"name":"Pham Thu Ha",
+"isChair":true,
+"disqualified":false,
+"totalScore":86.0,
+"scores":[
+{
+"criterionId":5,
+"score":88.5,
+"comment":null
+},
+{
+"criterionId":6,
+"score":84.0,
+"comment":null
+},
+{
+"criterionId":7,
+"score":87.5,
+"comment":null
+},
+{
+"criterionId":8,
+"score":82.88,
+"comment":null
+}
+],
+"positivePoints":"<p>Good color harmony and clear subject.</p>",
+"negativePoints":"<p>The background is a little busy.</p>",
+"improvementAreas":"<p>Simplify the background to focus the eye.</p>"
+},
+{
+"name":"Le Minh Hoang",
+"isChair":false,
+"disqualified":false,
+"totalScore":88.5,
+"scores":[
+{
+"criterionId":5,
+"score":90.0,
+"comment":null
+},
+{
+"criterionId":6,
+"score":87.5,
+"comment":null
+},
+{
+"criterionId":7,
+"score":89.0,
+"comment":null
+},
+{
+"criterionId":8,
+"score":86.88,
+"comment":null
+}
+],
+"positivePoints":"<p>Confident handling of colour.</p>",
+"negativePoints":"<p>Some areas feel unfinished.</p>",
+"improvementAreas":"<p>Give the edges the same care as the centre.</p>"
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"disqualified":false,
+"totalScore":88.0,
+"scores":[
+{
+"criterionId":5,
+"score":86.0,
+"comment":null
+},
+{
+"criterionId":6,
+"score":89.5,
+"comment":null
+},
+{
+"criterionId":7,
+"score":87.0,
+"comment":null
+},
+{
+"criterionId":8,
+"score":90.38,
+"comment":null
+}
+],
+"positivePoints":"<p>Confident handling of colour.</p>",
+"negativePoints":"<p>Some areas feel unfinished.</p>",
+"improvementAreas":"<p>Give the edges the same care as the centre.</p>"
+}
+],
+"averages":[
+{
+"criterionId":5,
+"score":88.17,
+"comment":null
+},
+{
+"criterionId":6,
+"score":87.0,
+"comment":null
+},
+{
+"criterionId":7,
+"score":87.83,
+"comment":null
+},
+{
+"criterionId":8,
+"score":86.71,
+"comment":null
+}
+],
+"totalScore":87.5,
+"rating":"BETTER",
+"legacy":false
+},
+"imageIds":[
+11
+],
+"nextUnevaluatedId":null,
+"total":6,
+"evaluated":6,
+"submissionId":11,
+"hasThumbnail":true
+},
+"/api/staff/submissions/12":{
+"id":12,
+"competitionId":2,
+"competitionTitle":"Wildlife",
+"competitionStatus":"GRADED",
+"title":"Herons by the Water",
+"description":"<p>Watercolor of two herons in the reeds.</p>",
+"textType":"POEM",
+"textContent":"<p>Đ&#244;i c&#242; nhỏ lặng nh&#236;n con nước,<br>đầm xưa ơi xin m&#227;i xanh tươi.</p>",
+"studentName":"Pham Gia Han",
+"studentCode":"HV0004",
+"submittedAt":"2026-11-27T17:27:00",
+"updatedAt":null,
+"isLate":false,
+"canEvaluate":false,
+"canDeleteEvaluation":false,
+"lockReason":"Results have been published; evaluations can no longer be changed.",
+"criteria":[
+{
+"id":5,
+"name":"Originality",
+"description":"The work is the student's own and avoids clichés.",
+"weight":30.0
+},
+{
+"id":6,
+"name":"Use of colour",
+"description":"Harmony, contrast and mood created by the palette.",
+"weight":25.0
+},
+{
+"id":7,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":25.0
+},
+{
+"id":8,
+"name":"Presentation",
+"description":"Finish, cleanliness and framing of the work.",
+"weight":20.0
+}
+],
+"evaluation":{
+"disqualified":false,
+"scores":[
+{
+"criterionId":5,
+"score":82.5,
+"comment":null
+},
+{
+"criterionId":6,
+"score":84.0,
+"comment":null
+},
+{
+"criterionId":7,
+"score":86.0,
+"comment":null
+},
+{
+"criterionId":8,
+"score":81.25,
+"comment":null
+}
+],
+"totalScore":83.5,
+"positivePoints":"<p>Confident handling of colour.</p>",
+"negativePoints":"<p>Some areas feel unfinished.</p>",
+"improvementAreas":"<p>Give the edges the same care as the centre.</p>",
+"evaluatedByName":"Le Minh Hoang",
+"evaluatedAt":"2026-12-08T13:30:00",
+"rowVersion":"0000000000000807"
+},
+"resultRating":"BETTER",
+"resultScore":82.5,
+"jury":[
+{
+"name":"Pham Thu Ha",
+"isChair":true,
+"done":true,
+"isMe":false
+},
+{
+"name":"Le Minh Hoang",
+"isChair":false,
+"done":true,
+"isMe":true
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"done":true,
+"isMe":false
+}
+],
+"scoreSheet":{
+"criteria":[
+{
+"id":5,
+"name":"Originality",
+"description":"The work is the student's own and avoids clichés.",
+"weight":30.0
+},
+{
+"id":6,
+"name":"Use of colour",
+"description":"Harmony, contrast and mood created by the palette.",
+"weight":25.0
+},
+{
+"id":7,
+"name":"Theme relevance",
+"description":"How well the work answers the theme of the competition.",
+"weight":25.0
+},
+{
+"id":8,
+"name":"Presentation",
+"description":"Finish, cleanliness and framing of the work.",
+"weight":20.0
+}
+],
+"judges":[
+{
+"name":"Pham Thu Ha",
+"isChair":true,
+"disqualified":false,
+"totalScore":81.0,
+"scores":[
+{
+"criterionId":5,
+"score":79.0,
+"comment":null
+},
+{
+"criterionId":6,
+"score":82.5,
+"comment":null
+},
+{
+"criterionId":7,
+"score":80.0,
+"comment":null
+},
+{
+"criterionId":8,
+"score":83.38,
+"comment":null
+}
+],
+"positivePoints":"<p>Good color harmony and clear subject.</p>",
+"negativePoints":"<p>The background is a little busy.</p>",
+"improvementAreas":"<p>Simplify the background to focus the eye.</p>"
+},
+{
+"name":"Le Minh Hoang",
+"isChair":false,
+"disqualified":false,
+"totalScore":83.5,
+"scores":[
+{
+"criterionId":5,
+"score":82.5,
+"comment":null
+},
+{
+"criterionId":6,
+"score":84.0,
+"comment":null
+},
+{
+"criterionId":7,
+"score":86.0,
+"comment":null
+},
+{
+"criterionId":8,
+"score":81.25,
+"comment":null
+}
+],
+"positivePoints":"<p>Confident handling of colour.</p>",
+"negativePoints":"<p>Some areas feel unfinished.</p>",
+"improvementAreas":"<p>Give the edges the same care as the centre.</p>"
+},
+{
+"name":"Vo Quoc Bao",
+"isChair":false,
+"disqualified":false,
+"totalScore":83.0,
+"scores":[
+{
+"criterionId":5,
+"score":84.5,
+"comment":null
+},
+{
+"criterionId":6,
+"score":82.0,
+"comment":null
+},
+{
+"criterionId":7,
+"score":83.5,
+"comment":null
+},
+{
+"criterionId":8,
+"score":81.38,
+"comment":null
+}
+],
+"positivePoints":"<p>Confident handling of colour.</p>",
+"negativePoints":"<p>Some areas feel unfinished.</p>",
+"improvementAreas":"<p>Give the edges the same care as the centre.</p>"
+}
+],
+"averages":[
+{
+"criterionId":5,
+"score":82.0,
+"comment":null
+},
+{
+"criterionId":6,
+"score":82.83,
+"comment":null
+},
+{
+"criterionId":7,
+"score":83.17,
+"comment":null
+},
+{
+"criterionId":8,
+"score":82.0,
+"comment":null
+}
+],
+"totalScore":82.5,
+"rating":"BETTER",
+"legacy":false
+},
+"imageIds":[
+12
+],
+"nextUnevaluatedId":null,
+"total":6,
+"evaluated":6,
+"submissionId":12,
+"hasThumbnail":true
+},
+"/api/staff/competitions/3/submissions":{
+"competitionId":3,
+"competitionTitle":"City at Night",
+"status":"CLOSED",
+"total":5,
+"evaluated":0,
+"items":[
+{
+"id":15,
+"title":"Night Market",
+"studentName":"Nguyen Minh Khoa",
+"studentCode":"HV0001",
+"submittedAt":"2026-11-30T19:30:00",
+"rating":null,
+"gradedByMe":false,
+"submissionId":15,
+"hasThumbnail":true
+},
+{
+"id":16,
+"title":"Bridge Lights",
+"studentName":"Tran Ngoc Anh",
+"studentCode":"HV0002",
+"submittedAt":"2026-12-05T22:31:00",
+"rating":null,
+"gradedByMe":false,
+"submissionId":16,
+"hasThumbnail":true
+},
+{
+"id":17,
+"title":"Last Bus Home",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"submittedAt":"2026-12-09T23:32:00",
+"rating":null,
+"gradedByMe":false,
+"submissionId":17,
+"hasThumbnail":true
+},
+{
+"id":18,
+"title":"Rooftop View",
+"studentName":"Hoang Duc Tai",
+"studentCode":"HV0005",
+"submittedAt":"2026-12-14T20:33:00",
+"rating":null,
+"gradedByMe":false,
+"submissionId":18,
+"hasThumbnail":true
+},
+{
+"id":19,
+"title":"Street Food Corner",
+"studentName":"Do Khanh Linh",
+"studentCode":"HV0008",
+"submittedAt":"2026-12-19T18:34:00",
+"rating":null,
+"gradedByMe":false,
+"submissionId":19,
+"hasThumbnail":true
+}
+]
+},
+"/api/staff/submissions/15":{
+"id":15,
+"competitionId":3,
+"competitionTitle":"City at Night",
+"competitionStatus":"CLOSED",
+"title":"Night Market",
+"description":"<p>Ink drawing of the night market and its lights.</p>",
+"textType":"POEM",
+"textContent":"<p>Lanterns hum and noodles steam,<br>the city wakes inside a dream.</p>",
+"studentName":"Nguyen Minh Khoa",
+"studentCode":"HV0001",
+"submittedAt":"2026-11-30T19:30:00",
+"updatedAt":null,
+"isLate":false,
+"canEvaluate":true,
+"canDeleteEvaluation":false,
+"lockReason":null,
+"criteria":[
+{
+"id":9,
+"name":"Technique",
+"description":"Control of the medium: brushwork, line, blending, detail.",
+"weight":40.0
+},
+{
+"id":10,
+"name":"Creativity",
+"description":"Original idea and a personal way of seeing the subject.",
+"weight":35.0
+},
+{
+"id":11,
+"name":"Accompanying text",
+"description":"Quality of the poem, quotation or story and how it fits the painting.",
+"weight":25.0
+}
+],
+"evaluation":null,
+"resultRating":null,
+"resultScore":null,
+"jury":[
+{
+"name":"Vo Quoc Bao",
+"isChair":true,
+"done":true,
+"isMe":false
+},
+{
+"name":"Le Minh Hoang",
+"isChair":false,
+"done":false,
+"isMe":true
+}
+],
+"scoreSheet":null,
+"imageIds":[
+15,
+28,
+29
+],
+"nextUnevaluatedId":16,
+"total":5,
+"evaluated":0,
+"submissionId":15,
+"hasThumbnail":true
+},
+"/api/staff/submissions/16":{
+"id":16,
+"competitionId":3,
+"competitionTitle":"City at Night",
+"competitionStatus":"CLOSED",
+"title":"Bridge Lights",
+"description":"<p>Watercolor of the old city bridge.</p>",
+"textType":"OTHER",
+"textContent":"<p>The bridge looks different every ten minutes.</p>",
+"studentName":"Tran Ngoc Anh",
+"studentCode":"HV0002",
+"submittedAt":"2026-12-05T22:31:00",
+"updatedAt":null,
+"isLate":false,
+"canEvaluate":true,
+"canDeleteEvaluation":false,
+"lockReason":null,
+"criteria":[
+{
+"id":9,
+"name":"Technique",
+"description":"Control of the medium: brushwork, line, blending, detail.",
+"weight":40.0
+},
+{
+"id":10,
+"name":"Creativity",
+"description":"Original idea and a personal way of seeing the subject.",
+"weight":35.0
+},
+{
+"id":11,
+"name":"Accompanying text",
+"description":"Quality of the poem, quotation or story and how it fits the painting.",
+"weight":25.0
+}
+],
+"evaluation":null,
+"resultRating":null,
+"resultScore":null,
+"jury":[
+{
+"name":"Vo Quoc Bao",
+"isChair":true,
+"done":false,
+"isMe":false
+},
+{
+"name":"Le Minh Hoang",
+"isChair":false,
+"done":false,
+"isMe":true
+}
+],
+"scoreSheet":null,
+"imageIds":[
+16
+],
+"nextUnevaluatedId":17,
+"total":5,
+"evaluated":0,
+"submissionId":16,
+"hasThumbnail":true
+},
+"/api/staff/submissions/17":{
+"id":17,
+"competitionId":3,
+"competitionTitle":"City at Night",
+"competitionStatus":"CLOSED",
+"title":"Last Bus Home",
+"description":"<p>Painting of the dark street at the last stop.</p>",
+"textType":"STORY",
+"textContent":"<p>On the last bus the city looks like a river of lights.</p>",
+"studentName":"Le Hoang Phuc",
+"studentCode":"HV0003",
+"submittedAt":"2026-12-09T23:32:00",
+"updatedAt":null,
+"isLate":false,
+"canEvaluate":true,
+"canDeleteEvaluation":false,
+"lockReason":null,
+"criteria":[
+{
+"id":9,
+"name":"Technique",
+"description":"Control of the medium: brushwork, line, blending, detail.",
+"weight":40.0
+},
+{
+"id":10,
+"name":"Creativity",
+"description":"Original idea and a personal way of seeing the subject.",
+"weight":35.0
+},
+{
+"id":11,
+"name":"Accompanying text",
+"description":"Quality of the poem, quotation or story and how it fits the painting.",
+"weight":25.0
+}
+],
+"evaluation":null,
+"resultRating":null,
+"resultScore":null,
+"jury":[
+{
+"name":"Vo Quoc Bao",
+"isChair":true,
+"done":true,
+"isMe":false
+},
+{
+"name":"Le Minh Hoang",
+"isChair":false,
+"done":false,
+"isMe":true
+}
+],
+"scoreSheet":null,
+"imageIds":[
+17
+],
+"nextUnevaluatedId":18,
+"total":5,
+"evaluated":0,
+"submissionId":17,
+"hasThumbnail":true
+},
+"/api/staff/submissions/18":{
+"id":18,
+"competitionId":3,
+"competitionTitle":"City at Night",
+"competitionStatus":"CLOSED",
+"title":"Rooftop View",
+"description":"<p>Watercolor of the skyline from a rooftop.</p>",
+"textType":"QUOTATION",
+"textContent":"<p>&quot;The night has a thousand eyes.&quot; – Francis William Bourdillon</p>",
+"studentName":"Hoang Duc Tai",
+"studentCode":"HV0005",
+"submittedAt":"2026-12-14T20:33:00",
+"updatedAt":null,
+"isLate":false,
+"canEvaluate":true,
+"canDeleteEvaluation":false,
+"lockReason":null,
+"criteria":[
+{
+"id":9,
+"name":"Technique",
+"description":"Control of the medium: brushwork, line, blending, detail.",
+"weight":40.0
+},
+{
+"id":10,
+"name":"Creativity",
+"description":"Original idea and a personal way of seeing the subject.",
+"weight":35.0
+},
+{
+"id":11,
+"name":"Accompanying text",
+"description":"Quality of the poem, quotation or story and how it fits the painting.",
+"weight":25.0
+}
+],
+"evaluation":null,
+"resultRating":null,
+"resultScore":null,
+"jury":[
+{
+"name":"Vo Quoc Bao",
+"isChair":true,
+"done":false,
+"isMe":false
+},
+{
+"name":"Le Minh Hoang",
+"isChair":false,
+"done":false,
+"isMe":true
+}
+],
+"scoreSheet":null,
+"imageIds":[
+18
+],
+"nextUnevaluatedId":19,
+"total":5,
+"evaluated":0,
+"submissionId":18,
+"hasThumbnail":true
+},
+"/api/competitions/1/result-adjustment":{
+"adjustedAt":null
+},
+"/api/competitions/2/result-adjustment":{
+"adjustedAt":null
+},
+"/api/competitions/3/result-adjustment":{
+"adjustedAt":null
+},
+"/api/competitions/4/result-adjustment":{
+"adjustedAt":null
+},
+"/api/competitions/5/result-adjustment":{
+"adjustedAt":null
+},
+"/api/competitions/6/result-adjustment":{
+"adjustedAt":null
+},
+"/api/competitions/7/result-adjustment":{
+"adjustedAt":null
+}
+}
+}

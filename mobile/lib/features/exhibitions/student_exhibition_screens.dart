@@ -502,6 +502,7 @@ class _EntryBodyState extends ConsumerState<_EntryBody> {
           .updatePrice(_e.id, parseMoney(_price.text), _e.rowVersion, notForSale: _notForSale);
       if (!mounted) return;
       _toast('Asking price updated.');
+      setState(() => _busy = false); // the form stays when nothing changed (same rowVersion)
       refreshExhibitionData(container);
     } catch (e) {
       if (mounted) _handleError(e);

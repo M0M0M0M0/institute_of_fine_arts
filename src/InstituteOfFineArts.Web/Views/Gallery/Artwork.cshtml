@@ -1,5 +1,6 @@
 @model InstituteOfFineArts.Web.ViewModels.Public.ArtworkDetailVm
 @using InstituteOfFineArts.Web.Helpers
+@using InstituteOfFineArts.Web.ViewModels.Public
 @*
     One public painting (/gallery/artworks/{id}, FE101 artwork detail design, real data): large image,
     title, student, competition and award. The student's text and the evaluation stay private (BR-20); there is no
@@ -48,6 +49,38 @@
             <h1 class="art-title display-5 mb-2">@Model.Title</h1>
             <p class="text-muted fs-5 mb-4">by <span class="text-dark fw-bold">@Model.StudentName</span></p>
 
+            @* Where it can be bought, was sold or can be seen (BR-56); the buyer is never shown *@
+            @if (Model.Shows.FirstOrDefault() is { } show)
+            {
+                <div class="sale-box mb-4">
+                    @switch (show.State)
+                    {
+                        case ArtworkSaleState.Sold:
+                            <span class="sale-label is-sold">Sold</span>
+                            <div class="sale-price">@show.Price?.ToString("$#,##0.00")</div>
+                            <div class="small text-muted">Sold at <a href="/exhibitions/@show.ExhibitionId">@show.ExhibitionName</a>@(show.SoldDate is { } sold ? $" on {sold:dd MMM yyyy}" : "")</div>
+                            break;
+                        case ArtworkSaleState.ForSale:
+                            <span class="sale-label">For sale</span>
+                            <div class="sale-price">@show.Price?.ToString("$#,##0.00")</div>
+                            <div class="small text-muted">Buy it at <a href="/exhibitions/@show.ExhibitionId">@show.ExhibitionName</a>, @show.Venue, @show.City</div>
+                            break;
+                        case ArtworkSaleState.OnDisplay:
+                            <span class="sale-label is-display">On display</span>
+                            <div class="small text-muted mt-2">Shown at <a href="/exhibitions/@show.ExhibitionId">@show.ExhibitionName</a>, @show.Venue, @show.City. Not for sale.</div>
+                            break;
+                        default:
+                            <span class="sale-label is-display">Exhibited</span>
+                            <div class="small text-muted mt-2">Was shown at <a href="/exhibitions/@show.ExhibitionId">@show.ExhibitionName</a>, @show.City.</div>
+                            break;
+                    }
+                    @if (show.State != ArtworkSaleState.Sold)
+                    {
+                        <div class="small text-muted"><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>@show.StartDate.ToString("dd MMM yyyy") – @show.EndDate.ToString("dd MMM yyyy")</div>
+                    }
+                </div>
+            }
+
             <!-- Facts about the painting -->
             <ul class="list-unstyled mb-4 small lh-lg border-top pt-4">
                 <li class="d-flex mb-2">
@@ -74,4 +107,33 @@
             }
         </div>
     </div>
+
+    @if (Model.Shows.Count > 1)
+    {
+        <section class="mt-5">
+            <h2 class="art-title fs-4 mb-3">Also exhibited at</h2>
+            <ul class="list-unstyled small">
+                @foreach (var past in Model.Shows.Skip(1))
+                {
+                    <li class="border-top py-2"><a href="/exhibitions/@past.ExhibitionId" class="fw-medium">@past.ExhibitionName</a> <span class="text-muted">– @past.Venue, @past.City · @past.StartDate.ToString("dd MMM yyyy") – @past.EndDate.ToString("dd MMM yyyy")</span></li>
+                }
+            </ul>
+        </section>
+    }
+
+    @if (Model.Related.Count > 0)
+    {
+        <section class="mt-5 pt-4 border-top">
+            <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-4">
+                <h2 class="art-title fs-3 mb-0">More from this competition</h2>
+                <a href="/gallery/competitions/@Model.CompetitionId/artworks" class="small fw-bold">See all →</a>
+            </div>
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+                @foreach (var r in Model.Related)
+                {
+                    <div class="col"><partial name="_ArtworkCard" model="r" /></div>
+                }
+            </div>
+        </section>
+    }
 </div>

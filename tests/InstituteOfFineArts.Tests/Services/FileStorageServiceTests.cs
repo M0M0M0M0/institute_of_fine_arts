@@ -157,6 +157,8 @@ public sealed class FileStorageServiceTests : IDisposable
     [InlineData("")]
     public void ResolvePath_OutsideRoot_Throws(string path)
     {
+        // Elsewhere a backslash is an ordinary character of a file name
+        if (path.Contains('\\') && !OperatingSystem.IsWindows()) return;
         Assert.Throws<InvalidOperationException>(() => _service.ResolvePath(path));
     }
 }

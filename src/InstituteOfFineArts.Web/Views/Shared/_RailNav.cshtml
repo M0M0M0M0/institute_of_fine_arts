@@ -84,19 +84,19 @@
         .Select(i => i.Url)
         .FirstOrDefault();
 }
-<div class="rail-role">@L[role]</div>
+<div class="rail-role rail-text">@L[role]</div>
 <nav aria-label="@L["Main menu"]">
     @foreach (var group in items.GroupBy(i => i.Group))
     {
         if (group.Key != "")
         {
-            <div class="rail-group" id="rail-@group.Key.ToLowerInvariant()">@L[group.Key]</div>
+            <div class="rail-group" id="rail-@group.Key.ToLowerInvariant()"><span class="rail-text">@L[group.Key]</span></div>
         }
         <ul class="rail-nav" aria-labelledby="@(group.Key != "" ? $"rail-{group.Key.ToLowerInvariant()}" : null)">
             @foreach (var item in group)
             {
                 <li>
-                    <a href="@item.Url" aria-current="@(item.Url == current ? "page" : null)"><i class="bi @item.Icon" aria-hidden="true"></i>@L[item.Text]</a>
+                    <a href="@item.Url" aria-current="@(item.Url == current ? "page" : null)"><i class="bi @item.Icon" aria-hidden="true"></i><span class="rail-text">@L[item.Text]</span></a>
                 </li>
             }
         </ul>

@@ -1,0 +1,99 @@
+@model InstituteOfFineArts.Web.ViewModels.Public.PublicExhibitionsPageVm
+@using InstituteOfFineArts.Web.ViewModels.Public
+@*
+    Public exhibitions (/exhibitions, SCR-07, F-M02-09): tabs current / past / all, search by name, venue or city, paged.
+*@
+@{
+    ViewData["Title"] = "Exhibitions";
+    ViewData["FullWidth"] = true;
+    var search = Model.Search;
+    var results = Model.Results;
+    var tabs = new (PublicExhibitionTab Tab, string Text)[]
+    {
+        (PublicExhibitionTab.Current, "On now & coming"), (PublicExhibitionTab.Past, "Past"), (PublicExhibitionTab.All, "All"),
+    };
+    string Link(PublicExhibitionTab tab, int page = 1)
+    {
+        var url = "/exhibitions?Tab=" + tab.ToString().ToLowerInvariant();
+        if (!string.IsNullOrWhiteSpace(search.Keyword)) url += "&Keyword=" + Uri.EscapeDataString(search.Keyword.Trim());
+        return page > 1 ? url + "&Page=" + page : url;
+    }
+}
+
+<div class="gallery-hero hero-photo mb-4 text-center" style="--hero-image: url('/img/banner4.jpg')">
+    <div class="container" style="max-width: 850px;">
+        <h1 class="art-title display-5 mb-4">Exhibitions</h1>
+        <p class="lh-lg mb-0" style="font-size: 0.95rem;">
+            See our students' paintings in person. Paintings with a price can be bought at the exhibition, and the student
+            receives the whole sale price.
+        </p>
+    </div>
+</div>
+
+<div class="container-fluid gallery-wide px-lg-5 mb-5 pb-5">
+    <nav class="d-flex flex-wrap justify-content-center gap-2 mb-4" aria-label="Exhibitions to show">
+        @foreach (var (tab, text) in tabs)
+        {
+            var current = search.Tab == tab;
+            <a href="@Link(tab)" class="btn rounded-0 px-4 @(current ? "btn-dark" : "btn-outline-dark")" aria-current="@(current ? "page" : null)">@text</a>
+        }
+    </nav>
+    <form method="get" action="/exhibitions" class="row g-2 justify-content-center align-items-end mb-5" role="search">
+        <input type="hidden" name="Tab" value="@search.Tab.ToString().ToLowerInvariant()" />
+        <div class="col-sm-7 col-lg-4">
+            <label class="form-label small text-muted mb-1" for="ex-keyword">Name, venue or city</label>
+            <input class="form-control rounded-0" id="ex-keyword" type="search" name="Keyword" value="@search.Keyword" maxlength="100" />
+        </div>
+        <div class="col-auto d-flex gap-2">
+            <button type="submit" class="btn btn-dark rounded-0 px-4"><i class="bi bi-search me-1" aria-hidden="true"></i>Search</button>
+            @if (!string.IsNullOrWhiteSpace(search.Keyword))
+            {
+                <a href="/exhibitions?Tab=@search.Tab.ToString().ToLowerInvariant()" class="btn btn-link text-dark">Clear</a>
+            }
+        </div>
+    </form>
+
+    @if (results.TotalCount == 0)
+    {
+        <div class="text-center text-muted py-5">
+            <i class="bi bi-bank fs-1 d-block mb-3" aria-hidden="true"></i>
+            @if (!string.IsNullOrWhiteSpace(search.Keyword))
+            {
+                <p class="mb-4">No exhibition matches “@search.Keyword”.</p>
+                <a href="/exhibitions?Tab=all" class="btn btn-outline-dark rounded-0 px-4">Show every exhibition</a>
+            }
+            else if (search.Tab == PublicExhibitionTab.Current)
+            {
+                <p class="mb-4">No exhibition is open or planned right now.</p>
+                <a href="@Link(PublicExhibitionTab.Past)" class="btn btn-outline-dark rounded-0 px-4">See past exhibitions</a>
+            }
+            else
+            {
+                <p>No exhibition here yet.</p>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 @(results.Items.Count < 3 ? "" : "row-cols-xl-3") gx-4 gy-5">
+            @foreach (var e in results.Items)
+            {
+                <div class="col"><partial name="_Card" model="e" /></div>
+            }
+        </div>
+        @if (results.TotalPages > 1)
+        {
+            <nav class="d-flex justify-content-center align-items-center gap-3 mt-5" aria-label="Pages">
+                @if (results.HasPrevious)
+                {
+                    <a class="btn btn-outline-dark rounded-0 px-4" href="@Link(search.Tab, results.Page - 1)">← Previous</a>
+                }
+                <span class="small text-muted">Page @results.Page of @results.TotalPages</span>
+                @if (results.HasNext)
+                {
+                    <a class="btn btn-dark rounded-0 px-4 fw-bold" href="@Link(search.Tab, results.Page + 1)">Next →</a>
+                }
+            </nav>
+        }
+    }
+</div>

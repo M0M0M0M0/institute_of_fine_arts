@@ -74,7 +74,11 @@ Dùng khi máy **không cài SQL Server**. Chỉ CSDL chạy trong Docker, ứng
 | Việc | Lệnh |
 |---|---|
 | Build | `dotnet build` |
-| Chạy test | `dotnet test` |
+| Chạy test (cần Docker đang chạy cho test tích hợp) | `dotnet test` |
+| Chỉ unit test (không cần Docker) | `dotnet test tests/InstituteOfFineArts.Tests` |
+| Xem trình duyệt tự chạy | `$env:IFA_SHOW_BROWSER=1; dotnet test tests/InstituteOfFineArts.IntegrationTests --filter WebAutomationTests` |
+| Test app | `cd mobile; flutter test` |
+| Chạy cả website bằng Docker | `docker compose --profile web up -d --build` – xem [`docs/plan/07_Trien_khai.md`](docs/plan/07_Trien_khai.md) |
 | Tạo migration mới (chỉ BE) | `dotnet ef migrations add <TenMigration> --project src/InstituteOfFineArts.Web` |
 | Cập nhật CSDL | `dotnet ef database update --project src/InstituteOfFineArts.Web` |
 | Xuất script SQL để nộp | `dotnet ef migrations script --idempotent -o database/01_schema.sql --project src/InstituteOfFineArts.Web` |
@@ -85,11 +89,12 @@ institute-of-fine-arts/
 ├── InstituteOfFineArts.sln
 ├── src/InstituteOfFineArts.Web/    ← project ASP.NET Core MVC (xem README.md bên trong để biết từng thư mục)
 ├── tests/InstituteOfFineArts.Tests/← unit test (xUnit + Moq)
+├── tests/InstituteOfFineArts.IntegrationTests/ ← test cả website với SQL Server thật và trình duyệt
 ├── mobile/                         ← app Flutter (khách, học viên, staff, giám khảo) dùng API /api/... – xem mobile/README.md
 ├── database/                       ← script SQL + backup + ảnh mẫu để nộp bài
-├── scripts/                        ← backup, restore CSDL
+├── scripts/                        ← backup, restore CSDL, chế độ demo
 ├── docs/                           ← đề bài, kế hoạch, tài liệu nộp, test case, phân công
-└── .github/                        ← mẫu Issue (bug/task) & Pull Request
+└── .github/                        ← mẫu Issue (bug/task) & Pull Request, chạy test tự động (GitHub Actions)
 ```
 
 ## Quy ước làm việc

@@ -1,8 +1,10 @@
 using InstituteOfFineArts.Web.Exceptions;
 using InstituteOfFineArts.Web.Services.Interfaces;
 using InstituteOfFineArts.Web.ViewModels.Public;
+using InstituteOfFineArts.Web.Infrastructure.Caching;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
 
 namespace InstituteOfFineArts.Web.Controllers;
 
@@ -12,6 +14,7 @@ namespace InstituteOfFineArts.Web.Controllers;
 /// awards, winners). GET /competitions redirects (main competition page: /gallery/competitions).
 /// </summary>
 [AllowAnonymous]
+[OutputCache(PolicyName = PublicPageCache.PolicyName)]
 [Route("competitions")]
 public class CompetitionsController : Controller
 {

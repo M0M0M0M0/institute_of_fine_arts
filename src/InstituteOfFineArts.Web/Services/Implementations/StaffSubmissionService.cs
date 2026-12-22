@@ -97,11 +97,11 @@ public class StaffSubmissionService : IStaffSubmissionService
                 : query.Where(s => s.Evaluation != null && s.Evaluation.Rating == rating && s.Competition.Status == CompetitionStatus.GRADED);
         }
 
-        // Student: part of the full name or the student code
-        if (!string.IsNullOrWhiteSpace(search.Student))
+        // Keyword: part of the title, the student's full name or the student code
+        if (!string.IsNullOrWhiteSpace(search.Keyword))
         {
-            var keyword = search.Student.Trim();
-            query = query.Where(s => s.Student.Account.FullName.Contains(keyword) || s.Student.StudentCode.Contains(keyword));
+            var keyword = search.Keyword.Trim();
+            query = query.Where(s => s.Title.Contains(keyword) || s.Student.Account.FullName.Contains(keyword) || s.Student.StudentCode.Contains(keyword));
         }
 
         // Date range, both ends included: from 00:00 of From to 23:59:59 of To (TC-M10-02)
@@ -116,8 +116,14 @@ public class StaffSubmissionService : IStaffSubmissionService
             query = query.Where(s => s.SubmittedAt < endExclusive);
         }
 
-        var rows = query.OrderByDescending(s => s.SubmittedAt).ThenByDescending(s => s.Id).Select(ListRow);
-        var page = WithLateFlags(await PagedResult<SubmissionListItemVm>.CreateAsync(rows, search.Page, pageSize));
+        var ordered = search.Sort switch
+        {
+            SubmissionSort.Oldest => query.OrderBy(s => s.SubmittedAt).ThenBy(s => s.Id),
+            SubmissionSort.Title => query.OrderBy(s => s.Title).ThenBy(s => s.Id),
+            SubmissionSort.Student => query.OrderBy(s => s.Student.Account.FullName).ThenBy(s => s.Title).ThenBy(s => s.Id),
+            _ => query.OrderByDescending(s => s.SubmittedAt).ThenByDescending(s => s.Id),
+        };
+        var page = WithLateFlags(await PagedResult<SubmissionListItemVm>.CreateAsync(ordered.Select(ListRow), search.Page, pageSize));
         if (judgeId is { } judgeProfile)
         {
             // Which of the listed entries the judge has graded

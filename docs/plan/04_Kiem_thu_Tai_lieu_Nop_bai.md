@@ -35,8 +35,10 @@
 
 | Mức | Ai làm | Công cụ | Phạm vi | Khi nào |
 |---|---|---|---|---|
-| **Unit test** | BE (FE hỗ trợ nếu có thời gian) | xUnit + Moq (+ EF Core InMemory cho dữ liệu giả) | Các service có logic quan trọng: `SubmissionService` (kiểm tra hạn nộp, quyền sở hữu), `FileStorageService` / `ImageValidator` (JPG/PNG/WebP, kích thước, tên file an toàn), `CompetitionService` (tính trạng thái, chặn xóa khi đã có bài nộp, ban giám khảo, tổng trọng số 100%), `EvaluationService` (chỉ giám khảo, điểm 0–100, bài nộp trễ → loại, bảng điểm), `GradingMath` / `CompetitionResultService` (trung bình, ngưỡng, xếp hạng đồng hạng, trao giải), `ExhibitionEntryService` (duyệt, bán tranh, trả tiền học viên), `CompetitionReportService` / `ExhibitionReportService` / `AccountReportService` (lọc theo khoảng ngày, tổng) | Viết song song khi code, `dotnet test` xanh 100% trước Day 24 (02/12/2026: 933 test .NET, 236 test Flutter) |
-| **Integration test** | BE | xUnit gọi thẳng controller API với EF Core InMemory (`tests/.../Api`), Postman hoặc script HTTP trên server chạy với SQL Server thật | Controller ↔ Service ↔ DbContext ↔ DB; phân quyền URL theo vai trò; upload multipart | Từ Day 12, chạy lại trước code freeze |
+| **Unit test** | BE (FE hỗ trợ nếu có thời gian) | xUnit + Moq (+ EF Core InMemory cho dữ liệu giả) | Các service có logic quan trọng: `SubmissionService` (kiểm tra hạn nộp, quyền sở hữu), `FileStorageService` / `ImageValidator` (JPG/PNG/WebP, kích thước, tên file an toàn), `CompetitionService` (tính trạng thái, chặn xóa khi đã có bài nộp, ban giám khảo, tổng trọng số 100%), `EvaluationService` (chỉ giám khảo, điểm 0–100, bài nộp trễ → loại, bảng điểm), `GradingMath` / `CompetitionResultService` (trung bình, ngưỡng, xếp hạng đồng hạng, trao giải), `ExhibitionEntryService` (duyệt, bán tranh, trả tiền học viên), `CompetitionReportService` / `ExhibitionReportService` / `AccountReportService` (lọc theo khoảng ngày, tổng) | Viết song song khi code, `dotnet test` xanh 100% trước Day 24 (22/12/2026: 1.048 unit test, 57 test tích hợp và trình duyệt, 266 test app) |
+| **Integration test** | BE | xUnit + `WebApplicationFactory` + SQL Server thật trong Docker (Testcontainers): `tests/InstituteOfFineArts.IntegrationTests`. Cần Docker đang chạy; tự tạo và tự xóa CSDL `IFA_TEST`, không đụng `IFA_DB` | Cả ứng dụng chạy thật: đi trọn luồng cuộc thi, triển lãm, tài khoản; phân quyền từng trang; API của app; các cách tấn công thường gặp | `dotnet test`, và GitHub Actions ở mỗi pull request |
+| **Automation test (web)** | BE / QA | Playwright mở Microsoft Edge (`WebAutomationTests`). Đặt `IFA_SHOW_BROWSER=1` để xem trình duyệt tự chạy | Tạo cuộc thi → nộp bài → chấm → công bố → xem kết quả bằng chuột và bàn phím; mọi trang không lỗi script, không tràn ngang ở 375 px | Như trên |
+| **Automation test (app)** | FE | `mobile/test/app_flow_test.dart` (mở mọi màn hình của từng vai trò với dữ liệu mẫu của API) và `mobile/integration_test/app_test.dart` (chạy trên điện thoại với server thật) | Đăng nhập, nộp bài, xem kết quả, đăng xuất; triển lãm, chấm bài, thu hồi giải | `flutter test`; `flutter test integration_test` khi cắm điện thoại |
 | **System test (thủ công)** | **QA** (người làm chức năng tự test trước khi tạo PR) | Trình duyệt Chrome/Edge, file test case Excel/Google Sheets, Selenium IDE (tùy chọn) | Toàn bộ chức năng M01–M11 theo test case ở mục 3 | Mỗi module xong (BE/FE báo "Ready for test") → test trong 24 giờ; vòng test đầy đủ Day 17–19 |
 | **UAT theo vai trò** | QA đóng vai STUDENT + GUEST, FE1 đóng vai STAFF, FE2 đóng vai ADMIN + TEACHER (2 giám khảo); BE1/BE2 quan sát | Kịch bản demo (mục 9) | Đi trọn luồng nghiệp vụ như người dùng thật | Day 19 (lần 1), Day 26 (lần 2 trên bản đóng gói) |
 | **Regression** | QA | Selenium IDE (ghi/phát lại) + danh sách test case ưu tiên "Cao" | Chạy lại tất cả test case mức ưu tiên Cao + các bug đã sửa | Day 24 (trước code freeze) và Day 26 (trên máy sạch) |
@@ -185,7 +187,7 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 | TC-M01-09 | Đổi mật khẩu | Đăng nhập `student02` | 1. Hồ sơ → Đổi mật khẩu 2. Nhập mật khẩu cũ sai → Lưu 3. Nhập đúng, mật khẩu mới + xác nhận → Lưu 4. Đăng xuất, đăng nhập bằng mật khẩu mới | | Bước 2 báo lỗi; bước 3 thành công; bước 4 đăng nhập được bằng mật khẩu mới, mật khẩu cũ không dùng được | T |
 | TC-M01-10 | Mật khẩu được mã hóa trong DB | Có quyền mở SQL Server Management Studio (SSMS) | `SELECT username, password_hash FROM account` | | Cột password_hash là chuỗi BCrypt (bắt đầu `$2a$`/`$2b$`), không phải mật khẩu thô | C |
 
-### M02 – Trang chủ công khai (6 TC)
+### M02 – Trang chủ công khai (11 TC)
 
 | ID | Tiêu đề | Tiền điều kiện | Các bước | Dữ liệu | Kết quả mong đợi | Ưu tiên |
 |---|---|---|---|---|---|---|
@@ -195,6 +197,11 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 | TC-M02-04 | Danh sách đạt giải cuộc thi trước | Cuộc thi GRADED mới công bố gần nhất của seed ("Wildlife") đã trao giải | Xem khối "Featured Artworks / Latest award winners" | | Hiện đúng tên học viên, tên giải, tên cuộc thi theo bảng `AwardIssued` | T |
 | TC-M02-05 | Tìm kiếm & xem chi tiết cuộc thi khi chưa đăng nhập | Chưa đăng nhập | 1. Mở `/competitions`, tìm "autumn", lọc trạng thái ONGOING 2. Bấm vào cuộc thi đó 3. Bấm vào 1 cuộc thi UPCOMING | | Danh sách chỉ hiện cuộc thi đã công bố (tóm tắt), kết quả lọc đúng; trang chi tiết cuộc thi đang mở hiện mô tả, thể lệ, ngày bắt đầu/kết thúc, giải thưởng; nút "Submit" yêu cầu đăng nhập; cuộc thi UPCOMING đã công bố hiện đầy đủ mô tả, thể lệ, giải và timeline (BR-29) | T |
 | TC-M02-06 | Giao diện điện thoại | Chưa đăng nhập | F12 → Toggle device → iPhone 12 | | Menu thu gọn (hamburger), không tràn ngang, ảnh co giãn | Th |
+| TC-M02-07 | Khách xem triển lãm | Có triển lãm UPCOMING, ONGOING, FINISHED, CANCELLED | Mở /exhibitions, đổi tab, tìm theo tên; mở một triển lãm |  | Đúng tab, thứ tự và từ khóa; triển lãm đã hủy hoặc không có → 404; tranh riêng tư chỉ được đếm, không hiện (BR-20, BR-56) | C |
+| TC-M02-08 | Trang tranh hiện tình trạng bán | Tranh công khai đang bán / đã bán | Mở trang tranh khi chưa đăng nhập |  | Hiện triển lãm, giá, đã bán chưa và giá bán; không bao giờ có tên người mua (BR-56) | C |
+| TC-M02-09 | Tìm và sắp xếp ở Gallery |  | Gõ tên tranh hoặc học viên; đổi thứ tự; sang trang 2 |  | Đúng tranh, đúng thứ tự; bộ lọc còn nguyên khi sang trang | T |
+| TC-M02-10 | Địa chỉ không tồn tại | Chưa đăng nhập | Mở /nothing và /api/nothing |  | Trang 404 (API: JSON 404), không chuyển sang trang đăng nhập | T |
+| TC-M02-11 | Trang công khai không bị cũ | Khách đang xem /exhibitions; staff01 | Staff tạo triển lãm; khách mở lại trang |  | Khách thấy triển lãm mới ngay; trang của người đã đăng nhập không bao giờ dùng chung | C |
 
 ### M03 – Admin quản lý nhân viên (6 TC)
 
@@ -217,7 +224,7 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 | TC-M04-04 | Xóa học viên đã có bài nộp | `student01` có Submission | Xóa → xác nhận | | Chặn xóa hoặc vô hiệu hóa (soft delete); không để lại bài nộp "mồ côi" gây lỗi 500 ở trang staff | C |
 | TC-M04-05 | STAFF chỉ được XEM học viên | Đăng nhập `staff01` | Mở danh sách học viên; thử mở URL `/admin/students/new` | | Xem được thông tin cá nhân & nhập học; không có nút Thêm/Sửa/Xóa; URL admin → 403 | C |
 
-### M05 – Cuộc thi & giải thưởng (17 TC)
+### M05 – Cuộc thi & giải thưởng (19 TC)
 
 | ID | Tiêu đề | Tiền điều kiện | Các bước | Dữ liệu | Kết quả mong đợi | Ưu tiên |
 |---|---|---|---|---|---|---|
@@ -239,8 +246,9 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 | TC-M05-17 | Tiêu chí để trống phần trăm | `staff01`, form cuộc thi | 1. Chọn 3 tiêu chí, để trống % → Lưu → "Go back" 2. Lưu lại → "Share and save" 3. Nhập 40% cho một tiêu chí, để trống hai tiêu chí → Lưu 4. Nhập 60% + 40%, thêm tiêu chí thứ ba để trống → Lưu 5. Tắt JavaScript, để trống % → Lưu | | 1. Hộp xác nhận nêu số sẽ chia; quay lại thì chưa lưu 2. Lưu 33.34 / 33.33 / 33.33 (tổng đúng 100) 3. Chia đều phần còn lại: 30 / 30 4. Bị từ chối, không còn phần để chia 5. Form trả về với số đã chia kèm thông báo, bấm lưu lần nữa thì lưu (BR-26) | T |
 | TC-M05-10 | Khóa tiêu chí; bỏ giám khảo đã chấm | Cuộc thi CLOSED có ban ≥ 2 người, một giám khảo X đã chấm ít nhất một bài (seed: "City at Night", X = trưởng ban) | 1. Sửa trọng số → Lưu 2. Bỏ X khỏi ban (X là trưởng ban thì chọn người khác làm trưởng ban) → Lưu 3. Thêm lại X → Lưu | | 1. Bị từ chối, báo rõ lý do 2. Lưu được; phần chấm của X ẩn đi, kết quả các bài chỉ tính từ giám khảo còn lại 3. Phần chấm cũ của X được tính lại, không phải chấm lại (BR-25) | C |
 | TC-M05-08 | XSS trong mô tả cuộc thi | Đăng nhập `staff01` | (a) Mô tả = `<script>alert('XSS')</script>` gửi thẳng (không qua trình soạn thảo); (b) mô tả = `<p>Hi</p><script>alert(1)</script>`; (c) bấm nút ảnh, chọn logo nhà tài trợ; gửi thẳng thêm `<img src="https://x.y/a.png">` → Lưu → mở trang chi tiết (cả khi GUEST) | | Không có hộp thoại alert. (a) hiện nguyên chữ đã mã hóa; (b) thẻ `<script>` bị loại, còn "Hi"; (c) logo hiện, ảnh của trang khác bị loại (BR-50) | C |
+| TC-M05-19 | Sắp xếp danh sách của Staff | staff01 | Đổi cách sắp xếp ở Competitions, Entries, Exhibitions |  | Đúng thứ tự; bộ lọc còn nguyên | T |
 
-### M06 – Bài nộp (16 TC)
+### M06 – Bài nộp (17 TC)
 
 | ID | Tiêu đề | Tiền điều kiện | Các bước | Dữ liệu | Kết quả mong đợi | Ưu tiên |
 |---|---|---|---|---|---|---|
@@ -260,6 +268,7 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 | TC-M06-14 | Sửa/xóa bài của người khác (IDOR) | `student01` đăng nhập; biết id bài của `student03` | Đổi id trên URL `/student/submissions/{id}/edit` | id bài của student03 | Trang 404; không xem/sửa được bài người khác | C |
 | TC-M06-15 | Rich text bài dự thi và nhận xét | `student01` có bài ở cuộc thi đang mở; `teacher01` là giám khảo một cuộc thi CLOSED | Học viên sửa bài: bài thơ có 2 dòng (Shift+Enter), 1 chữ nghiêng, 1 chữ đậm; mô tả có danh sách → Lưu (không chọn ảnh mới). Giáo viên chấm: "Positive points" có chữ đậm và danh sách → Lưu. Mở chi tiết bài ở cả 3 vai trò và app mobile | | Lưu được khi không chọn thêm ảnh; bài thơ giữ xuống dòng và định dạng; nhận xét hiện đúng định dạng, mở lại form vẫn giữ; báo cáo / Excel chỉ có chữ thuần; dưới mỗi ô có "n / 2000" hoặc "n / 4000 characters" | T |
 | TC-M06-16 | Học viên không còn STUDYING | `admin01` đổi trạng thái học của `student07` thành SUSPENDED; cuộc thi ONGOING; trước đó cho `student02` nộp một bài ở "Colors of Autumn" rồi đổi `student02` thành SUSPENDED | 1. `student07` nộp bài mới 2. `student02` (SUSPENDED, đã có bài ở cuộc thi ONGOING) mở bài → sửa 3. Đổi lại STUDYING, nộp lại | | 1. Bị từ chối "Only students who are currently studying can submit a new entry. Please contact the office." 2. Vẫn xem và sửa được bài cũ 3. Nộp được (BR-04a) | T |
+| TC-M06-17 | Ảnh không giữ vị trí chụp | Ảnh JPEG chụp bằng điện thoại (EXIF có GPS) | Nộp ảnh, tải ảnh đã lưu |  | Không còn EXIF/GPS; hình không đổi, chiều xoay đúng | C |
 
 > Bổ sung (không đánh số riêng, gộp vào TC-M06-01 khi chạy): XSS/SQL trong ô thơ/trích dẫn – xem TC-M07-12. Một học viên chỉ được 1 bài/1 cuộc thi (BR-15) – nộp lần 2 phải báo "You have already submitted to this competition. Use Edit instead.".
 
@@ -295,7 +304,7 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 | TC-M08-09 | Loại bài sau công bố | Cuộc thi GRADED, bài đang có giải và có đề xuất triển lãm PENDING | 1. Staff (chi tiết bài) hoặc Admin (Published results) bấm "Disqualify", để trống lý do 2. Nhập lý do | "Copied work" | 1. Bị từ chối 2. Bài DISQUALIFIED, giải bị thu hồi (suất trống), bài rời gallery và trang công khai, đề xuất PENDING bị từ chối, học viên được báo, có nhật ký (BR-32) | C |
 | TC-M08-10 | Admin mở lại kết quả | Cuộc thi GRADED, có một bài BEST đang có đề xuất triển lãm PENDING và một tranh ACCEPTED (chuẩn bị: học viên có bài BEST đề xuất tranh vào "Saigon Spring Exhibition"; seed có sẵn tranh ACCEPTED ở đó) | 1. `admin01` → Published results → "Reopen results" kèm lý do 2. `teacher01` sửa điểm 3. `staff01` công bố lại | | 1. Cuộc thi về CLOSED, giải bị gỡ, học viên không thấy kết quả, ban giám khảo được báo 2. Sửa được 3. Giải trao lại theo xếp hạng mới; bài đã bị loại sau công bố vẫn DISQUALIFIED; Staff không có nút mở lại (BR-32). Trong lúc mở lại, duyệt đề xuất bị từ chối; bài bị loại khi chấm lại thì các entry PENDING/ACCEPTED thành WITHDRAWN, học viên được báo; chỉ tụt xếp loại thì tranh ở lại (BR-40) | C |
 
-### M09 – Triển lãm & bán tranh (13 TC)
+### M09 – Triển lãm & bán tranh (15 TC)
 
 | ID | Tiêu đề | Tiền điều kiện | Các bước | Dữ liệu | Kết quả mong đợi | Ưu tiên |
 |---|---|---|---|---|---|---|
@@ -312,6 +321,8 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 | TC-M09-11 | Không ghi đè thay đổi của người khác | Entry PENDING (seed: đề xuất PENDING ở "Saigon Spring Exhibition", của học viên đã đề xuất); một triển lãm UPCOMING; hai trình duyệt | (a) `staff01` mở trang entry; học viên của đề xuất đó đổi giá; `staff01` bấm Accept (b) Hai Staff cùng mở form sửa triển lãm, cả hai bấm Lưu (c) Hai Staff cùng sửa ghi chú một giải đã trao | | Người thao tác sau trên trang cũ bị từ chối "Someone else changed this record at the same moment. Reload the page and try again."; dữ liệu của người trước còn nguyên; tải lại rồi làm lại thì được (BR-46, BR-52) | C |
 | TC-M09-12 | Mời học viên vào triển lãm | `staff02`, triển lãm "Saigon Spring Exhibition"; tranh của cuộc thi đã công bố chưa gửi | 1. Không chọn tranh → gửi 2. Hạn trả lời = ngày bắt đầu → gửi 3. Chọn 2 tranh, nhập lời nhắn → gửi 4. Mở lại form 5. Thu hồi một lời mời | | 1–2. Báo lỗi, giữ dữ liệu đã nhập 3. Hai học viên nhận thông báo và e-mail; lời mời hiện trên trang triển lãm "Waiting for an answer" 4. Hai tranh không còn trong danh sách 5. "Withdrawn", học viên được báo; làm lại trên app (BR-51) | C |
 | TC-M09-13 | Học viên trả lời lời mời | `student03` có lời mời tranh "Morning Mist Over the Hills" | 1. Mở từ thông báo (web, app) 2. Đồng ý không nhập giá 3. Đồng ý giá $220 4. Mở lại lời mời 5. Học viên khác mở địa chỉ đó; lời mời khác: từ chối kèm lý do; lời mời quá hạn | | 2. Báo lỗi giá 3. Tranh vào triển lãm ACCEPTED giá $220, Staff đã mời được báo 4. Chỉ xem 5. 404; Staff thấy "Declined" và lý do; quá hạn không trả lời được (BR-51) | C |
+| TC-M09-14 | App: Staff thêm tranh và mời học viên | App, staff; triển lãm UPCOMING | Mở triển lãm → Add from the pool; Invite students |  | Hai nút hiện cho đến khi triển lãm bắt đầu; tranh vào triển lãm; lời mời được gửi | C |
+| TC-M09-15 | App: dán giá có dấu phẩy | App, form nhập giá | Dán $1,250.50 → gửi | $1,250.50 | Gửi đúng 1250.50 | T |
 
 ### M10 – Báo cáo (5 TC)
 
@@ -323,7 +334,7 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 | TC-M10-04 | Không có dữ liệu | | Chọn khoảng ngày năm 2000 | | Hiện "No data", không lỗi | T |
 | TC-M10-05 | Báo cáo bán tranh | Seed 3 tranh đã bán (chạy trên dữ liệu mẫu không có kho lưu trữ) | Báo cáo triển lãm → xem tổng doanh thu, đã trả/chưa trả học viên | | Tổng tiền = tổng soldPrice; số chưa trả khớp seed (1) | T |
 
-### M11 – Tổng quan Staff (thay Manager), nhật ký & phân quyền chung (13 TC) (cập nhật 11/2026)
+### M11 – Tổng quan Staff (thay Manager), nhật ký & phân quyền chung (20 TC) (cập nhật 11/2026)
 
 | ID | Tiêu đề | Tiền điều kiện | Các bước | Dữ liệu | Kết quả mong đợi | Ưu tiên |
 |---|---|---|---|---|---|---|
@@ -340,13 +351,22 @@ Vào repo → tab **Issues** → **New issue** → dán template dưới đây. 
 | TC-M11-11 | ADMIN xem bài dự thi (chỉ đọc) | `admin01`; một bài của cuộc thi ONGOING và một bài đã công bố | Mở `/admin/submissions/{id}`, tải ảnh; mở `/staff/submissions`, `/teacher/evaluations/{id}`; xem Audit log | | Xem và tải được, bài đã chấm đủ có bảng điểm; không có nút sửa / chấm; khu Staff, Teacher → 403; nhật ký có dòng mở bài của `admin01` (BR-20, BR-48) | T |
 | TC-M11-12 | Thông báo | `student01`, `student02` có bài ở cuộc thi sắp công bố; app mobile đã đăng nhập | 1. `staff01` công bố 2. Bấm chuông, mở thông báo, "Mark all as read" 3. Trên app: bấm thông báo | | 1. Mỗi người chỉ có thông báo của mình, đúng bảng BA 4.6c 2. Mở đúng trang; số chưa đọc về 0 3. Mở đúng màn hình, app không lỗi. Chưa cấu hình e-mail / push thì chuông vẫn có (BR-53, BR-54) | T |
 | TC-M11-13 | Thông báo của cuộc thi đã xóa | `student02`, có thông báo "New competition" của một cuộc thi chưa có bài | 1. Staff xóa cuộc thi → học viên xem chuông, trang thông báo, app 2. Mở chuông trước, Staff xóa cuộc thi, rồi bấm thông báo đó 3. Mở thông báo cũ của một đề xuất triển lãm đã bị xóa (web, app) 4. Bấm push cũ của cuộc thi đã xóa | | 1. Thông báo của cuộc thi đó không còn, thông báo khác giữ nguyên 2. Về trang thông báo, báo "This notification is no longer available." 3. Đánh dấu đã đọc, báo "This exhibition entry is no longer available.", không ra trang 404 4. Màn hình báo không còn, "Go back" quay lại (BR-11, BR-53) | C |
+| TC-M11-14 | CSRF: form giả từ trang khác | Đang đăng nhập | Gửi POST không có mã chống giả mạo |  | 400, dữ liệu không đổi | C |
+| TC-M11-15 | Header bảo mật và cookie |  | Xem header của mọi trang; xem cookie đăng nhập |  | Có CSP, nosniff, chặn nhúng khung, Referrer-Policy; cookie đăng nhập là HttpOnly | C |
+| TC-M11-16 | JWT giả hoặc sửa |  | Gọi API với token sửa nội dung, chữ ký khác, thuật toán none |  | 401 | C |
+| TC-M11-17 | Dò mật khẩu |  | Đăng nhập sai liên tục một tài khoản |  | Bị chặn 15 phút, kể cả khi nhập đúng | C |
+| TC-M11-18 | Gửi quá nhiều | Đang đăng nhập | Hơn 30 form có file trong một phút; hơn 600 lần gọi API trong một phút |  | 429; tài khoản khác không bị ảnh hưởng | T |
+| TC-M11-19 | Khóa tài khoản khi đang dùng app | App đang đăng nhập | Admin khóa tài khoản hoặc đổi vai trò, học viên đổi mật khẩu |  | Lần gọi API tiếp theo bị 401, app về trang đăng nhập | C |
+| TC-M11-20 | Chuyển hướng sau đăng nhập |  | Mở /login?returnUrl=https://evil.example và đăng nhập |  | Không rời khỏi trang web | C |
 
 ### Tổng hợp số lượng
 
 | Module | M01 | M02 | M03 | M04 | M05 | M06 | M07 | M08 | M09 | M10 | M11 | **Tổng** |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Số TC | 10 | 6 | 6 | 5 | 17 | 16 | 12 | 10 | 13 | 5 | 13 | **113** |
-| Người chạy chính | QA | QA | QA | QA | QA | QA | QA | QA | QA | QA | QA | QA: 113 (theo 3 vòng – xem Phan_cong_task.xlsx) |
+| Số TC | 10 | 11 | 6 | 5 | 19 | 17 | 12 | 10 | 15 | 5 | 20 | **130** |
+| Người chạy chính | QA | QA | QA | QA | QA | QA | QA | QA | QA | QA | QA | QA: 130 |
+
+> Kết quả nằm trong `docs/testing/TestCases_FineArts.xlsx`: **Pass** với người test **Auto** là case đã có test tự động chứng minh (cột "Kết quả thực tế" ghi tên test); **Not run** là case còn phần phải thử tay, cột đó ghi rõ còn phần nào.
 
 > Sau khi QA chạy xong một vòng, **người làm chức năng** (BE/FE phụ trách module) chạy lại các TC ưu tiên Cao của module mình để kiểm tra chéo.
 

@@ -490,13 +490,14 @@ class _StaffExhibitionDetailScreenState extends ConsumerState<StaffExhibitionDet
               NoticeCard(text: 'Cancelled: ${e.cancelReason}', error: true),
             const SizedBox(height: AppSpacing.sm),
             Wrap(spacing: AppSpacing.md, runSpacing: AppSpacing.sm, children: [
-              if (e.canSubmitEntries)
+              // Paintings are added and students invited until the exhibition starts (canSubmitEntries is about students)
+              if (e.status == ExhibitionStatus.upcoming)
                 FilledButton.icon(
                   onPressed: _busy ? null : () => context.push('/staff/exhibitions/${e.id}/pool'),
                   icon: const Icon(Icons.add_photo_alternate),
                   label: const Text('Add from the pool'),
                 ),
-              if (e.canSubmitEntries)
+              if (e.status == ExhibitionStatus.upcoming)
                 OutlinedButton.icon(
                   onPressed: _busy ? null : () => context.push('/staff/exhibitions/${e.id}/invite'),
                   icon: const Icon(Icons.mail_outline),

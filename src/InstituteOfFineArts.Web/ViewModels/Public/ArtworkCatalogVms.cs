@@ -20,7 +20,76 @@ public record ArtworkCategory(string Group, string Key, string Title, string Int
 
 /// <summary>A public painting in a list (image, title, student, competition, award).</summary>
 public record ArtworkCardVm(long SubmissionId, string Title, string StudentName, long CompetitionId, string CompetitionTitle,
-    string? AwardName, bool HasThumbnail);
+    string? AwardName, bool HasThumbnail)
+{
+    /// <summary>Where it is for sale, was sold or is shown (BR-56); null when it never was at an exhibition.</summary>
+    public ArtworkShowVm? Show { get; init; }
+}
+
+/// <summary>Sale filter of the gallery.</summary>
+public enum ArtworkSaleFilter
+{
+    /// <summary>For sale at a current or upcoming exhibition.</summary>
+    ForSale,
+
+    /// <summary>Sold.</summary>
+    Sold,
+}
+
+/// <summary>Order of the gallery.</summary>
+public enum ArtworkSort
+{
+    /// <summary>Latest results first, then award rank (default).</summary>
+    Newest,
+
+    /// <summary>Oldest results first.</summary>
+    Oldest,
+
+    /// <summary>Title A–Z.</summary>
+    Title,
+
+    /// <summary>Student A–Z.</summary>
+    Artist,
+}
+
+/// <summary>Search, filters, order and page of the gallery (/gallery/all and the category pages).</summary>
+public class ArtworkSearchVm
+{
+    /// <summary>Part of the painting's title, the student's name or the competition's title.</summary>
+    [System.ComponentModel.DataAnnotations.StringLength(100)]
+    public string? Keyword { get; set; }
+
+    /// <summary>Only paintings that received an award.</summary>
+    public bool Awarded { get; set; }
+
+    /// <summary>Only results published in this year.</summary>
+    public int? Year { get; set; }
+
+    /// <summary>For sale or sold.</summary>
+    public ArtworkSaleFilter? Sale { get; set; }
+
+    /// <summary>Order.</summary>
+    public ArtworkSort Sort { get; set; } = ArtworkSort.Newest;
+
+    /// <summary>Page number (1-based).</summary>
+    public int Page { get; set; } = 1;
+
+    /// <summary>True when something is filtered (the order does not count).</summary>
+    public bool IsFiltered => !string.IsNullOrWhiteSpace(Keyword) || Awarded || Year != null || Sale != null;
+
+    /// <summary>Query string that keeps the filters and the order, for another page.</summary>
+    public string ToQuery(int page)
+    {
+        var parts = new List<string>();
+        if (!string.IsNullOrWhiteSpace(Keyword)) parts.Add("Keyword=" + Uri.EscapeDataString(Keyword.Trim()));
+        if (Awarded) parts.Add("Awarded=true");
+        if (Year is { } year) parts.Add("Year=" + year);
+        if (Sale is { } sale) parts.Add("Sale=" + sale);
+        if (Sort != ArtworkSort.Newest) parts.Add("Sort=" + Sort);
+        if (page > 1) parts.Add("Page=" + page);
+        return parts.Count == 0 ? "" : "?" + string.Join("&", parts);
+    }
+}
 
 /// <summary>A page of public paintings: category, new arrivals, all artworks or one competition's artworks.</summary>
 public class ArtworkListVm
@@ -42,6 +111,12 @@ public class ArtworkListVm
 
     /// <summary>The paintings, paged.</summary>
     public PagedResult<ArtworkCardVm> Items { get; set; } = new();
+
+    /// <summary>Filters of the page; null on the pages without a search form (new arrivals, one competition).</summary>
+    public ArtworkSearchVm? Search { get; set; }
+
+    /// <summary>Years with published results, newest first (options of the year filter).</summary>
+    public IReadOnlyList<int> Years { get; set; } = [];
 
     /// <summary>Message when the list is empty.</summary>
     public string EmptyMessage { get; set; } = "No paintings here yet.";
@@ -131,4 +206,10 @@ public record ArtworkDetailVm(long SubmissionId, string Title, string StudentNam
 {
     /// <summary>Pictures of the artwork, cover first.</summary>
     public IReadOnlyList<long> ImageIds { get; init; } = [];
+
+    /// <summary>Its exhibitions (BR-56), the one that matters most first.</summary>
+    public IReadOnlyList<ArtworkShowVm> Shows { get; init; } = [];
+
+    /// <summary>Other public paintings of the same competition.</summary>
+    public IReadOnlyList<ArtworkCardVm> Related { get; init; } = [];
 }
