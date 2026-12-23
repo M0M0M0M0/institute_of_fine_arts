@@ -175,7 +175,7 @@ class _CategoryChips extends StatelessWidget {
     final children = <Widget>[_Filter('All', selected == null, () => onSelected(null))];
     for (var i = 0; i < categories.length; i++) {
       final c = categories[i];
-      // A thin rule marks the start of a new group (subject, medium, style …)
+      // A thin rule marks the start of a new group
       if (i == 0 || categories[i - 1].group != c.group) children.add(const _GroupRule());
       children.add(_Filter(c.label, selected == c.apiValue, () => onSelected(c.apiValue)));
     }

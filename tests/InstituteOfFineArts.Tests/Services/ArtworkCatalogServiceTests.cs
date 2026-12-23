@@ -79,33 +79,41 @@ public class ArtworkCatalogServiceTests
         return s;
     }
 
-    /// <summary>Category pages list public paintings whose title or description has a keyword; private ones never.</summary>
+    /// <summary>The entries of "Explore": all, awarded, for sale, sold; only public paintings, each with its own heading.</summary>
     [Fact]
-    public async Task Category_MatchesKeywords_OnlyPublic()
+    public async Task Explore_FiltersPublicPaintings()
     {
         using var db = CreateDb();
         var graded = AddCompetition(db, "Wildlife", -40, -10, graded: true);
-        var horse = AddEntry(db, graded, "Running Free", "Oil painting of a horse in a field", Rating.BEST);
-        var bird = AddEntry(db, graded, "Kingfisher", "Watercolor of a bird", Rating.BETTER, award: true);
-        AddEntry(db, graded, "Old Dog", "Oil painting of a dog", Rating.GOOD);                  // not public
+        var horse = AddEntry(db, graded, "Running Free", "A horse in a field", Rating.BEST);
+        var bird = AddEntry(db, graded, "Kingfisher", "A bird", Rating.BETTER, award: true);
+        AddEntry(db, graded, "Old Dog", "A dog", Rating.GOOD);                                   // not public
         var ongoing = AddCompetition(db, "Autumn", -5, 5);
-        AddEntry(db, ongoing, "Fox", "Oil painting of a fox");                                   // not graded
+        AddEntry(db, ongoing, "Fox", "A fox");                                                   // not graded
         var service = new ArtworkCatalogService(db);
 
-        var animals = await service.GetCategoryAsync(service.FindCategory("SUBJECT", "animals")!, 1);
-        var oil = await service.GetCategoryAsync(service.FindCategory("medium", "OilPaintings")!, 1);
-        var water = await service.GetCategoryAsync(service.FindCategory("medium", "WatercolorPaintings")!, 1);
-        var acrylic = await service.GetCategoryAsync(service.FindCategory("medium", "AcrylicPaintings")!, 1);
+        var all = await service.GetAllAsync(1);
+        var awarded = await service.GetAllAsync(1, search: new ArtworkSearchVm { Awarded = true });
+        var sold = await service.GetAllAsync(1, search: new ArtworkSearchVm { Sale = ArtworkSaleFilter.Sold });
 
-        Assert.Equal(new[] { bird.Id, horse.Id }, animals.Items.Items.Select(a => a.SubmissionId)); // awarded first
-        Assert.Equal(horse.Id, Assert.Single(oil.Items.Items).SubmissionId);
-        Assert.Equal(bird.Id, Assert.Single(water.Items.Items).SubmissionId);
-        Assert.Equal(0, acrylic.Items.TotalCount);
-        Assert.Equal("First Prize", animals.Items.Items[0].AwardName);
-        Assert.Equal("Oil Paintings", oil.Category!.Label);
+        Assert.Equal(new[] { bird.Id, horse.Id }, all.Items.Items.Select(a => a.SubmissionId)); // awarded first
+        Assert.Equal(bird.Id, Assert.Single(awarded.Items.Items).SubmissionId);
+        Assert.Equal(0, sold.Items.TotalCount);
+        Assert.Equal(("All Artworks", "Award-winning Artworks", "Sold Artworks"), (all.Title, awarded.Title, sold.Title));
     }
 
-    /// <summary>Lists and categories are paged by the database in one order; a page past the end shows the last one.</summary>
+    /// <summary>Addresses of the menu, and the entry that is highlighted for the filters of the page.</summary>
+    [Fact]
+    public void Explore_Entries()
+    {
+        Assert.Equal(new[] { "/gallery/all", "/gallery/all?Awarded=true", "/gallery/all?Sale=ForSale", "/gallery/all?Sale=Sold" },
+            ArtworkCollection.Entries.Select(e => e.Url));
+        Assert.Equal("ForSale", ArtworkCollection.Of(new ArtworkSearchVm { Sale = ArtworkSaleFilter.ForSale, Keyword = "sea" }).Key);
+        Assert.Equal("All", ArtworkCollection.Of(new ArtworkSearchVm { Sale = ArtworkSaleFilter.Sold, Awarded = true }).Key);
+        Assert.Equal("All", ArtworkCollection.Of(null).Key);
+    }
+
+    /// <summary>Lists are paged by the database in one order; a page past the end shows the last one.</summary>
     [Fact]
     public async Task Lists_ArePaged()
     {
@@ -113,11 +121,10 @@ public class ArtworkCatalogServiceTests
         var graded = AddCompetition(db, "Wildlife", -40, -10, graded: true);
         var ids = Enumerable.Range(1, 5).Select(i => AddEntry(db, graded, $"Horse {i}", "A horse", Rating.BEST).Id).ToList();
         var service = new ArtworkCatalogService(db);
-        var animals = service.FindCategory("subject", "Animals")!;
 
         foreach (var load in new Func<int, Task<ArtworkListVm>>[]
                  {
-                     p => service.GetCategoryAsync(animals, p, 2), p => service.GetAllAsync(p, 2),
+                     p => service.GetAllAsync(p, 2),
                      p => service.GetNewArrivalsAsync(p, 2), p => service.GetCompetitionArtworksAsync(graded.Id, p, 2),
                  })
         {
@@ -128,31 +135,6 @@ public class ArtworkCatalogServiceTests
             Assert.Equal(3, last.Page);
             Assert.Equal(ids[4], Assert.Single(last.Items).SubmissionId);
         }
-    }
-
-    /// <summary>A keyword matches the start of a word only ("oil" is not found in "toil").</summary>
-    [Fact]
-    public async Task Category_WholeWordStart()
-    {
-        using var db = CreateDb();
-        var graded = AddCompetition(db, "Work", -40, -10, graded: true);
-        AddEntry(db, graded, "Daily Toil", "Farmers at work", Rating.BEST);
-        var service = new ArtworkCatalogService(db);
-
-        var oil = await service.GetCategoryAsync(service.FindCategory("medium", "OilPaintings")!, 1);
-
-        Assert.Equal(0, oil.Items.TotalCount);
-    }
-
-    /// <summary>Unknown group or category → null (the controller answers 404); the menu has 10 categories.</summary>
-    [Fact]
-    public void FindCategory_FixedList()
-    {
-        var service = new ArtworkCatalogService(null!);
-
-        Assert.Null(service.FindCategory("subject", "../Shared/_Layout"));
-        Assert.Null(service.FindCategory("colour", "Animals"));
-        Assert.Equal(10, service.Categories.Count);
     }
 
     /// <summary>New arrivals: public paintings of the 3 most recently published competitions only.</summary>

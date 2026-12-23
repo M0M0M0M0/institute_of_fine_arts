@@ -11,8 +11,8 @@ namespace InstituteOfFineArts.Web.Controllers;
 /// <summary>
 /// Public browsing pages designed by FE101 (mega menu "Gallery" and "Competitions" showcase), with real data:
 /// <list type="bullet">
-/// <item>/gallery/all, /gallery/new – all public paintings, those of the latest published competitions</item>
-/// <item>/gallery/{subject|style|medium}/{category} – paintings of a category (fixed list, anything else → 404)</item>
+/// <item>/gallery/all – all public paintings, with search and filters (awarded, for sale, sold: menu "Explore")</item>
+/// <item>/gallery/new – those of the latest published competitions</item>
 /// <item>/gallery/competitions – open competitions and latest results; /gallery/competitions/{id} – one competition;
 ///       /gallery/competitions/{id}/artworks – its public paintings</item>
 /// <item>/gallery/artworks/{id} – one public painting</item>
@@ -34,7 +34,7 @@ public class GalleryController : Controller
         _site = site;
     }
 
-    /// <summary>All public paintings ("See All Artworks"), with the search form.</summary>
+    /// <summary>All public paintings, with the search form.</summary>
     /// <param name="search">Keyword, filters, order and page from the query string</param>
     [HttpGet("all")]
     public async Task<IActionResult> All([FromQuery] ArtworkSearchVm search)
@@ -47,22 +47,6 @@ public class GalleryController : Controller
     [HttpGet("new")]
     public async Task<IActionResult> NewArrivals(int page = 1)
         => View("Artworks", await _catalog.GetNewArrivalsAsync(page));
-
-    /// <summary>Paintings of one category; the group and category must be in the fixed list.</summary>
-    /// <param name="group">subject, style or medium</param>
-    /// <param name="category">e.g. Animals, Abstract, OilPaintings</param>
-    /// <param name="search">Keyword, filters, order and page from the query string</param>
-    [HttpGet("{group:regex(^(subject|style|medium)$)}/{category}")]
-    public async Task<IActionResult> Category(string group, string category, [FromQuery] ArtworkSearchVm search)
-    {
-        var found = _catalog.FindCategory(group, category);
-        if (found == null)
-        {
-            return NotFound();
-        }
-        search = ModelState.IsValid ? search : new ArtworkSearchVm();
-        return View("Artworks", await _catalog.GetCategoryAsync(found, search.Page, search: search));
-    }
 
     /// <summary>
     /// "Open Art Competitions", the main competition page: tabs Open / Past / All, search by title or code, status filter.

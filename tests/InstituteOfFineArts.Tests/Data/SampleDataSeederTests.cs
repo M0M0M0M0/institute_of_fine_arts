@@ -92,7 +92,8 @@ public sealed class SampleDataSeederTests : IAsyncLifetime
         Assert.Equal(subs.Count, subs.Select(s => (s.CompetitionId, s.StudentId)).Distinct().Count());   // BR-15
         Assert.DoesNotContain(subs, s => s.Student.Account.Username is "student07" or "student10");
         Assert.DoesNotContain(subs, s => s.Competition.Title == "Colors of Autumn" && s.Student.Account.Username == "student01"); // TC-M06-01
-        Assert.Contains(subs, s => s.TextContent.Contains("Hà Nội"));                                    // Vietnamese text stored
+        // The whole site is in English, the sample texts too
+        Assert.DoesNotContain(subs, s => s.TextContent.Any(c => c == '\u0111' || (c >= '\u1EA0' && c <= '\u1EF9')));
     }
 
     /// <summary>The sponsor's logo is in two descriptions, survives the sanitizer and its file exists.</summary>

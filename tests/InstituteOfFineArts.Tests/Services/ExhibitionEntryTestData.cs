@@ -65,7 +65,7 @@ public sealed class ExhibitionEntryTestData : IDisposable
         Finished = NewExhibition("Young Artists Exhibition (Hanoi)", -20, -5);
         Db.Exhibitions.AddRange(Upcoming, Upcoming2, Ongoing, Finished);
 
-        Customer = new Customer { FullName = "Hoang Anh Tuan", Phone = "0901000001", Email = "khachhang1@example.com" };
+        Customer = new Customer { FullName = "Hoang Anh Tuan", Phone = "0901000001", Email = "customer1@example.com" };
         Db.Customers.Add(Customer);
         Db.SaveChanges();
     }

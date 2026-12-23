@@ -27,7 +27,7 @@ public class CustomerServiceTests
     /// <summary>Valid form.</summary>
     private static CustomerFormVm Form(string name = "Hoang Anh Tuan") => new()
     {
-        FullName = name, Email = "khachhang1@example.com", Phone = "0901 000 001", Address = "District 1", Notes = "Collector",
+        FullName = name, Email = "customer1@example.com", Phone = "0901 000 001", Address = "District 1", Notes = "Collector",
     };
 
     /// <summary>Adds a customer directly.</summary>

@@ -1,10 +1,9 @@
 @model InstituteOfFineArts.Web.ViewModels.Public.ArtworkListVm
 @using InstituteOfFineArts.Web.Helpers
 @using InstituteOfFineArts.Web.ViewModels.Public
-@inject InstituteOfFineArts.Web.Services.Interfaces.IArtworkCatalogService Catalog
 @*
-    Public paintings (FE101 gallery listing design, real data): a category (/gallery/{subject|style|medium}/{key}),
-    new arrivals (/gallery/new), all artworks (/gallery/all) or one competition's paintings
+    Public paintings (FE101 gallery listing design, real data): all artworks with search and filters (/gallery/all, menu
+    "Explore": awarded, for sale, sold), new arrivals (/gallery/new) or one competition's paintings
     (/gallery/competitions/{id}/artworks). Only public paintings (BR-20); images come from FilesController (watermark only if Upload:PublicWatermark is on).
 *@
 @{
@@ -49,29 +48,24 @@
     </div>
 
     <div class="row gx-4 gx-lg-5">
-        <!-- CATEGORIES ON THE LEFT (the real categories of the mega menu) -->
+        <!-- EXPLORE ON THE LEFT (same entries as the mega menu) -->
         <div class="col-lg-2 d-none d-lg-block">
-            <nav class="art-filters small" aria-label="Browse by category">
-                @foreach (var group in Catalog.Categories.GroupBy(c => c.Group))
-                {
-                    <div class="border-bottom py-3">
-                        <div class="text-uppercase fw-bold mb-2" style="letter-spacing: 0.5px;">@group.Key</div>
-                        <ul class="list-unstyled mb-0">
-                            @foreach (var c in group)
-                            {
-                                var active = Model.Category == c;
-                                <li class="mb-1">
-                                    <a href="/gallery/@c.Group/@c.Key"
-                                       class="text-decoration-none @(active ? "text-dark fw-bold" : "text-muted")"
-                                       aria-current="@(active ? "page" : null)">@c.Label</a>
-                                </li>
-                            }
-                        </ul>
-                    </div>
-                }
+            <nav class="art-filters small" aria-label="Explore the gallery">
+                <div class="border-bottom py-3">
+                    <div class="text-uppercase fw-bold mb-2" style="letter-spacing: 0.5px;">Explore</div>
+                    <ul class="list-unstyled mb-0">
+                        @foreach (var e in ArtworkCollection.Entries)
+                        {
+                            var active = Model.Collection == e;
+                            <li class="mb-2">
+                                <a href="@e.Url" class="text-decoration-none @(active ? "text-dark fw-bold" : "text-muted")"
+                                   aria-current="@(active ? "page" : null)">@e.Label</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
                 <div class="py-3">
-                    <a href="/gallery/new" class="d-block text-decoration-none text-muted mb-1">New Art This Month</a>
-                    <a href="/gallery/all" class="d-block text-decoration-none text-dark fw-bold">See All Artworks →</a>
+                    <a href="/gallery/new" class="d-block text-decoration-none @(Model.Crumb == "New Arrivals" ? "text-dark fw-bold" : "text-muted")">New Art This Month</a>
                 </div>
             </nav>
         </div>

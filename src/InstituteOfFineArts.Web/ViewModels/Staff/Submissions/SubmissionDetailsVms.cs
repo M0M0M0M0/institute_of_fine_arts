@@ -114,6 +114,9 @@ public class EvaluationInfoVm
     /// <summary>What to improve.</summary>
     public string? ImprovementAreas { get; set; }
 
+    /// <summary>The comments judge by judge (empty when no jury graded the entry).</summary>
+    public IReadOnlyList<InstituteOfFineArts.Web.ViewModels.Common.JudgeCommentVm> Judges { get; set; } = [];
+
     /// <summary>Full name of the staff member who evaluated last.</summary>
     public string EvaluatorName { get; set; } = string.Empty;
 

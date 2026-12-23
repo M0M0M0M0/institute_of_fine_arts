@@ -220,6 +220,25 @@ textarea.form-control { line-height: 1.55; }
 
 /* A form laid out as a calm sheet: label column on wide screens */
 .form-sheet { max-width: 46rem; }
+/* Long forms (competition): two columns on wide screens, one below the other on smaller ones */
+.form-sheet-wide { max-width: none; }
+.form-cols { display: grid; gap: 0 3rem; }
+.form-cols > div { min-width: 0; }
+@media (max-width: 1299.98px) { .form-cols > div { max-width: 60rem; } }
+@media (min-width: 1300px) {
+    .form-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* Timeline rows of the narrower column: the help text and the description go on a second line */
+    .form-cols .milestone-row { grid-template-columns: minmax(0, 1fr) 17rem 2.5rem; row-gap: .25rem; }
+    .form-cols .milestone-own { grid-template-columns: 1.5rem minmax(0, 1fr) 17rem 2.5rem; }
+    .form-cols .milestone-row > [data-milestone-insert] { grid-column: 3; grid-row: 1; }
+    .form-cols .milestone-row > [data-milestone-remove] { grid-column: 4; grid-row: 1; }
+    .form-cols .milestone-fixed > .form-text { grid-column: 1 / -1; grid-row: 2; }
+    .form-cols .milestone-own > [name$=".Content"] { grid-column: 2 / 4; grid-row: 2; }
+    .form-cols .milestone-auto-publish { grid-column: 1 / -1; }
+    .form-cols .award-rows { margin-top: 0; }
+    .form-cols .milestone-rows { margin-top: .5rem; }
+    .form-cols .jury-table, .form-cols .criterion-row { max-width: none; }
+}
 .form-sheet .form-actions { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--ifa-line); }
 
 /* ---------- 5. Filters bar (mist band above a list) ---------- */
@@ -808,16 +827,35 @@ html.has-zoom-viewer { overflow: hidden; }
 .next-steps .step-title a:hover { text-decoration: underline; }
 .next-steps p { margin: .15rem 0 0; color: var(--ifa-muted); font-size: .9375rem; }
 @media (max-width: 575.98px) { .next-steps > li { grid-template-columns: 2rem minmax(0, 1fr); } .next-steps > li > .step-action { grid-column: 2; } }
+/* Comments of the jury (_JudgeComments.cshtml): comment | judge | text, one line per judge */
+.comment-table { width: 100%; margin: 0 0 1rem; border-collapse: collapse; font-size: .9375rem; }
+.comment-table tr > th, .comment-table tbody tr > td { border: 1px solid var(--ifa-line); padding: .4rem .75rem; vertical-align: top; text-align: left; }
+.comment-table th { font-weight: 500; color: var(--ifa-muted); }
+.comment-table .ct-kind { width: 11rem; background: var(--ifa-mist); color: var(--ifa-text); }
+.comment-table .ct-judge { width: 6.5rem; white-space: nowrap; }
+.comment-table p { margin: 0; max-width: none; }
+.comment-table p + p { margin-top: .4rem; }
+@media (max-width: 575.98px) { .comment-table .ct-kind { width: 6.5rem; } .comment-table .ct-judge { width: 4.5rem; } .comment-table tr > th, .comment-table tbody tr > td { padding: .35rem .5rem; } }
+/* Score sheet: the judges' comments side by side */
+.judge-cards { display: grid; gap: 1rem; margin-bottom: 1.5rem; }
+@media (min-width: 768px) { .judge-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.judge-card { border: 1px solid var(--ifa-line); border-radius: var(--ifa-radius-field); padding: .85rem 1rem; }
+.judge-card .details { margin: 0; gap: .35rem 1rem; }
+.judge-card .details p { margin: 0; }
+/* File fields: the texts of the browser follow its own language, these are always English (site.js §8) */
+.file-field { position: relative; display: flex; align-items: center; gap: .75rem; padding: 0; overflow: hidden; }
+.file-field > input[type=file] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.file-field-button { padding: .55rem .85rem; background: var(--ifa-mist); border-right: 1px solid var(--ifa-line-strong); white-space: nowrap; }
+.file-field-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ifa-muted); }
+.file-field:focus-within { outline: 2px solid var(--ifa-ink); outline-offset: 2px; }
 /* My results ledger: each entry is a <tbody class="card mb-3"> (kept for the e2e scripts), drawn as table rows */
 .result-ledger > tbody.card { display: table-row-group; border: 0; border-radius: 0; background: none; margin: 0 !important; }
 .result-ledger > tbody > tr.result-comments > td { padding-top: 0; color: var(--ifa-text); }
 .result-ledger > tbody > tr:not(:last-child) > td { border-bottom-width: 0; }
-.result-ledger .details { margin: 0; font-size: .9375rem; }
-.result-ledger .details dd { white-space: pre-line; max-width: 70ch; }
 /* Phones: each entry stacks (painting, title, competition, rating, comments) instead of scrolling sideways */
 @media (max-width: 575.98px) {
     .result-ledger > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-    .result-ledger, .result-ledger > tbody.card, .result-ledger tr, .result-ledger td { display: block; }
+    .result-ledger, .result-ledger > tbody.card, .result-ledger > tbody > tr, .result-ledger > tbody > tr > td { display: block; }
     .result-ledger > tbody.card { border-bottom: 1px solid var(--ifa-line); padding: .75rem 0; }
     .result-ledger > tbody > tr > td { border: 0; padding: .2rem 0; }
     .result-ledger > tbody > tr > td:empty { display: none; }
@@ -1069,17 +1107,14 @@ h1, .h1, .hero-title, .band-title { letter-spacing: -0.02em; }
     .milestone-auto-publish { grid-column: 1 / -1; }
 }
 /* Timeline of a competition (Views/Shared/Components/CompetitionTimeline) */
-.timeline { list-style: none; margin: 0; padding: 0; position: relative; }
-.timeline::before { content: ""; position: absolute; left: .45rem; top: .4rem; bottom: .4rem; width: 2px; background: var(--ifa-line); }
-.timeline-item { position: relative; padding: 0 0 1.1rem 1.9rem; }
-.timeline-item:last-child { padding-bottom: 0; }
-.timeline-dot { position: absolute; left: 0; top: .3rem; width: 1rem; height: 1rem; border-radius: 50%; background: var(--ifa-wall); border: 2px solid var(--ifa-muted); }
-.timeline-item.is-past .timeline-dot { background: var(--ifa-muted); }
-.timeline-item.is-current .timeline-dot { background: var(--ifa-ink); border-color: var(--ifa-ink); box-shadow: 0 0 0 4px rgba(11, 42, 51, .15); }
-.timeline-date { display: block; font-size: .8125rem; color: var(--ifa-muted); letter-spacing: .02em; }
+.timeline { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .75rem; }
+@media (min-width: 768px) { .timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.timeline-item { padding: .85rem 1rem; border: 1px solid #d9d6cf; border-radius: var(--ifa-radius-field); background: #f1f0ed; }
+.timeline-item.is-past { background: #fbeae7; border-color: #eccac3; }
+.timeline-item.is-current { background: #e3f3e8; border-color: #9fcdb0; }
+.timeline-date { display: block; font-size: .8125rem; color: #575248; letter-spacing: .02em; }
 .timeline-title { display: block; font-weight: 600; }
-.timeline-item.is-past .timeline-title { color: var(--ifa-muted); font-weight: 500; }
-.timeline-now { margin-left: .4rem; font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--ifa-ink); }
+.timeline-now { margin-left: .4rem; padding: .05rem .5rem; border-radius: 1rem; background: var(--ifa-ongoing); color: #fff; font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
 .timeline-content { margin: .15rem 0 0; white-space: pre-line; font-size: .9375rem; }
 @media (max-width: 575.98px) {
     .award-head { display: none; }

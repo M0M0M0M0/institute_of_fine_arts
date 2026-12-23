@@ -66,6 +66,9 @@ public class MyResultItemVm
     /// <summary>Areas of improvement, only when the competition is GRADED (BR-24).</summary>
     public string? ImprovementAreas { get; set; }
 
+    /// <summary>The comments judge by judge (empty when no jury graded the entry).</summary>
+    public IReadOnlyList<InstituteOfFineArts.Web.ViewModels.Common.JudgeCommentVm> Judges { get; set; } = [];
+
     /// <summary>Award won by this entry, only when the competition is GRADED (BR-24); null when none.</summary>
     public string? AwardName { get; set; }
 

@@ -94,7 +94,7 @@ class GalleryCategory {
   final String key;
   final String label;
 
-  /// Value for the `category` query parameter, e.g. `subject/Animals`.
+  /// Value for the `category` query parameter, e.g. `explore/Awarded`.
   String get apiValue => '$group/$key';
 
   factory GalleryCategory.fromJson(Map<String, dynamic> json) => GalleryCategory(

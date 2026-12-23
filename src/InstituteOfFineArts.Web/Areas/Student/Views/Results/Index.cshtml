@@ -122,14 +122,7 @@ else
                         <tr class="result-comments">
                             <td></td>
                             <td colspan="4">
-                                <dl class="details">
-                                    <dt>Strengths</dt>
-                                    <dd>@RichText.Show(s.PositivePoints)</dd>
-                                    <dt>Weaknesses</dt>
-                                    <dd>@RichText.Show(s.NegativePoints)</dd>
-                                    <dt>Areas of improvement</dt>
-                                    <dd>@RichText.Show(s.ImprovementAreas)</dd>
-                                </dl>
+                                <partial name="_JudgeComments" model="new InstituteOfFineArts.Web.ViewModels.Common.JudgeCommentsVm(s.Rating, s.Judges, s.PositivePoints, s.NegativePoints, s.ImprovementAreas)" />
                             </td>
                         </tr>
                     }

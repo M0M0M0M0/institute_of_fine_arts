@@ -1,0 +1,38 @@
+@model InstituteOfFineArts.Web.ViewModels.Common.JudgeCommentsVm
+@using InstituteOfFineArts.Web.Helpers
+@*
+    Comments of the jury on one entry as a compact table: kind of comment | judge | text. Used on "My results" and on the
+    entry pages of the staff, the teachers and the administrator.
+*@
+@{
+    var kinds = Model.Kinds().ToList();
+}
+@if (kinds.Count == 0)
+{
+    <p class="text-muted">No comments.</p>
+}
+else
+{
+    <table class="comment-table">
+        <caption class="visually-hidden">Comments of the jury</caption>
+        <tbody>
+            @foreach (var (kind, lines) in kinds)
+            {
+                for (var i = 0; i < lines.Count; i++)
+                {
+                    <tr>
+                        @if (i == 0)
+                        {
+                            <th scope="rowgroup" rowspan="@lines.Count" class="ct-kind">@kind</th>
+                        }
+                        @if (lines[i].Judge != null)
+                        {
+                            <th scope="row" class="ct-judge">@lines[i].Judge</th>
+                        }
+                        <td>@RichText.Show(lines[i].Text)</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+}

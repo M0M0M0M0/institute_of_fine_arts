@@ -861,54 +861,19 @@
 ],
 "/api/gallery/categories":[
 {
-"group":"subject",
-"key":"Animals",
-"label":"Animals"
+"group":"explore",
+"key":"Awarded",
+"label":"Award-winning Artworks"
 },
 {
-"group":"subject",
-"key":"Flora",
-"label":"Flora"
+"group":"explore",
+"key":"ForSale",
+"label":"Artworks for Sale"
 },
 {
-"group":"subject",
-"key":"Landscape",
-"label":"Landscape"
-},
-{
-"group":"subject",
-"key":"People",
-"label":"People"
-},
-{
-"group":"style",
-"key":"Abstract",
-"label":"Abstract"
-},
-{
-"group":"style",
-"key":"Classical",
-"label":"Classical"
-},
-{
-"group":"style",
-"key":"Realism",
-"label":"Realism"
-},
-{
-"group":"medium",
-"key":"OilPaintings",
-"label":"Oil Paintings"
-},
-{
-"group":"medium",
-"key":"WatercolorPaintings",
-"label":"Watercolor Paintings"
-},
-{
-"group":"medium",
-"key":"AcrylicPaintings",
-"label":"Acrylic Paintings"
+"group":"explore",
+"key":"Sold",
+"label":"Sold Artworks"
 }
 ],
 "/api/gallery":{
@@ -1534,7 +1499,7 @@
 "title":"Morning Mist Over the Hills",
 "description":"<p>Acrylic painting of tea hills in the early morning.</p>",
 "textType":"POEM",
-"textContent":"<p>Sương sớm vương tr&#234;n đồi ch&#232; xanh,<br>qu&#234; nh&#224; thức dậy trong nắng mong manh.</p>",
+"textContent":"<p>Early mist rests on the green tea hills,<br>the village wakes while the light holds still.</p>",
 "publicConsent":true,
 "originalFileName":"morning-mist.jpg",
 "submittedAt":"2026-11-17T09:18:00",
@@ -3896,19 +3861,19 @@
 "id":1,
 "fullName":"Hoang Anh Tuan",
 "phone":"0901000001",
-"email":"khachhang1@example.com"
+"email":"customer1@example.com"
 },
 {
 "id":2,
 "fullName":"Nguyen Thi Lan",
 "phone":"0901000002",
-"email":"khachhang2@example.com"
+"email":"customer2@example.com"
 },
 {
 "id":3,
 "fullName":"Pham Gia Huy",
 "phone":"0901000003",
-"email":"khachhang3@example.com"
+"email":"customer3@example.com"
 }
 ],
 "/api/staff/eligible-submissions":[

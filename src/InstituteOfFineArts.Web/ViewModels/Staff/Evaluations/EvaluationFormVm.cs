@@ -20,10 +20,10 @@ public class EvaluationFormVm
     public const string ScoreRangeMessage = "A score must be between 0 and 100, with at most 2 decimals";
 
     /// <summary>Disqualified without a reason.</summary>
-    public const string DisqualifiedReasonMessage = "Please enter the reason for disqualification in Negative points";
+    public const string DisqualifiedReasonMessage = "Please enter the reason for disqualification";
 
     /// <summary>Graded without positive points.</summary>
-    public const string PositivePointsMessage = "Please enter the positive points of the entry";
+    public const string PositivePointsMessage = "Please enter the strengths of the entry";
 
     /// <summary>True = the judge disqualifies the entry (no scores, reason required).</summary>
     public bool Disqualified { get; set; }

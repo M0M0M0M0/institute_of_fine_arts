@@ -3,21 +3,12 @@ using InstituteOfFineArts.Web.ViewModels.Public;
 namespace InstituteOfFineArts.Web.Services.Interfaces;
 
 /// <summary>
-/// Public browsing pages designed by FE101 (/gallery/…): paintings by subject / style / medium, new arrivals, all
-/// artworks, the competition showcase and one painting's page. Only public paintings are shown (BR-20): BEST or awarded
+/// Public browsing pages designed by FE101 (/gallery/…): all artworks with their filters, new
+/// arrivals, the competition showcase and one painting's page. Only public paintings are shown (BR-20): BEST or awarded
 /// entries of GRADED competitions; their images are served watermarked by FilesController.
 /// </summary>
 public interface IArtworkCatalogService
 {
-    /// <summary>All browse categories, in menu order.</summary>
-    IReadOnlyList<ArtworkCategory> Categories { get; }
-
-    /// <summary>Category by URL group and key (case-insensitive); null when unknown.</summary>
-    ArtworkCategory? FindCategory(string group, string key);
-
-    /// <summary>Public paintings of a category, newest results first unless <paramref name="search"/> says otherwise.</summary>
-    Task<ArtworkListVm> GetCategoryAsync(ArtworkCategory category, int page, int pageSize = 12, ArtworkSearchVm? search = null);
-
     /// <summary>Public paintings of the most recently published competitions ("New Art This Month").</summary>
     Task<ArtworkListVm> GetNewArrivalsAsync(int page, int pageSize = 12);
 

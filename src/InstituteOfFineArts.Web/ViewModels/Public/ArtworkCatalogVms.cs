@@ -4,18 +4,34 @@ using InstituteOfFineArts.Web.ViewModels.Common;
 namespace InstituteOfFineArts.Web.ViewModels.Public;
 
 /// <summary>
-/// One browse category of the public gallery (FE101 mega menu: Subject / Style / Medium). The paintings are the public
-/// ones (BR-20) whose title or description mentions one of the keywords.
+/// One entry of "Explore" in the gallery menu: the public paintings (BR-20), all of them or those with an award, for
+/// sale or sold (BR-56). Each entry is a filter of /gallery/all; the app shows the same list.
 /// </summary>
-/// <param name="Group">"subject", "style" or "medium" (first part of the URL)</param>
-/// <param name="Key">Category in the URL, e.g. "Animals", "OilPaintings"</param>
-/// <param name="Title">Page heading</param>
-/// <param name="Intro">Introduction written by FE101</param>
-/// <param name="Keywords">Words looked for in the painting's title and description (case-insensitive)</param>
-public record ArtworkCategory(string Group, string Key, string Title, string Intro, string[] Keywords)
+/// <param name="Key">Name in the API, e.g. "Awarded"</param>
+/// <param name="Label">Text in the menus and page heading</param>
+/// <param name="Intro">Text under the heading</param>
+/// <param name="Awarded">Only paintings with an award</param>
+/// <param name="Sale">For sale, sold or both</param>
+public record ArtworkCollection(string Key, string Label, string Intro, bool Awarded = false, ArtworkSaleFilter? Sale = null)
 {
-    /// <summary>Label of the category in menus ("Oil Paintings").</summary>
-    public string Label => System.Text.RegularExpressions.Regex.Replace(Key, "(?<=[a-z])(?=[A-Z])", " ");
+    /// <summary>First part of the category in the API ("explore/Awarded").</summary>
+    public const string Group = "explore";
+
+    /// <summary>The entries, in menu order; the first one is every public painting.</summary>
+    public static readonly IReadOnlyList<ArtworkCollection> Entries =
+    [
+        new("All", "All Artworks", "Every painting that won an award or was rated best in one of the institute's competitions."),
+        new("Awarded", "Award-winning Artworks", "The paintings that received a prize when the results of their competition were published.", Awarded: true),
+        new("ForSale", "Artworks for Sale", "Paintings on sale at a current or upcoming exhibition. The student receives the whole sale price.", Sale: ArtworkSaleFilter.ForSale),
+        new("Sold", "Sold Artworks", "Paintings that found a new home at one of our exhibitions, with the price they were sold for.", Sale: ArtworkSaleFilter.Sold),
+    ];
+
+    /// <summary>Page of the entry.</summary>
+    public string Url => "/gallery/all" + new ArtworkSearchVm { Awarded = Awarded, Sale = Sale }.ToQuery(1);
+
+    /// <summary>The entry that fits the filters of the page; "All" when they are combined in another way.</summary>
+    public static ArtworkCollection Of(ArtworkSearchVm? search)
+        => Entries.FirstOrDefault(e => e.Awarded == (search?.Awarded ?? false) && e.Sale == search?.Sale) ?? Entries[0];
 }
 
 /// <summary>A public painting in a list (image, title, student, competition, award).</summary>
@@ -52,7 +68,7 @@ public enum ArtworkSort
     Artist,
 }
 
-/// <summary>Search, filters, order and page of the gallery (/gallery/all and the category pages).</summary>
+/// <summary>Search, filters, order and page of the gallery (/gallery/all).</summary>
 public class ArtworkSearchVm
 {
     /// <summary>Part of the painting's title, the student's name or the competition's title.</summary>
@@ -91,7 +107,7 @@ public class ArtworkSearchVm
     }
 }
 
-/// <summary>A page of public paintings: category, new arrivals, all artworks or one competition's artworks.</summary>
+/// <summary>A page of public paintings: an entry of "Explore", new arrivals or one competition's artworks.</summary>
 public class ArtworkListVm
 {
     /// <summary>Page heading.</summary>
@@ -103,8 +119,8 @@ public class ArtworkListVm
     /// <summary>Last breadcrumb item.</summary>
     public string Crumb { get; set; } = string.Empty;
 
-    /// <summary>Category shown (null for new arrivals / all / a competition), to highlight it in the side menu.</summary>
-    public ArtworkCategory? Category { get; set; }
+    /// <summary>Entry of "Explore" shown (null for new arrivals and a competition), to highlight it in the side menu.</summary>
+    public ArtworkCollection? Collection { get; set; }
 
     /// <summary>Competition whose artworks are shown (null otherwise).</summary>
     public long? CompetitionId { get; set; }

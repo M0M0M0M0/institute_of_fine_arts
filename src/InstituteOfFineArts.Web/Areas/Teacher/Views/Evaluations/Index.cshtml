@@ -118,18 +118,18 @@
                 </fieldset>
 
                 <div class="mb-3">
-                    <label for="Form_PositivePoints" class="form-label">Positive points</label>
+                    <label for="Form_PositivePoints" class="form-label">Strengths</label>
                     <textarea id="Form_PositivePoints" name="Form.PositivePoints" class="form-control" rows="3" maxlength="2000" data-rich-text="2000" data-rich-text-mode="simple">@Model.Form.PositivePoints</textarea>
                     <div class="form-text">Required.</div>
                     <span class="text-danger small" data-server-error>@Error("Form.PositivePoints")</span>
                 </div>
                 <div class="mb-3">
-                    <label for="Form_NegativePoints" class="form-label">Negative points</label>
+                    <label for="Form_NegativePoints" class="form-label">Weaknesses</label>
                     <textarea id="Form_NegativePoints" name="Form.NegativePoints" class="form-control" rows="3" maxlength="2000" data-rich-text="2000" data-rich-text-mode="simple">@Model.Form.NegativePoints</textarea>
                     <span class="text-danger small" data-server-error>@Error("Form.NegativePoints")</span>
                 </div>
                 <div class="mb-3">
-                    <label for="Form_ImprovementAreas" class="form-label">Improvement areas</label>
+                    <label for="Form_ImprovementAreas" class="form-label">Areas of improvement</label>
                     <textarea id="Form_ImprovementAreas" name="Form.ImprovementAreas" class="form-control" rows="3" maxlength="2000" data-rich-text="2000" data-rich-text-mode="simple">@Model.Form.ImprovementAreas</textarea>
                     <span class="text-danger small" data-server-error>@Error("Form.ImprovementAreas")</span>
                 </div>
@@ -148,9 +148,9 @@
                     <dt>@criteria[s.CompetitionCriterionId].Name</dt>
                     <dd><span class="num">@(s.Score?.ToString("0.##", inv) ?? "–")</span>@if (s.Comment != null) { <span class="text-muted"> – @s.Comment</span> }</dd>
                 }
-                <dt>Positive points</dt><dd>@RichText.Show(Model.Form.PositivePoints)</dd>
-                <dt>Negative points</dt><dd>@RichText.Show(Model.Form.NegativePoints)</dd>
-                <dt>Improvement areas</dt><dd>@RichText.Show(Model.Form.ImprovementAreas)</dd>
+                <dt>Strengths</dt><dd>@RichText.Show(Model.Form.PositivePoints)</dd>
+                <dt>Weaknesses</dt><dd>@RichText.Show(Model.Form.NegativePoints)</dd>
+                <dt>Areas of improvement</dt><dd>@RichText.Show(Model.Form.ImprovementAreas)</dd>
             </dl>
         }
 

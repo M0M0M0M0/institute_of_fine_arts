@@ -116,7 +116,7 @@ public static partial class DbSeeder
                     "\"To see a World in a Grain of Sand, and a Heaven in a Wild Flower.\" – William Blake",
                     "Watercolor of rice fields just before the harvest.", "golden-rice-fields.jpg", 14),
                 new(3, Rating.BEST, 25, "Morning Mist Over the Hills", TextType.POEM,
-                    "Sương sớm vương trên đồi chè xanh,\nquê nhà thức dậy trong nắng mong manh.",
+                    "Early mist rests on the green tea hills,\nthe village wakes while the light holds still.",
                     "Acrylic painting of tea hills in the early morning.", "morning-mist.jpg", 9),
                 new(4, Rating.BETTER, 6, "Old Market Street", TextType.STORY,
                     "Every Sunday my father took me to this street to buy bread. The shops are still there.",
@@ -147,7 +147,7 @@ public static partial class DbSeeder
                     "A flash of blue above the pond.",
                     "Watercolor of a kingfisher on a branch.", "kingfisher.jpg", 8),
                 new(4, Rating.BETTER, 20, "Herons by the Water", TextType.POEM,
-                    "Đôi cò nhỏ lặng nhìn con nước,\nđầm xưa ơi xin mãi xanh tươi.",
+                    "Two small herons watch the water pass,\nmay the old marsh keep its green of grass.",
                     "Watercolor of two herons in the reeds.", "herons-by-the-water.jpg", 17),
                 new(5, Rating.GOOD, 24, "Owl at Midnight", TextType.QUOTATION,
                     "\"The owl, for all his feathers, was a-cold.\" – John Keats",
@@ -189,7 +189,7 @@ public static partial class DbSeeder
                     "\"Autumn is a second spring when every leaf is a flower.\" – Albert Camus",
                     "Pastel of a path at the end of autumn.", "golden-path.jpg", 9),
                 new(6, null, 7, "Hanoi in Autumn", TextType.POEM,
-                    "Hà Nội mùa thu, hoa sữa thơm nồng,\nlá vàng rơi nhẹ trên phố đông.",
+                    "Hanoi in autumn, milk flowers in the air,\ngold leaves fall softly on the street and square.",
                     "Gouache painting of an old Hanoi street.", "hanoi-in-autumn.jpg", 16),
                 new(8, null, 9, "Autumn Rain", TextType.OTHER,
                     "Rain on orange leaves.",
@@ -266,9 +266,9 @@ public static partial class DbSeeder
         // ------------------------------------------------------------ (5) customers, exhibitions, entries
         var customers = new[]
         {
-            new Customer { FullName = "Hoang Anh Tuan", Email = "khachhang1@example.com", Phone = "0901000001", Address = "District 1, Ho Chi Minh City" },
-            new Customer { FullName = "Nguyen Thi Lan", Email = "khachhang2@example.com", Phone = "0901000002", Address = "Hoan Kiem District, Hanoi" },
-            new Customer { FullName = "Pham Gia Huy", Email = "khachhang3@example.com", Phone = "0901000003", Address = "Hai Chau District, Da Nang", Notes = "Collector of watercolor paintings" },
+            new Customer { FullName = "Hoang Anh Tuan", Email = "customer1@example.com", Phone = "0901000001", Address = "District 1, Ho Chi Minh City" },
+            new Customer { FullName = "Nguyen Thi Lan", Email = "customer2@example.com", Phone = "0901000002", Address = "Hoan Kiem District, Hanoi" },
+            new Customer { FullName = "Pham Gia Huy", Email = "customer3@example.com", Phone = "0901000003", Address = "Hai Chau District, Da Nang", Notes = "Collector of watercolor paintings" },
         };
         db.Customers.AddRange(customers);
 

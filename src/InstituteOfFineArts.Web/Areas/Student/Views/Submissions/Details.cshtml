@@ -97,14 +97,7 @@
                 <span class="tag tag-@e.Rating"><strong>Rating:</strong> @e.Rating</span>
                 <span class="text-muted small">@e.EvaluatedAt.ToString("dd MMM yyyy")</span>
             </p>
-            <dl class="details">
-                <dt>Strengths</dt>
-                <dd>@RichText.Show(e.PositivePoints)</dd>
-                <dt>Weaknesses</dt>
-                <dd>@RichText.Show(e.NegativePoints)</dd>
-                <dt>Areas of improvement</dt>
-                <dd>@RichText.Show(e.ImprovementAreas)</dd>
-            </dl>
+            <partial name="_JudgeComments" model="new InstituteOfFineArts.Web.ViewModels.Common.JudgeCommentsVm(e.Rating, [], e.PositivePoints, e.NegativePoints, e.ImprovementAreas)" />
         </div>
     }
     else if (Model.CompetitionStatus == CompetitionStatus.GRADED)

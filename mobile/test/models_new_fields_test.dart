@@ -157,8 +157,8 @@ void main() {
     });
 
     test('category apiValue is group/key', () {
-      final c = GalleryCategory.fromJson({'group': 'subject', 'key': 'Animals', 'label': 'Animals'});
-      expect(c.apiValue, 'subject/Animals');
+      final c = GalleryCategory.fromJson({'group': 'explore', 'key': 'Sold', 'label': 'Sold Artworks'});
+      expect(c.apiValue, 'explore/Sold');
     });
   });
 

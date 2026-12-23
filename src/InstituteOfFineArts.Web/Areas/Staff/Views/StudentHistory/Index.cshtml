@@ -75,14 +75,7 @@
                 {
                     <p class="text-muted small mb-2">Rated <span class="tag tag-@e.Rating">@e.Rating</span> by @e.EvaluatorName, @e.EvaluatedAt.ToString("dd MMM yyyy")</p>
                     @* Comments keep their line breaks; Razor encodes the text *@
-                    <dl class="details">
-                        <dt>Positive points</dt>
-                        <dd>@RichText.Show(e.PositivePoints)</dd>
-                        <dt>Negative points</dt>
-                        <dd>@RichText.Show(e.NegativePoints)</dd>
-                        <dt>Improvement areas</dt>
-                        <dd>@RichText.Show(e.ImprovementAreas)</dd>
-                    </dl>
+                    <partial name="_JudgeComments" model="new InstituteOfFineArts.Web.ViewModels.Common.JudgeCommentsVm(e.Rating, e.Judges, e.PositivePoints, e.NegativePoints, e.ImprovementAreas)" />
                 }
                 else
                 {

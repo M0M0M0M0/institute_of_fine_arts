@@ -98,14 +98,7 @@
     {
         <div id="evaluation">
             <p class="d-flex flex-wrap align-items-center gap-2"><span class="tag tag-@e.Rating">@e.Rating</span> <span class="text-muted small">by @e.EvaluatorName, @e.EvaluatedAt.ToString("dd MMM yyyy HH:mm")</span></p>
-            <dl class="details">
-                <dt>Positive points</dt>
-                <dd>@RichText.Show(e.PositivePoints)</dd>
-                <dt>Negative points</dt>
-                <dd>@RichText.Show(e.NegativePoints)</dd>
-                <dt>Improvement areas</dt>
-                <dd>@RichText.Show(e.ImprovementAreas)</dd>
-            </dl>
+            <partial name="_JudgeComments" model="new InstituteOfFineArts.Web.ViewModels.Common.JudgeCommentsVm(e.Rating, e.Judges, e.PositivePoints, e.NegativePoints, e.ImprovementAreas)" />
         </div>
     }
     else

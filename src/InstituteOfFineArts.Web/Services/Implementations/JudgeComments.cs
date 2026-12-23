@@ -1,5 +1,6 @@
 ﻿using InstituteOfFineArts.Web.Data;
 using InstituteOfFineArts.Web.Helpers;
+using InstituteOfFineArts.Web.ViewModels.Common;
 using Microsoft.EntityFrameworkCore;
 
 namespace InstituteOfFineArts.Web.Services.Implementations;
@@ -16,6 +17,9 @@ public static class JudgeComments
     {
         /// <summary>First strengths written (chair first), for short summaries.</summary>
         public string? FirstPositive { get; init; }
+
+        /// <summary>The comments judge by judge, for the comment table.</summary>
+        public IReadOnlyList<JudgeCommentVm> Judges { get; init; } = [];
     }
 
     /// <summary>Comments of the entries that have judge grades, by submission id (several judges: one after the other, without names).</summary>
@@ -39,6 +43,7 @@ public static class JudgeComments
                 Join(judges.Select(j => j.ImprovementAreas).ToList()))
             {
                 FirstPositive = judges.Select(j => j.PositivePoints).FirstOrDefault(t => !string.IsNullOrWhiteSpace(t)),
+                Judges = judges.Select((j, i) => new JudgeCommentVm($"Judge {i + 1}", j.PositivePoints, j.NegativePoints, j.ImprovementAreas)).ToList(),
             };
         });
     }

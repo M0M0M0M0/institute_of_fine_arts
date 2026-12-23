@@ -79,6 +79,7 @@ public class StudentResultService : IStudentResultService
             if (comments.TryGetValue(item.Id, out var c))
             {
                 (item.PositivePoints, item.NegativePoints, item.ImprovementAreas) = (c.Positive, c.Negative, c.Improvement);
+                item.Judges = c.Judges;
             }
         }
 

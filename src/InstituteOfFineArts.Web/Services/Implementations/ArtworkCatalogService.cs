@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using InstituteOfFineArts.Web.Data;
 using InstituteOfFineArts.Web.Exceptions;
 using InstituteOfFineArts.Web.Helpers;
@@ -11,8 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace InstituteOfFineArts.Web.Services.Implementations;
 
 /// <summary>
-/// Public browsing pages of FE101 with real data (see <see cref="IArtworkCatalogService"/>). The database has no
-/// subject / style / medium column, so a category is matched on words in the painting's title and description.
+/// Public browsing pages of FE101 with real data (see <see cref="IArtworkCatalogService"/>).
 /// </summary>
 public class ArtworkCatalogService : IArtworkCatalogService
 {
@@ -28,85 +26,11 @@ public class ArtworkCatalogService : IArtworkCatalogService
     /// <summary>Shown when the filters match nothing.</summary>
     private const string NoMatchMessage = "No painting matches your search. Try another word or clear the filters.";
 
-    /// <summary>Categories of the mega menu (intros written by FE101).</summary>
-    private static readonly ArtworkCategory[] AllCategories =
-    [
-        new("subject", "Animals", "Animal and Wildlife",
-            "Venture into the animal kingdom where wild horses race across the landscape, birds rest on flowering branches and dogs and cats keep their human friends company. A vivid and playful look into the secret lives of animals, painted by our students.",
-            ["animal", "horse", "dog", "cat", "bird", "cow", "cattle", "sheep", "deer", "fox", "owl", "fish", "elephant", "lion", "swan", "duck", "kingfisher", "butterfl", "langur", "wildlife"]),
-        new("subject", "Flora", "Flora",
-            "Paintings that focus on flowers, plants, trees, leaves and other botanical subjects: floral arrangements, gardens, forests or detailed botanical studies, with an eye for natural forms, colours and textures.",
-            // Plants as the subject (trees and leaves appear in most landscapes, so they are not keywords)
-            ["flower", "floral", "bouquet", "blossom", "garden", "plant", "fruit", "still life", "vase", "botanical", "persimmon", "peony", "rose", "lotus"]),
-        new("subject", "Landscape", "Landscape",
-            "Paintings of natural environments and outdoor scenery – mountains, forests, rivers, lakes, oceans and the countryside – with an eye for atmosphere and the relationship between land and light.",
-            ["landscape", "mountain", "valley", "river", "lake", "forest", "field", "hill", "meadow", "countryside", "coast", "sea", "ocean", "waterfall", "village", "rice"]),
-        new("subject", "People", "People",
-            "Paintings that feature human subjects: portraits, family groups, crowds and figures in everyday activities, historical events or cultural settings – faces, gestures and human interaction.",
-            // People as the subject ("a man" / "figures" also appear as small details in landscapes)
-            ["portrait", "woman", "women", "girl", "boy", "child", "family", "lady", "gentleman", "self-portrait", "mother", "father"]),
-        new("style", "Abstract", "Abstract",
-            "Abstract paintings use colours, lines, shapes and textures to build compositions that do not necessarily represent recognisable objects, emphasising expression and ideas over realistic representation.",
-            ["abstract", "geometric", "shapes", "lines", "imaginative", "sketch"]),
-        new("style", "Classical", "Classical",
-            "Classical paintings follow traditional principles and historical techniques: balanced compositions, harmonious proportions and themes drawn from mythology, history, religion or everyday life.",
-            ["classical", "histor", "allegor", "myth", "religio", "biblical", "ancient", "temple", "church", "battle", "pastoral"]),
-        new("style", "Realism", "Realism",
-            "Realist paintings represent people, objects, places and everyday situations as accurately as possible, with lifelike proportions, realistic detail and natural light.",
-            ["realis", "lifelike", "detailed", "natural", "study", "studies", "everyday", "street", "market"]),
-        new("medium", "OilPaintings", "Oil Paintings",
-            "Oil paintings use pigments mixed with oil-based binders on canvas or wood. The medium is known for rich colours, smooth blending and layered textures, from thin glazes to thick, textured brushstrokes.",
-            ["oil"]),
-        new("medium", "WatercolorPaintings", "Watercolor Paintings",
-            "Watercolor paintings use water-soluble pigments on paper. The medium is known for its transparency, delicate colour transitions and fluid effects such as washes, layering and wet-on-wet.",
-            ["watercolor", "watercolour", "gouache", "wash"]),
-        new("medium", "AcrylicPaintings", "Acrylic Paintings",
-            "Acrylic paintings use pigments in an acrylic polymer binder. The medium dries fast, keeps strong colour and works in thin transparent layers or thick opaque ones.",
-            ["acrylic"]),
-    ];
-
     /// <summary>Database access.</summary>
     private readonly AppDbContext _db;
 
     /// <summary>Receives the DbContext through Dependency Injection.</summary>
     public ArtworkCatalogService(AppDbContext db) => _db = db;
-
-    /// <inheritdoc />
-    public IReadOnlyList<ArtworkCategory> Categories => AllCategories;
-
-    /// <inheritdoc />
-    public ArtworkCategory? FindCategory(string group, string key)
-        => AllCategories.FirstOrDefault(c => c.Group.Equals(group, StringComparison.OrdinalIgnoreCase)
-                                             && c.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
-
-    /// <inheritdoc />
-    public async Task<ArtworkListVm> GetCategoryAsync(ArtworkCategory category, int page, int pageSize = 12, ArtworkSearchVm? search = null)
-    {
-        // One word per keyword, matched at the start of a word ("oil" finds "oil painting", not "toil")
-        var pattern = new Regex(@"\b(" + string.Join("|", category.Keywords.Select(k => Regex.Escape(k.Trim()))) + ")",
-            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-
-        // Only the texts of the public paintings are read to match the words, and the cards of one page.
-        // (Measured on SQL Server: LIKE for every keyword on the long texts takes about 400 ms, this about 20 ms.)
-        var sort = search?.Sort ?? ArtworkSort.Newest;
-        var candidates = await Ordered(Filter(PublicSubmissions(), search), sort)
-            .Select(s => new { s.Id, s.Title, s.Description })
-            .ToListAsync();
-        var ids = candidates
-            .Where(r => pattern.IsMatch(r.Title) || (r.Description != null && pattern.IsMatch(r.Description)))
-            .Select(r => r.Id)
-            .ToList();
-        page = ClampPage(page, ids.Count, pageSize);
-        var pageIds = ids.Skip((page - 1) * pageSize).Take(pageSize).ToList();
-        var cards = await Cards(Ordered(PublicSubmissions().Where(s => pageIds.Contains(s.Id)), sort)).ToListAsync();
-        return new ArtworkListVm
-        {
-            Title = category.Title, Intro = category.Intro, Crumb = category.Label, Category = category,
-            Items = await WithShowsAsync(new PagedResult<ArtworkCardVm> { Items = cards, Page = page, PageSize = pageSize, TotalCount = ids.Count }),
-            Search = search, Years = await YearsAsync(search),
-            EmptyMessage = search?.IsFiltered == true ? NoMatchMessage : "No published paintings in this category yet.",
-        };
-    }
 
     /// <inheritdoc />
     public async Task<ArtworkListVm> GetNewArrivalsAsync(int page, int pageSize = 12)
@@ -126,15 +50,16 @@ public class ArtworkCatalogService : IArtworkCatalogService
 
     /// <inheritdoc />
     public async Task<ArtworkListVm> GetAllAsync(int page, int pageSize = 12, ArtworkSearchVm? search = null)
-        => new()
+    {
+        var collection = ArtworkCollection.Of(search);
+        return new ArtworkListVm
         {
-            Title = "All Artworks",
-            Intro = "Every painting that won an award or was rated best in one of the institute's competitions.",
-            Crumb = "All Artworks",
+            Title = collection.Label, Intro = collection.Intro, Crumb = collection.Label, Collection = collection,
             Items = await WithShowsAsync(await PageAsync(Filter(PublicSubmissions(), search), page, pageSize, search?.Sort ?? ArtworkSort.Newest)),
             Search = search, Years = await YearsAsync(search),
             EmptyMessage = search?.IsFiltered == true ? NoMatchMessage : "No paintings here yet.",
         };
+    }
 
     /// <inheritdoc />
     public async Task<ArtworkListVm> GetCompetitionArtworksAsync(long competitionId, int page, int pageSize = 12)

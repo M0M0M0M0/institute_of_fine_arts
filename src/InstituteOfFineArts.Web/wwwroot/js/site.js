@@ -8,6 +8,7 @@
 // 5. Back to top (FE101, public layout): the round button appears after scrolling down and scrolls back up.
 // 6. A form sent back by the server with errors: the messages are repeated in a box at the top of the form.
 // 7. Active filters: under a search form, one chip for each filter in the address, with a link that removes only that one.
+// 8. File fields: the browser writes "Choose file" in its own language; an English button and file name are shown instead.
 (function () {
     "use strict";
 
@@ -422,6 +423,33 @@
             window.location.href = link.href;
         }
     }, true);
+
+    // ---- 8. File fields in English ----
+    const fileFields = Array.from(document.querySelectorAll("input[type=file]")).map(function (input) {
+        const box = document.createElement("div");
+        box.className = "file-field form-control";
+        input.replaceWith(box);
+        input.classList.remove("form-control");
+        input.title = "";
+        const button = document.createElement("span");
+        button.className = "file-field-button";
+        button.textContent = input.multiple ? "Choose files" : "Choose file";
+        const name = document.createElement("span");
+        name.className = "file-field-name";
+        box.append(button, name, input);
+        const show = function () {
+            const files = input.files;
+            name.textContent = files.length === 0 ? (input.multiple ? "No files chosen" : "No file chosen")
+                : files.length === 1 ? files[0].name : files.length + " files chosen";
+        };
+        show();
+        input.addEventListener("change", show);
+        return show;
+    });
+    // Other scripts can take a file out of the field ("Remove"): the text follows after the click
+    if (fileFields.length > 0) {
+        document.addEventListener("click", function () { setTimeout(function () { fileFields.forEach(function (show) { show(); }); }, 0); });
+    }
 })();
 
 // ---- 8. Print buttons of the reports: <button data-print>. The page allows no script inside the HTML (CSP), so the

@@ -84,7 +84,7 @@ public static partial class DbSeeder
             new(2, 86m, "c27d6345-f24b-472b-a1ce-f58631245732", "The Fruit Basket", TextType.OTHER,
                 "The bird was not invited.", "Oil painting of a basket of fruit and a parrot."),
             new(3, 74m, "cd92db59-8548-46ab-8010-a47b4eb61576", "White Lotus", TextType.POEM,
-                "Trong đầm gì đẹp bằng sen,\nlá xanh, bông trắng lại chen nhị vàng.", "Watercolor of two white lotus flowers."),
+                "What in the pond is fairer than the lotus there,\ngreen leaves, white petals, gold within its care.", "Watercolor of two white lotus flowers."),
             new(4, 58m, "ef47dd2d-80d6-45ad-a21d-3c9dd06c570e", "Flowers in a Red Vase", TextType.OTHER,
                 "I used only three colours.", "Gouache in the style of folk art."),
             new(5, 81m, "406ecbcb-7d90-4114-92bd-f2351e05460f", "Garden Visitor", TextType.STORY,

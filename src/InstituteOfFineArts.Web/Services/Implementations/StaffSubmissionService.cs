@@ -400,6 +400,7 @@ public class StaffSubmissionService : IStaffSubmissionService
             if (comments.TryGetValue(id, out var c))
             {
                 (evaluation!.PositivePoints, evaluation.NegativePoints, evaluation.ImprovementAreas) = (c.Positive, c.Negative, c.Improvement);
+                evaluation.Judges = c.Judges;
             }
         }
     }

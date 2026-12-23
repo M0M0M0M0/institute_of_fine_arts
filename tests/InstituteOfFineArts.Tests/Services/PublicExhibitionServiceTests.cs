@@ -247,8 +247,7 @@ public sealed class PublicExhibitionServiceTests : IDisposable
         Assert.Equal(new[] { "Stone" }, await Find(new ArtworkSearchVm { Sale = ArtworkSaleFilter.Sold }));
         Assert.Empty(await Find(new ArtworkSearchVm { Keyword = "Nothing" }));
 
-        var oil = await Catalog.GetCategoryAsync(Catalog.FindCategory("medium", "OilPaintings")!, 1,
-            search: new ArtworkSearchVm { Keyword = "Oil", Sort = ArtworkSort.Oldest });
+        var oil = await Catalog.GetAllAsync(1, search: new ArtworkSearchVm { Keyword = "Oil", Sort = ArtworkSort.Oldest });
         Assert.Equal(new[] { "Oil Boat", "Oil Tree" }, oil.Items.Items.Select(i => i.Title));
         Assert.Equal(2, oil.Years.Count);
     }

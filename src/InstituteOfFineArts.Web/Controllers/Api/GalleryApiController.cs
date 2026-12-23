@@ -48,28 +48,18 @@ public class GalleryApiController : ApiControllerBase
     public sealed record GalleryArtworkDto(long SubmissionId, string Title, string StudentName, long CompetitionId, string CompetitionTitle,
         string? CompetitionDescription, string? AwardName, int? AwardRank, bool IsBest, DateTime SubmittedAt, bool HasThumbnail);
 
-    /// <summary>Public paintings, newest results first; category like "subject/Animals" (404 when unknown), none = all.</summary>
+    /// <summary>Public paintings, newest results first; category like "explore/Awarded" (404 when unknown), none = all.</summary>
     [HttpGet("")]
     public async Task<ActionResult<GalleryPageDto>> List(string? category, int page = 1, int pageSize = DefaultPageSize)
     {
         page = Math.Max(page, 1);
         pageSize = Math.Clamp(pageSize, 1, MaxPageSize);
 
-        ArtworkListVm vm;
-        if (string.IsNullOrWhiteSpace(category))
-        {
-            vm = await _catalog.GetAllAsync(page, pageSize);
-        }
-        else
-        {
-            var parts = category.Trim().Trim('/').Split('/', StringSplitOptions.TrimEntries);
-            var found = parts.Length == 2 ? _catalog.FindCategory(parts[0], parts[1]) : null;
-            if (found == null)
-            {
-                throw new NotFoundException($"Category '{category}' was not found.");
-            }
-            vm = await _catalog.GetCategoryAsync(found, page, pageSize);
-        }
+        var found = string.IsNullOrWhiteSpace(category)
+            ? ArtworkCollection.Entries[0]
+            : ArtworkCollection.Entries.FirstOrDefault(e => $"{ArtworkCollection.Group}/{e.Key}".Equals(category.Trim(), StringComparison.OrdinalIgnoreCase))
+              ?? throw new NotFoundException($"Category '{category}' was not found.");
+        var vm = await _catalog.GetAllAsync(page, pageSize, new ArtworkSearchVm { Awarded = found.Awarded, Sale = found.Sale });
 
         var p = vm.Items;
         return new GalleryPageDto(
@@ -78,10 +68,10 @@ public class GalleryApiController : ApiControllerBase
             p.Page, p.PageSize, p.TotalCount, p.TotalPages);
     }
 
-    /// <summary>Categories for the filter: group ("subject", "style", "medium"), key and label; the category value is "group/key".</summary>
+    /// <summary>Categories for the filter (all paintings are the list without a category): group "explore", key and label; the category value is "group/key".</summary>
     [HttpGet("categories")]
     public ActionResult<List<GalleryCategoryDto>> Categories()
-        => _catalog.Categories.Select(c => new GalleryCategoryDto(c.Group, c.Key, c.Label)).ToList();
+        => ArtworkCollection.Entries.Skip(1).Select(e => new GalleryCategoryDto(ArtworkCollection.Group, e.Key, e.Label)).ToList();
 
     /// <summary>One public painting; 404 when it does not exist or is not public.</summary>
     [HttpGet("artworks/{id:long}")]

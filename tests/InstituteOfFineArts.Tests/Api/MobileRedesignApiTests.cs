@@ -333,24 +333,22 @@ public sealed class MobileRedesignApiTests : IDisposable
     [Fact]
     public async Task Gallery_Category_FiltersAndRejectsUnknown()
     {
-        var horse = AddPublicPainting("A horse in the field");
-        AddPublicPainting("Quiet sea");
+        AddPublicPainting("A horse in the field");
 
-        var animals = ToJson((await GalleryApi().List("subject/Animals")).Value);
-        Assert.Equal(1, animals.GetProperty("totalCount").GetInt32());
-        Assert.Equal(horse.Id, animals.GetProperty("items")[0].GetProperty("submissionId").GetInt64());
+        Assert.Equal(1, ToJson((await GalleryApi().List("explore/All")).Value).GetProperty("totalCount").GetInt32());
+        Assert.Equal(0, ToJson((await GalleryApi().List("explore/sold")).Value).GetProperty("totalCount").GetInt32());
 
-        await Assert.ThrowsAsync<NotFoundException>(() => GalleryApi().List("subject/Nope"));
-        await Assert.ThrowsAsync<NotFoundException>(() => GalleryApi().List("Animals"));
+        await Assert.ThrowsAsync<NotFoundException>(() => GalleryApi().List("explore/Nope"));
+        await Assert.ThrowsAsync<NotFoundException>(() => GalleryApi().List("Awarded"));
     }
 
     [Fact]
     public void Gallery_Categories_HaveGroupKeyLabel()
     {
-        var json = ToJson(GalleryApi().Categories().Value);
-        var oil = json.EnumerateArray().First(c => c.GetProperty("key").GetString() == "OilPaintings");
-        Assert.Equal("medium", oil.GetProperty("group").GetString());
-        Assert.Equal("Oil Paintings", oil.GetProperty("label").GetString());
+        var json = ToJson(GalleryApi().Categories().Value).EnumerateArray().ToList();
+        Assert.Equal(new[] { "Awarded", "ForSale", "Sold" }, json.Select(c => c.GetProperty("key").GetString()));
+        Assert.All(json, c => Assert.Equal("explore", c.GetProperty("group").GetString()));
+        Assert.Equal("Award-winning Artworks", json[0].GetProperty("label").GetString());
     }
 
     [Fact]

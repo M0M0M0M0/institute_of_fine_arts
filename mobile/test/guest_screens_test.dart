@@ -69,8 +69,8 @@ class _FakeGallery extends GalleryRepository {
 
   @override
   Future<List<GalleryCategory>> categories() async => const [
-        GalleryCategory(group: 'subject', key: 'Animals', label: 'Animals'),
-        GalleryCategory(group: 'subject', key: 'Landscape', label: 'Landscape'),
+        GalleryCategory(group: 'explore', key: 'Awarded', label: 'Award-winning'),
+        GalleryCategory(group: 'explore', key: 'Sold', label: 'Sold Artworks'),
       ];
 
   @override
@@ -364,7 +364,7 @@ void main() {
       final router = await _pump(tester, const GalleryScreen(), overrides: [galleryRepositoryProvider.overrideWithValue(gallery)]);
       // The category filters are small capitals
       expect(find.text('ALL'), findsOneWidget);
-      expect(find.text('ANIMALS'), findsOneWidget);
+      expect(find.text('AWARD-WINNING'), findsOneWidget);
       expect(find.text('Painting 1'), findsOneWidget);
       expect(gallery.requestedPages, [1]);
 
@@ -372,9 +372,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(gallery.requestedPages.contains(2), isTrue);
 
-      await tester.tap(find.text('ANIMALS'));
+      await tester.tap(find.text('AWARD-WINNING'));
       await tester.pumpAndSettle();
-      expect(gallery.requestedCategories.last, 'subject/Animals');
+      expect(gallery.requestedCategories.last, 'explore/Awarded');
 
       await tester.tap(find.text('Painting 1'));
       await tester.pumpAndSettle();
